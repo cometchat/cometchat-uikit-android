@@ -19,7 +19,6 @@
     <string name="app_continue">Continue</string>
     <string name="app_change">Change</string>
     <string name="app_app_credentials">App Credentials</string>
-    <string name="app_error_invalid_user_or_uid_login">Please select user or enter the correct UID</string>
 
     <!-- App Credentials Screen -->
     <string name="select_region">Select Region</string>
@@ -42,7 +41,5 @@
     <string name="app_logout">Logout</string>
 
     <!-- Content Descriptions -->
-    <string name="content_desc_selected">Selected</string>
-    <string name="content_desc_user_avatar">User avatar</string>
 
 </resources>

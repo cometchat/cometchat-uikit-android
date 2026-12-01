@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.groupmembers.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -49,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +71,7 @@ import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
 import com.cometchat.uikit.compose.R
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
 import com.cometchat.uikit.compose.presentation.groupmembers.style.CometChatGroupMembersStyle
 import com.cometchat.uikit.compose.presentation.groupmembers.utils.GroupMembersUtils
 import com.cometchat.uikit.compose.presentation.shared.defaultstates.CometChatEmptyState
@@ -113,6 +119,7 @@ import kotlinx.coroutines.launch
  *
  * @param group The Group object for which to display members (required)
  * @param modifier Modifier applied to the parent container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel The ViewModel managing member state (optional, creates default if not provided)
  * @param groupMembersRequestBuilder Custom request builder for fetching members
  * @param style Style configuration for the component
@@ -255,192 +262,194 @@ public fun CometChatGroupMembers(
     onSelection: ((List<GroupMember>) -> Unit)? = null,
     onBackPress: (() -> Unit)? = null,
     onError: ((CometChatException) -> Unit)? = null,
-    state: CometChatGroupMembersState? = null
+    state: CometChatGroupMembersState? = null,
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val coroutineScope = rememberCoroutineScope()
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val lifecycleOwner = LocalLifecycleOwner.current
+        val coroutineScope = rememberCoroutineScope()
     
-    // Use localized strings with fallback to provided values
-    val localizedTitle = title ?: context.getString(R.string.cometchat_group_members)
-    val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
+        // Use localized strings with fallback to provided values
+        val localizedTitle = title ?: context.getString(R.string.cometchat_group_members)
+        val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
     
-    // Task 2.3.2: Initialize ViewModel with factory if not provided
-    val effectiveViewModel = viewModel ?: viewModel(
-        factory = CometChatGroupMembersViewModelFactory()
-    )
+        // Task 2.3.2: Initialize ViewModel with factory if not provided
+        val effectiveViewModel = viewModel ?: viewModel(
+            factory = CometChatGroupMembersViewModelFactory()
+        )
     
-    // Task 2.1: Wire state holder to ViewModel when provided
-    // This enables programmatic access to selection state via the state holder
-    LaunchedEffect(state, effectiveViewModel) {
-        state?.setViewModel(effectiveViewModel)
-    }
-    
-    // Task 2.3.3: Set group on ViewModel in LaunchedEffect
-    LaunchedEffect(group, groupMembersRequestBuilder, searchRequestBuilder, excludeOwner) {
-        effectiveViewModel.setGroup(group)
-        groupMembersRequestBuilder?.let {
-            effectiveViewModel.setGroupMembersRequestBuilder(it)
+        // Task 2.1: Wire state holder to ViewModel when provided
+        // This enables programmatic access to selection state via the state holder
+        LaunchedEffect(state, effectiveViewModel) {
+            state?.setViewModel(effectiveViewModel)
         }
-        searchRequestBuilder?.let {
-            effectiveViewModel.setSearchRequestBuilder(it)
-        }
-        effectiveViewModel.setExcludeOwner(excludeOwner)
-        effectiveViewModel.fetchGroupMembers()
-    }
     
-    // Task 2.3.12: Collect and handle UI state from ViewModel
-    // Task 2.3.16: Add lifecycle-aware state collection
-    val uiState by effectiveViewModel.uiState.collectAsStateWithLifecycle()
-    val members by effectiveViewModel.members.collectAsStateWithLifecycle()
-    val selectedMembers by effectiveViewModel.selectedMembers.collectAsStateWithLifecycle()
-    val dialogState by effectiveViewModel.dialogState.collectAsStateWithLifecycle()
-    val hasMore by effectiveViewModel.hasMore.collectAsStateWithLifecycle()
-    val isLoading by effectiveViewModel.isLoading.collectAsStateWithLifecycle()
+        // Task 2.3.3: Set group on ViewModel in LaunchedEffect
+        LaunchedEffect(group, groupMembersRequestBuilder, searchRequestBuilder, excludeOwner) {
+            effectiveViewModel.setGroup(group)
+            groupMembersRequestBuilder?.let {
+                effectiveViewModel.setGroupMembersRequestBuilder(it)
+            }
+            searchRequestBuilder?.let {
+                effectiveViewModel.setSearchRequestBuilder(it)
+            }
+            effectiveViewModel.setExcludeOwner(excludeOwner)
+            effectiveViewModel.fetchGroupMembers()
+        }
+    
+        // Task 2.3.12: Collect and handle UI state from ViewModel
+        // Task 2.3.16: Add lifecycle-aware state collection
+        val uiState by effectiveViewModel.uiState.collectAsStateWithLifecycle()
+        val members by effectiveViewModel.members.collectAsStateWithLifecycle()
+        val selectedMembers by effectiveViewModel.selectedMembers.collectAsStateWithLifecycle()
+        val dialogState by effectiveViewModel.dialogState.collectAsStateWithLifecycle()
+        val hasMore by effectiveViewModel.hasMore.collectAsStateWithLifecycle()
+        val isLoading by effectiveViewModel.isLoading.collectAsStateWithLifecycle()
     // D84: the offline states ("Connect to search", "Connect to load members"); always false offline off
     val connectToSearch by effectiveViewModel.connectToSearch.collectAsStateWithLifecycle()
     val connectToLoad by effectiveViewModel.connectToLoad.collectAsStateWithLifecycle()
     
-    // Task 2.3.5: Search debounce using Job + delay (matches XML View pattern)
-    var searchJob by remember { mutableStateOf<Job?>(null) }
-    val searchDebounceMs = 300L
+        // Task 2.3.5: Search debounce using Job + delay (matches XML View pattern)
+        var searchJob by remember { mutableStateOf<Job?>(null) }
+        val searchDebounceMs = 300L
     
-    // Internal mutable selection mode — initialized from the parameter but can be
-    // reset to NONE when the user taps the discard (cross) button, hiding checkboxes.
-    var activeSelectionMode by remember { mutableStateOf(selectionMode) }
+        // Internal mutable selection mode — initialized from the parameter but can be
+        // reset to NONE when the user taps the discard (cross) button, hiding checkboxes.
+        var activeSelectionMode by remember { mutableStateOf(selectionMode) }
 
-    // Programmatic search keyword, mirroring CometChatUsers' searchKeyword handling.
-    LaunchedEffect(searchKeyword) {
-        if (searchKeyword != null) {
-            effectiveViewModel.searchGroupMembers(searchKeyword.ifEmpty { null })
+        // Programmatic search keyword, mirroring CometChatUsers' searchKeyword handling.
+        LaunchedEffect(searchKeyword) {
+            if (searchKeyword != null) {
+                effectiveViewModel.searchGroupMembers(searchKeyword.ifEmpty { null })
+            }
         }
-    }
     
-    // Sync internal state when the caller changes the parameter
-    LaunchedEffect(selectionMode) {
-        activeSelectionMode = selectionMode
-    }
-    
-    // Task 2.3.13: Collect and handle events from ViewModel
-    LaunchedEffect(Unit) {
-        effectiveViewModel.events.collect { event ->
-            // Events are handled automatically by the ViewModel's list operations
-            // UI updates happen via the members StateFlow
+        // Sync internal state when the caller changes the parameter
+        LaunchedEffect(selectionMode) {
+            activeSelectionMode = selectionMode
         }
-    }
     
-    // Handle state callbacks
-    LaunchedEffect(uiState) {
-        when (val state = uiState) {
-            is GroupMembersUIState.Error -> onError?.invoke(state.exception)
-            else -> { /* No callback for other states */ }
+        // Task 2.3.13: Collect and handle events from ViewModel
+        LaunchedEffect(Unit) {
+            effectiveViewModel.events.collect { event ->
+                // Events are handled automatically by the ViewModel's list operations
+                // UI updates happen via the members StateFlow
+            }
         }
-    }
-
+    
+        // Handle state callbacks
+        LaunchedEffect(uiState) {
+            when (val state = uiState) {
+                is GroupMembersUIState.Error -> onError?.invoke(state.exception)
+                else -> { /* No callback for other states */ }
+            }
+        }
+    
     // D84 rule 5: a read failed online while rows stay on screen; onError still fires.
     val currentOnError by rememberUpdatedState(onError)
     LaunchedEffect(effectiveViewModel) {
         effectiveViewModel.rowsKeptError.collect { currentOnError?.invoke(it) }
     }
     
-    // Lifecycle-aware pause/resume
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> {
-                    // Refresh on resume if needed
+        // Lifecycle-aware pause/resume
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> {
+                        // Refresh on resume if needed
+                    }
+                    Lifecycle.Event.ON_PAUSE -> {
+                        // Pause operations if needed
+                    }
+                    else -> {}
                 }
-                Lifecycle.Event.ON_PAUSE -> {
-                    // Pause operations if needed
-                }
-                else -> {}
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
             }
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
     
-    // Create search box style from group members style
-    val searchBoxStyle = CometChatSearchBoxStyle.default(
-        backgroundColor = style.searchBackgroundColor,
-        textColor = style.searchTextColor,
-        textStyle = style.searchTextStyle,
-        placeholderColor = style.searchPlaceholderColor,
-        startIcon = style.searchStartIcon,
-        startIconTint = style.searchStartIconTint,
-        endIcon = style.searchEndIcon,
-        endIconTint = style.searchEndIconTint,
-        cornerRadius = style.searchCornerRadius,
-        strokeWidth = style.searchStrokeWidth,
-        strokeColor = style.searchStrokeColor
-    )
+        // Create search box style from group members style
+        val searchBoxStyle = CometChatSearchBoxStyle.default(
+            backgroundColor = style.searchBackgroundColor,
+            textColor = style.searchTextColor,
+            textStyle = style.searchTextStyle,
+            placeholderColor = style.searchPlaceholderColor,
+            startIcon = style.searchStartIcon,
+            startIconTint = style.searchStartIconTint,
+            endIcon = style.searchEndIcon,
+            endIconTint = style.searchEndIconTint,
+            cornerRadius = style.searchCornerRadius,
+            strokeWidth = style.searchStrokeWidth,
+            strokeColor = style.searchStrokeColor
+        )
     
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-    ) {
-        // Task 2.3.4: Implement toolbar with title and back button
-        if (!hideToolbar) {
-            GroupMembersToolbar(
-                title = localizedTitle,
-                style = style,
-                hideBackButton = hideBackButton,
-                selectionMode = activeSelectionMode,
-                selectedCount = selectedMembers.size,
-                overflowMenu = overflowMenu,
-                onBackPress = onBackPress,
-                onDiscardSelection = {
-                    effectiveViewModel.clearSelection()
-                    activeSelectionMode = UIKitConstants.SelectionMode.NONE
-                },
-                onSubmitSelection = {
-                    onSelection?.invoke(selectedMembers.values.toList())
-                }
-            )
-        }
-        
-        // Task 2.3.5: Implement search box with debouncing
-        if (!hideSearch) {
-            CometChatSearchBox(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
-                style = searchBoxStyle,
-                onTextChange = { newText ->
-                    searchJob?.cancel()
-                    searchJob = coroutineScope.launch {
-                        delay(searchDebounceMs)
-                        effectiveViewModel.searchGroupMembers(newText.ifEmpty { null })
-                    }
-                },
-                placeholderText = localizedSearchPlaceholder,
-                onClear = {
-                    searchJob?.cancel()
-                    effectiveViewModel.searchGroupMembers(null)
-                }
-            )
-        }
-        
-        // Content area
-        Box(
-            modifier = Modifier
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .background(style.backgroundColor)
         ) {
-            when (uiState) {
-                // Task 2.3.8: Implement loading state view
-                is GroupMembersUIState.Loading -> {
-                    if (!hideLoadingState) {
-                        loadingView?.invoke() ?: GroupMembersLoadingState(style = style)
+            // Task 2.3.4: Implement toolbar with title and back button
+            if (!hideToolbar) {
+                GroupMembersToolbar(
+                    title = localizedTitle,
+                    style = style,
+                    hideBackButton = hideBackButton,
+                    selectionMode = activeSelectionMode,
+                    selectedCount = selectedMembers.size,
+                    overflowMenu = overflowMenu,
+                    onBackPress = onBackPress,
+                    onDiscardSelection = {
+                        effectiveViewModel.clearSelection()
+                        activeSelectionMode = UIKitConstants.SelectionMode.NONE
+                    },
+                    onSubmitSelection = {
+                        onSelection?.invoke(selectedMembers.values.toList())
                     }
-                }
+                )
+            }
+        
+            // Task 2.3.5: Implement search box with debouncing
+            if (!hideSearch) {
+                CometChatSearchBox(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                    style = searchBoxStyle,
+                    onTextChange = { newText ->
+                        searchJob?.cancel()
+                        searchJob = coroutineScope.launch {
+                            delay(searchDebounceMs)
+                            effectiveViewModel.searchGroupMembers(newText.ifEmpty { null })
+                        }
+                    },
+                    placeholderText = localizedSearchPlaceholder,
+                    onClear = {
+                        searchJob?.cancel()
+                        effectiveViewModel.searchGroupMembers(null)
+                    }
+                )
+            }
+        
+            // Content area
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    // Task 2.3.8: Implement loading state view
+                    is GroupMembersUIState.Loading -> {
+                        if (!hideLoadingState) {
+                            loadingView?.invoke() ?: GroupMembersLoadingState(style = style)
+                        }
+                    }
                 
-                // Task 2.3.9: Implement empty state view
-                is GroupMembersUIState.Empty -> {
-                    if (!hideEmptyState) {
+                    // Task 2.3.9: Implement empty state view
+                    is GroupMembersUIState.Empty -> {
+                        if (!hideEmptyState) {
                         emptyView?.invoke() ?: if (connectToSearch) {
                             // D84 rule 7: an offline keyword search.
                             CometChatEmptyState(
@@ -457,11 +466,11 @@ public fun CometChatGroupMembers(
                         }
                     }
                 }
-
-                // Task 2.3.10: Implement error state view with retry
-                is GroupMembersUIState.Error -> {
-                    if (!hideErrorState) {
-                        val exception = (uiState as GroupMembersUIState.Error).exception
+                
+                    // Task 2.3.10: Implement error state view with retry
+                    is GroupMembersUIState.Error -> {
+                        if (!hideErrorState) {
+                            val exception = (uiState as GroupMembersUIState.Error).exception
                         errorView?.invoke(exception) ?: if (connectToLoad) {
                             // D84 rule 3: offline with nothing on screen: the offline state, no Retry.
                             CometChatEmptyState(
@@ -480,104 +489,105 @@ public fun CometChatGroupMembers(
                     }
                 }
                 
-                // Task 2.3.6: Implement LazyColumn for member list
-                // Task 2.3.7: Implement infinite scroll pagination
-                is GroupMembersUIState.Content -> {
-                    GroupMembersListContent(
-                        members = members,
-                        selectedMembers = selectedMembers,
-                        selectionMode = activeSelectionMode,
-                        style = style,
-                        hideSeparator = hideSeparator,
-                        hideUserStatus = hideUserStatus,
-                        disableKick = disableKick,
-                        disableBan = disableBan,
-                        disableChangeScope = disableChangeScope,
-                        listItemView = listItemView,
-                        leadingView = leadingView,
-                        titleView = titleView,
-                        subtitleView = subtitleView,
-                        tailView = tailView,
-                        options = options,
-                        addOptions = addOptions,
-                        context = context,
-                        viewModel = effectiveViewModel,
-                        group = group,
-                        hasMore = hasMore,
-                        isLoading = isLoading,
-                        onItemClick = { member ->
-                            if (activeSelectionMode != UIKitConstants.SelectionMode.NONE) {
-                                if (effectiveViewModel.isSelected(member)) {
-                                    effectiveViewModel.deselectMember(member)
-                                } else if (furtherSelectionEnabled) {
-                                    if (activeSelectionMode == UIKitConstants.SelectionMode.SINGLE) {
-                                        effectiveViewModel.clearSelection()
+                    // Task 2.3.6: Implement LazyColumn for member list
+                    // Task 2.3.7: Implement infinite scroll pagination
+                    is GroupMembersUIState.Content -> {
+                        GroupMembersListContent(
+                            members = members,
+                            selectedMembers = selectedMembers,
+                            selectionMode = activeSelectionMode,
+                            style = style,
+                            hideSeparator = hideSeparator,
+                            hideUserStatus = hideUserStatus,
+                            disableKick = disableKick,
+                            disableBan = disableBan,
+                            disableChangeScope = disableChangeScope,
+                            listItemView = listItemView,
+                            leadingView = leadingView,
+                            titleView = titleView,
+                            subtitleView = subtitleView,
+                            tailView = tailView,
+                            options = options,
+                            addOptions = addOptions,
+                            context = context,
+                            viewModel = effectiveViewModel,
+                            group = group,
+                            hasMore = hasMore,
+                            isLoading = isLoading,
+                            onItemClick = { member ->
+                                if (activeSelectionMode != UIKitConstants.SelectionMode.NONE) {
+                                    if (effectiveViewModel.isSelected(member)) {
+                                        effectiveViewModel.deselectMember(member)
+                                    } else if (furtherSelectionEnabled) {
+                                        if (activeSelectionMode == UIKitConstants.SelectionMode.SINGLE) {
+                                            effectiveViewModel.clearSelection()
+                                        }
+                                        effectiveViewModel.selectMember(member)
                                     }
-                                    effectiveViewModel.selectMember(member)
+                                } else {
+                                    onItemClick?.invoke(member)
                                 }
-                            } else {
-                                onItemClick?.invoke(member)
-                            }
-                        },
-                        onItemLongClick = onItemLongClick,
-                        onLoadMore = { effectiveViewModel.fetchGroupMembers() }
-                    )
+                            },
+                            onItemLongClick = onItemLongClick,
+                            onLoadMore = { effectiveViewModel.fetchGroupMembers() }
+                        )
+                    }
                 }
             }
         }
-    }
     
-    // Task 2.3.11: Implement confirmation dialogs (kick, ban, scope change)
-    when (val state = dialogState) {
-        is DialogState.ConfirmKick -> {
-            CometChatDialog(
-                title = context.getString(R.string.cometchat_kick) + " " + state.member.name + " ?",
-                message = "Are You sure you want to " + context.getString(R.string.cometchat_kick).lowercase() + " " + (state.member.name ?: "") + "?",
-                positiveButtonText = context.getString(R.string.cometchat_yes),
-                negativeButtonText = context.getString(R.string.cometchat_no),
-                icon = painterResource(R.drawable.cometchat_ic_delete),
-                onPositiveClick = {
-                    effectiveViewModel.kickMember(state.member)
-                },
-                onNegativeClick = {
-                    effectiveViewModel.dismissDialog()
-                }
-            )
-        }
+        // Task 2.3.11: Implement confirmation dialogs (kick, ban, scope change)
+        when (val state = dialogState) {
+            is DialogState.ConfirmKick -> {
+                CometChatDialog(
+                    title = context.getString(R.string.cometchat_kick) + " " + state.member.name + " ?",
+                    message = context.getString(R.string.cometchat_confirm_kick_message, state.member.name ?: ""),
+                    positiveButtonText = context.getString(R.string.cometchat_yes),
+                    negativeButtonText = context.getString(R.string.cometchat_no),
+                    icon = painterResource(R.drawable.cometchat_ic_delete),
+                    onPositiveClick = {
+                        effectiveViewModel.kickMember(state.member)
+                    },
+                    onNegativeClick = {
+                        effectiveViewModel.dismissDialog()
+                    }
+                )
+            }
         
-        is DialogState.ConfirmBan -> {
-            CometChatDialog(
-                title = context.getString(R.string.cometchat_ban) + " " + state.member.name + " ?",
-                message = "Are You sure you want to " + context.getString(R.string.cometchat_ban).lowercase() + " " + (state.member.name ?: "") + "?",
-                positiveButtonText = context.getString(R.string.cometchat_yes),
-                negativeButtonText = context.getString(R.string.cometchat_no),
-                icon = painterResource(R.drawable.cometchat_ic_delete),
-                onPositiveClick = {
-                    effectiveViewModel.banMember(state.member)
-                },
-                onNegativeClick = {
-                    effectiveViewModel.dismissDialog()
-                }
-            )
-        }
+            is DialogState.ConfirmBan -> {
+                CometChatDialog(
+                    title = context.getString(R.string.cometchat_ban) + " " + state.member.name + " ?",
+                    message = context.getString(R.string.cometchat_confirm_ban_message, state.member.name ?: ""),
+                    positiveButtonText = context.getString(R.string.cometchat_yes),
+                    negativeButtonText = context.getString(R.string.cometchat_no),
+                    icon = painterResource(R.drawable.cometchat_ic_delete),
+                    onPositiveClick = {
+                        effectiveViewModel.banMember(state.member)
+                    },
+                    onNegativeClick = {
+                        effectiveViewModel.dismissDialog()
+                    }
+                )
+            }
         
-        is DialogState.SelectScope -> {
-            ScopeChangeBottomSheet(
-                member = state.member,
-                group = group,
-                currentScope = state.currentScope,
-                context = context,
-                onScopeSelected = { newScope ->
-                    effectiveViewModel.changeMemberScope(state.member, newScope)
-                },
-                onDismiss = {
-                    effectiveViewModel.dismissDialog()
-                }
-            )
-        }
+            is DialogState.SelectScope -> {
+                ScopeChangeBottomSheet(
+                    member = state.member,
+                    group = group,
+                    currentScope = state.currentScope,
+                    context = context,
+                    onScopeSelected = { newScope ->
+                        effectiveViewModel.changeMemberScope(state.member, newScope)
+                    },
+                    onDismiss = {
+                        effectiveViewModel.dismissDialog()
+                    }
+                )
+            }
         
-        DialogState.Hidden -> {
-            // No dialog to show
+            DialogState.Hidden -> {
+                // No dialog to show
+            }
         }
     }
 }
@@ -612,7 +622,7 @@ private fun GroupMembersToolbar(
     if (isInSelectionMode) {
         // Selection mode toolbar - show just the count number (matches Java implementation)
         CometChatToolbar(
-            title = selectedCount.toString(),
+            title = selectedCount.toLocalizedString(),
             style = toolbarStyle.copy(
                 titleTextColor = style.selectionCountTextColor,
                 titleTextStyle = style.selectionCountTextStyle
@@ -852,7 +862,8 @@ private fun handleMenuItemClick(
  * Scope change bottom sheet composable matching the Kotlin XML BottomSheetDialog behavior exactly.
  *
  * Key parity with chatuikit-kotlin CometChatScopeChange:
- * - Text on LEFT, radio button on RIGHT (matching cometchat_list_scope_change_item_radio.xml)
+ * - Radio button at the row start, label after it (matching cometchat_list_scope_change_item_radio.xml);
+ *   the row mirrors in RTL
  * - Moderators cannot assign Admin scope: radio disabled + dimmed text (ScopeAdapter logic)
  * - Progress indicator on Save button during scope change (matches setDialogState(INITIATED))
  * - Drag handle, scope icon, title, subtitle layout matches cometchat_scope_change_layout.xml
@@ -910,224 +921,242 @@ private fun ScopeChangeBottomSheet(
         },
         modifier = Modifier.semantics { contentDescription = cdHoist1 }
     ) {
-        // Inner content: paddingStart/End=20dp, paddingBottom=20dp
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Icon card: marginTop=24dp from drag handle
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Scope icon in circular background (80dp, inner padding=16dp → icon=48dp)
-            Card(
-                modifier = Modifier.size(80.dp),
-                shape = CircleShape,
-                colors = CardDefaults.cardColors(
-                    containerColor = CometChatTheme.colorScheme.backgroundColor2
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        CometChatOverlayDirection {
+            // Inner content: paddingStart/End=20dp, paddingBottom=20dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.cometchat_ic_change_scope),
-                        contentDescription = null,
-                        tint = CometChatTheme.colorScheme.primary,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
-            }
+                // Icon card: marginTop=24dp from drag handle
+                Spacer(modifier = Modifier.height(24.dp))
 
-            // Title: marginTop=12dp
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = context.getString(R.string.cometchat_scope_change),
-                style = CometChatTheme.typography.heading2Medium,
-                color = CometChatTheme.colorScheme.textColorPrimary,
-                textAlign = TextAlign.Center
-            )
-
-            // Subtitle: marginTop=8dp
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = context.getString(R.string.cometchat_change_scope_subtitle),
-                style = CometChatTheme.typography.bodyRegular,
-                color = CometChatTheme.colorScheme.textColorSecondary,
-                textAlign = TextAlign.Center
-            )
-
-            // Radio card: marginTop=12dp, cornerRadius=8dp, stroke=1dp, transparent bg
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.Transparent
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    CometChatTheme.colorScheme.strokeColorLight
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
-                Column {
-                    scopes.forEach { scope ->
-                        // Moderator cannot assign Admin scope
-                        val isDisabled = isModeratorViewing &&
-                                scope.equals(CometChatConstants.SCOPE_ADMIN, ignoreCase = true)
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (!isDisabled) {
-                                    Modifier.clickable(
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() }) {
-                                        selectedScope = scope
-                                    }
-                                } else {
-                                    Modifier
-                                })
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Text on LEFT (weight=1), matching XML layout
-                            Text(
-                                text = scope.replaceFirstChar { it.uppercase() },
-                                style = CometChatTheme.typography.heading4Medium,
-                                color = if (isDisabled) {
-                                    CometChatTheme.colorScheme.textColorSecondary
-                                } else {
-                                    CometChatTheme.colorScheme.textColorPrimary
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            // Radio button on RIGHT (26x26dp), matching XML layout
-                            RadioButton(
-                                selected = scope.equals(selectedScope, ignoreCase = true),
-                                onClick = if (!isDisabled) {
-                                    { selectedScope = scope }
-                                } else null,
-                                enabled = !isDisabled,
-                                colors = RadioButtonDefaults.colors(
-                                    selectedColor = CometChatTheme.colorScheme.primary,
-                                    unselectedColor = if (isDisabled) {
-                                        CometChatTheme.colorScheme.strokeColorDefault
-                                    } else {
-                                        CometChatTheme.colorScheme.strokeColorDefault
-                                    },
-                                    disabledSelectedColor = CometChatTheme.colorScheme.strokeColorDefault,
-                                    disabledUnselectedColor = CometChatTheme.colorScheme.strokeColorDefault
-                                ),
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Buttons row: marginTop=12dp
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                // Cancel button: cornerRadius=8dp, stroke=1dp, bg=backgroundColor1
+                // Scope icon in circular background (80dp, inner padding=16dp → icon=48dp)
                 Card(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                            enabled = !isSaving) {
-                            onDismiss()
-                        },
-                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.size(80.dp),
+                    shape = CircleShape,
                     colors = CardDefaults.cardColors(
-                        containerColor = CometChatTheme.colorScheme.backgroundColor1
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        CometChatTheme.colorScheme.strokeColorLight
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Text(
-                        text = context.getString(R.string.cometchat_cancel),
-                        style = CometChatTheme.typography.buttonMedium,
-                        color = CometChatTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Save button: cornerRadius=8dp, stroke=1dp, bg=primary
-                Card(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() },
-                            enabled = !isSaving) {
-                            if (!selectedScope.equals(currentScope, ignoreCase = true)) {
-                                isSaving = true
-                                onScopeSelected(selectedScope)
-                            } else {
-                                onDismiss()
-                            }
-                        },
-                    shape = RoundedCornerShape(8.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = CometChatTheme.colorScheme.primary
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        CometChatTheme.colorScheme.strokeColorLight
+                        containerColor = CometChatTheme.colorScheme.backgroundColor2
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                            .fillMaxSize()
+                            .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (isSaving) {
-                            // Progress indicator matching Kotlin XML save button progress
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                color = CometChatTheme.colorScheme.iconTintSecondary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text(
-                                text = context.getString(R.string.cometchat_save),
-                                style = CometChatTheme.typography.buttonMedium,
-                                color = CometChatTheme.colorScheme.colorWhite,
-                                textAlign = TextAlign.Center
-                            )
+                        Icon(
+                            painter = painterResource(R.drawable.cometchat_ic_change_scope),
+                            contentDescription = null,
+                            tint = CometChatTheme.colorScheme.primary,
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
+
+                // Title: marginTop=12dp
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = context.getString(R.string.cometchat_scope_change),
+                    style = CometChatTheme.typography.heading2Medium,
+                    color = CometChatTheme.colorScheme.textColorPrimary,
+                    textAlign = TextAlign.Center
+                )
+
+                // Subtitle: marginTop=8dp
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = context.getString(R.string.cometchat_change_scope_subtitle),
+                    style = CometChatTheme.typography.bodyRegular,
+                    color = CometChatTheme.colorScheme.textColorSecondary,
+                    textAlign = TextAlign.Center
+                )
+
+                // Radio card: marginTop=12dp, cornerRadius=8dp, stroke=1dp, transparent bg
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.Transparent
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        CometChatTheme.colorScheme.strokeColorLight
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    Column {
+                        scopes.forEach { scope ->
+                            // Moderator cannot assign Admin scope
+                            val isDisabled = isModeratorViewing &&
+                                    scope.equals(CometChatConstants.SCOPE_ADMIN, ignoreCase = true)
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .then(
+                                        if (!isDisabled) {
+                                        Modifier.clickable(
+                                            indication = null,
+                                            interactionSource = remember { MutableInteractionSource() }) {
+                                            selectedScope = scope
+                                        }
+                                    } else {
+                                        Modifier
+                                    })
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                // Radio button at the row start (26x26dp), matching XML layout
+                                RadioButton(
+                                    selected = scope.equals(selectedScope, ignoreCase = true),
+                                    onClick = if (!isDisabled) {
+                                        { selectedScope = scope }
+                                    } else null,
+                                    enabled = !isDisabled,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = CometChatTheme.colorScheme.primary,
+                                        unselectedColor = if (isDisabled) {
+                                            CometChatTheme.colorScheme.strokeColorDefault
+                                        } else {
+                                            CometChatTheme.colorScheme.strokeColorDefault
+                                        },
+                                        disabledSelectedColor = CometChatTheme.colorScheme.strokeColorDefault,
+                                        disabledUnselectedColor = CometChatTheme.colorScheme.strokeColorDefault
+                                    ),
+                                    modifier = Modifier.size(26.dp)
+                                )
+
+                                // Label after the radio (weight=1), matching XML layout. Option A
+                                // (ENG-57196): sits at the row's start, next to its radio, whatever
+                                // its language.
+                                val label = scopeLabel(scope)
+                                Text(
+                                    text = label,
+                                    textAlign = layoutStartTextAlign(label, LocalLayoutDirection.current),
+                                    style = CometChatTheme.typography.heading4Medium,
+                                    color = if (isDisabled) {
+                                        CometChatTheme.colorScheme.textColorSecondary
+                                    } else {
+                                        CometChatTheme.colorScheme.textColorPrimary
+                                    },
+                                    modifier = Modifier
+                                        .padding(start = 12.dp)
+                                        .weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Buttons row: marginTop=12dp
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    // Cancel button: cornerRadius=8dp, stroke=1dp, bg=backgroundColor1
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() },
+                                enabled = !isSaving) {
+                                onDismiss()
+                            },
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = CometChatTheme.colorScheme.backgroundColor1
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            CometChatTheme.colorScheme.strokeColorLight
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            text = context.getString(R.string.cometchat_cancel),
+                            style = CometChatTheme.typography.buttonMedium,
+                            color = CometChatTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 8.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Save button: cornerRadius=8dp, stroke=1dp, bg=primary
+                    Card(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() },
+                                enabled = !isSaving) {
+                                if (!selectedScope.equals(currentScope, ignoreCase = true)) {
+                                    isSaving = true
+                                    onScopeSelected(selectedScope)
+                                } else {
+                                    onDismiss()
+                                }
+                            },
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = CometChatTheme.colorScheme.primary
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            CometChatTheme.colorScheme.strokeColorLight
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isSaving) {
+                                // Progress indicator matching Kotlin XML save button progress
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = CometChatTheme.colorScheme.iconTintSecondary,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text(
+                                    text = context.getString(R.string.cometchat_save),
+                                    style = CometChatTheme.typography.buttonMedium,
+                                    color = CometChatTheme.colorScheme.colorWhite,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
             }
+    
         }
     }
+}
+
+/** The scope as the user's language shows it; the sheet keeps the scope values the SDK expects. */
+@Composable
+private fun scopeLabel(scope: String): String = when {
+    scope.equals(CometChatConstants.SCOPE_ADMIN, ignoreCase = true) -> stringResource(R.string.cometchat_admin)
+    scope.equals(CometChatConstants.SCOPE_MODERATOR, ignoreCase = true) -> stringResource(R.string.cometchat_moderator)
+    scope.equals(CometChatConstants.SCOPE_PARTICIPANT, ignoreCase = true) -> stringResource(R.string.cometchat_participant)
+    else -> scope.replaceFirstChar { it.uppercase() }
 }
 
 /**
@@ -1160,4 +1189,96 @@ private fun GroupMembersLoadingState(
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun CometChatGroupMembers(
+    group: Group,
+    modifier: Modifier = Modifier,
+    viewModel: CometChatGroupMembersViewModel? = null,
+    groupMembersRequestBuilder: GroupMembersRequest.GroupMembersRequestBuilder? = null,
+    style: CometChatGroupMembersStyle = CometChatGroupMembersStyle.default(),
+    selectionMode: UIKitConstants.SelectionMode = UIKitConstants.SelectionMode.NONE,
+    hideToolbar: Boolean = false,
+    hideSearch: Boolean = false,
+    hideBackButton: Boolean = false,
+    hideSeparator: Boolean = true,
+    hideUserStatus: Boolean = false,
+    disableKick: Boolean = false,
+    disableBan: Boolean = false,
+    disableChangeScope: Boolean = false,
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    title: String? = null,
+    searchPlaceholderText: String? = null,
+    searchKeyword: String? = null,
+    furtherSelectionEnabled: Boolean = true,
+    searchRequestBuilder: GroupMembersRequest.GroupMembersRequestBuilder? = null,
+    excludeOwner: Boolean = false,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (CometChatException) -> Unit)? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    listItemView: (@Composable (GroupMember) -> Unit)? = null,
+    leadingView: (@Composable (GroupMember) -> Unit)? = null,
+    titleView: (@Composable (GroupMember) -> Unit)? = null,
+    subtitleView: (@Composable (GroupMember) -> Unit)? = null,
+    tailView: (@Composable (GroupMember) -> Unit)? = null,
+    overflowMenu: (@Composable () -> Unit)? = null,
+    options: ((GroupMember) -> List<MenuItem>)? = null,
+    addOptions: ((GroupMember) -> List<MenuItem>)? = null,
+    onItemClick: ((GroupMember) -> Unit)? = null,
+    onItemLongClick: ((GroupMember) -> Unit)? = null,
+    onSelection: ((List<GroupMember>) -> Unit)? = null,
+    onBackPress: (() -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    state: CometChatGroupMembersState? = null
+) {
+    CometChatGroupMembers(
+        group = group,
+        modifier = modifier,
+        viewModel = viewModel,
+        groupMembersRequestBuilder = groupMembersRequestBuilder,
+        style = style,
+        selectionMode = selectionMode,
+        hideToolbar = hideToolbar,
+        hideSearch = hideSearch,
+        hideBackButton = hideBackButton,
+        hideSeparator = hideSeparator,
+        hideUserStatus = hideUserStatus,
+        disableKick = disableKick,
+        disableBan = disableBan,
+        disableChangeScope = disableChangeScope,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        title = title,
+        searchPlaceholderText = searchPlaceholderText,
+        searchKeyword = searchKeyword,
+        furtherSelectionEnabled = furtherSelectionEnabled,
+        searchRequestBuilder = searchRequestBuilder,
+        excludeOwner = excludeOwner,
+        emptyView = emptyView,
+        errorView = errorView,
+        loadingView = loadingView,
+        listItemView = listItemView,
+        leadingView = leadingView,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        tailView = tailView,
+        overflowMenu = overflowMenu,
+        options = options,
+        addOptions = addOptions,
+        onItemClick = onItemClick,
+        onItemLongClick = onItemLongClick,
+        onSelection = onSelection,
+        onBackPress = onBackPress,
+        onError = onError,
+        state = state
+    )
 }

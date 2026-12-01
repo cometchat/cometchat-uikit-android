@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.conversations.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
+import com.cometchat.uikit.compose.presentation.shared.utils.bidiIsolated
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -233,11 +236,11 @@ internal fun DefaultSubtitleView(
             }
             typingIndicator.typingUsers.size == 1 -> {
                 // Group with single user typing: show "{username} is typing..."
-                context.getString(R.string.cometchat_is_typing, typingIndicator.typingUsers.first().name)
+                "${typingIndicator.typingUsers.first().name.bidiIsolated()} ${context.getString(R.string.cometchat_is_typing)}"
             }
             else -> {
                 // Group with multiple users typing: show "{n} people are typing..."
-                context.getString(R.string.cometchat_are_typing, typingIndicator.typingUsers.size)
+                context.localizedString(R.string.cometchat_are_typing, typingIndicator.typingUsers.size)
             }
         }
         
@@ -278,13 +281,16 @@ internal fun DefaultSubtitleView(
             } else ""
             
             if (prefix.isNotEmpty()) {
+                // The gap after "Name:" is a Spacer, not the prefix's trailing space: in an RTL row
+                // that space would land on the outer side and the message would touch the colon.
                 Text(
-                    text = prefix,
+                    text = prefix.trimEnd(),
                     color = style.subtitleTextColor,
                     style = style.subtitleTextStyle.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Spacer(modifier = Modifier.width(4.dp))
             }
             
             // Message type icon (if available)
@@ -572,121 +578,123 @@ public fun CometChatConversationListItem(
     subtitleView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
     trailingView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatBaseDirection {
+        val context = LocalContext.current
     
-    // Build content description for accessibility
-    val conversationName = ConversationUtils.getConversationTitle(conversation)
-    val lastMessageText = ConversationUtils.getFormattedSubtitleText(context, conversation.lastMessage)
-    val accessibilityDescription = buildString {
-        append(conversationName)
-        if (lastMessageText.isNotEmpty()) {
-            append(", ")
-            append(lastMessageText)
+        // Build content description for accessibility
+        val conversationName = ConversationUtils.getConversationTitle(conversation)
+        val lastMessageText = ConversationUtils.getFormattedSubtitleText(context, conversation.lastMessage)
+        val accessibilityDescription = buildString {
+            append(conversationName)
+            if (lastMessageText.isNotEmpty()) {
+                append(", ")
+                append(lastMessageText)
+            }
+            if (conversation.unreadMessageCount > 0) {
+                append(", ")
+                append(context.localizedString(R.string.cometchat_unread_messages, conversation.unreadMessageCount))
+            }
+            if (isSelected) {
+                append(", selected")
+            }
         }
-        if (conversation.unreadMessageCount > 0) {
-            append(", ")
-            append(context.getString(R.string.cometchat_unread_messages, conversation.unreadMessageCount))
-        }
-        if (isSelected) {
-            append(", selected")
-        }
-    }
     
-    // Determine background color based on selection state
-    val backgroundColor = if (isSelected) {
-        style.selectedBackgroundColor
-    } else {
-        style.backgroundColor
-    }
-    
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(backgroundColor)
-            .focusable()
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(),
-                onClick = { onItemClick(conversation) },
-                onLongClick = onItemLongClick?.let { { it(conversation) } }
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics {
-                contentDescription = accessibilityDescription
-                role = Role.Button
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Checkbox (when selection mode is active)
-        if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-            SelectionCheckbox(
-                isSelected = isSelected,
-                conversationName = conversationName,
-                context = context,
-                style = style
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-        }
-        
-        // Leading view (avatar with status indicator)
-        if (leadingView != null) {
-            leadingView(conversation, typingIndicator)
+        // Determine background color based on selection state
+        val backgroundColor = if (isSelected) {
+            style.selectedBackgroundColor
         } else {
-            DefaultLeadingView(
-                conversation = conversation,
-                typingIndicator = typingIndicator,
-                hideUserStatus = hideUserStatus,
-                hideGroupType = hideGroupType,
-                style = style
-            )
+            style.backgroundColor
         }
-        
-        Spacer(modifier = Modifier.width(12.dp))
-        
-        // Content area (title and subtitle)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+    
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(backgroundColor)
+                .focusable()
+                .combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(),
+                    onClick = { onItemClick(conversation) },
+                    onLongClick = onItemLongClick?.let { { it(conversation) } }
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics {
+                    contentDescription = accessibilityDescription
+                    role = Role.Button
+                },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Title view
-            if (titleView != null) {
-                titleView(conversation, typingIndicator)
+            // Checkbox (when selection mode is active)
+            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                SelectionCheckbox(
+                    isSelected = isSelected,
+                    conversationName = conversationName,
+                    context = context,
+                    style = style
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+        
+            // Leading view (avatar with status indicator)
+            if (leadingView != null) {
+                leadingView(conversation, typingIndicator)
             } else {
-                DefaultTitleView(
+                DefaultLeadingView(
                     conversation = conversation,
                     typingIndicator = typingIndicator,
+                    hideUserStatus = hideUserStatus,
+                    hideGroupType = hideGroupType,
                     style = style
                 )
             }
+        
+            Spacer(modifier = Modifier.width(12.dp))
+        
+            // Content area (title and subtitle)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Title view
+                if (titleView != null) {
+                    titleView(conversation, typingIndicator)
+                } else {
+                    DefaultTitleView(
+                        conversation = conversation,
+                        typingIndicator = typingIndicator,
+                        style = style
+                    )
+                }
             
-            Spacer(modifier = Modifier.size(2.dp))
+                Spacer(modifier = Modifier.size(2.dp))
             
-            // Subtitle view
-            if (subtitleView != null) {
-                subtitleView(conversation, typingIndicator)
+                // Subtitle view
+                if (subtitleView != null) {
+                    subtitleView(conversation, typingIndicator)
+                } else {
+                    DefaultSubtitleView(
+                        conversation = conversation,
+                        hideReceipts = hideReceipts,
+                        typingIndicator = typingIndicator,
+                        textFormatters = textFormatters,
+                        style = style
+                    )
+                }
+            }
+        
+            Spacer(modifier = Modifier.width(16.dp))
+        
+            // Trailing view (date and badge)
+            if (trailingView != null) {
+                trailingView(conversation, typingIndicator)
             } else {
-                DefaultSubtitleView(
+                DefaultTrailingView(
                     conversation = conversation,
-                    hideReceipts = hideReceipts,
                     typingIndicator = typingIndicator,
-                    textFormatters = textFormatters,
+                    dateTimeFormatter = dateTimeFormatter,
                     style = style
                 )
             }
-        }
-        
-        Spacer(modifier = Modifier.width(16.dp))
-        
-        // Trailing view (date and badge)
-        if (trailingView != null) {
-            trailingView(conversation, typingIndicator)
-        } else {
-            DefaultTrailingView(
-                conversation = conversation,
-                typingIndicator = typingIndicator,
-                dateTimeFormatter = dateTimeFormatter,
-                style = style
-            )
         }
     }
 }

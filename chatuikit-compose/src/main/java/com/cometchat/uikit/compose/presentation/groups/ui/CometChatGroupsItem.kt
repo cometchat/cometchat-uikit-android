@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.groups.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedQuantityString
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -142,11 +144,7 @@ internal fun DefaultGroupSubtitleView(
     val context = LocalContext.current
     val membersCount = group.membersCount
 
-    val subtitleText = context.resources.getQuantityString(
-        R.plurals.cometchat_members_count,
-        membersCount,
-        membersCount
-    )
+    val subtitleText = membersCountText(context, membersCount)
 
     Text(
         text = subtitleText,
@@ -262,118 +260,120 @@ public fun CometChatGroupsItem(
     subtitleView: (@Composable (Group) -> Unit)? = null,
     trailingView: (@Composable (Group) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatBaseDirection {
+        val context = LocalContext.current
 
-    // Build content description for accessibility
-    val groupName = group.name ?: ""
-    val membersCount = group.membersCount
-    val membersText = context.resources.getQuantityString(
-        R.plurals.cometchat_members_count,
-        membersCount,
-        membersCount
-    )
-    val accessibilityDescription = buildString {
-        append(groupName)
-        append(", ")
-        append(membersText)
-        if (isSelected) {
+        // Build content description for accessibility
+        val groupName = group.name ?: ""
+        val membersCount = group.membersCount
+        val membersText = membersCountText(context, membersCount)
+        val accessibilityDescription = buildString {
+            append(groupName)
             append(", ")
-            append(context.getString(R.string.cometchat_selected))
+            append(membersText)
+            if (isSelected) {
+                append(", ")
+                append(context.getString(R.string.cometchat_selected))
+            }
         }
-    }
 
-    // Determine background color based on selection state
-    val backgroundColor = if (isSelected) {
-        style.selectedBackgroundColor
-    } else {
-        style.backgroundColor
-    }
+        // Determine background color based on selection state
+        val backgroundColor = if (isSelected) {
+            style.selectedBackgroundColor
+        } else {
+            style.backgroundColor
+        }
 
-    Column {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .background(backgroundColor)
-                .focusable()
-                .combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(),
-                    onClick = { onItemClick(group) },
-                    onLongClick = onItemLongClick?.let { { it(group) } }
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .semantics {
-                    contentDescription = accessibilityDescription
-                    role = Role.Button
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Checkbox (when selection mode is active)
-            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-                GroupSelectionCheckbox(
-                    isSelected = isSelected,
-                    groupName = groupName,
-                    context = context,
-                    style = style
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-
-            // Leading view (avatar with group type indicator)
-            if (leadingView != null) {
-                leadingView(group)
-            } else {
-                DefaultGroupLeadingView(
-                    group = group,
-                    hideGroupType = hideGroupType,
-                    style = style
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // Content area (title and subtitle)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
+        Column {
+            Row(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .background(backgroundColor)
+                    .focusable()
+                    .combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(),
+                        onClick = { onItemClick(group) },
+                        onLongClick = onItemLongClick?.let { { it(group) } }
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .semantics {
+                        contentDescription = accessibilityDescription
+                        role = Role.Button
+                    },
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Title view
-                if (titleView != null) {
-                    titleView(group)
+                // Checkbox (when selection mode is active)
+                if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                    GroupSelectionCheckbox(
+                        isSelected = isSelected,
+                        groupName = groupName,
+                        context = context,
+                        style = style
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                }
+
+                // Leading view (avatar with group type indicator)
+                if (leadingView != null) {
+                    leadingView(group)
                 } else {
-                    DefaultGroupTitleView(
+                    DefaultGroupLeadingView(
                         group = group,
+                        hideGroupType = hideGroupType,
                         style = style
                     )
                 }
 
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-                // Subtitle view
-                if (subtitleView != null) {
-                    subtitleView(group)
-                } else {
-                    DefaultGroupSubtitleView(
-                        group = group,
-                        style = style
-                    )
+                // Content area (title and subtitle)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    // Title view
+                    if (titleView != null) {
+                        titleView(group)
+                    } else {
+                        DefaultGroupTitleView(
+                            group = group,
+                            style = style
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    // Subtitle view
+                    if (subtitleView != null) {
+                        subtitleView(group)
+                    } else {
+                        DefaultGroupSubtitleView(
+                            group = group,
+                            style = style
+                        )
+                    }
+                }
+
+                // Trailing view (custom content)
+                if (trailingView != null) {
+                    Spacer(modifier = Modifier.width(16.dp))
+                    trailingView(group)
                 }
             }
 
-            // Trailing view (custom content)
-            if (trailingView != null) {
-                Spacer(modifier = Modifier.width(16.dp))
-                trailingView(group)
+            // Separator
+            if (!hideSeparator && style.separatorHeight > 0.dp) {
+                HorizontalDivider(
+                    color = style.separatorColor,
+                    thickness = style.separatorHeight,
+                    modifier = Modifier.padding(start = 76.dp)
+                )
             }
-        }
-
-        // Separator
-        if (!hideSeparator && style.separatorHeight > 0.dp) {
-            HorizontalDivider(
-                color = style.separatorColor,
-                thickness = style.separatorHeight,
-                modifier = Modifier.padding(start = 76.dp)
-            )
         }
     }
 }
+
+/** "13 members", with the count in the app language's digits (ENG-57701). */
+private fun membersCountText(context: Context, count: Int): String =
+    context.localizedQuantityString(R.plurals.cometchat_members_count, count, count)

@@ -1,11 +1,13 @@
 package com.cometchat.uikit.compose.presentation.messagelist.utils
 
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.state.MessageAlignment
 import java.util.Calendar
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * Determines the alignment for a message based on sender and message category.
@@ -87,7 +89,8 @@ public fun formatDateSeparator(timestamp: Long): String {
         isSameDay(messageDate, today) -> "Today"
         isSameDay(messageDate, yesterday) -> "Yesterday"
         else -> {
-            val dateFormat = java.text.SimpleDateFormat("MMMM d, yyyy", java.util.Locale.getDefault())
+            val locale = digitsLocale(java.util.Locale.getDefault())
+            val dateFormat = java.text.SimpleDateFormat(localizedDatePattern("MMMM d, yyyy", locale), locale)
             dateFormat.format(java.util.Date(timestamp * 1000))
         }
     }

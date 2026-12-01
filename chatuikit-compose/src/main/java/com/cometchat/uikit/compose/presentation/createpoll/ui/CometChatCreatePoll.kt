@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.createpoll.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,6 +80,7 @@ import kotlin.math.roundToInt
  * - Consumer handles poll creation via onSubmitClick callback (same as reference)
  *
  * @param modifier Modifier applied to the container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the component
  * @param title Optional custom title (defaults to "Create Poll")
  * @param hideToolbar Whether to hide the toolbar
@@ -98,189 +101,192 @@ public fun CometChatCreatePoll(
     errorMessage: String? = null,
     // Callbacks - consumer handles poll creation (same as reference)
     onSubmitClick: ((question: String, options: JSONArray) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onBackPress: (() -> Unit)? = null
 ) {
-    // Local state for question and options (no ViewModel)
-    var question by remember { mutableStateOf("") }
-    val options = remember { mutableStateListOf("", "") }
+    CometChatDirectionRoot(layoutDirection) {
+        // Local state for question and options (no ViewModel)
+        var question by remember { mutableStateOf("") }
+        val options = remember { mutableStateListOf("", "") }
     
-    // Drag state
-    var draggedIndex by remember { mutableIntStateOf(-1) }
-    var dragOffsetY by remember { mutableFloatStateOf(0f) }
-    var itemHeight by remember { mutableIntStateOf(0) }
+        // Drag state
+        var draggedIndex by remember { mutableIntStateOf(-1) }
+        var dragOffsetY by remember { mutableFloatStateOf(0f) }
+        var itemHeight by remember { mutableIntStateOf(0) }
     
-    // Derived state for submit button enabled
-    val isSubmitEnabled by remember {
-        derivedStateOf {
-            question.isNotBlank() && 
-            options.getOrNull(0)?.isNotBlank() == true &&
-            options.getOrNull(1)?.isNotBlank() == true
-        }
-    }
-
-    val displayTitle = title ?: stringResource(R.string.cometchat_poll)
-
-    // Main container - no corner radius to match Kotlin
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-            .statusBarsPadding()
-    ) {
-        // Toolbar - matching Kotlin layout (icon + title in row, left-aligned)
-        if (!hideToolbar) {
-            CreatePollToolbar(
-                title = displayTitle,
-                style = style,
-                onBackPress = onBackPress
-            )
-            HorizontalDivider(
-                color = style.separatorColor,
-                thickness = 1.dp
-            )
-        }
-
-        // Content - scrollable column (same as Kotlin RecyclerView with isNestedScrollingEnabled = false)
-        val scrollState = rememberScrollState()
-        
-        // Auto-scroll to bottom when new option is added (same as Java reference)
-        LaunchedEffect(Unit) {
-            snapshotFlow { options.size }
-                .distinctUntilChanged()
-                .collect { size ->
-                    if (size > 2) {
-                        // Scroll to bottom to show newly added option
-                        scrollState.animateScrollTo(scrollState.maxValue)
-                    }
-                }
-        }
-        
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState)
-                .padding(16.dp)
-        ) {
-            // Question section
-            Text(
-                text = stringResource(R.string.cometchat_question),
-                style = style.questionTitleTextStyle,
-                color = style.questionTitleTextColor
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            QuestionInput(
-                value = question,
-                onValueChange = { question = it },
-                style = style
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Options section
-            Text(
-                text = stringResource(R.string.cometchat_set_the_answers),
-                style = style.optionTitleTextStyle,
-                color = style.optionTitleTextColor
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            // Options list with drag-to-reorder
-            options.toList().forEachIndexed { index, option ->
-                val isDragging = draggedIndex == index
-                
-                Box(
-                    modifier = Modifier
-                        .zIndex(if (isDragging) 1f else 0f)
-                        .offset {
-                            IntOffset(
-                                x = 0,
-                                y = if (isDragging) dragOffsetY.roundToInt() else 0
-                            )
-                        }
-                        .onGloballyPositioned { coordinates ->
-                            if (itemHeight == 0) {
-                                itemHeight = coordinates.size.height
-                            }
-                        }
-                ) {
-                    DraggablePollOptionItem(
-                        index = index,
-                        value = option,
-                        options = options,
-                        style = style,
-                        isDragging = isDragging,
-                        onDragStart = {
-                            // Only allow drag if option has content (same as Kotlin)
-                            if (option.isNotBlank()) {
-                                draggedIndex = index
-                                dragOffsetY = 0f
-                            }
-                        },
-                        onDrag = { dragAmount ->
-                            if (draggedIndex != -1) {
-                                dragOffsetY += dragAmount
-                                
-                                // Calculate target index based on drag offset
-                                if (itemHeight > 0) {
-                                    val targetIndex = (draggedIndex + (dragOffsetY / itemHeight).roundToInt())
-                                        .coerceIn(0, options.lastIndex)
-                                    
-                                    // Swap if moved to different position
-                                    if (targetIndex != draggedIndex && 
-                                        options.getOrNull(targetIndex)?.isNotBlank() == true) {
-                                        val item = options.removeAt(draggedIndex)
-                                        options.add(targetIndex, item)
-                                        draggedIndex = targetIndex
-                                        dragOffsetY = 0f
-                                    }
-                                }
-                            }
-                        },
-                        onDragEnd = {
-                            draggedIndex = -1
-                            dragOffsetY = 0f
-                        }
-                    )
-                }
+        // Derived state for submit button enabled
+        val isSubmitEnabled by remember {
+            derivedStateOf {
+                question.isNotBlank() && 
+                options.getOrNull(0)?.isNotBlank() == true &&
+                options.getOrNull(1)?.isNotBlank() == true
             }
         }
 
-        // Bottom section with error and submit button
+        val displayTitle = title ?: stringResource(R.string.cometchat_poll)
+
+        // Main container - no corner radius to match Kotlin
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 16.dp)
-                .navigationBarsPadding()
+            modifier = modifier
+                .fillMaxSize()
+                .background(style.backgroundColor)
+                .statusBarsPadding()
         ) {
-            // Error message
-            if (errorMessage != null) {
-                Text(
-                    text = errorMessage,
-                    style = style.errorTextStyle,
-                    color = style.errorTextColor,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp)
+            // Toolbar - matching Kotlin layout (icon + title in row, left-aligned)
+            if (!hideToolbar) {
+                CreatePollToolbar(
+                    title = displayTitle,
+                    style = style,
+                    onBackPress = onBackPress
+                )
+                HorizontalDivider(
+                    color = style.separatorColor,
+                    thickness = 1.dp
                 )
             }
 
-            // Submit button
-            SubmitButton(
-                isEnabled = isSubmitEnabled && !isSubmitting,
-                isLoading = isSubmitting,
-                style = style,
-                onClick = {
-                    val processedOptions = JSONArray()
-                    options.forEachIndexed { idx, opt ->
-                        if (opt.isNotBlank()) {
-                            processedOptions.put(idx, opt.trim())
+            // Content - scrollable column (same as Kotlin RecyclerView with isNestedScrollingEnabled = false)
+            val scrollState = rememberScrollState()
+        
+            // Auto-scroll to bottom when new option is added (same as Java reference)
+            LaunchedEffect(Unit) {
+                snapshotFlow { options.size }
+                    .distinctUntilChanged()
+                    .collect { size ->
+                        if (size > 2) {
+                            // Scroll to bottom to show newly added option
+                            scrollState.animateScrollTo(scrollState.maxValue)
                         }
                     }
-                    onSubmitClick?.invoke(question.trim(), processedOptions)
+            }
+        
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(16.dp)
+            ) {
+                // Question section
+                Text(
+                    text = stringResource(R.string.cometchat_question),
+                    style = style.questionTitleTextStyle,
+                    color = style.questionTitleTextColor
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                QuestionInput(
+                    value = question,
+                    onValueChange = { question = it },
+                    style = style
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Options section
+                Text(
+                    text = stringResource(R.string.cometchat_set_the_answers),
+                    style = style.optionTitleTextStyle,
+                    color = style.optionTitleTextColor
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            
+                // Options list with drag-to-reorder
+                options.toList().forEachIndexed { index, option ->
+                    val isDragging = draggedIndex == index
+                
+                    Box(
+                        modifier = Modifier
+                            .zIndex(if (isDragging) 1f else 0f)
+                            .offset {
+                                IntOffset(
+                                    x = 0,
+                                    y = if (isDragging) dragOffsetY.roundToInt() else 0
+                                )
+                            }
+                            .onGloballyPositioned { coordinates ->
+                                if (itemHeight == 0) {
+                                    itemHeight = coordinates.size.height
+                                }
+                            }
+                    ) {
+                        DraggablePollOptionItem(
+                            index = index,
+                            value = option,
+                            options = options,
+                            style = style,
+                            isDragging = isDragging,
+                            onDragStart = {
+                                // Only allow drag if option has content (same as Kotlin)
+                                if (option.isNotBlank()) {
+                                    draggedIndex = index
+                                    dragOffsetY = 0f
+                                }
+                            },
+                            onDrag = { dragAmount ->
+                                if (draggedIndex != -1) {
+                                    dragOffsetY += dragAmount
+                                
+                                    // Calculate target index based on drag offset
+                                    if (itemHeight > 0) {
+                                        val targetIndex = (draggedIndex + (dragOffsetY / itemHeight).roundToInt())
+                                            .coerceIn(0, options.lastIndex)
+                                    
+                                        // Swap if moved to different position
+                                        if (targetIndex != draggedIndex && 
+                                            options.getOrNull(targetIndex)?.isNotBlank() == true) {
+                                            val item = options.removeAt(draggedIndex)
+                                            options.add(targetIndex, item)
+                                            draggedIndex = targetIndex
+                                            dragOffsetY = 0f
+                                        }
+                                    }
+                                }
+                            },
+                            onDragEnd = {
+                                draggedIndex = -1
+                                dragOffsetY = 0f
+                            }
+                        )
+                    }
                 }
-            )
+            }
+
+            // Bottom section with error and submit button
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 16.dp)
+                    .navigationBarsPadding()
+            ) {
+                // Error message
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage,
+                        style = style.errorTextStyle,
+                        color = style.errorTextColor,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                    )
+                }
+
+                // Submit button
+                SubmitButton(
+                    isEnabled = isSubmitEnabled && !isSubmitting,
+                    isLoading = isSubmitting,
+                    style = style,
+                    onClick = {
+                        val processedOptions = JSONArray()
+                        options.forEachIndexed { idx, opt ->
+                            if (opt.isNotBlank()) {
+                                processedOptions.put(idx, opt.trim())
+                            }
+                        }
+                        onSubmitClick?.invoke(question.trim(), processedOptions)
+                    }
+                )
+            }
         }
     }
 }
@@ -556,4 +562,31 @@ private fun SubmitButton(
             )
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatCreatePoll(
+    modifier: Modifier = Modifier,
+    style: CometChatCreatePollStyle = CometChatCreatePollStyle.default(),
+    title: String? = null,
+    hideToolbar: Boolean = false,
+    isSubmitting: Boolean = false,
+    errorMessage: String? = null,
+    onSubmitClick: ((question: String, options: JSONArray) -> Unit)? = null,
+    onBackPress: (() -> Unit)? = null
+) {
+    CometChatCreatePoll(
+        modifier = modifier,
+        style = style,
+        title = title,
+        hideToolbar = hideToolbar,
+        isSubmitting = isSubmitting,
+        errorMessage = errorMessage,
+        onSubmitClick = onSubmitClick,
+        onBackPress = onBackPress
+    )
 }

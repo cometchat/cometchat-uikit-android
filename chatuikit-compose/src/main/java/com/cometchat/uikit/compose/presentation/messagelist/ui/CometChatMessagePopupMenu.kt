@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.messagelist.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.RenderEffect
@@ -184,184 +188,189 @@ public fun CometChatMessagePopupMenu(
     style: CometChatMessagePopupMenuStyle = CometChatMessagePopupMenuStyle.default(),
     messageBubbleContent: @Composable () -> Unit
 ) {
-    // Determine alignment: left for incoming or LEFT_ALIGNED mode
-    val isLeft = message.sender?.uid != CometChatUIKit.getLoggedInUser()?.uid
-        || messageAlignment == UIKitConstants.MessageListAlignment.LEFT_ALIGNED
+    CometChatBaseDirection {
+        // Determine alignment: left for incoming or LEFT_ALIGNED mode
+        val isLeft = message.sender?.uid != CometChatUIKit.getLoggedInUser()?.uid
+            || messageAlignment == UIKitConstants.MessageListAlignment.LEFT_ALIGNED
 
-    // Effective reactions list (fall back to defaults when empty)
-    val effectiveReactions = quickReactions.ifEmpty { DEFAULT_REACTIONS }
+        // Effective reactions list (fall back to defaults when empty)
+        val effectiveReactions = quickReactions.ifEmpty { DEFAULT_REACTIONS }
 
-    // Animation state
-    var visible by remember { mutableStateOf(false) }
-    var showEmojiKeyboard by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+        // Animation state
+        var visible by remember { mutableStateOf(false) }
+        var showEmojiKeyboard by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { visible = true }
 
-    val animationSpec = if (visible) {
-        tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
-    } else {
-        tween<Float>(durationMillis = 200, easing = FastOutLinearInEasing)
-    }
-
-    val scale by animateFloatAsState(
-        targetValue = if (visible) 1f else 0.8f,
-        animationSpec = animationSpec,
-        label = "popup_scale"
-    )
-    val alpha by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = animationSpec,
-        label = "popup_alpha"
-    )
-
-    // Capture the screen bitmap before showing the dialog
-    val activity = LocalContext.current as? Activity
-    val context = LocalContext.current
-    
-    // Capture screen bitmap synchronously before dialog shows
-    val screenBitmap = remember { 
-        activity?.let { act ->
-            try {
-                val decorView = act.window.decorView
-                if (decorView.width > 0 && decorView.height > 0) {
-                    val bitmap = Bitmap.createBitmap(decorView.width, decorView.height, Bitmap.Config.ARGB_8888)
-                    val canvas = android.graphics.Canvas(bitmap)
-                    decorView.draw(canvas)
-                    bitmap
-                } else null
-            } catch (_: Exception) { null }
-        }
-    }
-    
-    // For pre-S devices, pre-blur the bitmap using RenderScript
-    // For S+ devices, we'll use Modifier.blur() which is more reliable
-    val displayBitmap = remember(screenBitmap) {
-        if (screenBitmap != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            applyRenderScriptBlur(context, screenBitmap, passes = 3) ?: screenBitmap
+        val animationSpec = if (visible) {
+            tween<Float>(durationMillis = 200, easing = FastOutSlowInEasing)
         } else {
-            screenBitmap
+            tween<Float>(durationMillis = 200, easing = FastOutLinearInEasing)
         }
-    }
 
-    // Full-screen Dialog overlay — renders above the entire window (header, composer, etc.)
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true,
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
+        val scale by animateFloatAsState(
+            targetValue = if (visible) 1f else 0.8f,
+            animationSpec = animationSpec,
+            label = "popup_scale"
         )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("cometchat_message_popup_menu_overlay")
-        ) {
-            // Blurred background — screenshot with blur applied
-            if (displayBitmap != null) {
-                Image(
-                    bitmap = displayBitmap.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                // Use Compose blur modifier for API 31+
-                                Modifier.blur(radius = 25.dp)
-                            } else {
-                                // Pre-S: bitmap is already blurred via RenderScript
-                                Modifier
-                            }
-                        )
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) { onDismiss() }
-                )
+        val alpha by animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = animationSpec,
+            label = "popup_alpha"
+        )
+
+        // Capture the screen bitmap before showing the dialog
+        val activity = LocalContext.current as? Activity
+        val context = LocalContext.current
+    
+        // Capture screen bitmap synchronously before dialog shows
+        val screenBitmap = remember { 
+            activity?.let { act ->
+                try {
+                    val decorView = act.window.decorView
+                    if (decorView.width > 0 && decorView.height > 0) {
+                        val bitmap = Bitmap.createBitmap(decorView.width, decorView.height, Bitmap.Config.ARGB_8888)
+                        val canvas = android.graphics.Canvas(bitmap)
+                        decorView.draw(canvas)
+                        bitmap
+                    } else null
+                } catch (_: Exception) { null }
+            }
+        }
+    
+        // For pre-S devices, pre-blur the bitmap using RenderScript
+        // For S+ devices, we'll use Modifier.blur() which is more reliable
+        val displayBitmap = remember(screenBitmap) {
+            if (screenBitmap != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                applyRenderScriptBlur(context, screenBitmap, passes = 3) ?: screenBitmap
             } else {
-                // Fallback when screenshot capture fails — simple dim
+                screenBitmap
+            }
+        }
+
+        // Full-screen Dialog overlay — renders above the entire window (header, composer, etc.)
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = true,
+                dismissOnClickOutside = true,
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            CometChatOverlayDirection {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.4f))
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) { onDismiss() }
-                )
-            }
+                        .testTag("cometchat_message_popup_menu_overlay")
+                ) {
+                    // Blurred background — screenshot with blur applied
+                    if (displayBitmap != null) {
+                        Image(
+                            bitmap = displayBitmap.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                        // Use Compose blur modifier for API 31+
+                                        Modifier.blur(radius = 25.dp)
+                                    } else {
+                                        // Pre-S: bitmap is already blurred via RenderScript
+                                        Modifier
+                                    }
+                                )
+                                .clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) { onDismiss() }
+                        )
+                    } else {
+                        // Fallback when screenshot capture fails — simple dim
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.4f))
+                                .clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) { onDismiss() }
+                        )
+                    }
 
-            // Content column with animation — vertically centered like the XML reference
-            Column(
-                modifier = Modifier
-                    .align(
-                        if (showEmojiKeyboard) Alignment.Center
-                        else if (isLeft) Alignment.CenterStart
-                        else Alignment.CenterEnd
-                    )
-                    .padding(horizontal = 16.dp)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        this.alpha = alpha
-                    },
-                horizontalAlignment = if (showEmojiKeyboard) Alignment.CenterHorizontally
-                    else if (isLeft) Alignment.Start
-                    else Alignment.End
-            ) {
-                if (showEmojiKeyboard) {
-                    // Full emoji keyboard — shown when "add reaction" is tapped
-                    // Centered in the overlay, matching the existing BottomSheetDialogFragment behavior
-                    CometChatEmojiKeyboard(
+                    // Content column with animation — vertically centered like the XML reference
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(400.dp),
-                        style = CometChatEmojiKeyboardStyle.default(
-                            backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                            cornerRadius = 16.dp
-                        ),
-                        onClick = { emoji ->
-                            onReactionClick(emoji)
-                            onDismiss()
+                            .align(
+                                if (showEmojiKeyboard) Alignment.Center
+                                else if (isLeft) Alignment.CenterStart
+                                else Alignment.CenterEnd
+                            )
+                            .padding(horizontal = 16.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            },
+                        horizontalAlignment = if (showEmojiKeyboard) Alignment.CenterHorizontally
+                            else if (isLeft) Alignment.Start
+                            else Alignment.End
+                    ) {
+                        if (showEmojiKeyboard) {
+                            // Full emoji keyboard — shown when "add reaction" is tapped
+                            // Centered in the overlay, matching the existing BottomSheetDialogFragment behavior
+                            CometChatEmojiKeyboard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(400.dp),
+                                style = CometChatEmojiKeyboardStyle.default(
+                                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                                    cornerRadius = 16.dp
+                                ),
+                                onClick = { emoji ->
+                                    onReactionClick(emoji)
+                                    onDismiss()
+                                }
+                            )
+                        } else {
+                        // Quick reactions row wrapped in a card (matches XML reaction_card)
+                        if (showQuickReactions) {
+                            QuickReactionsCard(
+                                reactions = effectiveReactions,
+                                onReactionClick = onReactionClick,
+                                onEmojiPickerClick = { showEmojiKeyboard = true },
+                                isLeft = isLeft
+                            )
                         }
-                    )
-                } else {
-                // Quick reactions row wrapped in a card (matches XML reaction_card)
-                if (showQuickReactions) {
-                    QuickReactionsCard(
-                        reactions = effectiveReactions,
-                        onReactionClick = onReactionClick,
-                        onEmojiPickerClick = { showEmojiKeyboard = true },
-                        isLeft = isLeft
-                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Message bubble preview (read-only)
+                    Box(
+                        modifier = Modifier
+                            .heightIn(max = 350.dp)
+                            .testTag("cometchat_message_popup_menu_preview")
+                    ) {
+                        messageBubbleContent()
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Option list card
+                    if (menuItems.isNotEmpty()) {
+                        OptionListCard(
+                            menuItems = menuItems,
+                            onOptionClick = onOptionClick,
+                            style = style
+                        )
+                    }
+                        } // end else (not showing emoji keyboard)
                 }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Message bubble preview (read-only)
-            Box(
-                modifier = Modifier
-                    .heightIn(max = 350.dp)
-                    .testTag("cometchat_message_popup_menu_preview")
-            ) {
-                messageBubbleContent()
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Option list card
-            if (menuItems.isNotEmpty()) {
-                OptionListCard(
-                    menuItems = menuItems,
-                    onOptionClick = onOptionClick,
-                    style = style
-                )
+        
             }
-                } // end else (not showing emoji keyboard)
-        }
+        } // end Dialog
     }
-    } // end Dialog
 }
 
 
@@ -580,11 +589,14 @@ private fun OptionListCard(
                 Modifier
             }
 
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             AnimatedContent(
                 targetState = pageIndex.coerceIn(0, pages.lastIndex),
                 modifier = pageWidthModifier,
                 transitionSpec = {
-                    val direction = if (forward) 1 else -1
+                    // "More" brings the next page in from the end edge, "Back" from the start edge:
+                    // slideInHorizontally offsets are absolute (positive = right), so flip in RTL.
+                    val direction = (if (forward) 1 else -1) * (if (isRtl) -1 else 1)
                     (slideInHorizontally { width -> direction * width } + fadeIn()) togetherWith
                         (slideOutHorizontally { width -> -direction * width } + fadeOut())
                 },

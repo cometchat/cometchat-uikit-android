@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.messageinformation.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,6 +58,7 @@ import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.factory.CometChatMessageInformationViewModelFactory
 import com.cometchat.uikit.core.state.MessageInformationUIState
 import com.cometchat.uikit.core.viewmodel.CometChatMessageInformationViewModel
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 
 /**
@@ -74,6 +78,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatMessageInformationViewModel
  *
  * @param message The message to display information for
  * @param modifier Modifier applied to the container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel Optional ViewModel (creates default if not provided)
  * @param style Style configuration for the component
  * @param toolBarTitleText Title text in toolbar (default: "Message Info")
@@ -98,163 +103,169 @@ public fun CometChatMessageInformation(
     textFormatters: List<CometChatTextFormatter>? = null,
     bubbleView: (@Composable (BaseMessage) -> Unit)? = null,
     onDismiss: () -> Unit = {},
+    layoutDirection: CometChatLayoutDirection? = null,
     onError: ((CometChatException) -> Unit)? = null
 ) {
-    // Get context for creating default formatters
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        // Get context for creating default formatters
+        val context = LocalContext.current
     
-    // Create default ViewModel if none provided
-    val messageInfoViewModel = viewModel ?: viewModel(
-        factory = CometChatMessageInformationViewModelFactory()
-    )
+        // Create default ViewModel if none provided
+        val messageInfoViewModel = viewModel ?: viewModel(
+            factory = CometChatMessageInformationViewModelFactory()
+        )
 
-    // Initialize ViewModel with message synchronously during composition
-    // This must happen BEFORE collecting state to avoid a frame delay where
-    // uiState is null (showing shimmer) before setMessage() triggers the Loaded state.
-    // Using LaunchedEffect would defer this to after the first composition frame,
-    // causing the read receipt to not show on first click (ENG-32496).
-    remember(message) {
-        messageInfoViewModel.setMessage(message)
-        true
-    }
+        // Initialize ViewModel with message synchronously during composition
+        // This must happen BEFORE collecting state to avoid a frame delay where
+        // uiState is null (showing shimmer) before setMessage() triggers the Loaded state.
+        // Using LaunchedEffect would defer this to after the first composition frame,
+        // causing the read receipt to not show on first click (ENG-32496).
+        remember(message) {
+            messageInfoViewModel.setMessage(message)
+            true
+        }
 
-    // Collect state from ViewModel
-    val uiState by messageInfoViewModel.state.collectAsState()
-    val receipts by messageInfoViewModel.listData.collectAsState()
-    val exception by messageInfoViewModel.exception.collectAsState()
+        // Collect state from ViewModel
+        val uiState by messageInfoViewModel.state.collectAsState()
+        val receipts by messageInfoViewModel.listData.collectAsState()
+        val exception by messageInfoViewModel.exception.collectAsState()
 
-    // Convert bubble factories to map
-    val factoryMap = remember(bubbleFactories) {
-        bubbleFactories.toFactoryMap()
-    }
+        // Convert bubble factories to map
+        val factoryMap = remember(bubbleFactories) {
+            bubbleFactories.toFactoryMap()
+        }
     
-    // Create default text formatters if none provided (same pattern as CometChatThreadHeader)
-    // This ensures mentions are properly rendered in the message bubble
-    val effectiveTextFormatters = textFormatters ?: remember(context) {
-        listOf(CometChatMentionsFormatter(context))
-    }
-
-    // Bottom sheet state
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true
-    )
-
-    // Handle error callback
-    LaunchedEffect(exception) {
-        exception?.let { error ->
-            onError?.invoke(error)
+        // Create default text formatters if none provided (same pattern as CometChatThreadHeader)
+        // This ensures mentions are properly rendered in the message bubble
+        val effectiveTextFormatters = textFormatters ?: remember(context) {
+            listOf(CometChatMentionsFormatter(context))
         }
-    }
 
-    // Lifecycle management - add/remove listener
-    DisposableEffect(Unit) {
-        messageInfoViewModel.addListener()
-        onDispose {
-            messageInfoViewModel.removeListener()
+        // Bottom sheet state
+        val sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true
+        )
+
+        // Handle error callback
+        LaunchedEffect(exception) {
+            exception?.let { error ->
+                onError?.invoke(error)
+            }
         }
-    }
 
-    // Determine conversation type
-    val conversationType = messageInfoViewModel.getConversationType()
+        // Lifecycle management - add/remove listener
+        DisposableEffect(Unit) {
+            messageInfoViewModel.addListener()
+            onDispose {
+                messageInfoViewModel.removeListener()
+            }
+        }
 
-    // Modal Bottom Sheet
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(
-            topStart = style.cornerRadius,
-            topEnd = style.cornerRadius,
-            bottomStart = 0.dp,
-            bottomEnd = 0.dp
-        ),
-        containerColor = style.backgroundColor,
-        scrimColor = Color.Black.copy(alpha = 0.5f),
-        dragHandle = {
-            // Drag handle indicator - 32dp x 4dp, centered
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .size(width = 32.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(style.strokeColor)
-            )
-        },
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Toolbar section
-            if (!hideToolBar) {
-                MessageInformationToolbar(
-                    title = toolBarTitleText,
-                    style = style
+        // Determine conversation type
+        val conversationType = messageInfoViewModel.getConversationType()
+
+        // Modal Bottom Sheet
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = sheetState,
+            shape = RoundedCornerShape(
+                topStart = style.cornerRadius,
+                topEnd = style.cornerRadius,
+                bottomStart = 0.dp,
+                bottomEnd = 0.dp
+            ),
+            containerColor = style.backgroundColor,
+            scrimColor = Color.Black.copy(alpha = 0.5f),
+            dragHandle = {
+                // Drag handle indicator - 32dp x 4dp, centered
+                Box(
+                    modifier = Modifier
+                        .padding(vertical = 12.dp)
+                        .size(width = 32.dp, height = 4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(style.strokeColor)
                 )
-            }
-
-            // Message bubble section - render internally or use custom bubbleView
-            MessageBubbleSection(
-                message = message,
-                factoryMap = factoryMap,
-                textFormatters = effectiveTextFormatters,
-                customBubbleView = bubbleView,
-                style = style
-            )
-
-            // Content based on state and conversation type
-            when (uiState) {
-                is MessageInformationUIState.Loading -> {
-                    // Shimmer loading state
-                    MessageInformationShimmer(style = style)
-                }
-
-                is MessageInformationUIState.Loaded -> {
-                    when (conversationType) {
-                        CometChatConstants.RECEIVER_TYPE_USER -> {
-                            // User receipt view
-                            UserReceiptView(
-                                message = message,
-                                style = style
-                            )
-                        }
-                        CometChatConstants.RECEIVER_TYPE_GROUP -> {
-                            // Group receipt list
-                            GroupReceiptList(
-                                receipts = receipts,
-                                style = style
-                            )
-                        }
-                    }
-                }
-
-                is MessageInformationUIState.Empty -> {
-                    // Empty state - show user receipt view for USER, hide for GROUP
-                    if (conversationType == CometChatConstants.RECEIVER_TYPE_USER) {
-                        UserReceiptView(
-                            message = message,
+            },
+            modifier = modifier
+        ) {
+            CometChatOverlayDirection {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Toolbar section
+                    if (!hideToolBar) {
+                        MessageInformationToolbar(
+                            title = toolBarTitleText,
                             style = style
                         )
                     }
-                }
 
-                is MessageInformationUIState.Error -> {
-                    // Error state - treat as empty
-                    if (conversationType == CometChatConstants.RECEIVER_TYPE_USER) {
-                        UserReceiptView(
-                            message = message,
-                            style = style
-                        )
+                    // Message bubble section - render internally or use custom bubbleView
+                    MessageBubbleSection(
+                        message = message,
+                        factoryMap = factoryMap,
+                        textFormatters = effectiveTextFormatters,
+                        customBubbleView = bubbleView,
+                        style = style
+                    )
+
+                    // Content based on state and conversation type
+                    when (uiState) {
+                        is MessageInformationUIState.Loading -> {
+                            // Shimmer loading state
+                            MessageInformationShimmer(style = style)
+                        }
+
+                        is MessageInformationUIState.Loaded -> {
+                            when (conversationType) {
+                                CometChatConstants.RECEIVER_TYPE_USER -> {
+                                    // User receipt view
+                                    UserReceiptView(
+                                        message = message,
+                                        style = style
+                                    )
+                                }
+                                CometChatConstants.RECEIVER_TYPE_GROUP -> {
+                                    // Group receipt list
+                                    GroupReceiptList(
+                                        receipts = receipts,
+                                        style = style
+                                    )
+                                }
+                            }
+                        }
+
+                        is MessageInformationUIState.Empty -> {
+                            // Empty state - show user receipt view for USER, hide for GROUP
+                            if (conversationType == CometChatConstants.RECEIVER_TYPE_USER) {
+                                UserReceiptView(
+                                    message = message,
+                                    style = style
+                                )
+                            }
+                        }
+
+                        is MessageInformationUIState.Error -> {
+                            // Error state - treat as empty
+                            if (conversationType == CometChatConstants.RECEIVER_TYPE_USER) {
+                                UserReceiptView(
+                                    message = message,
+                                    style = style
+                                )
+                            }
+                        }
+
+                        null -> {
+                            // Initial state - show shimmer
+                            MessageInformationShimmer(style = style)
+                        }
                     }
-                }
 
-                null -> {
-                    // Initial state - show shimmer
-                    MessageInformationShimmer(style = style)
+                    // Spacer to fill remaining space
+                    Spacer(modifier = Modifier.weight(1f))
                 }
+        
             }
-
-            // Spacer to fill remaining space
-            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
@@ -431,7 +442,7 @@ private fun UserReceiptSection(
         // 20dp left margin (matches cometchat_20dp) and 4dp top margin (matches cometchat_padding_1)
         if (timestamp > 0) {
             Text(
-                text = formatDateTime(timestamp * 1000), // Convert seconds to milliseconds
+                text = formatDateTime(timestamp * 1000, currentDigitsLocale()), // Convert seconds to milliseconds
                 style = if (isRead) style.itemReadDateTextStyle else style.itemDeliveredDateTextStyle,
                 color = if (isRead) style.itemReadDateTextColor else style.itemDeliveredDateTextColor,
                 modifier = Modifier.padding(start = 20.dp, top = 4.dp)
@@ -493,4 +504,38 @@ private fun MessageInformationShimmer(
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun CometChatMessageInformation(
+    message: BaseMessage,
+    modifier: Modifier = Modifier,
+    viewModel: CometChatMessageInformationViewModel? = null,
+    style: CometChatMessageInformationStyle = CometChatMessageInformationStyle.default(),
+    toolBarTitleText: String = stringResource(R.string.cometchat_message_info),
+    hideToolBar: Boolean = false,
+    bubbleFactories: List<BubbleFactory> = emptyList(),
+    textFormatters: List<CometChatTextFormatter>? = null,
+    bubbleView: (@Composable (BaseMessage) -> Unit)? = null,
+    onDismiss: () -> Unit = {},
+    onError: ((CometChatException) -> Unit)? = null
+) {
+    CometChatMessageInformation(
+        message = message,
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        toolBarTitleText = toolBarTitleText,
+        hideToolBar = hideToolBar,
+        bubbleFactories = bubbleFactories,
+        textFormatters = textFormatters,
+        bubbleView = bubbleView,
+        onDismiss = onDismiss,
+        onError = onError
+    )
 }

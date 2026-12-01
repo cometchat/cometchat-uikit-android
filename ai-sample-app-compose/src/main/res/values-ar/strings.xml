@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_ai_agents">وكلاء الذكاء الاصطناعي</string>
+    <string name="app_login">تسجيل الدخول</string>
+    <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>
+    <string name="app_or">أو</string>
+    <string name="app_enter_your_uid">أدخل معرّف المستخدم (UID)</string>
+    <string name="app_enter_uid">أدخل UID</string>
+    <string name="app_continue">متابعة</string>
+    <string name="app_change">تغيير</string>
+    <string name="app_app_credentials">بيانات اعتماد التطبيق</string>
+    <string name="app_app_id">معرّف التطبيق</string>
+    <string name="app_enter_app_id">أدخل معرّف التطبيق</string>
+    <string name="app_auth_key">مفتاح المصادقة</string>
+    <string name="app_enter_auth_key">أدخل مفتاح المصادقة</string>
+    <string name="app_logout">تسجيل الخروج</string>
+    <string name="app_selected">محدد</string>
+    <string name="ai_chat_unavailable">تعذّر فتح هذه الدردشة. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="app_credentials_title">بيانات اعتماد التطبيق</string>
+    <string name="app_select_region">اختر المنطقة</string>
+    <string name="app_ok">حسنًا</string>
+    <string name="cancel">إلغاء</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="error_title">خطأ</string>
+    <string name="error_sdk_init_failed">تعذّرت تهيئة CometChat SDK. يُرجى التحقق من بيانات الاعتماد والمحاولة مرة أخرى.</string>
+</resources>

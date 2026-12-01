@@ -13,6 +13,9 @@
     <!-- ENG-38656: hardcoded contentDescription is forbidden; use string resources -->
     <issue id="HardcodedContentDescription" severity="error" />
 
+    <!-- ENG-41259: left/right layout code is forbidden; use start/end so the kit mirrors in RTL -->
+    <issue id="RtlPhysicalLayout" severity="error" />
+
     <!-- ==================== COMPOSE-SPECIFIC RULES ==================== -->
     
     <!-- Ensure Composable functions follow naming conventions -->

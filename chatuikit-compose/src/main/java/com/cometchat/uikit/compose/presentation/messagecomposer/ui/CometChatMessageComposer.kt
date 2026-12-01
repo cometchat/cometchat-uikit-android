@@ -1,5 +1,11 @@
 package com.cometchat.uikit.compose.presentation.messagecomposer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -27,6 +33,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -170,7 +178,6 @@ import com.cometchat.uikit.compose.presentation.shared.mentions.CombinedVisualTr
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.domain.model.Sticker
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Rect
@@ -186,6 +193,7 @@ import java.io.File
  * mentions, and AI integration.
  *
  * @param modifier Modifier for the composer
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param user User to send messages to (mutually exclusive with group)
  * @param group Group to send messages to (mutually exclusive with user)
  * @param parentMessageId Parent message ID for threaded messages
@@ -395,6 +403,7 @@ public fun CometChatMessageComposer(
      * ```
      */
     attachmentOptions: List<CometChatMessageComposerAction> = emptyList(),
+    layoutDirection: CometChatLayoutDirection? = null,
     /**
      * Callback invoked when a custom attachment option is clicked.
      * Receives the action that was clicked.
@@ -457,1208 +466,1031 @@ public fun CometChatMessageComposer(
      */
     trailingToolbarContent: (@Composable RowScope.(input: ComposerInputController) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val kitSnackbar = kitSnackbarHost()
 
-    // Create default ViewModel if none provided
-    val composerViewModel = viewModel ?: viewModel(
-        factory = CometChatMessageComposerViewModelFactory()
-    )
-
-    // Set user or group on ViewModel
-    LaunchedEffect(user?.uid, group?.guid, parentMessageId) {
-        user?.let { composerViewModel.setUser(it) }
-        group?.let { composerViewModel.setGroup(it) }
-        if (parentMessageId > -1) {
-            composerViewModel.setParentMessageId(parentMessageId)
-        }
-    }
-
-    // Sync attachment option visibility with ViewModel
-    LaunchedEffect(
-        hideCameraOption,
-        hideImageOption,
-        hideVideoOption,
-        hideAudioOption,
-        hideFileOption,
-        hidePollOption,
-        hideCollaborativeDocumentOption,
-        hideCollaborativeWhiteboardOption
-    ) {
-        composerViewModel.setCameraOptionVisibility(!hideCameraOption)
-        composerViewModel.setImageOptionVisibility(!hideImageOption)
-        composerViewModel.setVideoOptionVisibility(!hideVideoOption)
-        composerViewModel.setAudioOptionVisibility(!hideAudioOption)
-        composerViewModel.setFileOptionVisibility(!hideFileOption)
-        composerViewModel.setPollOptionVisibility(!hidePollOption)
-        composerViewModel.setCollaborativeDocumentOptionVisibility(!hideCollaborativeDocumentOption)
-        composerViewModel.setCollaborativeWhiteboardOptionVisibility(!hideCollaborativeWhiteboardOption)
-    }
-
-    // Sync custom attachment options with ViewModel
-    LaunchedEffect(attachmentOptions) {
-        composerViewModel.setAttachmentOptions(attachmentOptions)
-    }
-
-    // Sync typing event preference with ViewModel and end any active typing
-    // session when the composer leaves composition
-    LaunchedEffect(disableTypingEvents) {
-        composerViewModel.disableTypingEvents = disableTypingEvents
-    }
-
-    // Outgoing message sound — the ViewModel owns playback so View and Compose behave
-    // identically, mirroring how the message list ViewModel owns the incoming sound.
-    LaunchedEffect(disableSoundForMessages) {
-        composerViewModel.initSoundManager(context)
-        composerViewModel.setDisableSoundForMessages(disableSoundForMessages)
-    }
-    DisposableEffect(composerViewModel) {
-        onDispose { composerViewModel.endTyping() }
-    }
-
-    // Collect state from ViewModel
-    val editMessage by composerViewModel.editMessage.collectAsStateWithLifecycle()
-    val replyMessage by composerViewModel.replyMessage.collectAsStateWithLifecycle()
-    val composeText by composerViewModel.composeText.collectAsStateWithLifecycle()
-    val isAIGenerating by composerViewModel.isAIGenerating.collectAsStateWithLifecycle()
-    val idMap by composerViewModel.idMap.collectAsStateWithLifecycle()
-    val currentUser by composerViewModel.user.collectAsStateWithLifecycle()
-    val currentGroup by composerViewModel.group.collectAsStateWithLifecycle()
-    val composerMode by composerViewModel.composerMode.collectAsStateWithLifecycle()
-
-    // Multi-attachment staging state (only meaningful when enableMultipleAttachments = true)
-    val attachmentTiles by composerViewModel.attachmentTiles.collectAsStateWithLifecycle()
-    val attachmentsAllUploaded by composerViewModel.attachmentsAllUploaded.collectAsStateWithLifecycle()
-    val hasStagedAttachments = enableMultipleAttachments && attachmentTiles.isNotEmpty()
-
-    // Per-message attachment cap: the server's fileCount setting. The remaining slots drive the
-    // picker selection limit (Gate A); stageAttachments trims anything that slips past it (Gate B).
-    val maxAttachmentCount = composerViewModel.maxAttachmentCount
-    val remainingAttachmentSlots =
-        (maxAttachmentCount - attachmentTiles.size).coerceAtLeast(0)
-
-    // Detect agentic (AI bot) user — mirrors chatuikit-kotlin behavior
-    val isAgentChat = remember(currentUser) {
-        currentUser?.let { AgentChatDetector.isAgentChat(it) } ?: false
-    }
-
-    // Override visibility flags for agentic users:
-    // - Always hide attachment, voice recording, sticker buttons, and rich text toolbar
-    val effectiveHideAttachmentButton = if (isAgentChat) true else hideAttachmentButton
-    val effectiveHideVoiceRecordingButton = if (isAgentChat) true else hideVoiceRecordingButton
-    val effectiveHideStickersButton = if (isAgentChat) true else hideStickersButton
-    val effectiveEnableRichTextFormatting = if (isAgentChat) false else enableRichTextFormatting
-
-    // Local state
-    var showAttachmentPopup by remember { mutableStateOf(false) }
-    // Tracks the last time the attachment popup was dismissed via outside click.
-    // Used to prevent the button click (which fires in the same gesture) from
-    // immediately re-opening the popup when focusable = false.
-    var attachmentPopupDismissTime by remember { mutableStateOf(0L) }
-    var showAISheet by remember { mutableStateOf(false) }
-    var showLinkDialog by remember { mutableStateOf(false) }
-    var showLinkPopup by remember { mutableStateOf(false) }
-    var showStickerKeyboard by remember { mutableStateOf(false) }
-    var showCreatePollDialog by remember { mutableStateOf(false) }
-
-    // Link editing state
-    var linkEditInitialText by remember { mutableStateOf("") }
-    var linkEditInitialUrl by remember { mutableStateOf("") }
-    var isLinkEditMode by remember { mutableStateOf(false) }
-    var linkEditSpanStart by remember { mutableStateOf(-1) }
-    var linkEditSpanEnd by remember { mutableStateOf(-1) }
-
-    // Mention state management
-    val mentionInsertionState = rememberMentionInsertionState()
-    var mentionDetectionState by remember { mutableStateOf(ComposeMentionState.INACTIVE) }
-    var showSuggestionList by remember { mutableStateOf(false) }
-    var suggestionItems by remember { mutableStateOf<List<SuggestionItem>>(emptyList()) }
-    var isLoadingSuggestions by remember { mutableStateOf(false) }
-    var mentionInfoMessage by remember { mutableStateOf("") }
-    var showMentionInfo by remember { mutableStateOf(false) }
-    // Version counter to trigger recomposition when mentions change
-    var mentionVersion by remember { mutableStateOf(0) }
-    
-    // Create or use provided text formatters for mentions
-    val effectiveTextFormatters = remember(textFormatters, disableMentions) {
-        if (disableMentions) {
-            emptyList()
-        } else {
-            textFormatters ?: listOf(CometChatMentionsFormatter(context))
-        }
-    }
-    
-    // Get the mentions formatter if available
-    val mentionsFormatter = remember(effectiveTextFormatters) {
-        effectiveTextFormatters.filterIsInstance<CometChatMentionsFormatter>().firstOrNull()
-    }
-    
-    // Default mention style from theme
-    val defaultMentionStyle = SpanStyle(
-        color = CometChatTheme.colorScheme.primary,
-        fontWeight = FontWeight.Medium,
-        background = CometChatTheme.colorScheme.primary.copy(alpha = 0.2f)
-    )
-    
-    // Sync user/group with text formatters for mentions
-    LaunchedEffect(user?.uid, group?.guid, effectiveTextFormatters) {
-        effectiveTextFormatters.forEach { formatter ->
-            formatter.setUser(user)
-            formatter.setGroup(group)
-        }
-    }
-    
-    // Reactively observe suggestion list changes from the active formatter
-    // This uses the exposed Compose State properties for proper recomposition
-    val activeFormatter = mentionDetectionState.activeFormatter
-    if (activeFormatter != null && mentionDetectionState.isActive) {
-        // NOTE: search() is intentionally NOT triggered here. The single debounced
-        // LaunchedEffect(mentionDetectionState) below is the only search path.
-        // Calling search() here as well caused two overlapping GroupMembersRequest
-        // fetches to append to the same list, duplicating the suggestion items.
-
-        // Read the state values directly - this triggers recomposition when they change
-        val formatterSuggestions = activeFormatter.suggestionItemListState.value
-        val formatterLoading = activeFormatter.showLoadingIndicatorState.value
-        val formatterInfoMessage = activeFormatter.tagInfoMessageState.value
-        val formatterInfoVisible = activeFormatter.tagInfoVisibleState.value
-        
-        // Update local state from formatter state
-        LaunchedEffect(formatterSuggestions, formatterLoading, formatterInfoMessage, formatterInfoVisible) {
-            suggestionItems = formatterSuggestions
-            isLoadingSuggestions = formatterLoading
-            mentionInfoMessage = formatterInfoMessage
-            showMentionInfo = formatterInfoVisible
-        }
-    }
-
-    // Trigger formatter search when mention detection state changes.
-    // Without this, typing @ detects the mention but never calls formatter.search()
-    // so the suggestion list stays empty and the suggestion sheet never appears.
-    LaunchedEffect(mentionDetectionState) {
-        if (mentionDetectionState.isActive && mentionDetectionState.activeFormatter != null) {
-            // Debounce search by a short delay to avoid excessive API calls while typing
-            delay(300)
-            mentionDetectionState.activeFormatter?.search(context, mentionDetectionState.query)
-        } else {
-            // Clear cached results when mention context is lost so stale results
-            // don't appear the next time @ is typed
-            mentionDetectionState.activeFormatter?.search(context, null)
-        }
-    }
-
-    // Keyboard controller for programmatic hide/show
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val density = LocalDensity.current
-
-    // Track the last known keyboard height so the sticker panel can match it
-    val imeInsets = WindowInsets.ime
-    val imeBottomDp = with(density) { imeInsets.getBottom(density).toDp() }
-    var lastKeyboardHeight by remember { mutableStateOf(296.dp) }
-    // Update last known keyboard height whenever the keyboard is visible
-    LaunchedEffect(imeBottomDp) {
-        if (imeBottomDp > 0.dp) {
-            lastKeyboardHeight = imeBottomDp
-        }
-    }
-
-    // Segment composer controller — manages normal + code block segments
-    val segmentController = remember { SegmentComposerController() }
-    // Trigger recomposition when segments change
-    var segmentVersion by remember { mutableStateOf(0) }
-    // Trigger toolbar recomposition when formats change (toggleFormat doesn't fire onSegmentsChanged)
-    var formatVersion by remember { mutableStateOf(0) }
-    // Facade handed to a custom trailing-toolbar button (Approach 2). Delegates to the focused
-    // segment's controller; bumping formatVersion after a mutation resyncs the segment's
-    // TextFieldValue — the same path the built-in format buttons use.
-    val trailingInputController = remember(mentionInsertionState) {
-        ComposeComposerInputController(segmentController, mentionInsertionState) { formatVersion++ }
-    }
-    DisposableEffect(Unit) {
-        segmentController.setListener(object : SegmentComposerController.Listener {
-            override fun onSegmentsChanged() {
-                segmentVersion++
-            }
-        })
-        onDispose { segmentController.setListener(null) }
-    }
-
-    // Map of segment ID → FocusRequester, rebuilt when segments change
-    val focusRequesters = remember(segmentVersion) {
-        segmentController.segments.associate { it.id to FocusRequester() }
-    }
-
-    // Sync composeText from ViewModel (set by ComposeMessage UIEvent) to the segment controller.
-    // This enables suggested message chips and conversation starters to populate the composer.
-    LaunchedEffect(composeText) {
-        if (composeText.isNotEmpty()) {
-            val firstSegment = segmentController.segments.firstOrNull()
-            if (firstSegment is ComposerSegment.Normal) {
-                firstSegment.controller.onTextChanged(composeText, composeText.length, composeText.length)
-            }
-            // Clear the ViewModel state to avoid re-applying on recomposition
-            composerViewModel.clearComposeText()
-        }
-    }
-
-    // Consume pending focus after recomposition
-    LaunchedEffect(segmentController.pendingFocusSegmentId, segmentVersion) {
-        val pendingId = segmentController.consumePendingFocus()
-        if (pendingId != null) {
-            // Wait for the segment to be laid out before focusing it. Requesting focus in
-            // the same frame reaches CoreTextField before its TextLayoutResult exists, and
-            // notifyFocusedRect then throws on the restored cursor offset.
-            withFrameNanos { }
-            focusRequesters[pendingId]?.requestFocus()
-        }
-    }
-
-    // Samsung keyboard duplication guard.
-    // Samsung IME commits composition, sends Enter, then immediately re-sends
-    // the committed text as new content on the next line (~7ms later).
-    // We track the text at the moment Enter was processed, and if the very next
-    // onValueChange appends text after the \n that matches the end of the
-    // previous line, we reject it.
-    var lastNewlineText by remember { mutableStateOf<String?>(null) }
-
-    // Check if in recording mode
-    val isInRecordingMode = composerMode is ComposerMode.Recording
-    
-    // Rich text toolbar visibility - controlled by effectiveEnableRichTextFormatting.
-    // The toolbar sits below the input row in both layout modes and is always visible
-    // when formatting is enabled, regardless of text presence.
-    val showRichTextToolbar = effectiveEnableRichTextFormatting && enabledFormats.isNotEmpty()
-
-    // Media selection state for handling attachment options
-    // Each callback uses a fixed category based on the picker used, NOT the detected content type.
-    // This matches Java reference behavior where the action type determines the message type: a
-    // photo chosen through the file picker stays a `file` (document tile, file message), while the
-    // same photo from the gallery/camera is an `image`.
-    // Stages a batch of picked files into the composer tray (multi-attachment flow). Items whose
-    // cached file is missing are skipped with an error; the rest start uploading immediately.
-    // `category` fixes the tile/send category for every item; null derives it from the MIME type
-    // (used by the visual-media picker, which returns a mix of images and videos).
-    val stageResultsAs: (List<MediaSelectionResult>, String?) -> Unit = { results, category ->
-        val inputs = results.mapNotNull { result ->
-            val file = result.file
-            if (file == null || !file.exists()) {
-                onError?.invoke(CometChatException("FILE_ERROR", "Selected file does not exist"))
-                null
-            } else {
-                val mime = result.mimeType ?: "application/octet-stream"
-                StagedAttachmentInput(
-                    file = file,
-                    name = result.fileName,
-                    size = if (result.fileSize > 0) result.fileSize else file.length(),
-                    mimeType = mime,
-                    category = category ?: defaultAttachmentCategory(mime),
-                    source = AttachmentSource.PICKER,
-                    localUri = result.uri.toString(),
-                    // Duration badge (video/audio) — read once at staging so it can be stored in
-                    // the sent message metadata and shown on the receive-side bubble.
-                    durationMillis = extractMediaDurationMillis(file.absolutePath, mime)
-                )
-            }
-        }
-        if (inputs.isNotEmpty()) composerViewModel.stageAttachments(inputs)
-    }
-
-    // Media dragged onto the composer (multi-window, tablets, ChromeOS/DeX) stages into the tray
-    // like a picker selection, category from MIME. NOTE: keyboard image-paste needs the
-    // TextFieldState-based BasicTextField content receiver — the composer's legacy
-    // TextFieldValue fields can't receive it; the Views composer covers that path.
-    val currentStageResults by rememberUpdatedState(stageResultsAs)
-    val mediaDropTarget = remember {
-        object : DragAndDropTarget {
-            override fun onDrop(event: DragAndDropEvent): Boolean {
-                return try {
-                    val dragEvent = event.toAndroidDragEvent()
-                    // Content uris need the platform grant before they can be read.
-                    context.findActivity()?.requestDragAndDropPermissions(dragEvent)
-                    val clip = dragEvent.clipData ?: return false
-                    val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
-                    if (uris.isEmpty()) return false
-                    val results = uris.map { createMediaSelectionResult(context, it, copyToCache = true) }
-                    currentStageResults(results, null)
-                    true
-                } catch (e: Exception) {
-                    false
-                }
-            }
-        }
-    }
-
-    // Paste interception: the legacy TextFieldValue-based BasicTextField can only paste TEXT —
-    // an image/file on the clipboard never reaches the field (and compose hides the Paste action
-    // entirely for media-only clips, since its clipboard check is text-based). The segment text
-    // fields wrap LocalTextToolbar with these two hooks: offer Paste when the clipboard holds
-    // media uris, and stage them into the tray like a picker selection instead of pasting.
-    val hasClipboardMedia: () -> Boolean = hasMedia@{
-        if (!enableMultipleAttachments) return@hasMedia false
-        val description = try {
-            (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                .primaryClipDescription
-        } catch (e: Exception) {
-            null
-        } ?: return@hasMedia false
-        (0 until description.mimeTypeCount).any { i ->
-            val mime = description.getMimeType(i)
-            mime.startsWith("image/") || mime.startsWith("video/") ||
-                mime.startsWith("audio/") || mime.startsWith("application/")
-        }
-    }
-    val stageClipboardMedia: () -> Boolean = stageMedia@{
-        if (!enableMultipleAttachments) return@stageMedia false
-        try {
-            val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                .primaryClip ?: return@stageMedia false
-            val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
-            if (uris.isEmpty()) return@stageMedia false
-            val results = uris.map { createMediaSelectionResult(context, it, copyToCache = true) }
-            stageResultsAs(results, null)
-            true
-        } catch (e: Exception) {
-            CometChatLogger.e("CometChatMessageComposer", "Failed to stage clipboard media: ${e.message}")
-            false
-        }
-    }
-
-    val mediaSelectionState = rememberMediaSelectionState(
-        // Gate A: the OS visual-media picker only offers the remaining tray slots.
-        maxSelection = remainingAttachmentSlots,
-        // Single-select callbacks fire only on the legacy path (enableMultipleAttachments = false),
-        // where each pick is sent immediately with a fixed message type.
-        onImageSelected = { result ->
-            handleMediaSelectionWithType(result, "image", composerViewModel, onError)
-        },
-        onVideoSelected = { result ->
-            handleMediaSelectionWithType(result, "video", composerViewModel, onError)
-        },
-        onAudioSelected = { result ->
-            handleMediaSelectionWithType(result, "audio", composerViewModel, onError)
-        },
-        onFileSelected = { result ->
-            handleMediaSelectionWithType(result, "file", composerViewModel, onError)
-        },
-        // Camera/video capture are always single-shot; they stage in the multi-attachment flow and
-        // send immediately on the legacy path.
-        onCameraCapture = { result ->
-            if (enableMultipleAttachments) stageResultsAs(listOf(result), CometChatConstants.MESSAGE_TYPE_IMAGE)
-            else handleMediaSelectionWithType(result, "image", composerViewModel, onError)
-        },
-        onVideoCapture = { result ->
-            if (enableMultipleAttachments) stageResultsAs(listOf(result), CometChatConstants.MESSAGE_TYPE_VIDEO)
-            else handleMediaSelectionWithType(result, "video", composerViewModel, onError)
-        },
-        // Multi-select callbacks fire only on the multi-attachment path and always stage. The
-        // picker fixes the category: file-picker picks stay `file` and audio-picker picks stay
-        // `audio` regardless of MIME; the visual-media picker derives image/video per item.
-        onImagesSelected = { stageResultsAs(it, null) },
-        onVideosSelected = { stageResultsAs(it, null) },
-        onAudiosSelected = { stageResultsAs(it, CometChatConstants.MESSAGE_TYPE_AUDIO) },
-        onFilesSelected = { stageResultsAs(it, CometChatConstants.MESSAGE_TYPE_FILE) },
-        onError = { exception ->
-            onError?.invoke(CometChatException("MEDIA_SELECTION_ERROR", exception.message ?: "Media selection failed"))
-        }
-    )
-
-    // The documents / audio picker UI can't be capped like the photo picker, so the selection
-    // limit is surfaced as the picker opens instead: a toast with the remaining slot count renders
-    // on top of the opening picker. Shown only when part of the cap is already used.
-    val toastRemainingSlotsHint: () -> Unit = {
-        if (enableMultipleAttachments &&
-            remainingAttachmentSlots in 1 until maxAttachmentCount
-        ) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.cometchat_attachment_remaining_slots, remainingAttachmentSlots),
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
-    // Gate A (multi-attachment): refuse to open a picker when the tray is already at the cap.
-    // Anything that still slips past the picker limit is trimmed by stageAttachments (Gate B).
-    val launchIfSlotsRemain: (() -> Unit) -> Unit = { launch ->
-        if (enableMultipleAttachments && remainingAttachmentSlots <= 0) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.cometchat_attachment_count_exceeded, maxAttachmentCount),
-                Toast.LENGTH_SHORT
-            ).show()
-        } else {
-            launch()
-        }
-    }
-
-    // Rich text formatter manager (kept for backward compat — bubble display side)
-    val formatterManager = remember(enabledFormats) {
-        val config = RichTextConfiguration(
-            enableBold = RichTextFormat.BOLD in enabledFormats,
-            enableItalic = RichTextFormat.ITALIC in enabledFormats,
-            enableUnderline = RichTextFormat.UNDERLINE in enabledFormats,
-            enableStrikethrough = RichTextFormat.STRIKETHROUGH in enabledFormats,
-            enableInlineCode = RichTextFormat.INLINE_CODE in enabledFormats,
-            enableCodeBlock = RichTextFormat.CODE_BLOCK in enabledFormats,
-            enableLink = RichTextFormat.LINK in enabledFormats,
-            enableBulletList = RichTextFormat.BULLET_LIST in enabledFormats,
-            enableOrderedList = RichTextFormat.ORDERED_LIST in enabledFormats,
-            enableBlockquote = RichTextFormat.BLOCKQUOTE in enabledFormats
+        // Create default ViewModel if none provided
+        val composerViewModel = viewModel ?: viewModel(
+            factory = CometChatMessageComposerViewModelFactory()
         )
-        RichTextFormatterManager(config)
-    }
 
-    // Sync compose text from ViewModel (for edit mode)
-    // Parses the edit message markdown into segments: fenced code blocks become Code segments,
-    // everything else becomes Normal segments.
-    LaunchedEffect(editMessage, effectiveTextFormatters) {
-        editMessage?.let { msg ->
-            // Text messages edit their text; media messages edit their caption.
-            val rawText = when (msg) {
-                is TextMessage -> msg.text ?: ""
-                is MediaMessage -> msg.caption ?: ""
-                else -> null
-            }
-            if (rawText != null) {
-                // Run formatter pipeline to resolve mention tokens (e.g., <@uid:userId> -> @userName)
-                var formattedText: AnnotatedString = AnnotatedString(rawText)
-                for (formatter in effectiveTextFormatters) {
-                    formattedText = formatter.prepareMessageString(
-                        context,
-                        msg,
-                        formattedText,
-                        UIKitConstants.MessageBubbleAlignment.RIGHT,
-                        UIKitConstants.FormattingType.MESSAGE_COMPOSER
-                    )
-                }
-                val text = formattedText.text
-
-                // Register resolved mentions with mentionInsertionState so the
-                // ComposerMentionVisualTransformation can style them in the composer.
-                if (!disableMentions) {
-                    mentionInsertionState.clear()
-                    val mentionedUsers = msg.mentionedUsers
-                    val mentionsFormatter = effectiveTextFormatters
-                        .filterIsInstance<CometChatMentionsFormatter>()
-                        .firstOrNull()
-                    if (mentionedUsers != null && mentionsFormatter != null) {
-                        val trackChar = mentionsFormatter.getTrackingCharacter()
-                        for (user in mentionedUsers) {
-                            val promptText = "$trackChar${user.name}"
-                            val idx = text.indexOf(promptText)
-                            if (idx >= 0) {
-                                mentionInsertionState.getMentionsManager().addMention(
-                                    SelectedMention(
-                                        id = user.uid,
-                                        name = user.name,
-                                        promptText = promptText,
-                                        underlyingText = "<${trackChar}uid:${user.uid}>",
-                                        spanStart = idx,
-                                        spanEnd = idx + promptText.length
-                                    )
-                                )
-                            }
-                        }
-                    }
-                    mentionVersion++
-                }
-
-                // Parse markdown into alternating Normal / Code segments.
-                // Fenced code blocks are delimited by lines starting with ``` (optionally followed by a language hint).
-                segmentController.clear()
-
-                // Regex to match fenced code blocks: ```<optional language>\n<content>\n```
-                val codeBlockRegex = Regex("```(\\w*)\\n([\\s\\S]*?)\\n```")
-                val matches = codeBlockRegex.findAll(text).toList()
-
-                if (matches.isEmpty()) {
-                    // No code blocks — load all text into the first (already-existing) Normal segment
-                    val firstSegment = segmentController.segments.firstOrNull()
-                    if (firstSegment is ComposerSegment.Normal && text.isNotEmpty()) {
-                        firstSegment.controller.onTextChanged(text, text.length, text.length)
-                    }
-                } else {
-                    // Build segments from the parsed markdown
-                    var cursor = 0
-                    var isFirstNormal = true
-                    for (match in matches) {
-                        // Text before this code block → Normal segment
-                        val beforeText = text.substring(cursor, match.range.first).trim()
-                        if (isFirstNormal) {
-                            // Reuse the existing first Normal segment from clear()
-                            val firstSeg = segmentController.segments.firstOrNull()
-                            if (firstSeg is ComposerSegment.Normal && beforeText.isNotEmpty()) {
-                                firstSeg.controller.onTextChanged(beforeText, beforeText.length, beforeText.length)
-                            }
-                            // Focus the first normal, then toggle to insert a code block
-                            segmentController.setFocusedSegment(firstSeg!!.id)
-                            isFirstNormal = false
-                        } else if (beforeText.isNotEmpty()) {
-                            // There should be a Normal segment after the last code block;
-                            // find the last Normal segment and set its text
-                            val lastNormal = segmentController.segments.lastOrNull { it is ComposerSegment.Normal } as? ComposerSegment.Normal
-                            if (lastNormal != null) {
-                                lastNormal.controller.onTextChanged(beforeText, beforeText.length, beforeText.length)
-                            }
-                        }
-
-                        // Insert a code block via toggleCodeBlock (focuses the last Normal, then toggles)
-                        val lastNormalForToggle = segmentController.segments.lastOrNull { it is ComposerSegment.Normal }
-                        if (lastNormalForToggle != null) {
-                            segmentController.setFocusedSegment(lastNormalForToggle.id)
-                        }
-                        segmentController.toggleCodeBlock()
-
-                        // Set the code segment's text and language
-                        val codeSegment = segmentController.segments.lastOrNull { it is ComposerSegment.Code } as? ComposerSegment.Code
-                        if (codeSegment != null) {
-                            val language = match.groupValues[1]
-                            val codeContent = match.groupValues[2]
-                            codeSegment.text = codeContent
-                            codeSegment.language = language
-                        }
-
-                        cursor = match.range.last + 1
-                    }
-
-                    // Text after the last code block → set on the trailing Normal segment
-                    if (cursor < text.length) {
-                        val trailingText = text.substring(cursor).trim()
-                        if (trailingText.isNotEmpty()) {
-                            val lastNormal = segmentController.segments.lastOrNull { it is ComposerSegment.Normal } as? ComposerSegment.Normal
-                            if (lastNormal != null) {
-                                lastNormal.controller.onTextChanged(trailingText, trailingText.length, trailingText.length)
-                            }
-                        }
-                    }
-
-                    // Focus the first segment
-                    val firstSeg = segmentController.segments.firstOrNull()
-                    if (firstSeg != null) {
-                        segmentController.focusSegment(firstSeg.id)
-                    }
-                }
+        // Set user or group on ViewModel
+        LaunchedEffect(user?.uid, group?.guid, parentMessageId) {
+            user?.let { composerViewModel.setUser(it) }
+            group?.let { composerViewModel.setGroup(it) }
+            if (parentMessageId > -1) {
+                composerViewModel.setParentMessageId(parentMessageId)
             }
         }
-    }
 
-    // Handle error events
-    LaunchedEffect(Unit) {
-        composerViewModel.errorEvent.collect { error ->
-            // Gate B backstop: picked files beyond the attachment cap were dropped — tell the user.
-            if (error.code == CometChatMessageComposerViewModel.ERROR_MAX_ATTACHMENTS_EXCEEDED) {
-                Toast.makeText(
-                    context,
-                    context.getString(
-                        R.string.cometchat_attachment_count_exceeded,
-                        composerViewModel.maxAttachmentCount
-                    ),
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            onError?.invoke(error)
+        // Sync attachment option visibility with ViewModel
+        LaunchedEffect(
+            hideCameraOption,
+            hideImageOption,
+            hideVideoOption,
+            hideAudioOption,
+            hideFileOption,
+            hidePollOption,
+            hideCollaborativeDocumentOption,
+            hideCollaborativeWhiteboardOption
+        ) {
+            composerViewModel.setCameraOptionVisibility(!hideCameraOption)
+            composerViewModel.setImageOptionVisibility(!hideImageOption)
+            composerViewModel.setVideoOptionVisibility(!hideVideoOption)
+            composerViewModel.setAudioOptionVisibility(!hideAudioOption)
+            composerViewModel.setFileOptionVisibility(!hideFileOption)
+            composerViewModel.setPollOptionVisibility(!hidePollOption)
+            composerViewModel.setCollaborativeDocumentOptionVisibility(!hideCollaborativeDocumentOption)
+            composerViewModel.setCollaborativeWhiteboardOptionVisibility(!hideCollaborativeWhiteboardOption)
         }
-    }
 
-    // Determine send button state — segment controller tracks all content across segments.
-    // With staged attachments, the send button follows the all-or-nothing rule: it stays disabled
-    // until every staged attachment has finished uploading (text becomes an optional caption).
-    val canSendStagedAttachments = hasStagedAttachments && attachmentsAllUploaded
-    val isSendButtonActive = if (hasStagedAttachments) {
-        canSendStagedAttachments
-    } else {
-        segmentController.hasContent
-    }
+        // Sync custom attachment options with ViewModel
+        LaunchedEffect(attachmentOptions) {
+            composerViewModel.setAttachmentOptions(attachmentOptions)
+        }
 
-    // Placeholder text
-    val placeholder = placeholderText ?: context.getString(R.string.cometchat_composer_place_holder_text)
+        // Sync typing event preference with ViewModel and end any active typing
+        // session when the composer leaves composition
+        LaunchedEffect(disableTypingEvents) {
+            composerViewModel.disableTypingEvents = disableTypingEvents
+        }
+
+        // Outgoing message sound — the ViewModel owns playback so View and Compose behave
+        // identically, mirroring how the message list ViewModel owns the incoming sound.
+        LaunchedEffect(disableSoundForMessages) {
+            composerViewModel.initSoundManager(context)
+            composerViewModel.setDisableSoundForMessages(disableSoundForMessages)
+        }
+        DisposableEffect(composerViewModel) {
+            onDispose { composerViewModel.endTyping() }
+        }
+
+        // Collect state from ViewModel
+        val editMessage by composerViewModel.editMessage.collectAsStateWithLifecycle()
+        val replyMessage by composerViewModel.replyMessage.collectAsStateWithLifecycle()
+        val composeText by composerViewModel.composeText.collectAsStateWithLifecycle()
+        val isAIGenerating by composerViewModel.isAIGenerating.collectAsStateWithLifecycle()
+        val idMap by composerViewModel.idMap.collectAsStateWithLifecycle()
+        val currentUser by composerViewModel.user.collectAsStateWithLifecycle()
+        val currentGroup by composerViewModel.group.collectAsStateWithLifecycle()
+        val composerMode by composerViewModel.composerMode.collectAsStateWithLifecycle()
+
+        // Multi-attachment staging state (only meaningful when enableMultipleAttachments = true)
+        val attachmentTiles by composerViewModel.attachmentTiles.collectAsStateWithLifecycle()
+        val attachmentsAllUploaded by composerViewModel.attachmentsAllUploaded.collectAsStateWithLifecycle()
+        val hasStagedAttachments = enableMultipleAttachments && attachmentTiles.isNotEmpty()
+
+        // Per-message attachment cap: the server's fileCount setting. The remaining slots drive the
+        // picker selection limit (Gate A); stageAttachments trims anything that slips past it (Gate B).
+        val maxAttachmentCount = composerViewModel.maxAttachmentCount
+        val remainingAttachmentSlots =
+            (maxAttachmentCount - attachmentTiles.size).coerceAtLeast(0)
+
+        // Detect agentic (AI bot) user — mirrors chatuikit-kotlin behavior
+        val isAgentChat = remember(currentUser) {
+            currentUser?.let { AgentChatDetector.isAgentChat(it) } ?: false
+        }
+
+        // Override visibility flags for agentic users:
+        // - Always hide attachment, voice recording, sticker buttons, and rich text toolbar
+        val effectiveHideAttachmentButton = if (isAgentChat) true else hideAttachmentButton
+        val effectiveHideVoiceRecordingButton = if (isAgentChat) true else hideVoiceRecordingButton
+        val effectiveHideStickersButton = if (isAgentChat) true else hideStickersButton
+        val effectiveEnableRichTextFormatting = if (isAgentChat) false else enableRichTextFormatting
+
+        // Local state
+        var showAttachmentPopup by remember { mutableStateOf(false) }
+        // Tracks the last time the attachment popup was dismissed via outside click.
+        // Used to prevent the button click (which fires in the same gesture) from
+        // immediately re-opening the popup when focusable = false.
+        var attachmentPopupDismissTime by remember { mutableStateOf(0L) }
+        var showAISheet by remember { mutableStateOf(false) }
+        var showLinkDialog by remember { mutableStateOf(false) }
+        var showLinkPopup by remember { mutableStateOf(false) }
+        var showStickerKeyboard by remember { mutableStateOf(false) }
+        var showCreatePollDialog by remember { mutableStateOf(false) }
+
+        // Link editing state
+        var linkEditInitialText by remember { mutableStateOf("") }
+        var linkEditInitialUrl by remember { mutableStateOf("") }
+        var isLinkEditMode by remember { mutableStateOf(false) }
+        var linkEditSpanStart by remember { mutableStateOf(-1) }
+        var linkEditSpanEnd by remember { mutableStateOf(-1) }
+
+        // Mention state management
+        val mentionInsertionState = rememberMentionInsertionState()
+        var mentionDetectionState by remember { mutableStateOf(ComposeMentionState.INACTIVE) }
+        var showSuggestionList by remember { mutableStateOf(false) }
+        var suggestionItems by remember { mutableStateOf<List<SuggestionItem>>(emptyList()) }
+        var isLoadingSuggestions by remember { mutableStateOf(false) }
+        var mentionInfoMessage by remember { mutableStateOf("") }
+        var showMentionInfo by remember { mutableStateOf(false) }
+        // Version counter to trigger recomposition when mentions change
+        var mentionVersion by remember { mutableStateOf(0) }
     
-    // Effective attachment popup style with 12dp corner radius (matching Kotlin cometchat_corner_radius_3)
-    // Use iconTintHighlight (primary color) for attachment icons to match Kotlin implementation
-    val effectiveAttachmentPopupStyle = attachmentPopupStyle.copy(
-        cornerRadius = 12.dp, 
-        itemPaddingVertical = 8.dp,
-        startIconTint = CometChatTheme.colorScheme.iconTintHighlight
-    )
+        // Create or use provided text formatters for mentions
+        val effectiveTextFormatters = remember(textFormatters, disableMentions) {
+            if (disableMentions) {
+                emptyList()
+            } else {
+                textFormatters ?: listOf(CometChatMentionsFormatter(context))
+            }
+        }
+    
+        // Get the mentions formatter if available
+        val mentionsFormatter = remember(effectiveTextFormatters) {
+            effectiveTextFormatters.filterIsInstance<CometChatMentionsFormatter>().firstOrNull()
+        }
+    
+        // Default mention style from theme
+        val defaultMentionStyle = SpanStyle(
+            color = CometChatTheme.colorScheme.primary,
+            fontWeight = FontWeight.Medium,
+            background = CometChatTheme.colorScheme.primary.copy(alpha = 0.2f)
+        )
+    
+        // Sync user/group with text formatters for mentions
+        LaunchedEffect(user?.uid, group?.guid, effectiveTextFormatters) {
+            effectiveTextFormatters.forEach { formatter ->
+                formatter.setUser(user)
+                formatter.setGroup(group)
+            }
+        }
+    
+        // Reactively observe suggestion list changes from the active formatter
+        // This uses the exposed Compose State properties for proper recomposition
+        val activeFormatter = mentionDetectionState.activeFormatter
+        if (activeFormatter != null && mentionDetectionState.isActive) {
+            // NOTE: search() is intentionally NOT triggered here. The single debounced
+            // LaunchedEffect(mentionDetectionState) below is the only search path.
+            // Calling search() here as well caused two overlapping GroupMembersRequest
+            // fetches to append to the same list, duplicating the suggestion items.
 
-    // Transient messages (e.g. why a staged attachment was rejected) surface through a themed
-    // CometChatErrorAlert pinned just ABOVE the composer. Setting the text shows it; it clears itself
-    // on timeout or ✕. The composer width is tracked so the floating bar can match it.
-    var attachmentErrorMessage by remember { mutableStateOf<String?>(null) }
-    var composerWidthPx by remember { mutableStateOf(0) }
+            // Read the state values directly - this triggers recomposition when they change
+            val formatterSuggestions = activeFormatter.suggestionItemListState.value
+            val formatterLoading = activeFormatter.showLoadingIndicatorState.value
+            val formatterInfoMessage = activeFormatter.tagInfoMessageState.value
+            val formatterInfoVisible = activeFormatter.tagInfoVisibleState.value
+        
+            // Update local state from formatter state
+            LaunchedEffect(formatterSuggestions, formatterLoading, formatterInfoMessage, formatterInfoVisible) {
+                suggestionItems = formatterSuggestions
+                isLoadingSuggestions = formatterLoading
+                mentionInfoMessage = formatterInfoMessage
+                showMentionInfo = formatterInfoVisible
+            }
+        }
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .onGloballyPositioned { composerWidthPx = it.size.width }
-    ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_message_composer)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(
-                        width = style.strokeWidth,
-                        color = style.strokeColor,
-                        shape = RoundedCornerShape(style.cornerRadius)
+        // Trigger formatter search when mention detection state changes.
+        // Without this, typing @ detects the mention but never calls formatter.search()
+        // so the suggestion list stays empty and the suggestion sheet never appears.
+        LaunchedEffect(mentionDetectionState) {
+            if (mentionDetectionState.isActive && mentionDetectionState.activeFormatter != null) {
+                // Debounce search by a short delay to avoid excessive API calls while typing
+                delay(300)
+                mentionDetectionState.activeFormatter?.search(context, mentionDetectionState.query)
+            } else {
+                // Clear cached results when mention context is lost so stale results
+                // don't appear the next time @ is typed
+                mentionDetectionState.activeFormatter?.search(context, null)
+            }
+        }
+
+        // Keyboard controller for programmatic hide/show
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val density = LocalDensity.current
+
+        // Track the last known keyboard height so the sticker panel can match it
+        val imeInsets = WindowInsets.ime
+        val imeBottomDp = with(density) { imeInsets.getBottom(density).toDp() }
+        var lastKeyboardHeight by remember { mutableStateOf(296.dp) }
+        // Update last known keyboard height whenever the keyboard is visible
+        LaunchedEffect(imeBottomDp) {
+            if (imeBottomDp > 0.dp) {
+                lastKeyboardHeight = imeBottomDp
+            }
+        }
+
+        // Segment composer controller — manages normal + code block segments
+        val segmentController = remember { SegmentComposerController() }
+        // Trigger recomposition when segments change
+        var segmentVersion by remember { mutableStateOf(0) }
+        // Trigger toolbar recomposition when formats change (toggleFormat doesn't fire onSegmentsChanged)
+        var formatVersion by remember { mutableStateOf(0) }
+        // Facade handed to a custom trailing-toolbar button (Approach 2). Delegates to the focused
+        // segment's controller; bumping formatVersion after a mutation resyncs the segment's
+        // TextFieldValue — the same path the built-in format buttons use.
+        val trailingInputController = remember(mentionInsertionState) {
+            ComposeComposerInputController(segmentController, mentionInsertionState) { formatVersion++ }
+        }
+        DisposableEffect(Unit) {
+            segmentController.setListener(object : SegmentComposerController.Listener {
+                override fun onSegmentsChanged() {
+                    segmentVersion++
+                }
+            })
+            onDispose { segmentController.setListener(null) }
+        }
+
+        // Map of segment ID → FocusRequester, rebuilt when segments change
+        val focusRequesters = remember(segmentVersion) {
+            segmentController.segments.associate { it.id to FocusRequester() }
+        }
+
+        // Sync composeText from ViewModel (set by ComposeMessage UIEvent) to the segment controller.
+        // This enables suggested message chips and conversation starters to populate the composer.
+        LaunchedEffect(composeText) {
+            if (composeText.isNotEmpty()) {
+                val firstSegment = segmentController.segments.firstOrNull()
+                if (firstSegment is ComposerSegment.Normal) {
+                    firstSegment.controller.onTextChanged(composeText, composeText.length, composeText.length)
+                }
+                // Clear the ViewModel state to avoid re-applying on recomposition
+                composerViewModel.clearComposeText()
+            }
+        }
+
+        // Consume pending focus after recomposition
+        LaunchedEffect(segmentController.pendingFocusSegmentId, segmentVersion) {
+            val pendingId = segmentController.consumePendingFocus()
+            if (pendingId != null) {
+                // Wait for the segment to be laid out before focusing it. Requesting focus in
+                // the same frame reaches CoreTextField before its TextLayoutResult exists, and
+                // notifyFocusedRect then throws on the restored cursor offset.
+                withFrameNanos { }
+                focusRequesters[pendingId]?.requestFocus()
+            }
+        }
+
+        // Samsung keyboard duplication guard.
+        // Samsung IME commits composition, sends Enter, then immediately re-sends
+        // the committed text as new content on the next line (~7ms later).
+        // We track the text at the moment Enter was processed, and if the very next
+        // onValueChange appends text after the \n that matches the end of the
+        // previous line, we reject it.
+        var lastNewlineText by remember { mutableStateOf<String?>(null) }
+
+        // Check if in recording mode
+        val isInRecordingMode = composerMode is ComposerMode.Recording
+    
+        // Rich text toolbar visibility - controlled by effectiveEnableRichTextFormatting.
+        // The toolbar sits below the input row in both layout modes and is always visible
+        // when formatting is enabled, regardless of text presence.
+        val showRichTextToolbar = effectiveEnableRichTextFormatting && enabledFormats.isNotEmpty()
+
+        // Media selection state for handling attachment options
+        // Each callback uses a fixed category based on the picker used, NOT the detected content type.
+        // This matches Java reference behavior where the action type determines the message type: a
+        // photo chosen through the file picker stays a `file` (document tile, file message), while the
+        // same photo from the gallery/camera is an `image`.
+        // Stages a batch of picked files into the composer tray (multi-attachment flow). Items whose
+        // cached file is missing are skipped with an error; the rest start uploading immediately.
+        // `category` fixes the tile/send category for every item; null derives it from the MIME type
+        // (used by the visual-media picker, which returns a mix of images and videos).
+        val stageResultsAs: (List<MediaSelectionResult>, String?) -> Unit = { results, category ->
+            val inputs = results.mapNotNull { result ->
+                val file = result.file
+                if (file == null || !file.exists()) {
+                    onError?.invoke(CometChatException("FILE_ERROR", "Selected file does not exist"))
+                    null
+                } else {
+                    val mime = result.mimeType ?: "application/octet-stream"
+                    StagedAttachmentInput(
+                        file = file,
+                        name = result.fileName,
+                        size = if (result.fileSize > 0) result.fileSize else file.length(),
+                        mimeType = mime,
+                        category = category ?: defaultAttachmentCategory(mime),
+                        source = AttachmentSource.PICKER,
+                        localUri = result.uri.toString(),
+                        // Duration badge (video/audio) — read once at staging so it can be stored in
+                        // the sent message metadata and shown on the receive-side bubble.
+                        durationMillis = extractMediaDurationMillis(file.absolutePath, mime)
                     )
-                } else Modifier
-            )
-            .dragAndDropTarget(
-                shouldStartDragAndDrop = { event ->
-                    enableMultipleAttachments && event.mimeTypes().any { mime ->
-                        mime.startsWith("image/") || mime.startsWith("video/") ||
-                            mime.startsWith("audio/") || mime.startsWith("application/")
-                    }
-                },
-                target = mediaDropTarget
-            )
-            .semantics { contentDescription = cdHoist1 }
-    ) {
-        // Header view slot
-        headerView?.invoke()
+                }
+            }
+            if (inputs.isNotEmpty()) composerViewModel.stageAttachments(inputs)
+        }
 
-        // Suggestion list for mentions (shown above compose box when mention is detected)
-        AnimatedVisibility(
-            visible = showSuggestionList && !disableMentions && suggestionItems.isNotEmpty(),
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+        // Media dragged onto the composer (multi-window, tablets, ChromeOS/DeX) stages into the tray
+        // like a picker selection, category from MIME. NOTE: keyboard image-paste needs the
+        // TextFieldState-based BasicTextField content receiver — the composer's legacy
+        // TextFieldValue fields can't receive it; the Views composer covers that path.
+        val currentStageResults by rememberUpdatedState(stageResultsAs)
+        val mediaDropTarget = remember {
+            object : DragAndDropTarget {
+                override fun onDrop(event: DragAndDropEvent): Boolean {
+                    return try {
+                        val dragEvent = event.toAndroidDragEvent()
+                        // Content uris need the platform grant before they can be read.
+                        context.findActivity()?.requestDragAndDropPermissions(dragEvent)
+                        val clip = dragEvent.clipData ?: return false
+                        val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+                        if (uris.isEmpty()) return false
+                        val results = uris.map { createMediaSelectionResult(context, it, copyToCache = true) }
+                        currentStageResults(results, null)
+                        true
+                    } catch (e: Exception) {
+                        false
+                    }
+                }
+            }
+        }
+
+        // Paste interception: the legacy TextFieldValue-based BasicTextField can only paste TEXT —
+        // an image/file on the clipboard never reaches the field (and compose hides the Paste action
+        // entirely for media-only clips, since its clipboard check is text-based). The segment text
+        // fields wrap LocalTextToolbar with these two hooks: offer Paste when the clipboard holds
+        // media uris, and stage them into the tray like a picker selection instead of pasting.
+        val hasClipboardMedia: () -> Boolean = hasMedia@{
+            if (!enableMultipleAttachments) return@hasMedia false
+            val description = try {
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .primaryClipDescription
+            } catch (e: Exception) {
+                null
+            } ?: return@hasMedia false
+            (0 until description.mimeTypeCount).any { i ->
+                val mime = description.getMimeType(i)
+                mime.startsWith("image/") || mime.startsWith("video/") ||
+                    mime.startsWith("audio/") || mime.startsWith("application/")
+            }
+        }
+        val stageClipboardMedia: () -> Boolean = stageMedia@{
+            if (!enableMultipleAttachments) return@stageMedia false
+            try {
+                val clip = (context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .primaryClip ?: return@stageMedia false
+                val uris = (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+                if (uris.isEmpty()) return@stageMedia false
+                val results = uris.map { createMediaSelectionResult(context, it, copyToCache = true) }
+                stageResultsAs(results, null)
+                true
+            } catch (e: Exception) {
+                CometChatLogger.e("CometChatMessageComposer", "Failed to stage clipboard media: ${e.message}")
+                false
+            }
+        }
+
+        val mediaSelectionState = rememberMediaSelectionState(
+            // Gate A: the OS visual-media picker only offers the remaining tray slots.
+            maxSelection = remainingAttachmentSlots,
+            // Single-select callbacks fire only on the legacy path (enableMultipleAttachments = false),
+            // where each pick is sent immediately with a fixed message type.
+            onImageSelected = { result ->
+                handleMediaSelectionWithType(result, "image", composerViewModel, onError)
+            },
+            onVideoSelected = { result ->
+                handleMediaSelectionWithType(result, "video", composerViewModel, onError)
+            },
+            onAudioSelected = { result ->
+                handleMediaSelectionWithType(result, "audio", composerViewModel, onError)
+            },
+            onFileSelected = { result ->
+                handleMediaSelectionWithType(result, "file", composerViewModel, onError)
+            },
+            // Camera/video capture are always single-shot; they stage in the multi-attachment flow and
+            // send immediately on the legacy path.
+            onCameraCapture = { result ->
+                if (enableMultipleAttachments) stageResultsAs(listOf(result), CometChatConstants.MESSAGE_TYPE_IMAGE)
+                else handleMediaSelectionWithType(result, "image", composerViewModel, onError)
+            },
+            onVideoCapture = { result ->
+                if (enableMultipleAttachments) stageResultsAs(listOf(result), CometChatConstants.MESSAGE_TYPE_VIDEO)
+                else handleMediaSelectionWithType(result, "video", composerViewModel, onError)
+            },
+            // Multi-select callbacks fire only on the multi-attachment path and always stage. The
+            // picker fixes the category: file-picker picks stay `file` and audio-picker picks stay
+            // `audio` regardless of MIME; the visual-media picker derives image/video per item.
+            onImagesSelected = { stageResultsAs(it, null) },
+            onVideosSelected = { stageResultsAs(it, null) },
+            onAudiosSelected = { stageResultsAs(it, CometChatConstants.MESSAGE_TYPE_AUDIO) },
+            onFilesSelected = { stageResultsAs(it, CometChatConstants.MESSAGE_TYPE_FILE) },
+            onError = { exception ->
+                onError?.invoke(CometChatException("MEDIA_SELECTION_ERROR", exception.message ?: "Media selection failed"))
+            }
+        )
+
+        // The documents / audio picker UI can't be capped like the photo picker, so the selection
+        // limit is surfaced as the picker opens instead: a toast with the remaining slot count renders
+        // on top of the opening picker. Shown only when part of the cap is already used.
+        val toastRemainingSlotsHint: () -> Unit = {
+            if (enableMultipleAttachments &&
+                remainingAttachmentSlots in 1 until maxAttachmentCount
             ) {
-                CometChatSuggestionList(
-                    modifier = Modifier.fillMaxWidth(),
-                    suggestions = suggestionItems,
-                    isLoading = isLoadingSuggestions,
-                    style = suggestionListStyle,
-                    showAvatar = true,
-                    onItemClick = { suggestionItem ->
-                        // Insert the mention into the focused Normal segment
-                        val formatter = mentionDetectionState.activeFormatter
-                        val focusedNormal = segmentController.focusedSegment as? ComposerSegment.Normal
-                        if (formatter != null && mentionDetectionState.isActive && focusedNormal != null) {
-                            // Get the appropriate style for this suggestion
-                            val mentionStyle = if (formatter is CometChatMentionsFormatter) {
-                                formatter.getSpanStyleForSuggestionItem(suggestionItem)
-                            } else {
-                                defaultMentionStyle
+                kitSnackbar.show(context.localizedString(R.string.cometchat_attachment_remaining_slots, remainingAttachmentSlots))
+            }
+        }
+
+        // Gate A (multi-attachment): refuse to open a picker when the tray is already at the cap.
+        // Anything that still slips past the picker limit is trimmed by stageAttachments (Gate B).
+        val launchIfSlotsRemain: (() -> Unit) -> Unit = { launch ->
+            if (enableMultipleAttachments && remainingAttachmentSlots <= 0) {
+                kitSnackbar.show(context.localizedString(R.string.cometchat_attachment_count_exceeded, maxAttachmentCount))
+            } else {
+                launch()
+            }
+        }
+
+        // Rich text formatter manager (kept for backward compat — bubble display side)
+        val formatterManager = remember(enabledFormats) {
+            val config = RichTextConfiguration(
+                enableBold = RichTextFormat.BOLD in enabledFormats,
+                enableItalic = RichTextFormat.ITALIC in enabledFormats,
+                enableUnderline = RichTextFormat.UNDERLINE in enabledFormats,
+                enableStrikethrough = RichTextFormat.STRIKETHROUGH in enabledFormats,
+                enableInlineCode = RichTextFormat.INLINE_CODE in enabledFormats,
+                enableCodeBlock = RichTextFormat.CODE_BLOCK in enabledFormats,
+                enableLink = RichTextFormat.LINK in enabledFormats,
+                enableBulletList = RichTextFormat.BULLET_LIST in enabledFormats,
+                enableOrderedList = RichTextFormat.ORDERED_LIST in enabledFormats,
+                enableBlockquote = RichTextFormat.BLOCKQUOTE in enabledFormats
+            )
+            RichTextFormatterManager(config)
+        }
+
+        // Sync compose text from ViewModel (for edit mode)
+        // Parses the edit message markdown into segments: fenced code blocks become Code segments,
+        // everything else becomes Normal segments.
+        LaunchedEffect(editMessage, effectiveTextFormatters) {
+            editMessage?.let { msg ->
+                // Text messages edit their text; media messages edit their caption.
+                val rawText = when (msg) {
+                    is TextMessage -> msg.text ?: ""
+                    is MediaMessage -> msg.caption ?: ""
+                    else -> null
+                }
+                if (rawText != null) {
+                    // Run formatter pipeline to resolve mention tokens (e.g., <@uid:userId> -> @userName)
+                    var formattedText: AnnotatedString = AnnotatedString(rawText)
+                    for (formatter in effectiveTextFormatters) {
+                        formattedText = formatter.prepareMessageString(
+                            context,
+                            msg,
+                            formattedText,
+                            UIKitConstants.MessageBubbleAlignment.RIGHT,
+                            UIKitConstants.FormattingType.MESSAGE_COMPOSER
+                        )
+                    }
+                    val text = formattedText.text
+
+                    // Register resolved mentions with mentionInsertionState so the
+                    // ComposerMentionVisualTransformation can style them in the composer.
+                    if (!disableMentions) {
+                        mentionInsertionState.clear()
+                        val mentionedUsers = msg.mentionedUsers
+                        val mentionsFormatter = effectiveTextFormatters
+                            .filterIsInstance<CometChatMentionsFormatter>()
+                            .firstOrNull()
+                        if (mentionedUsers != null && mentionsFormatter != null) {
+                            val trackChar = mentionsFormatter.getTrackingCharacter()
+                            for (user in mentionedUsers) {
+                                val promptText = "$trackChar${user.name}"
+                                val idx = text.indexOf(promptText)
+                                if (idx >= 0) {
+                                    mentionInsertionState.getMentionsManager().addMention(
+                                        SelectedMention(
+                                            id = user.uid,
+                                            name = user.name,
+                                            promptText = promptText,
+                                            underlyingText = "<${trackChar}uid:${user.uid}>",
+                                            spanStart = idx,
+                                            spanEnd = idx + promptText.length
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                        mentionVersion++
+                    }
+
+                    // Parse markdown into alternating Normal / Code segments.
+                    // Fenced code blocks are delimited by lines starting with ``` (optionally followed by a language hint).
+                    segmentController.clear()
+
+                    // Regex to match fenced code blocks: ```<optional language>\n<content>\n```
+                    val codeBlockRegex = Regex("```(\\w*)\\n([\\s\\S]*?)\\n```")
+                    val matches = codeBlockRegex.findAll(text).toList()
+
+                    if (matches.isEmpty()) {
+                        // No code blocks — load all text into the first (already-existing) Normal segment
+                        val firstSegment = segmentController.segments.firstOrNull()
+                        if (firstSegment is ComposerSegment.Normal && text.isNotEmpty()) {
+                            firstSegment.controller.onTextChanged(text, text.length, text.length)
+                        }
+                    } else {
+                        // Build segments from the parsed markdown
+                        var cursor = 0
+                        var isFirstNormal = true
+                        for (match in matches) {
+                            // Text before this code block → Normal segment
+                            val beforeText = text.substring(cursor, match.range.first).trim()
+                            if (isFirstNormal) {
+                                // Reuse the existing first Normal segment from clear()
+                                val firstSeg = segmentController.segments.firstOrNull()
+                                if (firstSeg is ComposerSegment.Normal && beforeText.isNotEmpty()) {
+                                    firstSeg.controller.onTextChanged(beforeText, beforeText.length, beforeText.length)
+                                }
+                                // Focus the first normal, then toggle to insert a code block
+                                segmentController.setFocusedSegment(firstSeg!!.id)
+                                isFirstNormal = false
+                            } else if (beforeText.isNotEmpty()) {
+                                // There should be a Normal segment after the last code block;
+                                // find the last Normal segment and set its text
+                                val lastNormal = segmentController.segments.lastOrNull { it is ComposerSegment.Normal } as? ComposerSegment.Normal
+                                if (lastNormal != null) {
+                                    lastNormal.controller.onTextChanged(beforeText, beforeText.length, beforeText.length)
+                                }
                             }
 
-                            // Build a TextFieldValue from the focused segment's controller
-                            val ctrl = focusedNormal.controller
-                            val currentTfv = TextFieldValue(
-                                text = ctrl.state.text,
-                                selection = TextRange(ctrl.state.selectionStart, ctrl.state.selectionEnd)
-                            )
+                            // Insert a code block via toggleCodeBlock (focuses the last Normal, then toggles)
+                            val lastNormalForToggle = segmentController.segments.lastOrNull { it is ComposerSegment.Normal }
+                            if (lastNormalForToggle != null) {
+                                segmentController.setFocusedSegment(lastNormalForToggle.id)
+                            }
+                            segmentController.toggleCodeBlock()
 
-                            // Insert the mention using the insertion state
-                            val updatedTfv = mentionInsertionState.insertMention(
-                                currentValue = currentTfv,
-                                mentionState = mentionDetectionState,
-                                suggestionItem = suggestionItem,
-                                formatter = formatter,
-                                mentionStyle = mentionStyle
-                            )
+                            // Set the code segment's text and language
+                            val codeSegment = segmentController.segments.lastOrNull { it is ComposerSegment.Code } as? ComposerSegment.Code
+                            if (codeSegment != null) {
+                                val language = match.groupValues[1]
+                                val codeContent = match.groupValues[2]
+                                codeSegment.text = codeContent
+                                codeSegment.language = language
+                            }
 
-                            // Increment mention version to trigger visual transformation update
-                            mentionVersion++
-                            // Trigger NormalSegmentTextField recomposition to sync tfv from controller
-                            formatVersion++
-
-                            // Sync the focused segment's controller with the new text.
-                            // Always update the controller so the segment text is current,
-                            // regardless of whether rich text formatting is enabled.
-                            ctrl.onTextChanged(
-                                updatedTfv.text,
-                                updatedTfv.selection.min,
-                                updatedTfv.selection.max
-                            )
-
-                            // Bump segmentVersion to force NormalSegmentTextField to
-                            // recompose and pick up the updated controller text.
-                            segmentVersion++
-
-                            // Update the formatter's selected list
-                            formatter.setSelectedList(context, mentionInsertionState.getSelectedSuggestionItems())
-
-                            // Invoke callback
-                            onMentionClick?.invoke(suggestionItem)
-
-                            // Notify text change
-                            onTextChanged?.invoke(updatedTfv.text)
+                            cursor = match.range.last + 1
                         }
 
-                        // Hide suggestion list
-                        showSuggestionList = false
-                        suggestionItems = emptyList()
-                        mentionDetectionState = ComposeMentionState.INACTIVE
-                    },
-                    onScrollToBottom = {
-                        // Trigger pagination
-                        mentionDetectionState.activeFormatter?.onScrollToBottom()
+                        // Text after the last code block → set on the trailing Normal segment
+                        if (cursor < text.length) {
+                            val trailingText = text.substring(cursor).trim()
+                            if (trailingText.isNotEmpty()) {
+                                val lastNormal = segmentController.segments.lastOrNull { it is ComposerSegment.Normal } as? ComposerSegment.Normal
+                                if (lastNormal != null) {
+                                    lastNormal.controller.onTextChanged(trailingText, trailingText.length, trailingText.length)
+                                }
+                            }
+                        }
+
+                        // Focus the first segment
+                        val firstSeg = segmentController.segments.firstOrNull()
+                        if (firstSeg != null) {
+                            segmentController.focusSegment(firstSeg.id)
+                        }
                     }
-                )
-            }
-        }
-        
-        // Mention limit info message
-        AnimatedVisibility(
-            visible = showMentionInfo && mentionInfoMessage.isNotEmpty(),
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .background(
-                        color = style.infoBackgroundColor,
-                        shape = RoundedCornerShape(style.infoCornerRadius)
-                    )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = mentionInfoMessage,
-                    color = style.infoTextColor,
-                    style = style.infoTextStyle
-                )
+                }
             }
         }
 
-        // Main compose box - Column containing edit/reply preview, input row and toolbar
-        // Edit and reply previews are INSIDE the compose box for integrated appearance
-        // Figma: 8dp horizontal margin, 0dp top padding, 8dp bottom padding
+        // Handle error events
+        LaunchedEffect(Unit) {
+            composerViewModel.errorEvent.collect { error ->
+                // Gate B backstop: picked files beyond the attachment cap were dropped — tell the user.
+                if (error.code == CometChatMessageComposerViewModel.ERROR_MAX_ATTACHMENTS_EXCEEDED) {
+                    kitSnackbar.show(context.localizedString(
+                            R.string.cometchat_attachment_count_exceeded,
+                            composerViewModel.maxAttachmentCount
+                        ))
+                }
+                onError?.invoke(error)
+            }
+        }
+
+        // Determine send button state — segment controller tracks all content across segments.
+        // With staged attachments, the send button follows the all-or-nothing rule: it stays disabled
+        // until every staged attachment has finished uploading (text becomes an optional caption).
+        val canSendStagedAttachments = hasStagedAttachments && attachmentsAllUploaded
+        val isSendButtonActive = if (hasStagedAttachments) {
+            canSendStagedAttachments
+        } else {
+            segmentController.hasContent
+        }
+
+        // Placeholder text
+        val placeholder = placeholderText ?: context.getString(R.string.cometchat_composer_place_holder_text)
+    
+        // Effective attachment popup style with 12dp corner radius (matching Kotlin cometchat_corner_radius_3)
+        // Use iconTintHighlight (primary color) for attachment icons to match Kotlin implementation
+        val effectiveAttachmentPopupStyle = attachmentPopupStyle.copy(
+            cornerRadius = 12.dp, 
+            itemPaddingVertical = 8.dp,
+            startIconTint = CometChatTheme.colorScheme.iconTintHighlight
+        )
+
+        // Transient messages (e.g. why a staged attachment was rejected) surface through a themed
+        // CometChatErrorAlert pinned just ABOVE the composer. Setting the text shows it; it clears itself
+        // on timeout or ✕. The composer width is tracked so the floating bar can match it.
+        var attachmentErrorMessage by remember { mutableStateOf<String?>(null) }
+        var composerWidthPx by remember { mutableStateOf(0) }
+
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { composerWidthPx = it.size.width }
+        ) {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_message_composer)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 8.dp)
-                .clip(RoundedCornerShape(style.composeBoxCornerRadius))
                 .background(
-                    color = style.composeBoxBackgroundColor,
-                    shape = RoundedCornerShape(style.composeBoxCornerRadius)
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
                 )
                 .then(
-                    if (style.composeBoxStrokeWidth > 0.dp) {
+                    if (style.strokeWidth > 0.dp) {
                         Modifier.border(
-                            width = style.composeBoxStrokeWidth,
-                            color = style.composeBoxStrokeColor,
-                            shape = RoundedCornerShape(style.composeBoxCornerRadius)
+                            width = style.strokeWidth,
+                            color = style.strokeColor,
+                            shape = RoundedCornerShape(style.cornerRadius)
                         )
                     } else Modifier
                 )
+                .dragAndDropTarget(
+                    shouldStartDragAndDrop = { event ->
+                        enableMultipleAttachments && event.mimeTypes().any { mime ->
+                            mime.startsWith("image/") || mime.startsWith("video/") ||
+                                mime.startsWith("audio/") || mime.startsWith("application/")
+                        }
+                    },
+                    target = mediaDropTarget
+                )
+                .semantics { contentDescription = cdHoist1 }
         ) {
-            // Edit preview panel (inside compose box for integrated appearance)
-            editMessage?.let { message ->
-                if (editPreviewView != null) {
-                    editPreviewView(message) {
-                        composerViewModel.clearEditMessage()
-                        segmentController.clear()
-                    }
-                } else {
-                    DefaultEditPreview(
-                        message = message,
-                        textFormatters = effectiveTextFormatters,
-                        style = style,
-                        onClose = {
+            // Header view slot
+            headerView?.invoke()
+
+            // Suggestion list for mentions (shown above compose box when mention is detected)
+            AnimatedVisibility(
+                visible = showSuggestionList && !disableMentions && suggestionItems.isNotEmpty(),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    CometChatSuggestionList(
+                        modifier = Modifier.fillMaxWidth(),
+                        suggestions = suggestionItems,
+                        isLoading = isLoadingSuggestions,
+                        style = suggestionListStyle,
+                        showAvatar = true,
+                        onItemClick = { suggestionItem ->
+                            // Insert the mention into the focused Normal segment
+                            val formatter = mentionDetectionState.activeFormatter
+                            val focusedNormal = segmentController.focusedSegment as? ComposerSegment.Normal
+                            if (formatter != null && mentionDetectionState.isActive && focusedNormal != null) {
+                                // Get the appropriate style for this suggestion
+                                val mentionStyle = if (formatter is CometChatMentionsFormatter) {
+                                    formatter.getSpanStyleForSuggestionItem(suggestionItem)
+                                } else {
+                                    defaultMentionStyle
+                                }
+
+                                // Build a TextFieldValue from the focused segment's controller
+                                val ctrl = focusedNormal.controller
+                                val currentTfv = TextFieldValue(
+                                    text = ctrl.state.text,
+                                    selection = TextRange(ctrl.state.selectionStart, ctrl.state.selectionEnd)
+                                )
+
+                                // Insert the mention using the insertion state
+                                val updatedTfv = mentionInsertionState.insertMention(
+                                    currentValue = currentTfv,
+                                    mentionState = mentionDetectionState,
+                                    suggestionItem = suggestionItem,
+                                    formatter = formatter,
+                                    mentionStyle = mentionStyle
+                                )
+
+                                // Increment mention version to trigger visual transformation update
+                                mentionVersion++
+                                // Trigger NormalSegmentTextField recomposition to sync tfv from controller
+                                formatVersion++
+
+                                // Sync the focused segment's controller with the new text.
+                                // Always update the controller so the segment text is current,
+                                // regardless of whether rich text formatting is enabled.
+                                ctrl.onTextChanged(
+                                    updatedTfv.text,
+                                    updatedTfv.selection.min,
+                                    updatedTfv.selection.max
+                                )
+
+                                // Bump segmentVersion to force NormalSegmentTextField to
+                                // recompose and pick up the updated controller text.
+                                segmentVersion++
+
+                                // Update the formatter's selected list
+                                formatter.setSelectedList(context, mentionInsertionState.getSelectedSuggestionItems())
+
+                                // Invoke callback
+                                onMentionClick?.invoke(suggestionItem)
+
+                                // Notify text change
+                                onTextChanged?.invoke(updatedTfv.text)
+                            }
+
+                            // Hide suggestion list
+                            showSuggestionList = false
+                            suggestionItems = emptyList()
+                            mentionDetectionState = ComposeMentionState.INACTIVE
+                        },
+                        onScrollToBottom = {
+                            // Trigger pagination
+                            mentionDetectionState.activeFormatter?.onScrollToBottom()
+                        }
+                    )
+                }
+            }
+        
+            // Mention limit info message
+            AnimatedVisibility(
+                visible = showMentionInfo && mentionInfoMessage.isNotEmpty(),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .background(
+                            color = style.infoBackgroundColor,
+                            shape = RoundedCornerShape(style.infoCornerRadius)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = mentionInfoMessage,
+                        color = style.infoTextColor,
+                        style = style.infoTextStyle
+                    )
+                }
+            }
+
+            // Main compose box - Column containing edit/reply preview, input row and toolbar
+            // Edit and reply previews are INSIDE the compose box for integrated appearance
+            // Figma: 8dp horizontal margin, 0dp top padding, 8dp bottom padding
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 8.dp)
+                    .clip(RoundedCornerShape(style.composeBoxCornerRadius))
+                    .background(
+                        color = style.composeBoxBackgroundColor,
+                        shape = RoundedCornerShape(style.composeBoxCornerRadius)
+                    )
+                    .then(
+                        if (style.composeBoxStrokeWidth > 0.dp) {
+                            Modifier.border(
+                                width = style.composeBoxStrokeWidth,
+                                color = style.composeBoxStrokeColor,
+                                shape = RoundedCornerShape(style.composeBoxCornerRadius)
+                            )
+                        } else Modifier
+                    )
+            ) {
+                // Edit preview panel (inside compose box for integrated appearance)
+                editMessage?.let { message ->
+                    if (editPreviewView != null) {
+                        editPreviewView(message) {
                             composerViewModel.clearEditMessage()
                             segmentController.clear()
                         }
-                    )
-                }
-            }
-
-            // Reply preview panel (inside compose box for integrated appearance)
-            replyMessage?.takeUnless { hideMessagePreview }?.let { message ->
-                if (replyPreviewView != null) {
-                    replyPreviewView(message) {
-                        composerViewModel.clearReplyMessage()
+                    } else {
+                        DefaultEditPreview(
+                            message = message,
+                            textFormatters = effectiveTextFormatters,
+                            style = style,
+                            onClose = {
+                                composerViewModel.clearEditMessage()
+                                segmentController.clear()
+                            }
+                        )
                     }
-                } else {
-                    DefaultReplyPreview(
-                        message = message,
-                        textFormatters = effectiveTextFormatters,
-                        style = style,
-                        onClose = {
+                }
+
+                // Reply preview panel (inside compose box for integrated appearance)
+                replyMessage?.takeUnless { hideMessagePreview }?.let { message ->
+                    if (replyPreviewView != null) {
+                        replyPreviewView(message) {
                             composerViewModel.clearReplyMessage()
                         }
-                    )
-                }
-            }
-
-            // Multi-attachment staging tray (renders only while ≥1 attachment is staged).
-            // Rendered BELOW the text input, per the design: text on top, tray under it, action
-            // buttons at the bottom.
-            val attachmentTrayContent: @Composable () -> Unit = {
-                if (enableMultipleAttachments) {
-                    CometChatAttachmentTray(
-                        tiles = attachmentTiles,
-                        style = attachmentTrayStyle,
-                        tileStyle = attachmentTileStyle,
-                        onCancelTile = { composerViewModel.removeAttachment(it) },
-                        onRemoveTile = { composerViewModel.removeAttachment(it) },
-                        onRetryTile = { composerViewModel.retryAttachment(it) },
-                        onTileClick = { openStagedAttachmentPreview(context, it) },
-                        onRejectedTile = { tile ->
-                            // Surface the SDK-provided rejection reason verbatim (e.g. the size-limit
-                            // message already carries the actual per-file limit) — the UIKit never
-                            // recomputes or hardcodes the limit.
-                            attachmentErrorMessage = tile.error?.message?.takeIf { it.isNotBlank() }
-                                ?: context.getString(R.string.cometchat_attachment_upload_failed)
-                        }
-                    )
-                }
-            }
-
-            // Input row with buttons - or inline recorder when in recording mode
-            if (isInRecordingMode) {
-                // Show new CometChatInlineAudioRecorder component
-                // Create a dedicated ViewModel for the inline audio recorder
-                val inlineAudioRecorderViewModel: CometChatInlineAudioRecorderViewModel = viewModel()
-                
-                CometChatInlineAudioRecorder(
-                    modifier = Modifier.fillMaxWidth(),
-                    viewModel = inlineAudioRecorderViewModel,
-                    style = CometChatInlineAudioRecorderStyle.default(),
-                    onSubmit = { file ->
-                        // Recorded voice note → mark it so the receive side uses VoiceNoteBubble.
-                        composerViewModel.sendMediaMessage(file, CometChatConstants.MESSAGE_TYPE_AUDIO, isVoiceNote = true)
-                        composerViewModel.exitRecordingMode()
-                    },
-                    onCancel = {
-                        composerViewModel.exitRecordingMode()
-                    },
-                    onError = { errorMessage ->
-                        onError?.invoke(CometChatException("RECORDING_ERROR", errorMessage))
-                        composerViewModel.exitRecordingMode()
+                    } else {
+                        DefaultReplyPreview(
+                            message = message,
+                            textFormatters = effectiveTextFormatters,
+                            style = style,
+                            onClose = {
+                                composerViewModel.clearReplyMessage()
+                            }
+                        )
                     }
-                )
-                attachmentTrayContent()
-            } else {
-            // ===== INPUT ROW =====
-            // Both layout modes keep the action buttons inline with the text input:
-            // attachment on the left, then sticker, voice recording and send on the right.
-            // MULTI_LINE only differs by pinning the rich text toolbar below this row.
-            var textLayoutLineCount by remember { mutableStateOf(1) }
-            val buttonAlignment = if (textLayoutLineCount > 1) Alignment.Bottom else Alignment.CenterVertically
-            
-            // Figma: 12dp padding inside compose box
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 200.dp)
-                    .padding(12.dp),
-                verticalAlignment = buttonAlignment
-            ) {
-            // Secondary button (attachment + microphone) with separator
-            if (secondaryButtonView != null) {
-                secondaryButtonView(
-                    { showAttachmentPopup = !showAttachmentPopup },
-                    { composerViewModel.startRecordingMode() }
-                )
-            } else {
-                // Row to center-align attachment button with separator
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                // Get attachment options from ViewModel (filtered by visibility flags)
-                val attachmentOptions = remember(
-                    composerViewModel.showCameraOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showImageOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showVideoOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showAudioOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showFileOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showPollOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showCollaborativeDocumentOption.collectAsStateWithLifecycle().value,
-                    composerViewModel.showCollaborativeWhiteboardOption.collectAsStateWithLifecycle().value
-                ) {
-                    composerViewModel.getDefaultAttachmentOptions(
-                        cameraTitle = context.getString(R.string.cometchat_camera),
-                        cameraIcon = R.drawable.cometchat_ic_camera,
-                        imageTitle = context.getString(R.string.cometchat_attach_image),
-                        imageIcon = R.drawable.cometchat_ic_image_library,
-                        videoTitle = context.getString(R.string.cometchat_attach_video),
-                        videoIcon = R.drawable.cometchat_ic_video_library,
-                        audioTitle = context.getString(R.string.cometchat_attach_audio),
-                        audioIcon = R.drawable.cometchat_ic_audio,
-                        fileTitle = context.getString(R.string.cometchat_attach_document),
-                        fileIcon = R.drawable.cometchat_ic_file_upload,
-                        pollTitle = context.getString(R.string.cometchat_poll),
-                        pollIcon = R.drawable.cometchat_ic_polls,
-                        collaborativeDocumentTitle = context.getString(R.string.cometchat_collaborative_doc),
-                        collaborativeDocumentIcon = R.drawable.cometchat_ic_collaborative_document,
-                        collaborativeWhiteboardTitle = context.getString(R.string.cometchat_collaborative_whiteboard),
-                        collaborativeWhiteboardIcon = R.drawable.cometchat_ic_conversations_collaborative_whiteboard
-                    )
                 }
-                
-                // Convert CometChatMessageComposerAction to MenuItem
-                val menuItems = attachmentOptions.map { action ->
-                    MenuItem.withIcons(
-                        id = action.id,
-                        name = action.title,
-                        startIcon = androidx.compose.ui.res.painterResource(action.icon)
-                    )
-                }
-                
-                // Attachment popup using CometChatPopupMenu - button is inside content for proper anchor height
-                CometChatPopupMenu(
-                    expanded = showAttachmentPopup,
-                    onDismissRequest = { showAttachmentPopup = false },
-                    menuItems = menuItems,
-                    style = effectiveAttachmentPopupStyle,
-                    position = PopupPosition.ABOVE,
-                    onMenuItemClick = { id, _ ->
-                        showAttachmentPopup = false
-                        // Handle attachment option clicks using media selection utilities
-                        // Check callback return value: true = skip default, false/null = execute default
-                        when (id) {
-                            CometChatMessageComposerAction.ID_CAMERA -> {
-                                val handled = onCameraClick?.invoke() ?: false
-                                if (!handled) launchIfSlotsRemain(mediaSelectionState.launchCamera)
+
+                // Multi-attachment staging tray (renders only while ≥1 attachment is staged).
+                // Rendered BELOW the text input, per the design: text on top, tray under it, action
+                // buttons at the bottom.
+                val attachmentTrayContent: @Composable () -> Unit = {
+                    if (enableMultipleAttachments) {
+                        CometChatAttachmentTray(
+                            tiles = attachmentTiles,
+                            style = attachmentTrayStyle,
+                            tileStyle = attachmentTileStyle,
+                            onCancelTile = { composerViewModel.removeAttachment(it) },
+                            onRemoveTile = { composerViewModel.removeAttachment(it) },
+                            onRetryTile = { composerViewModel.retryAttachment(it) },
+                            onTileClick = { openStagedAttachmentPreview(context, it) },
+                            onRejectedTile = { tile ->
+                                // Surface the SDK-provided rejection reason verbatim (e.g. the size-limit
+                                // message already carries the actual per-file limit) — the UIKit never
+                                // recomputes or hardcodes the limit.
+                                attachmentErrorMessage = tile.error?.message?.takeIf { it.isNotBlank() }
+                                    ?: context.getString(R.string.cometchat_attachment_upload_failed)
                             }
-                            CometChatMessageComposerAction.ID_IMAGE -> {
-                                val handled = onImageClick?.invoke() ?: false
-                                if (!handled) { if (enableMultipleAttachments) launchIfSlotsRemain(mediaSelectionState.launchImagePickerMultiple) else mediaSelectionState.launchImagePicker() }
-                            }
-                            CometChatMessageComposerAction.ID_VIDEO -> {
-                                val handled = onVideoClick?.invoke() ?: false
-                                if (!handled) { if (enableMultipleAttachments) launchIfSlotsRemain(mediaSelectionState.launchVideoPickerMultiple) else mediaSelectionState.launchVideoPicker() }
-                            }
-                            CometChatMessageComposerAction.ID_AUDIO -> {
-                                val handled = onAudioClick?.invoke() ?: false
-                                if (!handled) { if (enableMultipleAttachments) run { toastRemainingSlotsHint(); launchIfSlotsRemain(mediaSelectionState.launchAudioPickerMultiple) } else mediaSelectionState.launchAudioPicker() }
-                            }
-                            CometChatMessageComposerAction.ID_DOCUMENT -> {
-                                val handled = onDocumentClick?.invoke() ?: false
-                                if (!handled) { if (enableMultipleAttachments) run { toastRemainingSlotsHint(); launchIfSlotsRemain(mediaSelectionState.launchFilePickerMultiple) } else mediaSelectionState.launchFilePicker() }
-                            }
-                            CometChatMessageComposerAction.ID_POLL -> {
-                                val handled = onPollClick?.invoke() ?: false
-                                if (!handled) showCreatePollDialog = true
-                            }
-                            CometChatMessageComposerAction.ID_COLLABORATIVE_DOCUMENT -> {
-                                val handled = onCollaborativeDocumentClick?.invoke() ?: false
-                                if (!handled) {
-                                    composerViewModel.createCollaborativeDocument(
-                                        onSuccess = {
-                                            // Document created successfully - no UI feedback needed
-                                        },
-                                        onError = { exception ->
-                                            Toast.makeText(
-                                                context,
-                                                exception.message ?: context.getString(R.string.cometchat_something_went_wrong),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            onError?.invoke(exception)
-                                        }
-                                    )
-                                }
-                            }
-                            CometChatMessageComposerAction.ID_COLLABORATIVE_WHITEBOARD -> {
-                                val handled = onCollaborativeWhiteboardClick?.invoke() ?: false
-                                if (!handled) {
-                                    composerViewModel.createCollaborativeWhiteboard(
-                                        onSuccess = {
-                                            // Whiteboard created successfully - no UI feedback needed
-                                        },
-                                        onError = { exception ->
-                                            Toast.makeText(
-                                                context,
-                                                exception.message ?: context.getString(R.string.cometchat_something_went_wrong),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                            onError?.invoke(exception)
-                                        }
-                                    )
-                                }
-                            }
-                            else -> {
-                                // Handle custom attachment options
-                                val customAction = attachmentOptions.find { it.id == id }
-                                customAction?.let { action ->
-                                    onAttachmentOptionClick?.invoke(action)
-                                }
-                            }
-                        }
+                        )
                     }
-                ) {
-                    DefaultSecondaryButton(
-                        hideAttachmentButton = effectiveHideAttachmentButton,
-                        hideVoiceRecordingButton = effectiveHideVoiceRecordingButton,
-                        isAttachmentPopupExpanded = showAttachmentPopup,
-                        style = style,
-                        onAttachmentClick = {
-                            if (onAttachmentClick?.invoke() != true) {
-                                showAttachmentPopup = !showAttachmentPopup
-                            }
+                }
+
+                // Input row with buttons - or inline recorder when in recording mode
+                if (isInRecordingMode) {
+                    // Show new CometChatInlineAudioRecorder component
+                    // Create a dedicated ViewModel for the inline audio recorder
+                    val inlineAudioRecorderViewModel: CometChatInlineAudioRecorderViewModel = viewModel()
+                
+                    CometChatInlineAudioRecorder(
+                        modifier = Modifier.fillMaxWidth(),
+                        viewModel = inlineAudioRecorderViewModel,
+                        style = CometChatInlineAudioRecorderStyle.default(),
+                        onSubmit = { file ->
+                            // Recorded voice note → mark it so the receive side uses VoiceNoteBubble.
+                            composerViewModel.sendMediaMessage(file, CometChatConstants.MESSAGE_TYPE_AUDIO, isVoiceNote = true)
+                            composerViewModel.exitRecordingMode()
                         },
-                        onVoiceRecordClick = {
-                            if (onVoiceRecordingClick?.invoke() != true) {
-                                composerViewModel.startRecordingMode()
-                            }
+                        onCancel = {
+                            composerViewModel.exitRecordingMode()
+                        },
+                        onError = { errorMessage ->
+                            onError?.invoke(CometChatException("RECORDING_ERROR", errorMessage))
+                            composerViewModel.exitRecordingMode()
                         }
                     )
-                }
-                } // End of inner Row for center alignment
-            }
-
-            // Text input area — always shows normal editor, code block appears below when active
-            // Read segmentVersion to trigger recomposition when segments change
-            @Suppress("UNUSED_VARIABLE")
-            val currentSegmentVersion = segmentVersion
-
-            // Segment Column — renders each segment as its own text field
-            val inputScrollState = rememberScrollState()
-            val coroutineScope = rememberCoroutineScope()
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(inputScrollState)
-                    .padding(horizontal = 4.dp)
-            ) {
-                val segments = segmentController.segments
-                segments.forEachIndexed { index, segment ->
-                    // Add spacing between Normal and Code segments when the Normal has text
-                    if (index > 0) {
-                        val prev = segments[index - 1]
-                        val needsSpacing = (prev is ComposerSegment.Normal && segment is ComposerSegment.Code && prev.controller.state.text.isNotEmpty()) ||
-                            (prev is ComposerSegment.Code && segment is ComposerSegment.Normal && segment.controller.state.text.isNotEmpty())
-                        if (needsSpacing) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
+                    attachmentTrayContent()
+                } else {
+                // ===== INPUT ROW =====
+                // Both layout modes keep the action buttons inline with the text input:
+                // attachment on the left, then sticker, voice recording and send on the right.
+                // MULTI_LINE only differs by pinning the rich text toolbar below this row.
+                var textLayoutLineCount by remember { mutableStateOf(1) }
+                val buttonAlignment = if (textLayoutLineCount > 1) Alignment.Bottom else Alignment.CenterVertically
+            
+                // Figma: 12dp padding inside compose box
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 200.dp)
+                        .padding(12.dp),
+                    verticalAlignment = buttonAlignment
+                ) {
+                // Secondary button (attachment + microphone) with separator
+                if (secondaryButtonView != null) {
+                    secondaryButtonView(
+                        { showAttachmentPopup = !showAttachmentPopup },
+                        { composerViewModel.startRecordingMode() }
+                    )
+                } else {
+                    // Row to center-align attachment button with separator
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                    // Get attachment options from ViewModel (filtered by visibility flags)
+                    val attachmentOptions = remember(
+                        composerViewModel.showCameraOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showImageOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showVideoOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showAudioOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showFileOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showPollOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showCollaborativeDocumentOption.collectAsStateWithLifecycle().value,
+                        composerViewModel.showCollaborativeWhiteboardOption.collectAsStateWithLifecycle().value
+                    ) {
+                        composerViewModel.getDefaultAttachmentOptions(
+                            cameraTitle = context.getString(R.string.cometchat_camera),
+                            cameraIcon = R.drawable.cometchat_ic_camera,
+                            imageTitle = context.getString(R.string.cometchat_attach_image),
+                            imageIcon = R.drawable.cometchat_ic_image_library,
+                            videoTitle = context.getString(R.string.cometchat_attach_video),
+                            videoIcon = R.drawable.cometchat_ic_video_library,
+                            audioTitle = context.getString(R.string.cometchat_attach_audio),
+                            audioIcon = R.drawable.cometchat_ic_audio,
+                            fileTitle = context.getString(R.string.cometchat_attach_document),
+                            fileIcon = R.drawable.cometchat_ic_file_upload,
+                            pollTitle = context.getString(R.string.cometchat_poll),
+                            pollIcon = R.drawable.cometchat_ic_polls,
+                            collaborativeDocumentTitle = context.getString(R.string.cometchat_collaborative_doc),
+                            collaborativeDocumentIcon = R.drawable.cometchat_ic_collaborative_document,
+                            collaborativeWhiteboardTitle = context.getString(R.string.cometchat_collaborative_whiteboard),
+                            collaborativeWhiteboardIcon = R.drawable.cometchat_ic_conversations_collaborative_whiteboard
+                        )
                     }
-                    when (segment) {
-                        is ComposerSegment.Normal -> {
-                            NormalSegmentTextField(
-                                segment = segment,
-                                segmentController = segmentController,
-                                focusRequester = focusRequesters[segment.id]!!,
-                                style = style,
-                                enabledFormats = enabledFormats,
-                                placeholder = placeholder,
-                                showPlaceholder = index == 0 && !segmentController.hasContent,
-                                onTextChanged = { text -> onTextChanged?.invoke(text) },
-                                onFocused = {
-                                    // Close sticker keyboard if open
-                                    if (showStickerKeyboard) showStickerKeyboard = false
-                                    // Trigger toolbar recomposition to reflect this segment's formats
-                                    formatVersion++
-                                },
-                                mentionInsertionState = mentionInsertionState,
-                                mentionDetectionState = mentionDetectionState,
-                                onMentionDetected = { state -> mentionDetectionState = state },
-                                showSuggestionList = showSuggestionList,
-                                onShowSuggestionList = { show -> showSuggestionList = show },
-                                effectiveTextFormatters = effectiveTextFormatters,
-                                disableMentions = disableMentions,
-                                composerViewModel = composerViewModel,
-                                formatVersion = formatVersion,
-                                onLinkTapped = { linkText, linkUrl, spanStart, spanEnd ->
-                                    linkEditInitialText = linkText
-                                    linkEditInitialUrl = linkUrl
-                                    linkEditSpanStart = spanStart
-                                    linkEditSpanEnd = spanEnd
-                                    showLinkPopup = true
-                                },
-                                onSelectionChanged = {
-                                    // Trigger toolbar recomposition so activeFormats
-                                    // reflects the formats at the new cursor position
-                                    formatVersion++
-                                },
-                                onCodeBlockInserted = {
-                                    segmentVersion++
-                                    formatVersion++
-                                },
-                                onMediaPaste = stageClipboardMedia,
-                                hasClipboardMedia = hasClipboardMedia
-                            )
-                        }
-                        is ComposerSegment.Code -> {
-                            CodeSegmentTextField(
-                                segment = segment,
-                                segmentController = segmentController,
-                                focusRequester = focusRequesters[segment.id]!!,
-                                style = style,
-                                onFocused = {
-                                    segmentController.setFocusedSegment(segment.id)
-                                    if (showStickerKeyboard) showStickerKeyboard = false
-                                    // Trigger toolbar recomposition to reflect code segment's formats
-                                    formatVersion++
-                                },
-                                onTextChanged = { text ->
-                                    onTextChanged?.invoke(text)
-                                    // Trigger auto-scroll to keep cursor visible while typing in code block
-                                    formatVersion++
-                                    if (text.isNotEmpty()) {
-                                        composerViewModel.startTyping()
-                                    } else if (!segmentController.hasContent) {
-                                        composerViewModel.endTyping()
+                
+                    // Convert CometChatMessageComposerAction to MenuItem
+                    val menuItems = attachmentOptions.map { action ->
+                        MenuItem.withIcons(
+                            id = action.id,
+                            name = action.title,
+                            startIcon = androidx.compose.ui.res.painterResource(action.icon)
+                        )
+                    }
+                
+                    // Attachment popup using CometChatPopupMenu - button is inside content for proper anchor height
+                    CometChatPopupMenu(
+                        expanded = showAttachmentPopup,
+                        onDismissRequest = { showAttachmentPopup = false },
+                        menuItems = menuItems,
+                        style = effectiveAttachmentPopupStyle,
+                        position = PopupPosition.ABOVE,
+                        onMenuItemClick = { id, _ ->
+                            showAttachmentPopup = false
+                            // Handle attachment option clicks using media selection utilities
+                            // Check callback return value: true = skip default, false/null = execute default
+                            when (id) {
+                                CometChatMessageComposerAction.ID_CAMERA -> {
+                                    val handled = onCameraClick?.invoke() ?: false
+                                    if (!handled) launchIfSlotsRemain(mediaSelectionState.launchCamera)
+                                }
+                                CometChatMessageComposerAction.ID_IMAGE -> {
+                                    val handled = onImageClick?.invoke() ?: false
+                                    if (!handled) { if (enableMultipleAttachments) launchIfSlotsRemain(mediaSelectionState.launchImagePickerMultiple) else mediaSelectionState.launchImagePicker() }
+                                }
+                                CometChatMessageComposerAction.ID_VIDEO -> {
+                                    val handled = onVideoClick?.invoke() ?: false
+                                    if (!handled) { if (enableMultipleAttachments) launchIfSlotsRemain(mediaSelectionState.launchVideoPickerMultiple) else mediaSelectionState.launchVideoPicker() }
+                                }
+                                CometChatMessageComposerAction.ID_AUDIO -> {
+                                    val handled = onAudioClick?.invoke() ?: false
+                                    if (!handled) { if (enableMultipleAttachments) run { toastRemainingSlotsHint(); launchIfSlotsRemain(mediaSelectionState.launchAudioPickerMultiple) } else mediaSelectionState.launchAudioPicker() }
+                                }
+                                CometChatMessageComposerAction.ID_DOCUMENT -> {
+                                    val handled = onDocumentClick?.invoke() ?: false
+                                    if (!handled) { if (enableMultipleAttachments) run { toastRemainingSlotsHint(); launchIfSlotsRemain(mediaSelectionState.launchFilePickerMultiple) } else mediaSelectionState.launchFilePicker() }
+                                }
+                                CometChatMessageComposerAction.ID_POLL -> {
+                                    val handled = onPollClick?.invoke() ?: false
+                                    if (!handled) showCreatePollDialog = true
+                                }
+                                CometChatMessageComposerAction.ID_COLLABORATIVE_DOCUMENT -> {
+                                    val handled = onCollaborativeDocumentClick?.invoke() ?: false
+                                    if (!handled) {
+                                        composerViewModel.createCollaborativeDocument(
+                                            onSuccess = {
+                                                // Document created successfully - no UI feedback needed
+                                            },
+                                            onError = { exception ->
+                                                kitSnackbar.show(exception.message ?: context.getString(R.string.cometchat_something_went_wrong))
+                                                onError?.invoke(exception)
+                                            }
+                                        )
                                     }
                                 }
-                            )
-                        }
-                    }
-                }
-            } // End of input Column
-
-            // Auto-scroll to keep cursor visible when text changes, segments change,
-            // or pending focus is consumed
-            LaunchedEffect(segmentVersion, segmentController.pendingFocusSegmentId) {
-                // Small delay to let recomposition settle before scrolling
-                delay(50)
-                coroutineScope.launch {
-                    inputScrollState.animateScrollTo(inputScrollState.maxValue)
-                }
-            }
-
-            // Auxiliary buttons — sticker and AI remain visible; only voice recording hides when typing
-            val hasText = segmentController.hasContent
-
-            if (!hideAuxiliaryButton) {
-                if (auxiliaryButtonView != null) {
-                    auxiliaryButtonView(currentUser, currentGroup, idMap)
-                } else {
-                    // Sticker and AI buttons — always visible regardless of text
-                    DefaultAuxiliaryButton(
-                        hideRichTextToggle = true, // Always hide - toolbar visibility is automatic
-                        hideStickersButton = effectiveHideStickersButton,
-                        hideAIButton = true, // AI button hidden by default
-                        hideVoiceRecordingButton = true, // Voice recording handled separately below
-                        isStickerKeyboardOpen = showStickerKeyboard,
-                        style = style,
-                        onStickerClick = {
-                            if (onStickerClick?.invoke() != true) {
-                                if (!showStickerKeyboard) {
-                                    // Opening sticker panel — hide the software keyboard first
-                                    keyboardController?.hide()
+                                CometChatMessageComposerAction.ID_COLLABORATIVE_WHITEBOARD -> {
+                                    val handled = onCollaborativeWhiteboardClick?.invoke() ?: false
+                                    if (!handled) {
+                                        composerViewModel.createCollaborativeWhiteboard(
+                                            onSuccess = {
+                                                // Whiteboard created successfully - no UI feedback needed
+                                            },
+                                            onError = { exception ->
+                                                kitSnackbar.show(exception.message ?: context.getString(R.string.cometchat_something_went_wrong))
+                                                onError?.invoke(exception)
+                                            }
+                                        )
+                                    }
                                 }
-                                showStickerKeyboard = !showStickerKeyboard
+                                else -> {
+                                    // Handle custom attachment options
+                                    val customAction = attachmentOptions.find { it.id == id }
+                                    customAction?.let { action ->
+                                        onAttachmentOptionClick?.invoke(action)
+                                    }
+                                }
                             }
-                        },
-                        onAIClick = { if (onAIClick?.invoke() != true) showAISheet = true },
-                        onVoiceRecordClick = { /* handled below */ }
-                    )
-
-                    // Voice recording button — slides out when typing or when attachments are staged
-                    AnimatedVisibility(
-                        visible = !effectiveHideVoiceRecordingButton && !hasText && !hasStagedAttachments,
-                        enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
-                        exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
+                        }
                     ) {
-                        DefaultAuxiliaryButton(
-                            hideRichTextToggle = true,
-                            hideStickersButton = true,
-                            hideAIButton = true,
-                            hideVoiceRecordingButton = false,
+                        DefaultSecondaryButton(
+                            hideAttachmentButton = effectiveHideAttachmentButton,
+                            hideVoiceRecordingButton = effectiveHideVoiceRecordingButton,
+                            isAttachmentPopupExpanded = showAttachmentPopup,
                             style = style,
+                            onAttachmentClick = {
+                                if (onAttachmentClick?.invoke() != true) {
+                                    showAttachmentPopup = !showAttachmentPopup
+                                }
+                            },
                             onVoiceRecordClick = {
                                 if (onVoiceRecordingClick?.invoke() != true) {
                                     composerViewModel.startRecordingMode()
@@ -1666,418 +1498,584 @@ public fun CometChatMessageComposer(
                             }
                         )
                     }
+                    } // End of inner Row for center alignment
                 }
-            }
 
-            // Send button (12dp left spacing - Figma: padding_3)
-            if (!hideSendButton) {
-                Spacer(modifier = Modifier.width(12.dp))
-                if (sendButtonView != null) {
-                    sendButtonView(
-                        {
-                            handleSend(
-                                context = context,
-                                segmentController = segmentController,
-                                editMessage = editMessage,
-                                viewModel = composerViewModel,
-                                onSendButtonClick = onSendButtonClick,
-                                onClear = {
-                                    segmentController.clear()
-                                    // Clear mention state
-                                    mentionInsertionState.clear()
-                                    mentionVersion = 0
-                                    showSuggestionList = false
-                                    suggestionItems = emptyList()
-                                    mentionDetectionState = ComposeMentionState.INACTIVE
-                                    // Clear formatter selected lists
-                                    effectiveTextFormatters.forEach { it.setSelectedList(context, emptyList()) }
-                                },
-                                mentionInsertionState = if (!disableMentions) mentionInsertionState else null,
-                                textFormatters = effectiveTextFormatters,
-                                sendStagedAttachments = canSendStagedAttachments
-                            )
-                        },
-                        isSendButtonActive,
-                        isAIGenerating
-                    )
-                } else {
-                    DefaultSendButton(
-                        modifier = Modifier,
-                        isActive = isSendButtonActive,
-                        isAIGenerating = isAIGenerating,
-                        isAgentChat = isAgentChat,
-                        style = style,
-                        onClick = {
-                            handleSend(
-                                context = context,
-                                segmentController = segmentController,
-                                editMessage = editMessage,
-                                viewModel = composerViewModel,
-                                onSendButtonClick = onSendButtonClick,
-                                onClear = {
-                                    segmentController.clear()
-                                    // Clear mention state
-                                    mentionInsertionState.clear()
-                                    mentionVersion = 0
-                                    showSuggestionList = false
-                                    suggestionItems = emptyList()
-                                    mentionDetectionState = ComposeMentionState.INACTIVE
-                                    // Clear formatter selected lists
-                                    effectiveTextFormatters.forEach { it.setSelectedList(context, emptyList()) }
-                                },
-                                mentionInsertionState = if (!disableMentions) mentionInsertionState else null,
-                                textFormatters = effectiveTextFormatters,
-                                sendStagedAttachments = canSendStagedAttachments
-                            )
+                // Text input area — always shows normal editor, code block appears below when active
+                // Read segmentVersion to trigger recomposition when segments change
+                @Suppress("UNUSED_VARIABLE")
+                val currentSegmentVersion = segmentVersion
+
+                // Segment Column — renders each segment as its own text field
+                val inputScrollState = rememberScrollState()
+                val coroutineScope = rememberCoroutineScope()
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(inputScrollState)
+                        .padding(horizontal = 4.dp)
+                ) {
+                    val segments = segmentController.segments
+                    segments.forEachIndexed { index, segment ->
+                        // Add spacing between Normal and Code segments when the Normal has text
+                        if (index > 0) {
+                            val prev = segments[index - 1]
+                            val needsSpacing = (prev is ComposerSegment.Normal && segment is ComposerSegment.Code && prev.controller.state.text.isNotEmpty()) ||
+                                (prev is ComposerSegment.Code && segment is ComposerSegment.Normal && segment.controller.state.text.isNotEmpty())
+                            if (needsSpacing) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                            }
                         }
-                    )
-                }
-            }
-            } // End of input Row
-
-            attachmentTrayContent()
-            } // End of recording mode else block
-            
-            // Rich text toolbar (inside compose box, below the input row, when enableRichTextFormatting=true)
-            AnimatedVisibility(
-                visible = showRichTextToolbar,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                Column {
-                    // Read formatVersion to trigger recomposition when formats change
-                    @Suppress("UNUSED_VARIABLE")
-                    val currentFormatVersion = formatVersion
-
-                    // Compute effective active formats including line format detection.
-                    // RichTextEditorState.activeFormats only tracks span-based formats + pending.
-                    // Line formats (bullet list, ordered list, blockquote) are stored as text
-                    // prefixes ("- ", "1. ", "> ") and must be detected from the text.
-                    val effectiveActiveFormats = run {
-                        val base = segmentController.activeFormats
-                        val focused = segmentController.focusedSegment as? ComposerSegment.Normal
-                        if (focused != null) {
-                            val text = focused.controller.state.text
-                            val cursorPos = focused.controller.state.selectionStart
-                            if (text.isNotEmpty() && cursorPos <= text.length) {
-                                val lineStart = text.lastIndexOf('\n', (cursorPos - 1).coerceAtLeast(0)) + 1
-                                val lineEnd = text.indexOf('\n', cursorPos).let { if (it == -1) text.length else it }
-                                if (lineStart <= lineEnd && lineEnd <= text.length) {
-                                    val currentLine = text.substring(lineStart, lineEnd)
-                                    val lineFormats = mutableSetOf<RichTextFormat>()
-                                    if (currentLine.startsWith("- ") || currentLine.startsWith("• ")) {
-                                        lineFormats.add(RichTextFormat.BULLET_LIST)
-                                    } else if (currentLine.matches(Regex("^\\d+\\. .*"))) {
-                                        lineFormats.add(RichTextFormat.ORDERED_LIST)
-                                    } else if (currentLine.startsWith("> ")) {
-                                        lineFormats.add(RichTextFormat.BLOCKQUOTE)
+                        when (segment) {
+                            is ComposerSegment.Normal -> {
+                                NormalSegmentTextField(
+                                    segment = segment,
+                                    segmentController = segmentController,
+                                    focusRequester = focusRequesters[segment.id]!!,
+                                    style = style,
+                                    enabledFormats = enabledFormats,
+                                    placeholder = placeholder,
+                                    showPlaceholder = index == 0 && !segmentController.hasContent,
+                                    onTextChanged = { text -> onTextChanged?.invoke(text) },
+                                    onFocused = {
+                                        // Close sticker keyboard if open
+                                        if (showStickerKeyboard) showStickerKeyboard = false
+                                        // Trigger toolbar recomposition to reflect this segment's formats
+                                        formatVersion++
+                                    },
+                                    mentionInsertionState = mentionInsertionState,
+                                    mentionDetectionState = mentionDetectionState,
+                                    onMentionDetected = { state -> mentionDetectionState = state },
+                                    showSuggestionList = showSuggestionList,
+                                    onShowSuggestionList = { show -> showSuggestionList = show },
+                                    effectiveTextFormatters = effectiveTextFormatters,
+                                    disableMentions = disableMentions,
+                                    composerViewModel = composerViewModel,
+                                    formatVersion = formatVersion,
+                                    onLinkTapped = { linkText, linkUrl, spanStart, spanEnd ->
+                                        linkEditInitialText = linkText
+                                        linkEditInitialUrl = linkUrl
+                                        linkEditSpanStart = spanStart
+                                        linkEditSpanEnd = spanEnd
+                                        showLinkPopup = true
+                                    },
+                                    onSelectionChanged = {
+                                        // Trigger toolbar recomposition so activeFormats
+                                        // reflects the formats at the new cursor position
+                                        formatVersion++
+                                    },
+                                    onCodeBlockInserted = {
+                                        segmentVersion++
+                                        formatVersion++
+                                    },
+                                    onMediaPaste = stageClipboardMedia,
+                                    hasClipboardMedia = hasClipboardMedia
+                                )
+                            }
+                            is ComposerSegment.Code -> {
+                                CodeSegmentTextField(
+                                    segment = segment,
+                                    segmentController = segmentController,
+                                    focusRequester = focusRequesters[segment.id]!!,
+                                    style = style,
+                                    onFocused = {
+                                        segmentController.setFocusedSegment(segment.id)
+                                        if (showStickerKeyboard) showStickerKeyboard = false
+                                        // Trigger toolbar recomposition to reflect code segment's formats
+                                        formatVersion++
+                                    },
+                                    onTextChanged = { text ->
+                                        onTextChanged?.invoke(text)
+                                        // Trigger auto-scroll to keep cursor visible while typing in code block
+                                        formatVersion++
+                                        if (text.isNotEmpty()) {
+                                            composerViewModel.startTyping()
+                                        } else if (!segmentController.hasContent) {
+                                            composerViewModel.endTyping()
+                                        }
                                     }
-                                    base + lineFormats
-                                } else base
-                            } else base
-                        } else {
-                            base
+                                )
+                            }
                         }
                     }
+                } // End of input Column
 
-                    // Compute effective disabled formats — also disable inline formats
-                    // when cursor is inside a LINK span (links are immune to formatting)
-                    val effectiveDisabledFormats = run {
-                        val base = segmentController.toolbarDisabledFormats
-                        val focused = segmentController.focusedSegment as? ComposerSegment.Normal
-                        if (focused != null) {
-                            val cursorPos = focused.controller.state.selectionStart
-                            val spanManager = focused.controller.state.spanManager
-                            val linkSpan = spanManager.findLinkSpanAt(cursorPos)
-                                ?: if (cursorPos > 0) spanManager.findLinkSpanAt(cursorPos - 1) else null
-                            if (linkSpan != null) {
-                                base + setOf(
-                                    RichTextFormat.BOLD,
-                                    RichTextFormat.ITALIC,
-                                    RichTextFormat.UNDERLINE,
-                                    RichTextFormat.STRIKETHROUGH,
-                                    RichTextFormat.INLINE_CODE
+                // Auto-scroll to keep cursor visible when text changes, segments change,
+                // or pending focus is consumed
+                LaunchedEffect(segmentVersion, segmentController.pendingFocusSegmentId) {
+                    // Small delay to let recomposition settle before scrolling
+                    delay(50)
+                    coroutineScope.launch {
+                        inputScrollState.animateScrollTo(inputScrollState.maxValue)
+                    }
+                }
+
+                // Auxiliary buttons — sticker and AI remain visible; only voice recording hides when typing
+                val hasText = segmentController.hasContent
+
+                if (!hideAuxiliaryButton) {
+                    if (auxiliaryButtonView != null) {
+                        auxiliaryButtonView(currentUser, currentGroup, idMap)
+                    } else {
+                        // Sticker and AI buttons — always visible regardless of text
+                        DefaultAuxiliaryButton(
+                            hideRichTextToggle = true, // Always hide - toolbar visibility is automatic
+                            hideStickersButton = effectiveHideStickersButton,
+                            hideAIButton = true, // AI button hidden by default
+                            hideVoiceRecordingButton = true, // Voice recording handled separately below
+                            isStickerKeyboardOpen = showStickerKeyboard,
+                            style = style,
+                            onStickerClick = {
+                                if (onStickerClick?.invoke() != true) {
+                                    if (!showStickerKeyboard) {
+                                        // Opening sticker panel — hide the software keyboard first
+                                        keyboardController?.hide()
+                                    }
+                                    showStickerKeyboard = !showStickerKeyboard
+                                }
+                            },
+                            onAIClick = { if (onAIClick?.invoke() != true) showAISheet = true },
+                            onVoiceRecordClick = { /* handled below */ }
+                        )
+
+                        // Voice recording button — slides out when typing or when attachments are staged.
+                        // It slides from and to the composer's end edge; the offsets are absolute
+                        // (positive = right), so they flip in RTL.
+                        val endEdge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+                        AnimatedVisibility(
+                            visible = !effectiveHideVoiceRecordingButton && !hasText && !hasStagedAttachments,
+                            enter = slideInHorizontally(initialOffsetX = { it * endEdge }) + fadeIn(),
+                            exit = slideOutHorizontally(targetOffsetX = { it * endEdge }) + fadeOut()
+                        ) {
+                            DefaultAuxiliaryButton(
+                                hideRichTextToggle = true,
+                                hideStickersButton = true,
+                                hideAIButton = true,
+                                hideVoiceRecordingButton = false,
+                                style = style,
+                                onVoiceRecordClick = {
+                                    if (onVoiceRecordingClick?.invoke() != true) {
+                                        composerViewModel.startRecordingMode()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+
+                // Send button (12dp left spacing - Figma: padding_3)
+                if (!hideSendButton) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                    if (sendButtonView != null) {
+                        sendButtonView(
+                            {
+                                handleSend(
+                                    context = context,
+                                    segmentController = segmentController,
+                                    editMessage = editMessage,
+                                    viewModel = composerViewModel,
+                                    onSendButtonClick = onSendButtonClick,
+                                    onClear = {
+                                        segmentController.clear()
+                                        // Clear mention state
+                                        mentionInsertionState.clear()
+                                        mentionVersion = 0
+                                        showSuggestionList = false
+                                        suggestionItems = emptyList()
+                                        mentionDetectionState = ComposeMentionState.INACTIVE
+                                        // Clear formatter selected lists
+                                        effectiveTextFormatters.forEach { it.setSelectedList(context, emptyList()) }
+                                    },
+                                    mentionInsertionState = if (!disableMentions) mentionInsertionState else null,
+                                    textFormatters = effectiveTextFormatters,
+                                    sendStagedAttachments = canSendStagedAttachments
                                 )
+                            },
+                            isSendButtonActive,
+                            isAIGenerating
+                        )
+                    } else {
+                        DefaultSendButton(
+                            modifier = Modifier,
+                            isActive = isSendButtonActive,
+                            isAIGenerating = isAIGenerating,
+                            isAgentChat = isAgentChat,
+                            style = style,
+                            onClick = {
+                                handleSend(
+                                    context = context,
+                                    segmentController = segmentController,
+                                    editMessage = editMessage,
+                                    viewModel = composerViewModel,
+                                    onSendButtonClick = onSendButtonClick,
+                                    onClear = {
+                                        segmentController.clear()
+                                        // Clear mention state
+                                        mentionInsertionState.clear()
+                                        mentionVersion = 0
+                                        showSuggestionList = false
+                                        suggestionItems = emptyList()
+                                        mentionDetectionState = ComposeMentionState.INACTIVE
+                                        // Clear formatter selected lists
+                                        effectiveTextFormatters.forEach { it.setSelectedList(context, emptyList()) }
+                                    },
+                                    mentionInsertionState = if (!disableMentions) mentionInsertionState else null,
+                                    textFormatters = effectiveTextFormatters,
+                                    sendStagedAttachments = canSendStagedAttachments
+                                )
+                            }
+                        )
+                    }
+                }
+                } // End of input Row
+
+                attachmentTrayContent()
+                } // End of recording mode else block
+            
+                // Rich text toolbar (inside compose box, below the input row, when enableRichTextFormatting=true)
+                AnimatedVisibility(
+                    visible = showRichTextToolbar,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        // Read formatVersion to trigger recomposition when formats change
+                        @Suppress("UNUSED_VARIABLE")
+                        val currentFormatVersion = formatVersion
+
+                        // Compute effective active formats including line format detection.
+                        // RichTextEditorState.activeFormats only tracks span-based formats + pending.
+                        // Line formats (bullet list, ordered list, blockquote) are stored as text
+                        // prefixes ("- ", "1. ", "> ") and must be detected from the text.
+                        val effectiveActiveFormats = run {
+                            val base = segmentController.activeFormats
+                            val focused = segmentController.focusedSegment as? ComposerSegment.Normal
+                            if (focused != null) {
+                                val text = focused.controller.state.text
+                                val cursorPos = focused.controller.state.selectionStart
+                                if (text.isNotEmpty() && cursorPos <= text.length) {
+                                    val lineStart = text.lastIndexOf('\n', (cursorPos - 1).coerceAtLeast(0)) + 1
+                                    val lineEnd = text.indexOf('\n', cursorPos).let { if (it == -1) text.length else it }
+                                    if (lineStart <= lineEnd && lineEnd <= text.length) {
+                                        val currentLine = text.substring(lineStart, lineEnd)
+                                        val lineFormats = mutableSetOf<RichTextFormat>()
+                                        if (currentLine.startsWith("- ") || currentLine.startsWith("• ")) {
+                                            lineFormats.add(RichTextFormat.BULLET_LIST)
+                                        } else if (currentLine.matches(Regex("^\\d+\\. .*"))) {
+                                            lineFormats.add(RichTextFormat.ORDERED_LIST)
+                                        } else if (currentLine.startsWith("> ")) {
+                                            lineFormats.add(RichTextFormat.BLOCKQUOTE)
+                                        }
+                                        base + lineFormats
+                                    } else base
+                                } else base
                             } else {
                                 base
                             }
-                        } else {
-                            base
                         }
-                    }
 
-                    CometChatRichTextToolbar(
-                        modifier = Modifier.fillMaxWidth(),
-                        style = style,
-                        activeFormats = effectiveActiveFormats,
-                        disabledFormats = effectiveDisabledFormats,
-                        enabledFormats = enabledFormats,
-                        onFormatClick = { format ->
-                            CometChatLogger.d("SegmentDebug", "onFormatClick: format=$format, isTypingInCode=${segmentController.isTypingInCode}, focusedSegmentId=${segmentController.focusedSegmentId}")
-                            
-                            // If no segment is focused, focus the first normal segment
-                            if (segmentController.focusedSegment == null) {
-                                val firstNormal = segmentController.segments.firstOrNull { it is ComposerSegment.Normal }
-                                if (firstNormal != null) {
-                                    segmentController.focusSegment(firstNormal.id)
+                        // Compute effective disabled formats — also disable inline formats
+                        // when cursor is inside a LINK span (links are immune to formatting)
+                        val effectiveDisabledFormats = run {
+                            val base = segmentController.toolbarDisabledFormats
+                            val focused = segmentController.focusedSegment as? ComposerSegment.Normal
+                            if (focused != null) {
+                                val cursorPos = focused.controller.state.selectionStart
+                                val spanManager = focused.controller.state.spanManager
+                                val linkSpan = spanManager.findLinkSpanAt(cursorPos)
+                                    ?: if (cursorPos > 0) spanManager.findLinkSpanAt(cursorPos - 1) else null
+                                if (linkSpan != null) {
+                                    base + setOf(
+                                        RichTextFormat.BOLD,
+                                        RichTextFormat.ITALIC,
+                                        RichTextFormat.UNDERLINE,
+                                        RichTextFormat.STRIKETHROUGH,
+                                        RichTextFormat.INLINE_CODE
+                                    )
+                                } else {
+                                    base
                                 }
                             } else {
-                                // Ensure the focused segment gets keyboard focus
-                                segmentController.focusedSegmentId?.let { id ->
-                                    focusRequesters[id]?.requestFocus()
-                                }
+                                base
                             }
-                            
-                            val focusedSeg = segmentController.focusedSegment
-                            when {
-                                // Case 1: Tapping CODE_BLOCK while inside a Code segment → extract cursor paragraph
-                                format == RichTextFormat.CODE_BLOCK && focusedSeg is ComposerSegment.Code -> {
-                                    CometChatLogger.d("SegmentDebug", "onFormatClick: extracting paragraph from code block (deselect), cursor=${focusedSeg.cursorPosition}")
-                                    segmentController.extractParagraphFromCodeBlock(focusedSeg.cursorPosition, null)
-                                }
-                                // Case 2: Tapping a line format (blockquote/list) while inside a Code segment
-                                // → extract cursor paragraph and apply that format
-                                focusedSeg is ComposerSegment.Code && format in setOf(
-                                    RichTextFormat.BULLET_LIST, RichTextFormat.ORDERED_LIST, RichTextFormat.BLOCKQUOTE
-                                ) -> {
-                                    CometChatLogger.d("SegmentDebug", "onFormatClick: extracting paragraph from code block with format=$format, cursor=${focusedSeg.cursorPosition}")
-                                    segmentController.extractParagraphFromCodeBlock(focusedSeg.cursorPosition, format)
-                                }
-                                // Case 3: Tapping CODE_BLOCK while in a Normal segment → convert cursor paragraph to code
-                                format == RichTextFormat.CODE_BLOCK && focusedSeg is ComposerSegment.Normal -> {
-                                    CometChatLogger.d("SegmentDebug", "onFormatClick: convertCursorParagraphToCodeBlock")
-                                    segmentController.convertCursorParagraphToCodeBlock()
-                                }
-                                // Case 4: Tapping any format while in a Normal segment → toggle format
-                                focusedSeg is ComposerSegment.Normal -> {
-                                    focusedSeg.controller.toggleFormat(format)
-                                }
-                            }
-                            // Increment formatVersion to trigger toolbar recomposition
-                            // so activeFormats/disabledFormats are re-read after the toggle
-                            formatVersion++
-                        },
-                        onLinkClick = {
-                            val focused = segmentController.focusedSegment as? ComposerSegment.Normal
-                            focused?.controller?.let { ctrl ->
-                                val spanManager = ctrl.state.spanManager
-                                val selStart = ctrl.state.selectionStart
-                                val selEnd = ctrl.state.selectionEnd
-                                val text = ctrl.state.text
-
-                                // Check if cursor is inside a LINK span
-                                val checkPos = if (selStart > 0) selStart - 1 else selStart
-                                val linkSpan = spanManager.findLinkSpanAt(checkPos)
-                                    ?: spanManager.findLinkSpanAt(selStart)
-
-                                if (linkSpan != null) {
-                                    // Cursor is inside an existing link → show Link popup
-                                    linkEditInitialText = text.substring(linkSpan.start, linkSpan.end)
-                                    linkEditInitialUrl = spanManager.getLinkUrlAt(linkSpan.start) ?: ""
-                                    linkEditSpanStart = linkSpan.start
-                                    linkEditSpanEnd = linkSpan.end
-                                    showLinkPopup = true
-                                } else if (selStart != selEnd) {
-                                    // Text is selected but not a link → Add Link dialog with pre-filled text
-                                    isLinkEditMode = false
-                                    linkEditInitialText = text.substring(selStart, selEnd)
-                                    linkEditInitialUrl = ""
-                                    linkEditSpanStart = -1
-                                    linkEditSpanEnd = -1
-                                    showLinkDialog = true
-                                } else {
-                                    // No selection, no link → Add Link dialog with empty fields
-                                    isLinkEditMode = false
-                                    linkEditInitialText = ""
-                                    linkEditInitialUrl = ""
-                                    linkEditSpanStart = -1
-                                    linkEditSpanEnd = -1
-                                    showLinkDialog = true
-                                }
-                            }
-                        },
-                        trailingToolbarContent = trailingToolbarContent?.let { content ->
-                            { content(trailingInputController) }
                         }
-                    )
+
+                        CometChatRichTextToolbar(
+                            modifier = Modifier.fillMaxWidth(),
+                            style = style,
+                            activeFormats = effectiveActiveFormats,
+                            disabledFormats = effectiveDisabledFormats,
+                            enabledFormats = enabledFormats,
+                            onFormatClick = { format ->
+                                CometChatLogger.d("SegmentDebug", "onFormatClick: format=$format, isTypingInCode=${segmentController.isTypingInCode}, focusedSegmentId=${segmentController.focusedSegmentId}")
+                            
+                                // If no segment is focused, focus the first normal segment
+                                if (segmentController.focusedSegment == null) {
+                                    val firstNormal = segmentController.segments.firstOrNull { it is ComposerSegment.Normal }
+                                    if (firstNormal != null) {
+                                        segmentController.focusSegment(firstNormal.id)
+                                    }
+                                } else {
+                                    // Ensure the focused segment gets keyboard focus
+                                    segmentController.focusedSegmentId?.let { id ->
+                                        focusRequesters[id]?.requestFocus()
+                                    }
+                                }
+                            
+                                val focusedSeg = segmentController.focusedSegment
+                                when {
+                                    // Case 1: Tapping CODE_BLOCK while inside a Code segment → extract cursor paragraph
+                                    format == RichTextFormat.CODE_BLOCK && focusedSeg is ComposerSegment.Code -> {
+                                        CometChatLogger.d("SegmentDebug", "onFormatClick: extracting paragraph from code block (deselect), cursor=${focusedSeg.cursorPosition}")
+                                        segmentController.extractParagraphFromCodeBlock(focusedSeg.cursorPosition, null)
+                                    }
+                                    // Case 2: Tapping a line format (blockquote/list) while inside a Code segment
+                                    // → extract cursor paragraph and apply that format
+                                    focusedSeg is ComposerSegment.Code && format in setOf(
+                                        RichTextFormat.BULLET_LIST, RichTextFormat.ORDERED_LIST, RichTextFormat.BLOCKQUOTE
+                                    ) -> {
+                                        CometChatLogger.d("SegmentDebug", "onFormatClick: extracting paragraph from code block with format=$format, cursor=${focusedSeg.cursorPosition}")
+                                        segmentController.extractParagraphFromCodeBlock(focusedSeg.cursorPosition, format)
+                                    }
+                                    // Case 3: Tapping CODE_BLOCK while in a Normal segment → convert cursor paragraph to code
+                                    format == RichTextFormat.CODE_BLOCK && focusedSeg is ComposerSegment.Normal -> {
+                                        CometChatLogger.d("SegmentDebug", "onFormatClick: convertCursorParagraphToCodeBlock")
+                                        segmentController.convertCursorParagraphToCodeBlock()
+                                    }
+                                    // Case 4: Tapping any format while in a Normal segment → toggle format
+                                    focusedSeg is ComposerSegment.Normal -> {
+                                        focusedSeg.controller.toggleFormat(format)
+                                    }
+                                }
+                                // Increment formatVersion to trigger toolbar recomposition
+                                // so activeFormats/disabledFormats are re-read after the toggle
+                                formatVersion++
+                            },
+                            onLinkClick = {
+                                val focused = segmentController.focusedSegment as? ComposerSegment.Normal
+                                focused?.controller?.let { ctrl ->
+                                    val spanManager = ctrl.state.spanManager
+                                    val selStart = ctrl.state.selectionStart
+                                    val selEnd = ctrl.state.selectionEnd
+                                    val text = ctrl.state.text
+
+                                    // Check if cursor is inside a LINK span
+                                    val checkPos = if (selStart > 0) selStart - 1 else selStart
+                                    val linkSpan = spanManager.findLinkSpanAt(checkPos)
+                                        ?: spanManager.findLinkSpanAt(selStart)
+
+                                    if (linkSpan != null) {
+                                        // Cursor is inside an existing link → show Link popup
+                                        linkEditInitialText = text.substring(linkSpan.start, linkSpan.end)
+                                        linkEditInitialUrl = spanManager.getLinkUrlAt(linkSpan.start) ?: ""
+                                        linkEditSpanStart = linkSpan.start
+                                        linkEditSpanEnd = linkSpan.end
+                                        showLinkPopup = true
+                                    } else if (selStart != selEnd) {
+                                        // Text is selected but not a link → Add Link dialog with pre-filled text
+                                        isLinkEditMode = false
+                                        linkEditInitialText = text.substring(selStart, selEnd)
+                                        linkEditInitialUrl = ""
+                                        linkEditSpanStart = -1
+                                        linkEditSpanEnd = -1
+                                        showLinkDialog = true
+                                    } else {
+                                        // No selection, no link → Add Link dialog with empty fields
+                                        isLinkEditMode = false
+                                        linkEditInitialText = ""
+                                        linkEditInitialUrl = ""
+                                        linkEditSpanStart = -1
+                                        linkEditSpanEnd = -1
+                                        showLinkDialog = true
+                                    }
+                                }
+                            },
+                            trailingToolbarContent = trailingToolbarContent?.let { content ->
+                                { content(trailingInputController) }
+                            }
+                        )
+                    }
                 }
-            }
-        } // End of compose box Column
+            } // End of compose box Column
 
-        // Footer view slot
-        footerView?.invoke()
+            // Footer view slot
+            footerView?.invoke()
 
-        // Sticker keyboard panel (shown when sticker button is clicked)
-        AnimatedVisibility(
-            visible = showStickerKeyboard,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            CometChatStickerKeyboard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(lastKeyboardHeight.coerceAtLeast(296.dp)),
-                style = stickerKeyboardStyle,
-                onStickerClick = { sticker ->
-                    // Send the sticker as a custom message
-                    val pushNotificationMessage = context.getString(R.string.cometchat_shared_sticker)
-                    composerViewModel.sendStickerMessage(
-                        stickerUrl = sticker.url,
-                        stickerName = sticker.name,
-                        pushNotificationMessage = pushNotificationMessage
-                    )
-                    // Also invoke the callback for any additional handling
-                    onStickerSelected?.invoke(sticker)
-                },
-                onError = { exception ->
-                    onError?.invoke(exception)
-                }
-            )
-        }
-    }
-
-        // Transient error alert for composer messages (e.g. attachment rejection reasons). Rendered in
-        // an overlay Popup pinned just ABOVE the composer (its bottom edge sits at the composer's
-        // top), mirroring the Views CometChatErrorAlert / iOS behaviour instead of overlapping the
-        // composer content.
-        // Only compose the Popup while there is a message. Presence drives show/hide — animating an
-        // AnimatedVisibility inside an always-present, self-sizing Popup made the alert flash/double
-        // on appear and stay stuck on ✕, because the Popup re-anchors per frame and never tears the
-        // exit frame down cleanly.
-        if (!attachmentErrorMessage.isNullOrBlank()) {
-            val errorAlertDensity = LocalDensity.current
-            val errorAlertSidePaddingPx = with(errorAlertDensity) { 8.dp.roundToPx() }
-            val errorAlertGapPx = with(errorAlertDensity) { 8.dp.roundToPx() }
-            Popup(
-                popupPositionProvider = object : PopupPositionProvider {
-                    override fun calculatePosition(
-                        anchorBounds: IntRect,
-                        windowSize: IntSize,
-                        layoutDirection: LayoutDirection,
-                        popupContentSize: IntSize
-                    ): IntOffset = IntOffset(
-                        x = anchorBounds.left + errorAlertSidePaddingPx,
-                        y = (anchorBounds.top - popupContentSize.height - errorAlertGapPx).coerceAtLeast(0)
-                    )
-                },
-                properties = PopupProperties(focusable = false)
+            // Sticker keyboard panel (shown when sticker button is clicked)
+            AnimatedVisibility(
+                visible = showStickerKeyboard,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                val errorAlertWidthDp = with(errorAlertDensity) {
-                    (composerWidthPx - errorAlertSidePaddingPx * 2).coerceAtLeast(0).toDp()
-                }
-                CometChatErrorAlert(
-                    message = attachmentErrorMessage,
-                    onDismiss = { attachmentErrorMessage = null },
-                    modifier = Modifier.width(errorAlertWidthDp),
-                    style = attachmentErrorAlertStyle
+                CometChatStickerKeyboard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(lastKeyboardHeight.coerceAtLeast(296.dp)),
+                    style = stickerKeyboardStyle,
+                    onStickerClick = { sticker ->
+                        // Send the sticker as a custom message
+                        val pushNotificationMessage = context.getString(R.string.cometchat_shared_sticker)
+                        composerViewModel.sendStickerMessage(
+                            stickerUrl = sticker.url,
+                            stickerName = sticker.name,
+                            pushNotificationMessage = pushNotificationMessage
+                        )
+                        // Also invoke the callback for any additional handling
+                        onStickerSelected?.invoke(sticker)
+                    },
+                    onError = { exception ->
+                        onError?.invoke(exception)
+                    }
                 )
             }
         }
-    }
 
-    // Link edit dialog
-    if (showLinkDialog) {
-        CometChatLinkEditDialog(
-            style = style,
-            initialText = linkEditInitialText,
-            initialUrl = linkEditInitialUrl,
-            isEditMode = isLinkEditMode,
-            onApply = { text, url ->
-                val focused = segmentController.focusedSegment as? ComposerSegment.Normal
-                focused?.controller?.let { ctrl ->
-                    if (isLinkEditMode && linkEditSpanStart >= 0 && linkEditSpanEnd >= 0) {
-                        // Edit existing link
-                        ctrl.editLink(linkEditSpanStart, linkEditSpanEnd, text, url)
-                    } else {
-                        // Add new link
-                        ctrl.applyLink(text, url)
+            // Transient error alert for composer messages (e.g. attachment rejection reasons). Rendered in
+            // an overlay Popup pinned just ABOVE the composer (its bottom edge sits at the composer's
+            // top), mirroring the Views CometChatErrorAlert / iOS behaviour instead of overlapping the
+            // composer content.
+            // Only compose the Popup while there is a message. Presence drives show/hide — animating an
+            // AnimatedVisibility inside an always-present, self-sizing Popup made the alert flash/double
+            // on appear and stay stuck on ✕, because the Popup re-anchors per frame and never tears the
+            // exit frame down cleanly.
+            if (!attachmentErrorMessage.isNullOrBlank()) {
+                val errorAlertDensity = LocalDensity.current
+                val errorAlertSidePaddingPx = with(errorAlertDensity) { 8.dp.roundToPx() }
+                val errorAlertGapPx = with(errorAlertDensity) { 8.dp.roundToPx() }
+                Popup(
+                    popupPositionProvider = object : PopupPositionProvider {
+                        override fun calculatePosition(
+                            anchorBounds: IntRect,
+                            windowSize: IntSize,
+                            layoutDirection: LayoutDirection,
+                            popupContentSize: IntSize
+                        ): IntOffset = IntOffset(
+                            x = anchorBounds.left + errorAlertSidePaddingPx,
+                            y = (anchorBounds.top - popupContentSize.height - errorAlertGapPx).coerceAtLeast(0)
+                        )
+                    },
+                    properties = PopupProperties(focusable = false)
+                ) {
+                    CometChatOverlayDirection {
+                        val errorAlertWidthDp = with(errorAlertDensity) {
+                            (composerWidthPx - errorAlertSidePaddingPx * 2).coerceAtLeast(0).toDp()
+                        }
+                        CometChatErrorAlert(
+                            message = attachmentErrorMessage,
+                            onDismiss = { attachmentErrorMessage = null },
+                            modifier = Modifier.width(errorAlertWidthDp),
+                            style = attachmentErrorAlertStyle
+                        )
+                
                     }
                 }
-                // Trigger recomposition so NormalSegmentTextField syncs tfv from controller
-                formatVersion++
-                showLinkDialog = false
-            },
-            onRemove = null,
-            onDismiss = { showLinkDialog = false }
-        )
-    }
+            }
+        }
 
-    // Link popup dialog (shown when tapping link tool while cursor is inside a link)
-    if (showLinkPopup) {
-        CometChatLinkPopupDialog(
-            url = linkEditInitialUrl,
-            style = style,
-            onEdit = {
-                // Dismiss popup, show Edit Link dialog pre-filled
-                showLinkPopup = false
-                isLinkEditMode = true
-                showLinkDialog = true
-            },
-            onRemove = {
-                // Remove the link, keep text plain
-                if (linkEditSpanStart >= 0 && linkEditSpanEnd >= 0) {
+        // Link edit dialog
+        if (showLinkDialog) {
+            CometChatLinkEditDialog(
+                style = style,
+                initialText = linkEditInitialText,
+                initialUrl = linkEditInitialUrl,
+                isEditMode = isLinkEditMode,
+                onApply = { text, url ->
                     val focused = segmentController.focusedSegment as? ComposerSegment.Normal
-                    focused?.controller?.removeLink(linkEditSpanStart, linkEditSpanEnd)
-                }
-                // Trigger recomposition so toolbar and text field update
-                formatVersion++
-                showLinkPopup = false
-            },
-            onDismiss = { showLinkPopup = false }
-        )
-    }
-
-    // Create Poll bottom sheet (using ModalBottomSheet like showcase for proper keyboard handling)
-    var isPollSubmitting by remember { mutableStateOf(false) }
-    var pollErrorMessage by remember { mutableStateOf<String?>(null) }
-    
-    if (showCreatePollDialog) {
-        val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        
-        androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = { 
-                if (!isPollSubmitting) {
-                    showCreatePollDialog = false
-                    pollErrorMessage = null
-                }
-            },
-            sheetState = sheetState,
-            containerColor = Color.Transparent,
-            dragHandle = null
-        ) {
-            CometChatCreatePoll(
-                modifier = Modifier.fillMaxSize(),
-                isSubmitting = isPollSubmitting,
-                errorMessage = pollErrorMessage,
-                onSubmitClick = { question, options ->
-                    isPollSubmitting = true
-                    pollErrorMessage = null
-                    composerViewModel.createPoll(
-                        question = question,
-                        options = options,
-                        onSuccess = {
-                            isPollSubmitting = false
-                            showCreatePollDialog = false
-                            pollErrorMessage = null
-                        },
-                        onError = { exception ->
-                            isPollSubmitting = false
-                            pollErrorMessage = exception.message ?: context.getString(R.string.cometchat_something_went_wrong)
+                    focused?.controller?.let { ctrl ->
+                        if (isLinkEditMode && linkEditSpanStart >= 0 && linkEditSpanEnd >= 0) {
+                            // Edit existing link
+                            ctrl.editLink(linkEditSpanStart, linkEditSpanEnd, text, url)
+                        } else {
+                            // Add new link
+                            ctrl.applyLink(text, url)
                         }
-                    )
+                    }
+                    // Trigger recomposition so NormalSegmentTextField syncs tfv from controller
+                    formatVersion++
+                    showLinkDialog = false
                 },
-                onBackPress = {
+                onRemove = null,
+                onDismiss = { showLinkDialog = false }
+            )
+        }
+
+        // Link popup dialog (shown when tapping link tool while cursor is inside a link)
+        if (showLinkPopup) {
+            CometChatLinkPopupDialog(
+                url = linkEditInitialUrl,
+                style = style,
+                onEdit = {
+                    // Dismiss popup, show Edit Link dialog pre-filled
+                    showLinkPopup = false
+                    isLinkEditMode = true
+                    showLinkDialog = true
+                },
+                onRemove = {
+                    // Remove the link, keep text plain
+                    if (linkEditSpanStart >= 0 && linkEditSpanEnd >= 0) {
+                        val focused = segmentController.focusedSegment as? ComposerSegment.Normal
+                        focused?.controller?.removeLink(linkEditSpanStart, linkEditSpanEnd)
+                    }
+                    // Trigger recomposition so toolbar and text field update
+                    formatVersion++
+                    showLinkPopup = false
+                },
+                onDismiss = { showLinkPopup = false }
+            )
+        }
+
+        // Create Poll bottom sheet (using ModalBottomSheet like showcase for proper keyboard handling)
+        var isPollSubmitting by remember { mutableStateOf(false) }
+        var pollErrorMessage by remember { mutableStateOf<String?>(null) }
+    
+        if (showCreatePollDialog) {
+            val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        
+            androidx.compose.material3.ModalBottomSheet(
+                onDismissRequest = { 
                     if (!isPollSubmitting) {
                         showCreatePollDialog = false
                         pollErrorMessage = null
                     }
-                }
-            )
+                },
+                sheetState = sheetState,
+                containerColor = Color.Transparent,
+                dragHandle = null
+            ) {
+                CometChatCreatePoll(
+                    modifier = Modifier.fillMaxSize(),
+                    isSubmitting = isPollSubmitting,
+                    errorMessage = pollErrorMessage,
+                    onSubmitClick = { question, options ->
+                        isPollSubmitting = true
+                        pollErrorMessage = null
+                        composerViewModel.createPoll(
+                            question = question,
+                            options = options,
+                            onSuccess = {
+                                isPollSubmitting = false
+                                showCreatePollDialog = false
+                                pollErrorMessage = null
+                            },
+                            onError = { exception ->
+                                isPollSubmitting = false
+                                pollErrorMessage = exception.message ?: context.getString(R.string.cometchat_something_went_wrong)
+                            }
+                        )
+                    },
+                    onBackPress = {
+                        if (!isPollSubmitting) {
+                            showCreatePollDialog = false
+                            pollErrorMessage = null
+                        }
+                    }
+                )
+            }
         }
-    }
 
-    // TODO: Add attachment sheet, AI sheet, and media recorder dialogs
-    // These will be implemented in subsequent tasks
+        // TODO: Add attachment sheet, AI sheet, and media recorder dialogs
+        // These will be implemented in subsequent tasks
+    }
 }
 
 /**
@@ -2260,16 +2258,22 @@ private fun CodeSegmentTextField(
                 },
             textStyle = style.inputTextStyle.copy(
                 color = codeTextColor,
-                fontFamily = FontFamily.Monospace
+                fontFamily = FontFamily.Monospace,
+                textDirection = TextDirection.Ltr
             ),
             cursorBrush = SolidColor(codeTextColor),
             decorationBox = { innerTextField ->
-                Box(modifier = Modifier.fillMaxWidth()) {
+                // innerTextField() gets loose width constraints and would shrink to its longest
+                // line; propagating the min width keeps it full width so lines start at the left.
+                Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) {
                     if (tfv.text.isEmpty()) {
                         Text(
-                            text = "Enter code...",
+                            text = stringResource(R.string.cometchat_a11y_code_block),
                             color = CometChatTheme.colorScheme.textColorTertiary,
-                            style = style.inputTextStyle.copy(fontFamily = FontFamily.Monospace)
+                            style = style.inputTextStyle.copy(
+                                fontFamily = FontFamily.Monospace,
+                                textDirection = TextDirection.Ltr
+                            )
                         )
                     }
                     innerTextField()
@@ -2577,7 +2581,14 @@ private fun NormalSegmentTextField(
                     false
                 }
             },
-        textStyle = style.inputTextStyle.copy(color = inputTextColor),
+        // Text with no letters ("1+2=3") reads left to right instead of taking the RTL layout,
+        // which would show it backwards while typing (ENG-58494). An empty field keeps the
+        // layout's direction so the cursor starts on the right in an RTL chat; an explicit
+        // direction from the style is kept.
+        textStyle = style.inputTextStyle.copy(
+            color = inputTextColor,
+            textDirection = composerInputTextDirection(style.inputTextStyle.textDirection, tfv.text)
+        ),
         cursorBrush = SolidColor(inputTextColor),
         visualTransformation = if (enabledFormats.isNotEmpty()) combinedTransformation else VisualTransformation.None,
         onTextLayout = { result -> textLayoutResult = result },
@@ -2676,9 +2687,16 @@ private fun NormalSegmentTextField(
                                             val adjustedTop = if (blockquoteFirstDisplayOffset > 0) topY + paddingPx else topY
                                             val adjustedBottom = if (lineIdx < rawLines.size - 1 || !isBlockquote) bottomY - paddingPx else bottomY
                                             if (adjustedBottom > adjustedTop) {
+                                                // The bar sits where the quoted paragraph starts: the
+                                                // right edge for an RTL (e.g. Arabic) paragraph.
+                                                val barX = if (layout.getParagraphDirection(safeFirst) == ResolvedTextDirection.Rtl) {
+                                                    size.width - barWidthPx
+                                                } else {
+                                                    0f
+                                                }
                                                 drawRoundRect(
                                                     color = blockquoteBarColor,
-                                                    topLeft = Offset(0f, adjustedTop),
+                                                    topLeft = Offset(barX, adjustedTop),
                                                     size = Size(barWidthPx, adjustedBottom - adjustedTop),
                                                     cornerRadius = CornerRadius(barCornerRadius, barCornerRadius)
                                                 )
@@ -2703,7 +2721,12 @@ private fun NormalSegmentTextField(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                innerTextField()
+                // Full width, so each line can sit on its own language's side: in RTL an
+                // English line starts at the left edge instead of inside a block shrunk to
+                // the longest line and pushed to the right.
+                Box(modifier = Modifier.fillMaxWidth(), propagateMinConstraints = true) {
+                    innerTextField()
+                }
             }
         }
     )
@@ -3060,3 +3083,153 @@ private class MediaPasteTextToolbar(
         delegate.showMenu(rect, onCopyRequested, wrappedPaste, onCutRequested, onSelectAllRequested)
     }
 }
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+public fun CometChatMessageComposer(
+    modifier: Modifier = Modifier,
+    user: User? = null,
+    group: Group? = null,
+    parentMessageId: Long = -1,
+    viewModel: CometChatMessageComposerViewModel? = null,
+    style: CometChatMessageComposerStyle = CometChatMessageComposerStyle.default(),
+    attachmentPopupStyle: CometChatPopupMenuStyle = CometChatPopupMenuStyle.default(),
+    attachmentTrayStyle: CometChatAttachmentTrayStyle = CometChatAttachmentTrayStyle.default(),
+    attachmentTileStyle: CometChatAttachmentTileStyle = CometChatAttachmentTileStyle.default(),
+    attachmentErrorAlertStyle: CometChatErrorAlertStyle = CometChatErrorAlertStyle.default(),
+    enableMultipleAttachments: Boolean = true,
+    hideAttachmentButton: Boolean = false,
+    hideVoiceRecordingButton: Boolean = false,
+    hideSendButton: Boolean = false,
+    hideAuxiliaryButton: Boolean = false,
+    hideStickersButton: Boolean = false,
+    hideMessagePreview: Boolean = false,
+    enableRichTextFormatting: Boolean = false,
+    layoutMode: ComposerLayoutMode = ComposerLayoutMode.SINGLE_LINE,
+    disableTypingEvents: Boolean = false,
+    disableSoundForMessages: Boolean = false,
+    disableMentions: Boolean = false,
+    maxLines: Int = 5,
+    placeholderText: String? = null,
+    enabledFormats: Set<RichTextFormat> = emptySet(),
+    headerView: (@Composable () -> Unit)? = null,
+    footerView: (@Composable () -> Unit)? = null,
+    sendButtonView: (@Composable (onClick: () -> Unit, isActive: Boolean, isAIGenerating: Boolean) -> Unit)? = null,
+    secondaryButtonView: (@Composable (onAttachmentClick: () -> Unit, onVoiceRecordClick: () -> Unit) -> Unit)? = null,
+    auxiliaryButtonView: (@Composable (User?, Group?, HashMap<String, String>) -> Unit)? = null,
+    editPreviewView: (@Composable (BaseMessage, onClose: () -> Unit) -> Unit)? = null,
+    replyPreviewView: (@Composable (BaseMessage, onClose: () -> Unit) -> Unit)? = null,
+    onSendButtonClick: ((Context, BaseMessage) -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onTextChanged: ((String) -> Unit)? = null,
+    onCameraClick: (() -> Boolean)? = null,
+    onImageClick: (() -> Boolean)? = null,
+    onVideoClick: (() -> Boolean)? = null,
+    onAudioClick: (() -> Boolean)? = null,
+    onDocumentClick: (() -> Boolean)? = null,
+    onAttachmentClick: (() -> Boolean)? = null,
+    onVoiceRecordingClick: (() -> Boolean)? = null,
+    onAIClick: (() -> Boolean)? = null,
+    onStickerClick: (() -> Boolean)? = null,
+    stickerKeyboardStyle: CometChatStickerKeyboardStyle = CometChatStickerKeyboardStyle.default(),
+    onStickerSelected: ((Sticker) -> Unit)? = null,
+    hideCameraOption: Boolean = false,
+    hideImageOption: Boolean = false,
+    hideVideoOption: Boolean = false,
+    hideAudioOption: Boolean = false,
+    hideFileOption: Boolean = false,
+    hidePollOption: Boolean = true,
+    hideCollaborativeDocumentOption: Boolean = true,
+    hideCollaborativeWhiteboardOption: Boolean = true,
+    attachmentOptions: List<CometChatMessageComposerAction> = emptyList(),
+    onAttachmentOptionClick: ((CometChatMessageComposerAction) -> Unit)? = null,
+    onPollClick: (() -> Boolean)? = null,
+    onCollaborativeDocumentClick: (() -> Boolean)? = null,
+    onCollaborativeWhiteboardClick: (() -> Boolean)? = null,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    suggestionListStyle: CometChatSuggestionListStyle = CometChatSuggestionListStyle.default(),
+    onMentionClick: ((SuggestionItem) -> Unit)? = null,
+    trailingToolbarContent: (@Composable RowScope.(input: ComposerInputController) -> Unit)? = null
+) {
+    CometChatMessageComposer(
+        modifier = modifier,
+        user = user,
+        group = group,
+        parentMessageId = parentMessageId,
+        viewModel = viewModel,
+        style = style,
+        attachmentPopupStyle = attachmentPopupStyle,
+        attachmentTrayStyle = attachmentTrayStyle,
+        attachmentTileStyle = attachmentTileStyle,
+        attachmentErrorAlertStyle = attachmentErrorAlertStyle,
+        enableMultipleAttachments = enableMultipleAttachments,
+        hideAttachmentButton = hideAttachmentButton,
+        hideVoiceRecordingButton = hideVoiceRecordingButton,
+        hideSendButton = hideSendButton,
+        hideAuxiliaryButton = hideAuxiliaryButton,
+        hideStickersButton = hideStickersButton,
+        hideMessagePreview = hideMessagePreview,
+        enableRichTextFormatting = enableRichTextFormatting,
+        layoutMode = layoutMode,
+        disableTypingEvents = disableTypingEvents,
+        disableSoundForMessages = disableSoundForMessages,
+        disableMentions = disableMentions,
+        maxLines = maxLines,
+        placeholderText = placeholderText,
+        enabledFormats = enabledFormats,
+        headerView = headerView,
+        footerView = footerView,
+        sendButtonView = sendButtonView,
+        secondaryButtonView = secondaryButtonView,
+        auxiliaryButtonView = auxiliaryButtonView,
+        editPreviewView = editPreviewView,
+        replyPreviewView = replyPreviewView,
+        onSendButtonClick = onSendButtonClick,
+        onError = onError,
+        onTextChanged = onTextChanged,
+        onCameraClick = onCameraClick,
+        onImageClick = onImageClick,
+        onVideoClick = onVideoClick,
+        onAudioClick = onAudioClick,
+        onDocumentClick = onDocumentClick,
+        onAttachmentClick = onAttachmentClick,
+        onVoiceRecordingClick = onVoiceRecordingClick,
+        onAIClick = onAIClick,
+        onStickerClick = onStickerClick,
+        stickerKeyboardStyle = stickerKeyboardStyle,
+        onStickerSelected = onStickerSelected,
+        hideCameraOption = hideCameraOption,
+        hideImageOption = hideImageOption,
+        hideVideoOption = hideVideoOption,
+        hideAudioOption = hideAudioOption,
+        hideFileOption = hideFileOption,
+        hidePollOption = hidePollOption,
+        hideCollaborativeDocumentOption = hideCollaborativeDocumentOption,
+        hideCollaborativeWhiteboardOption = hideCollaborativeWhiteboardOption,
+        attachmentOptions = attachmentOptions,
+        onAttachmentOptionClick = onAttachmentOptionClick,
+        onPollClick = onPollClick,
+        onCollaborativeDocumentClick = onCollaborativeDocumentClick,
+        onCollaborativeWhiteboardClick = onCollaborativeWhiteboardClick,
+        textFormatters = textFormatters,
+        suggestionListStyle = suggestionListStyle,
+        onMentionClick = onMentionClick,
+        trailingToolbarContent = trailingToolbarContent
+    )
+}
+
+/**
+ * The composer field's text direction (ENG-58494): text with no letters falls back to left to
+ * right instead of the layout direction; an empty field keeps the layout direction. A style that
+ * sets an explicit direction is kept.
+ */
+internal fun composerInputTextDirection(styleDirection: TextDirection, text: String): TextDirection =
+    when {
+        styleDirection != TextDirection.Content && styleDirection != TextDirection.Unspecified -> styleDirection
+        text.isEmpty() -> TextDirection.Content
+        else -> TextDirection.ContentOrLtr
+    }

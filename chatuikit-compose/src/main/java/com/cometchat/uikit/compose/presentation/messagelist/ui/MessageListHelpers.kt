@@ -1,6 +1,7 @@
 package com.cometchat.uikit.compose.presentation.messagelist.ui
 
 import androidx.compose.foundation.background
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * Displays a date separator between messages from different days.
@@ -401,11 +404,11 @@ internal fun DefaultNewMessageIndicator(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val tapToScroll = stringResource(R.string.cometchat_a11y_tap_to_scroll_bottom)
     val accessibilityText = when {
-        count >= 1000 -> "999+ new messages. Tap to scroll to bottom"
-        count == 1 -> "1 new message. Tap to scroll to bottom"
-        count > 0 -> "$count new messages. Tap to scroll to bottom"
-        else -> "Tap to scroll to bottom"
+        count == 1 -> localizedStringResource(R.string.cometchat_new_message_count_singular, 1) + ". " + tapToScroll
+        count > 0 -> localizedStringResource(R.string.cometchat_new_message_count_plural, count.coerceAtMost(999)) + ". " + tapToScroll
+        else -> tapToScroll
     }
     
     Surface(
@@ -621,8 +624,9 @@ internal fun rememberDateSeparatorText(
 ): String {
     val todayText = stringResource(R.string.cometchat_today)
     val yesterdayText = stringResource(R.string.cometchat_yesterday)
-    return remember(timestamp, dateFormat, dateTimeFormatter, todayText, yesterdayText) {
-        resolveDateSeparatorText(timestamp, dateFormat, dateTimeFormatter, todayText, yesterdayText)
+    val locale = currentDigitsLocale()
+    return remember(timestamp, dateFormat, dateTimeFormatter, todayText, yesterdayText, locale) {
+        resolveDateSeparatorText(timestamp, dateFormat, dateTimeFormatter, todayText, yesterdayText, locale)
     }
 }
 
@@ -634,13 +638,15 @@ internal fun rememberDateSeparatorText(
  * @param dateTimeFormatter Optional callback taking precedence over [dateFormat]
  * @param todayText Localised text for today, used when the callback declines
  * @param yesterdayText Localised text for yesterday, used when the callback declines
+ * @param locale The locale for the built-in long date: the app language's, with its digits
  */
 internal fun resolveDateSeparatorText(
     timestamp: Long,
     dateFormat: SimpleDateFormat?,
     dateTimeFormatter: DateTimeFormatterCallback?,
     todayText: String,
-    yesterdayText: String
+    yesterdayText: String,
+    locale: Locale = digitsLocale(Locale.getDefault())
 ): String {
     val millis = timestamp * 1000
     return when (dateSeparatorBucketOf(timestamp)) {
@@ -648,16 +654,19 @@ internal fun resolveDateSeparatorText(
         DateSeparatorBucket.YESTERDAY -> dateTimeFormatter?.yesterday(millis) ?: yesterdayText
         DateSeparatorBucket.OTHER -> dateTimeFormatter?.otherDays(millis)
             ?: dateFormat?.format(Date(millis))
-            ?: formatDateSeparator(timestamp)
+            ?: formatDateSeparator(timestamp, locale)
     }
 }
 
-internal fun formatDateSeparator(timestamp: Long): String =
+internal fun formatDateSeparator(timestamp: Long, locale: Locale = digitsLocale(Locale.getDefault())): String =
     when (dateSeparatorBucketOf(timestamp)) {
         DateSeparatorBucket.TODAY -> "Today"
         DateSeparatorBucket.YESTERDAY -> "Yesterday"
-        DateSeparatorBucket.OTHER ->
-            SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).format(Date(timestamp * 1000))
+        // The locale's own long date: "March 20, 2023" in English, "٢٠ مارس ٢٠٢٣" in Arabic
+        // (no English comma or word order).
+        DateSeparatorBucket.OTHER -> java.text.DateFormat
+            .getDateInstance(java.text.DateFormat.LONG, locale)
+            .format(Date(timestamp * 1000))
     }
 
 /**

@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.messageinformation.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,8 @@ import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.Comet
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * Internal composable for displaying a single receipt list item in GROUP conversations.
@@ -132,7 +135,7 @@ private fun ReceiptTimestampRow(
         )
         
         Text(
-            text = formatDateTime(timestamp * 1000), // Convert seconds to milliseconds
+            text = formatDateTime(timestamp * 1000, currentDigitsLocale()), // Convert seconds to milliseconds
             style = dateStyle,
             color = dateColor
         )
@@ -144,9 +147,10 @@ private fun ReceiptTimestampRow(
  * Per design doc: Date/Time Formatting section.
  *
  * @param milliseconds The timestamp in milliseconds
+ * @param locale The app language's locale, with its digits
  * @return Formatted date string
  */
-internal fun formatDateTime(milliseconds: Long): String {
-    val sdf = SimpleDateFormat("dd/M/yyyy, h:mm a", Locale.getDefault())
+internal fun formatDateTime(milliseconds: Long, locale: Locale = digitsLocale(Locale.getDefault())): String {
+    val sdf = SimpleDateFormat(localizedDatePattern("dd/M/yyyy, h:mm a", locale), locale)
     return sdf.format(Date(milliseconds))
 }

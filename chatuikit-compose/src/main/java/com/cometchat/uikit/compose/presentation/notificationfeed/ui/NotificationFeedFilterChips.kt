@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cometchat.uikit.compose.presentation.notificationfeed.style.CometChatNotificationFeedStyle
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.state.FilterChipState
 
@@ -146,7 +147,7 @@ private fun UnreadBadge(
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text(
-            text = if (count > 99) "99+" else count.toString(),
+            text = if (count > 99) "${99.toLocalizedString()}+" else count.toLocalizedString(),
             color = badgeText,
             style = CometChatTheme.typography.caption1Medium,
             textAlign = TextAlign.Center

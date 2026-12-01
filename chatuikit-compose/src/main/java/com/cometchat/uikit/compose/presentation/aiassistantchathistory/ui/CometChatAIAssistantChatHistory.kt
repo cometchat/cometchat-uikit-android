@@ -1,6 +1,8 @@
 package com.cometchat.uikit.compose.presentation.aiassistantchathistory.ui
 
-import android.widget.Toast
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -57,6 +59,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatAIAssistantChatHistoryViewMod
  * and manages lifecycle via [DisposableEffect] for listener registration/cleanup.
  *
  * @param modifier Modifier applied to the root container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param user Scopes the history to a user conversation. Parity with chatuikit-kotlin's setUser.
  * @param group Scopes the history to a group conversation. Parity with chatuikit-kotlin's setGroup.
  * @param viewModel The ViewModel managing chat history state (optional, creates default if not provided)
@@ -91,162 +94,162 @@ public fun CometChatAIAssistantChatHistory(
     loadingStateView: (@Composable () -> Unit)? = null,
     // Popup menu customization
     options: ((BaseMessage) -> List<MenuItem>)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     addOptions: ((BaseMessage) -> List<MenuItem>)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val kitSnackbar = kitSnackbarHost()
 
-    // Collect ViewModel StateFlows
-    // Scope the history before the first load, mirroring the View kit's setUser/setGroup.
-    LaunchedEffect(viewModel, user?.uid, group?.guid) {
-        user?.let { viewModel.setUser(it) }
-        group?.let { viewModel.setGroup(it) }
-    }
-
-    val uiState by viewModel.uiState.collectAsState()
-    val messages by viewModel.messages.collectAsState()
-    val hasMore by viewModel.hasMore.collectAsState()
-    val isInProgress by viewModel.isInProgress.collectAsState()
-
-    // Local state for delete confirmation dialog
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var messageToDelete by remember { mutableStateOf<BaseMessage?>(null) }
-
-    // Lifecycle management — register/unregister listeners
-    DisposableEffect(viewModel) {
-        viewModel.addListeners()
-        onDispose {
-            viewModel.removeListeners()
+        // Collect ViewModel StateFlows
+        // Scope the history before the first load, mirroring the View kit's setUser/setGroup.
+        LaunchedEffect(viewModel, user?.uid, group?.guid) {
+            user?.let { viewModel.setUser(it) }
+            group?.let { viewModel.setGroup(it) }
         }
-    }
 
-    // Handle delete state events from SharedFlow
-    LaunchedEffect(viewModel) {
-        viewModel.deleteState.collect { state ->
-            when (state) {
-                UIKitConstants.DeleteState.SUCCESS_DELETE -> {
-                    showDeleteDialog = false
-                    messageToDelete = null
-                }
-                UIKitConstants.DeleteState.FAILURE_DELETE -> {
-                    showDeleteDialog = false
-                    messageToDelete = null
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.cometchat_something_went_wrong_please_try_again),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-                else -> { /* INITIATED_DELETE — no UI action needed */ }
+        val uiState by viewModel.uiState.collectAsState()
+        val messages by viewModel.messages.collectAsState()
+        val hasMore by viewModel.hasMore.collectAsState()
+        val isInProgress by viewModel.isInProgress.collectAsState()
+
+        // Local state for delete confirmation dialog
+        var showDeleteDialog by remember { mutableStateOf(false) }
+        var messageToDelete by remember { mutableStateOf<BaseMessage?>(null) }
+
+        // Lifecycle management — register/unregister listeners
+        DisposableEffect(viewModel) {
+            viewModel.addListeners()
+            onDispose {
+                viewModel.removeListeners()
             }
         }
-    }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.chatHistoryBackgroundColor)
-    ) {
-        // Header row: close icon + "Chat History" title
-        ChatHistoryHeader(
-            style = style,
-            onCloseClick = { onCloseClick?.invoke() }
-        )
+        // Handle delete state events from SharedFlow
+        LaunchedEffect(viewModel) {
+            viewModel.deleteState.collect { state ->
+                when (state) {
+                    UIKitConstants.DeleteState.SUCCESS_DELETE -> {
+                        showDeleteDialog = false
+                        messageToDelete = null
+                    }
+                    UIKitConstants.DeleteState.FAILURE_DELETE -> {
+                        showDeleteDialog = false
+                        messageToDelete = null
+                        kitSnackbar.show(context.getString(R.string.cometchat_something_went_wrong_please_try_again))
+                    }
+                    else -> { /* INITIATED_DELETE — no UI action needed */ }
+                }
+            }
+        }
 
-        // Divider between header and new chat row
-        HorizontalDivider(
-            color = CometChatTheme.colorScheme.borderColorLight,
-            thickness = 1.dp
-        )
-
-        // New Chat row: icon + "New Chat" label
-        NewChatRow(
-            style = style,
-            onNewChatClick = { onNewChatClick?.invoke() }
-        )
-
-        // Content area with state-based rendering
-        Box(
-            modifier = Modifier
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .background(style.chatHistoryBackgroundColor)
         ) {
-            when (uiState) {
-                is ChatHistoryUIState.Loading -> {
-                    loadingStateView?.invoke() ?: CometChatLoadingState()
-                }
+            // Header row: close icon + "Chat History" title
+            ChatHistoryHeader(
+                style = style,
+                onCloseClick = { onCloseClick?.invoke() }
+            )
 
-                is ChatHistoryUIState.Empty -> {
-                    emptyStateView?.invoke() ?: CometChatEmptyState(
-                        title = context.getString(R.string.cometchat_no_conversations_history_title),
-                        subtitle = context.getString(R.string.cometchat_no_conversations_history_subtitle)
-                    )
-                }
+            // Divider between header and new chat row
+            HorizontalDivider(
+                color = CometChatTheme.colorScheme.borderColorLight,
+                thickness = 1.dp
+            )
 
-                is ChatHistoryUIState.Error -> {
-                    errorStateView?.invoke() ?: CometChatErrorState(
-                        title = context.getString(R.string.cometchat_something_went_wrong),
-                        subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
-                        onRetry = { viewModel.fetchMessages() }
-                    )
-                }
+            // New Chat row: icon + "New Chat" label
+            NewChatRow(
+                style = style,
+                onNewChatClick = { onNewChatClick?.invoke() }
+            )
 
-                is ChatHistoryUIState.Content -> {
-                    ChatHistoryListContent(
-                        messages = messages,
-                        style = style,
-                        hasMore = hasMore,
-                        isInProgress = isInProgress,
-                        onFetchMore = { viewModel.fetchMessages() },
-                        onItemClick = { message ->
-                            onItemClick?.invoke(message)
-                        },
-                        onItemLongClick = { message ->
-                            if (onItemLongClick != null) {
-                                // Custom long-click overrides default popup menu
-                                onItemLongClick.invoke(message)
+            // Content area with state-based rendering
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is ChatHistoryUIState.Loading -> {
+                        loadingStateView?.invoke() ?: CometChatLoadingState()
+                    }
+
+                    is ChatHistoryUIState.Empty -> {
+                        emptyStateView?.invoke() ?: CometChatEmptyState(
+                            title = context.getString(R.string.cometchat_no_conversations_history_title),
+                            subtitle = context.getString(R.string.cometchat_no_conversations_history_subtitle)
+                        )
+                    }
+
+                    is ChatHistoryUIState.Error -> {
+                        errorStateView?.invoke() ?: CometChatErrorState(
+                            title = context.getString(R.string.cometchat_something_went_wrong),
+                            subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
+                            onRetry = { viewModel.fetchMessages() }
+                        )
+                    }
+
+                    is ChatHistoryUIState.Content -> {
+                        ChatHistoryListContent(
+                            messages = messages,
+                            style = style,
+                            hasMore = hasMore,
+                            isInProgress = isInProgress,
+                            onFetchMore = { viewModel.fetchMessages() },
+                            onItemClick = { message ->
+                                onItemClick?.invoke(message)
+                            },
+                            onItemLongClick = { message ->
+                                if (onItemLongClick != null) {
+                                    // Custom long-click overrides default popup menu
+                                    onItemLongClick.invoke(message)
+                                }
+                            },
+                            popupMenuItems = { message, onDismiss ->
+                                if (onItemLongClick != null) {
+                                    // Custom long-click handler provided — no default popup
+                                    emptyList()
+                                } else {
+                                    buildPopupMenuItems(
+                                        context = context,
+                                        message = message,
+                                        style = style,
+                                        options = options,
+                                        addOptions = addOptions,
+                                        onDelete = {
+                                            onDismiss()
+                                            messageToDelete = message
+                                            showDeleteDialog = true
+                                        }
+                                    )
+                                }
                             }
-                        },
-                        popupMenuItems = { message, onDismiss ->
-                            if (onItemLongClick != null) {
-                                // Custom long-click handler provided — no default popup
-                                emptyList()
-                            } else {
-                                buildPopupMenuItems(
-                                    context = context,
-                                    message = message,
-                                    style = style,
-                                    options = options,
-                                    addOptions = addOptions,
-                                    onDelete = {
-                                        onDismiss()
-                                        messageToDelete = message
-                                        showDeleteDialog = true
-                                    }
-                                )
-                            }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
-    }
 
-    // Delete confirmation dialog
-    if (showDeleteDialog && messageToDelete != null) {
-        CometChatDialog(
-            title = context.getString(R.string.cometchat_delete_message_title),
-            message = context.getString(R.string.cometchat_delete_message_subtitle),
-            positiveButtonText = context.getString(R.string.cometchat_delete),
-            negativeButtonText = context.getString(R.string.cometchat_cancel),
-            icon = painterResource(R.drawable.cometchat_ic_delete),
-            onPositiveClick = {
-                viewModel.deleteChatHistoryItem(messageToDelete!!)
-            },
-            onNegativeClick = {
-                showDeleteDialog = false
-                messageToDelete = null
-            }
-        )
+        // Delete confirmation dialog
+        if (showDeleteDialog && messageToDelete != null) {
+            CometChatDialog(
+                title = context.getString(R.string.cometchat_delete_message_title),
+                message = context.getString(R.string.cometchat_delete_message_subtitle),
+                positiveButtonText = context.getString(R.string.cometchat_delete),
+                negativeButtonText = context.getString(R.string.cometchat_cancel),
+                icon = painterResource(R.drawable.cometchat_ic_delete),
+                onPositiveClick = {
+                    viewModel.deleteChatHistoryItem(messageToDelete!!)
+                },
+                onNegativeClick = {
+                    showDeleteDialog = false
+                    messageToDelete = null
+                }
+            )
+        }
     }
 }
 
@@ -378,4 +381,43 @@ private fun buildPopupMenuItems(
     }
 
     return menuItems
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAIAssistantChatHistory(
+    modifier: Modifier = Modifier,
+    user: User? = null,
+    group: Group? = null,
+    viewModel: CometChatAIAssistantChatHistoryViewModel = viewModel( factory = CometChatAIAssistantChatHistoryViewModelFactory() ),
+    style: CometChatAIAssistantChatHistoryStyle = CometChatAIAssistantChatHistoryStyle.default(),
+    onCloseClick: (() -> Unit)? = null,
+    onNewChatClick: (() -> Unit)? = null,
+    onItemClick: ((BaseMessage) -> Unit)? = null,
+    onItemLongClick: ((BaseMessage) -> Unit)? = null,
+    emptyStateView: (@Composable () -> Unit)? = null,
+    errorStateView: (@Composable () -> Unit)? = null,
+    loadingStateView: (@Composable () -> Unit)? = null,
+    options: ((BaseMessage) -> List<MenuItem>)? = null,
+    addOptions: ((BaseMessage) -> List<MenuItem>)? = null
+) {
+    CometChatAIAssistantChatHistory(
+        modifier = modifier,
+        user = user,
+        group = group,
+        viewModel = viewModel,
+        style = style,
+        onCloseClick = onCloseClick,
+        onNewChatClick = onNewChatClick,
+        onItemClick = onItemClick,
+        onItemLongClick = onItemLongClick,
+        emptyStateView = emptyStateView,
+        errorStateView = errorStateView,
+        loadingStateView = loadingStateView,
+        options = options,
+        addOptions = addOptions
+    )
 }

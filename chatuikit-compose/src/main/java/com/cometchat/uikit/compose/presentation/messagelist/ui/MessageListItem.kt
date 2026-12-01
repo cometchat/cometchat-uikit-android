@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.AIAssistantMessage
 import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.User
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.messagelist.style.CometChatMessageListStyle
 import com.cometchat.uikit.compose.presentation.messagelist.utils.getMessageAlignment
 import com.cometchat.uikit.compose.presentation.shared.formatters.CometChatTextFormatter
@@ -268,13 +270,14 @@ internal fun MessageListItem(
     }
 
     // Accessibility description
+    val a11yContext = LocalContext.current
     val accessibilityDescription = remember(message.id, alignment) {
-        val direction = when (alignment) {
-            MessageAlignment.LEFT -> "Incoming"
-            MessageAlignment.RIGHT -> "Outgoing"
-            MessageAlignment.CENTER -> "System"
+        val template = when (alignment) {
+            MessageAlignment.LEFT -> R.string.cometchat_a11y_incoming_message_from
+            MessageAlignment.RIGHT -> R.string.cometchat_a11y_outgoing_message_from
+            MessageAlignment.CENTER -> R.string.cometchat_a11y_system_message_from
         }
-        "$direction message from ${message.sender?.name ?: "Unknown"}"
+        a11yContext.getString(template, message.sender?.name ?: "")
     }
 
     // Determine if this is an action or call message that should not have long-click

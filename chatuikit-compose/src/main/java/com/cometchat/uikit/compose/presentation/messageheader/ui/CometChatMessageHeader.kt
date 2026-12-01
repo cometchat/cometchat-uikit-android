@@ -1,5 +1,10 @@
 package com.cometchat.uikit.compose.presentation.messageheader.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedQuantityString
+import com.cometchat.uikit.compose.presentation.shared.utils.bidiIsolated
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Context
 import android.view.View
 import androidx.compose.foundation.background
@@ -54,6 +59,7 @@ import com.cometchat.uikit.core.state.MessageHeaderUIState
 import com.cometchat.uikit.core.utils.AgentChatDetector
 import com.cometchat.uikit.core.utils.CallsUtils
 import com.cometchat.uikit.core.viewmodel.CometChatMessageHeaderViewModel
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * CometChatMessageHeader displays the header of a chat conversation.
@@ -63,6 +69,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatMessageHeaderViewModel
  * for online/offline status, typing indicators, and member count changes.
  * 
  * @param modifier Modifier applied to the parent container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param user The User object to display (for one-on-one conversations)
  * @param group The Group object to display (for group conversations)
  * @param messageHeaderViewModel The ViewModel managing header state (optional, creates default if not provided)
@@ -133,186 +140,189 @@ public fun CometChatMessageHeader(
     onNewChatClick: (() -> Unit)? = null,
     onChatHistoryClick: (() -> Unit)? = null,
     onVideoCallClick: ((User?, Group?) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onVoiceCallClick: ((User?, Group?) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
 
-    // Create default ViewModel if none provided
-    val viewModel = messageHeaderViewModel ?: viewModel(
-        factory = CometChatMessageHeaderViewModelFactory()
-    )
+        // Create default ViewModel if none provided
+        val viewModel = messageHeaderViewModel ?: viewModel(
+            factory = CometChatMessageHeaderViewModelFactory()
+        )
 
-    // Set user or group on ViewModel
-    LaunchedEffect(user?.uid, group?.guid) {
-        user?.let { viewModel.setUser(it) }
-        group?.let { viewModel.setGroup(it) }
-    }
-
-    // Collect state from ViewModel
-    val uiState by viewModel.uiState.collectAsState()
-    val currentUser by viewModel.user.collectAsState()
-    val currentGroup by viewModel.group.collectAsState()
-    val typingIndicator by viewModel.typingIndicator.collectAsState()
-    val memberCount by viewModel.memberCount.collectAsState()
-
-    // Detect agentic (AI bot) user — mirrors chatuikit-kotlin behavior
-    val isAgentChat = remember(currentUser) {
-        currentUser?.let { AgentChatDetector.isAgentChat(it) } ?: false
-    }
-
-    // Override visibility flags for agentic users:
-    // - Always hide call buttons and user status
-    // - Always show new chat and chat history buttons
-    val effectiveHideVideoCallButton = if (isAgentChat) true else hideVideoCallButton
-    val effectiveHideVoiceCallButton = if (isAgentChat) true else hideVoiceCallButton
-    val effectiveHideUserStatus = if (isAgentChat) true else hideUserStatus
-    val effectiveHideNewChatButton = if (isAgentChat) false else hideNewChatButton
-    val effectiveHideChatHistoryButton = if (isAgentChat) false else hideChatHistoryButton
-
-    // Handle error events
-    LaunchedEffect(Unit) {
-        viewModel.errorEvent.collect { error ->
-            onError?.invoke(error)
+        // Set user or group on ViewModel
+        LaunchedEffect(user?.uid, group?.guid) {
+            user?.let { viewModel.setUser(it) }
+            group?.let { viewModel.setGroup(it) }
         }
-    }
 
-    // Popup menu state
-    var showPopupMenu by remember { mutableStateOf(false) }
+        // Collect state from ViewModel
+        val uiState by viewModel.uiState.collectAsState()
+        val currentUser by viewModel.user.collectAsState()
+        val currentGroup by viewModel.group.collectAsState()
+        val typingIndicator by viewModel.typingIndicator.collectAsState()
+        val memberCount by viewModel.memberCount.collectAsState()
 
-    // If itemView is provided, use it exclusively
-    if (itemView != null) {
-        Box(modifier = modifier.background(style.backgroundColor)) {
-            itemView(currentUser, currentGroup)
+        // Detect agentic (AI bot) user — mirrors chatuikit-kotlin behavior
+        val isAgentChat = remember(currentUser) {
+            currentUser?.let { AgentChatDetector.isAgentChat(it) } ?: false
         }
-        return
-    }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(style.backgroundColor)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Back button
-        if (!hideBackButton) {
-            val cdHoist1 = stringResource(R.string.cometchat_a11y_back)
-            IconButton(
-                onClick = {
-                    onBackPress?.invoke()
-                },
-                modifier = Modifier.semantics {
-                    contentDescription = cdHoist1
-                    role = Role.Button
-                }
-            ) {
-                style.backIcon?.let { icon ->
-                    Icon(
-                        painter = icon,
-                        contentDescription = null,
-                        tint = style.backIconTint
-                    )
-                }
+        // Override visibility flags for agentic users:
+        // - Always hide call buttons and user status
+        // - Always show new chat and chat history buttons
+        val effectiveHideVideoCallButton = if (isAgentChat) true else hideVideoCallButton
+        val effectiveHideVoiceCallButton = if (isAgentChat) true else hideVoiceCallButton
+        val effectiveHideUserStatus = if (isAgentChat) true else hideUserStatus
+        val effectiveHideNewChatButton = if (isAgentChat) false else hideNewChatButton
+        val effectiveHideChatHistoryButton = if (isAgentChat) false else hideChatHistoryButton
+
+        // Handle error events
+        LaunchedEffect(Unit) {
+            viewModel.errorEvent.collect { error ->
+                onError?.invoke(error)
             }
         }
 
-        // Leading view (Avatar)
-        if (leadingView != null) {
-            leadingView(currentUser, currentGroup)
-        } else {
-            DefaultLeadingView(
-                user = currentUser,
-                group = currentGroup,
-                hideUserStatus = effectiveHideUserStatus,
-                hideGroupStatus = hideGroupStatus,
-                isAgentChat = isAgentChat,
-                style = style
-            )
+        // Popup menu state
+        var showPopupMenu by remember { mutableStateOf(false) }
+
+        // If itemView is provided, use it exclusively
+        if (itemView != null) {
+            Box(modifier = modifier.background(style.backgroundColor)) {
+                itemView(currentUser, currentGroup)
+            }
+            return@CometChatDirectionRoot
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(style.backgroundColor)
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Back button
+            if (!hideBackButton) {
+                val cdHoist1 = stringResource(R.string.cometchat_a11y_back)
+                IconButton(
+                    onClick = {
+                        onBackPress?.invoke()
+                    },
+                    modifier = Modifier.semantics {
+                        contentDescription = cdHoist1
+                        role = Role.Button
+                    }
+                ) {
+                    style.backIcon?.let { icon ->
+                        Icon(
+                            painter = icon,
+                            contentDescription = null,
+                            tint = style.backIconTint
+                        )
+                    }
+                }
+            }
 
-        // Title and Subtitle
-        Column(modifier = Modifier.weight(1f)) {
-            if (titleView != null) {
-                titleView(currentUser, currentGroup)
+            // Leading view (Avatar)
+            if (leadingView != null) {
+                leadingView(currentUser, currentGroup)
             } else {
-                DefaultTitleView(
+                DefaultLeadingView(
                     user = currentUser,
                     group = currentGroup,
+                    hideUserStatus = effectiveHideUserStatus,
+                    hideGroupStatus = hideGroupStatus,
+                    isAgentChat = isAgentChat,
                     style = style
                 )
             }
 
-            if (subtitleView != null) {
-                subtitleView(currentUser, currentGroup)
-            } else {
-                DefaultSubtitleView(
-                    user = currentUser,
-                    group = currentGroup,
-                    typingIndicator = typingIndicator,
-                    memberCount = memberCount,
-                    hideUserStatus = effectiveHideUserStatus,
-                    isAgentChat = isAgentChat,
-                    lastSeenTextFormatter = lastSeenTextFormatter,
-                    dateTimeFormatter = dateTimeFormatter,
-                    style = style,
-                    context = context
-                )
-            }
-        }
+            Spacer(modifier = Modifier.width(12.dp))
 
-        // Auxiliary view (call buttons, AI buttons)
-        if (auxiliaryView != null) {
-            auxiliaryView(currentUser, currentGroup)
-        } else {
-            DefaultAuxiliaryView(
-                user = currentUser,
-                group = currentGroup,
-                hideVideoCallButton = effectiveHideVideoCallButton,
-                hideVoiceCallButton = effectiveHideVoiceCallButton,
-                hideNewChatButton = effectiveHideNewChatButton,
-                hideChatHistoryButton = effectiveHideChatHistoryButton,
-                onVideoCallClick = onVideoCallClick,
-                onVoiceCallClick = onVoiceCallClick,
-                onNewChatClick = onNewChatClick,
-                onChatHistoryClick = onChatHistoryClick,
-                onError = onError,
-                style = style
-            )
-        }
-
-        // Trailing view
-        if (trailingView != null) {
-            trailingView(currentUser, currentGroup)
-        }
-
-        // Menu icon
-        if (!hideMenuIcon && !options.isNullOrEmpty()) {
-            Box {
-                IconButton(
-                    onClick = { showPopupMenu = true },
-                    modifier = Modifier.semantics {
-                        contentDescription = context.getString(R.string.cometchat_menu)
-                        role = Role.Button
-                    }
-                ) {
-                    style.menuIcon?.let { icon ->
-                        Icon(
-                            painter = icon,
-                            contentDescription = null,
-                            tint = style.menuIconTint
-                        )
-                    }
+            // Title and Subtitle
+            Column(modifier = Modifier.weight(1f)) {
+                if (titleView != null) {
+                    titleView(currentUser, currentGroup)
+                } else {
+                    DefaultTitleView(
+                        user = currentUser,
+                        group = currentGroup,
+                        style = style
+                    )
                 }
 
-                CometChatPopupMenu(
-                    expanded = showPopupMenu,
-                    onDismissRequest = { showPopupMenu = false },
-                    menuItems = options,
-                    style = style.popupMenuStyle
-                ) {
-                    // Empty content - the menu icon is already rendered above
+                if (subtitleView != null) {
+                    subtitleView(currentUser, currentGroup)
+                } else {
+                    DefaultSubtitleView(
+                        user = currentUser,
+                        group = currentGroup,
+                        typingIndicator = typingIndicator,
+                        memberCount = memberCount,
+                        hideUserStatus = effectiveHideUserStatus,
+                        isAgentChat = isAgentChat,
+                        lastSeenTextFormatter = lastSeenTextFormatter,
+                        dateTimeFormatter = dateTimeFormatter,
+                        style = style,
+                        context = context
+                    )
+                }
+            }
+
+            // Auxiliary view (call buttons, AI buttons)
+            if (auxiliaryView != null) {
+                auxiliaryView(currentUser, currentGroup)
+            } else {
+                DefaultAuxiliaryView(
+                    user = currentUser,
+                    group = currentGroup,
+                    hideVideoCallButton = effectiveHideVideoCallButton,
+                    hideVoiceCallButton = effectiveHideVoiceCallButton,
+                    hideNewChatButton = effectiveHideNewChatButton,
+                    hideChatHistoryButton = effectiveHideChatHistoryButton,
+                    onVideoCallClick = onVideoCallClick,
+                    onVoiceCallClick = onVoiceCallClick,
+                    onNewChatClick = onNewChatClick,
+                    onChatHistoryClick = onChatHistoryClick,
+                    onError = onError,
+                    style = style
+                )
+            }
+
+            // Trailing view
+            if (trailingView != null) {
+                trailingView(currentUser, currentGroup)
+            }
+
+            // Menu icon
+            if (!hideMenuIcon && !options.isNullOrEmpty()) {
+                Box {
+                    IconButton(
+                        onClick = { showPopupMenu = true },
+                        modifier = Modifier.semantics {
+                            contentDescription = context.getString(R.string.cometchat_menu)
+                            role = Role.Button
+                        }
+                    ) {
+                        style.menuIcon?.let { icon ->
+                            Icon(
+                                painter = icon,
+                                contentDescription = null,
+                                tint = style.menuIconTint
+                            )
+                        }
+                    }
+
+                    CometChatPopupMenu(
+                        expanded = showPopupMenu,
+                        onDismissRequest = { showPopupMenu = false },
+                        menuItems = options,
+                        style = style.popupMenuStyle
+                    ) {
+                        // Empty content - the menu icon is already rendered above
+                    }
                 }
             }
         }
@@ -416,7 +426,7 @@ private fun DefaultSubtitleView(
         val typingText = if (typingIndicator.receiverType == CometChatConstants.RECEIVER_TYPE_USER) {
             context.getString(R.string.cometchat_typing)
         } else {
-            "${typingIndicator.sender.name} ${context.getString(R.string.cometchat_is_typing)}"
+            "${typingIndicator.sender.name.bidiIsolated()} ${context.getString(R.string.cometchat_is_typing)}"
         }
         Text(
             text = typingText,
@@ -464,9 +474,9 @@ private fun DefaultSubtitleView(
         }
         group != null -> {
             val memberText = if (memberCount > 1) {
-                "$memberCount ${context.getString(R.string.cometchat_members)}"
+                "${memberCount.toLocalizedString().bidiIsolated()} ${context.getString(R.string.cometchat_members)}"
             } else {
-                "$memberCount ${context.getString(R.string.cometchat_member)}"
+                "${memberCount.toLocalizedString().bidiIsolated()} ${context.getString(R.string.cometchat_member)}"
             }
             Text(
                 text = memberText,
@@ -581,27 +591,105 @@ private fun getLastSeenText(
         if (formattedTime != null) {
             "${context.getString(R.string.cometchat_last_seen)} $formattedTime"
         } else {
-            "${context.getString(R.string.cometchat_last_seen)} ${formatLastSeen(user.lastActiveAt)}"
+            "${context.getString(R.string.cometchat_last_seen)} ${formatLastSeen(context, user.lastActiveAt)}"
         }
     }
 }
 
 /**
- * Formats the last seen timestamp to a human-readable string.
+ * Formats how long ago the user was last seen, localised from the kit's string resources and
+ * the same as the Views kit: minutes or hours ago within a day, then the date and time.
  */
-private fun formatLastSeen(timestamp: Long): String {
-    val now = System.currentTimeMillis()
-    val diff = now - (timestamp * 1000) // Convert seconds to milliseconds if needed
-    
-    val seconds = diff / 1000
-    val minutes = seconds / 60
-    val hours = minutes / 60
-    val days = hours / 24
-    
+internal fun formatLastSeen(context: Context, timestamp: Long): String {
+    // Convert seconds to milliseconds if needed
+    val timestampMs = if (timestamp.toString().length == 10) timestamp * 1000 else timestamp
+    val now = java.util.Calendar.getInstance()
+    val lastSeen = java.util.Calendar.getInstance().apply { timeInMillis = timestampMs }
+    val diffInMillis = now.timeInMillis - timestampMs
+    val diffInMinutes = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(diffInMillis)
+    val diffInHours = java.util.concurrent.TimeUnit.MILLISECONDS.toHours(diffInMillis)
     return when {
-        days > 0 -> "$days day${if (days > 1) "s" else ""} ago"
-        hours > 0 -> "$hours hour${if (hours > 1) "s" else ""} ago"
-        minutes > 0 -> "$minutes minute${if (minutes > 1) "s" else ""} ago"
-        else -> "Just now"
+        diffInMinutes == 0L ->
+            context.localizedQuantityString(R.plurals.cometchat_last_seen_minutes_ago, 1, 1)
+        diffInMinutes < 60 ->
+            context.localizedQuantityString(R.plurals.cometchat_last_seen_minutes_ago, diffInMinutes.toInt(), diffInMinutes.toInt())
+        diffInHours < 24 ->
+            context.localizedQuantityString(R.plurals.cometchat_last_seen_hours_ago, diffInHours.toInt(), diffInHours.toInt())
+        else -> {
+            val isSameYear = lastSeen.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR)
+            val datePattern = if (isSameYear) "dd MMM" else "dd MMM yyyy"
+            val locale = context.digitsLocale()
+            val date = java.text.SimpleDateFormat(datePattern, locale).format(java.util.Date(timestampMs))
+            val time = java.text.SimpleDateFormat("hh:mm a", locale).format(java.util.Date(timestampMs))
+            // "at" comes from a translated string, never from the date pattern
+            context.getString(R.string.cometchat_last_seen_date_at_time, date, time)
+        }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatMessageHeader(
+    modifier: Modifier = Modifier,
+    user: User? = null,
+    group: Group? = null,
+    messageHeaderViewModel: CometChatMessageHeaderViewModel? = null,
+    style: CometChatMessageHeaderStyle = CometChatMessageHeaderStyle.default(),
+    hideBackButton: Boolean = false,
+    hideUserStatus: Boolean = false,
+    hideGroupStatus: Boolean = false,
+    hideVideoCallButton: Boolean = true,
+    hideVoiceCallButton: Boolean = true,
+    hideNewChatButton: Boolean = true,
+    hideChatHistoryButton: Boolean = true,
+    hideMenuIcon: Boolean = true,
+    options: List<MenuItem>? = null,
+    leadingView: (@Composable (User?, Group?) -> Unit)? = null,
+    titleView: (@Composable (User?, Group?) -> Unit)? = null,
+    subtitleView: (@Composable (User?, Group?) -> Unit)? = null,
+    trailingView: (@Composable (User?, Group?) -> Unit)? = null,
+    auxiliaryView: (@Composable (User?, Group?) -> Unit)? = null,
+    itemView: (@Composable (User?, Group?) -> Unit)? = null,
+    lastSeenTextFormatter: ((Context, User) -> String)? = null,
+    dateTimeFormatter: DateTimeFormatterCallback? = null,
+    onBackPress: (() -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onNewChatClick: (() -> Unit)? = null,
+    onChatHistoryClick: (() -> Unit)? = null,
+    onVideoCallClick: ((User?, Group?) -> Unit)? = null,
+    onVoiceCallClick: ((User?, Group?) -> Unit)? = null
+) {
+    CometChatMessageHeader(
+        modifier = modifier,
+        user = user,
+        group = group,
+        messageHeaderViewModel = messageHeaderViewModel,
+        style = style,
+        hideBackButton = hideBackButton,
+        hideUserStatus = hideUserStatus,
+        hideGroupStatus = hideGroupStatus,
+        hideVideoCallButton = hideVideoCallButton,
+        hideVoiceCallButton = hideVoiceCallButton,
+        hideNewChatButton = hideNewChatButton,
+        hideChatHistoryButton = hideChatHistoryButton,
+        hideMenuIcon = hideMenuIcon,
+        options = options,
+        leadingView = leadingView,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        trailingView = trailingView,
+        auxiliaryView = auxiliaryView,
+        itemView = itemView,
+        lastSeenTextFormatter = lastSeenTextFormatter,
+        dateTimeFormatter = dateTimeFormatter,
+        onBackPress = onBackPress,
+        onError = onError,
+        onNewChatClick = onNewChatClick,
+        onChatHistoryClick = onChatHistoryClick,
+        onVideoCallClick = onVideoCallClick,
+        onVoiceCallClick = onVoiceCallClick
+    )
 }

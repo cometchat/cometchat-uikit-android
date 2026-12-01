@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.calllogs.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +48,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * Formats a timestamp for call logs display.
@@ -55,7 +58,7 @@ import java.util.Locale
  * @param timestamp The timestamp in seconds
  * @return Formatted date string
  */
-private fun formatCallLogsTimestamp(timestamp: Long): String {
+private fun formatCallLogsTimestamp(timestamp: Long, locale: Locale): String {
     var timestampMs = timestamp
     
     // Convert seconds to milliseconds if needed
@@ -71,9 +74,9 @@ private fun formatCallLogsTimestamp(timestamp: Long): String {
     val inputYear = calendar.get(Calendar.YEAR)
     
     val format = if (inputYear == currentYear) {
-        SimpleDateFormat("d MMMM, h:mm a", Locale.getDefault())
+        SimpleDateFormat(localizedDatePattern("d MMMM, h:mm a", locale), locale)
     } else {
-        SimpleDateFormat("d MMMM yyyy, h:mm a", Locale.getDefault())
+        SimpleDateFormat(localizedDatePattern("d MMMM yyyy, h:mm a", locale), locale)
     }
     
     return format.format(date)
@@ -157,8 +160,9 @@ internal fun DefaultSubtitleView(
         // Date/time - use call logs timestamp format (e.g., "17 February, 11:30 AM")
         val timestamp = callLog.initiatedAt.toLong()
         if (timestamp > 0) {
-            val formattedDate = remember(timestamp) {
-                formatCallLogsTimestamp(timestamp)
+            val locale = currentDigitsLocale()
+            val formattedDate = remember(timestamp, locale) {
+                formatCallLogsTimestamp(timestamp, locale)
             }
             Text(
                 text = formattedDate,
@@ -284,109 +288,111 @@ public fun CometChatCallLogsListItem(
     onItemLongClick: ((CallLog) -> Unit)? = null,
     onCallIconClick: ((CallLog) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatBaseDirection {
+        val context = LocalContext.current
     
-    // Build content description for accessibility
-    val displayName = CallLogsUtils.getDisplayName(callLog)
-    val callDirection = when {
-        CallLogsUtils.isMissedCall(callLog) -> context.getString(R.string.cometchat_missed_call)
-        CallLogsUtils.isOutgoingCall(callLog) -> context.getString(R.string.cometchat_outgoing)
-        else -> context.getString(R.string.cometchat_incoming)
-    }
-    val callType = if (CallLogsUtils.isVideoCall(callLog)) {
-        context.getString(R.string.cometchat_video_call)
-    } else {
-        context.getString(R.string.cometchat_audio_call)
-    }
-    
-    val accessibilityDescription = "$displayName, $callDirection, $callType"
-    
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(style.backgroundColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusable()
-                .combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(),
-                    onClick = { onItemClick?.invoke(callLog) },
-                    onLongClick = onItemLongClick?.let { { it(callLog) } }
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .semantics {
-                    contentDescription = accessibilityDescription
-                    role = Role.Button
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Leading view (avatar)
-            if (leadingView != null) {
-                leadingView(callLog)
-            } else {
-                DefaultLeadingView(
-                    callLog = callLog,
-                    style = style
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(12.dp))
-            
-            // Content area (title and subtitle)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
-            ) {
-                // Title view
-                if (titleView != null) {
-                    titleView(callLog)
-                } else {
-                    DefaultTitleView(
-                        callLog = callLog,
-                        style = style
-                    )
-                }
-                
-                Spacer(modifier = Modifier.size(2.dp))
-                
-                // Subtitle view
-                if (subtitleView != null) {
-                    subtitleView(callLog)
-                } else {
-                    DefaultSubtitleView(
-                        callLog = callLog,
-                        dateTimeFormatter = dateTimeFormatter,
-                        style = style
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.width(8.dp))
-            
-            // Trailing view (call type icon)
-            if (trailingView != null) {
-                trailingView(callLog)
-            } else {
-                DefaultTrailingView(
-                    callLog = callLog,
-                    onCallIconClick = onCallIconClick,
-                    style = style
-                )
-            }
+        // Build content description for accessibility
+        val displayName = CallLogsUtils.getDisplayName(callLog)
+        val callDirection = when {
+            CallLogsUtils.isMissedCall(callLog) -> context.getString(R.string.cometchat_missed_call)
+            CallLogsUtils.isOutgoingCall(callLog) -> context.getString(R.string.cometchat_outgoing)
+            else -> context.getString(R.string.cometchat_incoming)
         }
-        
-        // Separator
-        if (!hideSeparator) {
-            Box(
+        val callType = if (CallLogsUtils.isVideoCall(callLog)) {
+            context.getString(R.string.cometchat_video_call)
+        } else {
+            context.getString(R.string.cometchat_audio_call)
+        }
+    
+        val accessibilityDescription = "$displayName, $callDirection, $callType"
+    
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(style.backgroundColor)
+        ) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 76.dp) // Align with content after avatar
-                    .height(style.separatorHeight)
-                    .background(style.separatorColor)
-            )
+                    .focusable()
+                    .combinedClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(),
+                        onClick = { onItemClick?.invoke(callLog) },
+                        onLongClick = onItemLongClick?.let { { it(callLog) } }
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .semantics {
+                        contentDescription = accessibilityDescription
+                        role = Role.Button
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Leading view (avatar)
+                if (leadingView != null) {
+                    leadingView(callLog)
+                } else {
+                    DefaultLeadingView(
+                        callLog = callLog,
+                        style = style
+                    )
+                }
+            
+                Spacer(modifier = Modifier.width(12.dp))
+            
+                // Content area (title and subtitle)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    // Title view
+                    if (titleView != null) {
+                        titleView(callLog)
+                    } else {
+                        DefaultTitleView(
+                            callLog = callLog,
+                            style = style
+                        )
+                    }
+                
+                    Spacer(modifier = Modifier.size(2.dp))
+                
+                    // Subtitle view
+                    if (subtitleView != null) {
+                        subtitleView(callLog)
+                    } else {
+                        DefaultSubtitleView(
+                            callLog = callLog,
+                            dateTimeFormatter = dateTimeFormatter,
+                            style = style
+                        )
+                    }
+                }
+            
+                Spacer(modifier = Modifier.width(8.dp))
+            
+                // Trailing view (call type icon)
+                if (trailingView != null) {
+                    trailingView(callLog)
+                } else {
+                    DefaultTrailingView(
+                        callLog = callLog,
+                        onCallIconClick = onCallIconClick,
+                        style = style
+                    )
+                }
+            }
+        
+            // Separator
+            if (!hideSeparator) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 76.dp) // Align with content after avatar
+                        .height(style.separatorHeight)
+                        .background(style.separatorColor)
+                )
+            }
         }
     }
 }

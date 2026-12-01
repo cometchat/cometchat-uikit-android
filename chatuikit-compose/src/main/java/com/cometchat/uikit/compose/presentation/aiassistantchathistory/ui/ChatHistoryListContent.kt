@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.aiassistantchathistory.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -30,7 +31,7 @@ import com.cometchat.uikit.compose.presentation.shared.popupmenu.CometChatPopupM
 import com.cometchat.uikit.compose.shared.views.popupmenu.MenuItem
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * Content composable for the AI assistant chat history message list.
@@ -66,8 +67,9 @@ internal fun ChatHistoryListContent(
     popupMenuItems: @Composable (BaseMessage, onDismiss: () -> Unit) -> List<MenuItem> = { _, _ -> emptyList() }
 ) {
     // Date formatter for grouping messages — "MMM dd, yyyy"
-    val dateFormat = remember {
-        SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+    val locale = currentDigitsLocale()
+    val dateFormat = remember(locale) {
+        SimpleDateFormat(localizedDatePattern("MMM dd, yyyy", locale), locale)
     }
 
     // Detect when we need to load more items (fewer than 2 items below last visible)

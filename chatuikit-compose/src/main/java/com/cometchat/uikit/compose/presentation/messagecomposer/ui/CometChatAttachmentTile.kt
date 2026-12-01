@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.messagecomposer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import android.media.MediaPlayer
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -66,6 +67,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
+import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * The shape a tile takes in the tray, decided by the tile's [AttachmentUploadTile.category] — the
@@ -126,33 +130,35 @@ public fun CometChatAttachmentTile(
     onClick: () -> Unit = {},
     onRejected: () -> Unit = {}
 ) {
-    if (tile.status == AttachmentUploadStatus.CANCELLED) return
+    CometChatBaseDirection {
+        if (tile.status == AttachmentUploadStatus.CANCELLED) return@CometChatBaseDirection
 
-    val kind = tile.tileKind()
-    val description = stringResource(
-        R.string.cometchat_attachment_tile_description,
-        tile.name,
-        statusLabel(tile)
-    )
-    // Inset the body so the corner badge can straddle the top-end corner within the tile's bounds.
-    val overhang = style.cornerBadgeOverhang
-
-    Box(modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
-        Box(modifier = Modifier.padding(top = overhang, end = overhang)) {
-            when (kind) {
-                AttachmentTileKind.MEDIA -> MediaTileBody(tile, style, onRetry, onClick, onRejected)
-                AttachmentTileKind.AUDIO -> AudioTileBody(tile, style, onRetry, onClick, onRejected)
-                AttachmentTileKind.FILE -> FileTileBody(tile, style, onRetry, onClick, onRejected)
-            }
-        }
-
-        CornerBadge(
-            tile = tile,
-            style = style,
-            onCancel = onCancel,
-            onRemove = onRemove,
-            modifier = Modifier.align(Alignment.TopEnd)
+        val kind = tile.tileKind()
+        val description = stringResource(
+            R.string.cometchat_attachment_tile_description,
+            tile.name,
+            statusLabel(tile)
         )
+        // Inset the body so the corner badge can straddle the top-end corner within the tile's bounds.
+        val overhang = style.cornerBadgeOverhang
+
+        Box(modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
+            Box(modifier = Modifier.padding(top = overhang, end = overhang)) {
+                when (kind) {
+                    AttachmentTileKind.MEDIA -> MediaTileBody(tile, style, onRetry, onClick, onRejected)
+                    AttachmentTileKind.AUDIO -> AudioTileBody(tile, style, onRetry, onClick, onRejected)
+                    AttachmentTileKind.FILE -> FileTileBody(tile, style, onRetry, onClick, onRejected)
+                }
+            }
+
+            CornerBadge(
+                tile = tile,
+                style = style,
+                onCancel = onCancel,
+                onRemove = onRemove,
+                modifier = Modifier.align(Alignment.TopEnd)
+            )
+        }
     }
 }
 
@@ -233,7 +239,7 @@ private fun MediaTileBody(
             }
             tile.durationMillis?.let { duration ->
                 Text(
-                    text = formatVideoDuration(duration),
+                    text = formatVideoDuration(duration, currentDigitsLocale()),
                     style = style.durationTextStyle,
                     color = style.durationTextColor,
                     maxLines = 1,
@@ -748,11 +754,12 @@ private fun formatDuration(durationMillis: Long): String {
     val totalSeconds = (durationMillis / 1000L).coerceAtLeast(0L)
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
-    return "%02d:%02d".format(minutes, seconds)
+    return String.format(digitsLocale(Locale.getDefault()), "%02d:%02d", minutes, seconds)
 }
 
 /** Formats a millisecond duration as `m:ss` (e.g. 12_000 → "0:12") — video tile duration chip. */
-private fun formatVideoDuration(durationMillis: Long): String {
+/** "m:ss" in [locale]'s digits ("٠:١٢" in Arabic). */
+internal fun formatVideoDuration(durationMillis: Long, locale: Locale): String {
     val totalSeconds = (durationMillis / 1000L).coerceAtLeast(0L)
-    return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
+    return String.format(locale, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }

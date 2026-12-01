@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.groupmembers.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -389,143 +390,145 @@ public fun CometChatGroupMemberListItem(
     subtitleView: (@Composable (GroupMember) -> Unit)? = null,
     tailView: (@Composable (GroupMember) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatBaseDirection {
+        val context = LocalContext.current
     
-    // Build content description for accessibility
-    val memberName = member.name ?: ""
-    val scopeText = GroupMembersUtils.getScopeDisplayName(context, member.scope)
+        // Build content description for accessibility
+        val memberName = member.name ?: ""
+        val scopeText = GroupMembersUtils.getScopeDisplayName(context, member.scope)
     
-    val accessibilityDescription = buildString {
-        append(memberName)
-        if (scopeText.isNotEmpty()) {
-            append(", ")
-            append(scopeText)
+        val accessibilityDescription = buildString {
+            append(memberName)
+            if (scopeText.isNotEmpty()) {
+                append(", ")
+                append(scopeText)
+            }
+            if (isSelected) {
+                append(", ")
+                append(context.getString(R.string.cometchat_selected))
+            }
         }
-        if (isSelected) {
-            append(", ")
-            append(context.getString(R.string.cometchat_selected))
-        }
-    }
     
-    // Determine background color based on selection state
-    val backgroundColor = if (isSelected) {
-        style.itemSelectedBackgroundColor
-    } else {
-        style.itemBackgroundColor
-    }
-
-    // Popup menu state — triggered by long press, matching original Java implementation
-    var showPopupMenu by remember { mutableStateOf(false) }
-
-    // Default long press behavior: show popup menu if no custom handler and menu items exist
-    val effectiveLongClick: ((GroupMember) -> Unit)? = if (onItemLongClick != null) {
-        onItemLongClick
-    } else if (menuItems.isNotEmpty()) {
-        { showPopupMenu = true }
-    } else {
-        null
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(backgroundColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { onItemClick(member) },
-                onLongClick = effectiveLongClick?.let { { it(member) } }
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics {
-                contentDescription = accessibilityDescription
-                role = Role.Button
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Checkbox (when selection mode is active)
-        if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-            SelectionCheckbox(
-                isSelected = isSelected,
-                memberName = memberName,
-                context = context,
-                style = style
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-        }
-        
-        // Leading view (avatar with status indicator)
-        if (leadingView != null) {
-            leadingView(member)
+        // Determine background color based on selection state
+        val backgroundColor = if (isSelected) {
+            style.itemSelectedBackgroundColor
         } else {
-            DefaultLeadingView(
-                member = member,
-                hideUserStatus = hideUserStatus,
-                style = style
-            )
+            style.itemBackgroundColor
         }
-        
-        Spacer(modifier = Modifier.width(12.dp))
-        
-        // Content area (title and optional subtitle)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+
+        // Popup menu state — triggered by long press, matching original Java implementation
+        var showPopupMenu by remember { mutableStateOf(false) }
+
+        // Default long press behavior: show popup menu if no custom handler and menu items exist
+        val effectiveLongClick: ((GroupMember) -> Unit)? = if (onItemLongClick != null) {
+            onItemLongClick
+        } else if (menuItems.isNotEmpty()) {
+            { showPopupMenu = true }
+        } else {
+            null
+        }
+
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(backgroundColor)
+                .combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { onItemClick(member) },
+                    onLongClick = effectiveLongClick?.let { { it(member) } }
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics {
+                    contentDescription = accessibilityDescription
+                    role = Role.Button
+                },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Title view (member name)
-            if (titleView != null) {
-                titleView(member)
+            // Checkbox (when selection mode is active)
+            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                SelectionCheckbox(
+                    isSelected = isSelected,
+                    memberName = memberName,
+                    context = context,
+                    style = style
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+        
+            // Leading view (avatar with status indicator)
+            if (leadingView != null) {
+                leadingView(member)
             } else {
-                DefaultTitleView(
+                DefaultLeadingView(
                     member = member,
+                    hideUserStatus = hideUserStatus,
                     style = style
                 )
             }
-            
-            // Subtitle view (custom only — default is empty since scope is shown as chip)
-            if (subtitleView != null) {
-                Spacer(modifier = Modifier.size(2.dp))
-                subtitleView(member)
-            }
-        }
         
-        // Tail area: scope chip + popup menu anchor
-        // The popup menu Box is placed here (end of row) so DropdownMenu
-        // anchors to the right side of the item, matching the Java implementation
-        // where popupMenu.show(view) positions at the anchor's right edge.
-        if (tailView == null) {
-            val isParticipant = CometChatConstants.SCOPE_PARTICIPANT.equals(member.scope, ignoreCase = true)
-            if (!isParticipant) {
-                Spacer(modifier = Modifier.width(16.dp))
-                ScopeChipBadge(
-                    member = member,
-                    context = context,
-                    style = style,
-                    group = group
-                )
-            }
-            // Popup menu anchored at the tail area, shown on long press
-            if (menuItems.isNotEmpty()) {
-                CometChatPopupMenu(
-                    expanded = showPopupMenu,
-                    onDismissRequest = { showPopupMenu = false },
-                    menuItems = menuItems,
-                    position = PopupPosition.BELOW,
-                    onMenuItemClick = { id, name ->
-                        onMenuItemClick?.invoke(id, name)
-                        showPopupMenu = false
-                    }
-                ) {
-                    // Zero-size anchor — popup positions relative to this Box
-                    // at the end of the row (right side), matching Java behavior
+            Spacer(modifier = Modifier.width(12.dp))
+        
+            // Content area (title and optional subtitle)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Title view (member name)
+                if (titleView != null) {
+                    titleView(member)
+                } else {
+                    DefaultTitleView(
+                        member = member,
+                        style = style
+                    )
+                }
+            
+                // Subtitle view (custom only — default is empty since scope is shown as chip)
+                if (subtitleView != null) {
+                    Spacer(modifier = Modifier.size(2.dp))
+                    subtitleView(member)
                 }
             }
-        }
         
-        // Tail view (custom only — no default overflow icon)
-        if (tailView != null) {
-            Spacer(modifier = Modifier.width(16.dp))
-            tailView(member)
+            // Tail area: scope chip + popup menu anchor
+            // The popup menu Box is placed here (end of row) so DropdownMenu
+            // anchors to the right side of the item, matching the Java implementation
+            // where popupMenu.show(view) positions at the anchor's right edge.
+            if (tailView == null) {
+                val isParticipant = CometChatConstants.SCOPE_PARTICIPANT.equals(member.scope, ignoreCase = true)
+                if (!isParticipant) {
+                    Spacer(modifier = Modifier.width(16.dp))
+                    ScopeChipBadge(
+                        member = member,
+                        context = context,
+                        style = style,
+                        group = group
+                    )
+                }
+                // Popup menu anchored at the tail area, shown on long press
+                if (menuItems.isNotEmpty()) {
+                    CometChatPopupMenu(
+                        expanded = showPopupMenu,
+                        onDismissRequest = { showPopupMenu = false },
+                        menuItems = menuItems,
+                        position = PopupPosition.BELOW,
+                        onMenuItemClick = { id, name ->
+                            onMenuItemClick?.invoke(id, name)
+                            showPopupMenu = false
+                        }
+                    ) {
+                        // Zero-size anchor — popup positions relative to this Box
+                        // at the end of the row (right side), matching Java behavior
+                    }
+                }
+            }
+        
+            // Tail view (custom only — no default overflow icon)
+            if (tailView != null) {
+                Spacer(modifier = Modifier.width(16.dp))
+                tailView(member)
+            }
         }
     }
 }

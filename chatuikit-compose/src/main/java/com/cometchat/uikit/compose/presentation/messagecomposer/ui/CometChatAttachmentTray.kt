@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.messagecomposer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,7 @@ import com.cometchat.uikit.core.models.AttachmentUploadTile
  *
  * @param tiles The staged tiles, in insertion order.
  * @param modifier Modifier for the tray container.
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Tray-level styling (background, spacing).
  * @param tileStyle Per-tile styling, forwarded to each [CometChatAttachmentTile].
  * @param onCancelTile Invoked to cancel an in-flight tile's upload.
@@ -42,43 +45,75 @@ public fun CometChatAttachmentTray(
     onRemoveTile: (AttachmentUploadTile) -> Unit = {},
     onRetryTile: (AttachmentUploadTile) -> Unit = {},
     onTileClick: (AttachmentUploadTile) -> Unit = {},
+    layoutDirection: CometChatLayoutDirection? = null,
     onRejectedTile: (AttachmentUploadTile) -> Unit = {}
 ) {
-    if (tiles.isEmpty()) return
+    CometChatDirectionRoot(layoutDirection) {
+        if (tiles.isEmpty()) return@CometChatDirectionRoot
 
-    // A fixed row height lets the LazyRow fast-return intrinsic-height queries from the composer's
-    // layout — lazy lists are SubcomposeLayouts and otherwise throw when asked for intrinsic
-    // measurements. Height = tallest tile (media tile + the top corner-badge overhang) plus the
-    // row's vertical content padding so nothing is clipped.
-    val verticalContentPadding =
-        style.contentPadding.calculateTopPadding() + style.contentPadding.calculateBottomPadding()
-    val rowHeight = maxOf(tileStyle.mediaTileSize, tileStyle.audioCardHeight) +
-        tileStyle.cornerBadgeOverhang + verticalContentPadding
+        // A fixed row height lets the LazyRow fast-return intrinsic-height queries from the composer's
+        // layout — lazy lists are SubcomposeLayouts and otherwise throw when asked for intrinsic
+        // measurements. Height = tallest tile (media tile + the top corner-badge overhang) plus the
+        // row's vertical content padding so nothing is clipped.
+        val verticalContentPadding =
+            style.contentPadding.calculateTopPadding() + style.contentPadding.calculateBottomPadding()
+        val rowHeight = maxOf(tileStyle.mediaTileSize, tileStyle.audioCardHeight) +
+            tileStyle.cornerBadgeOverhang + verticalContentPadding
 
-    Column(modifier = modifier.fillMaxWidth().background(style.backgroundColor)) {
-        LazyRow(
-            modifier = Modifier.fillMaxWidth().height(rowHeight),
-            contentPadding = style.contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(style.tileSpacing),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items(
-                items = tiles,
-                key = { it.fileId },
-                // Distinct content types let the lazy layout recycle media / audio / file tiles
-                // separately instead of re-measuring across shapes.
-                contentType = { it.tileKind() }
-            ) { tile ->
-                CometChatAttachmentTile(
-                    tile = tile,
-                    style = tileStyle,
-                    onCancel = { onCancelTile(tile) },
-                    onRemove = { onRemoveTile(tile) },
-                    onRetry = { onRetryTile(tile) },
-                    onClick = { onTileClick(tile) },
-                    onRejected = { onRejectedTile(tile) }
-                )
+        Column(modifier = modifier.fillMaxWidth().background(style.backgroundColor)) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().height(rowHeight),
+                contentPadding = style.contentPadding,
+                horizontalArrangement = Arrangement.spacedBy(style.tileSpacing),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items(
+                    items = tiles,
+                    key = { it.fileId },
+                    // Distinct content types let the lazy layout recycle media / audio / file tiles
+                    // separately instead of re-measuring across shapes.
+                    contentType = { it.tileKind() }
+                ) { tile ->
+                    CometChatAttachmentTile(
+                        tile = tile,
+                        style = tileStyle,
+                        onCancel = { onCancelTile(tile) },
+                        onRemove = { onRemoveTile(tile) },
+                        onRetry = { onRetryTile(tile) },
+                        onClick = { onTileClick(tile) },
+                        onRejected = { onRejectedTile(tile) }
+                    )
+                }
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAttachmentTray(
+    tiles: List<AttachmentUploadTile>,
+    modifier: Modifier = Modifier,
+    style: CometChatAttachmentTrayStyle = CometChatAttachmentTrayStyle.default(),
+    tileStyle: CometChatAttachmentTileStyle = CometChatAttachmentTileStyle.default(),
+    onCancelTile: (AttachmentUploadTile) -> Unit = {},
+    onRemoveTile: (AttachmentUploadTile) -> Unit = {},
+    onRetryTile: (AttachmentUploadTile) -> Unit = {},
+    onTileClick: (AttachmentUploadTile) -> Unit = {},
+    onRejectedTile: (AttachmentUploadTile) -> Unit = {}
+) {
+    CometChatAttachmentTray(
+        tiles = tiles,
+        modifier = modifier,
+        style = style,
+        tileStyle = tileStyle,
+        onCancelTile = onCancelTile,
+        onRemoveTile = onRemoveTile,
+        onRetryTile = onRetryTile,
+        onTileClick = onTileClick,
+        onRejectedTile = onRejectedTile
+    )
 }

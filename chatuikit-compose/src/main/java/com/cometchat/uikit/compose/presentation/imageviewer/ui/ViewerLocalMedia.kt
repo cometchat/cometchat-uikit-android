@@ -4,11 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.content.FileProvider
 import com.cometchat.chat.models.Attachment
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.shared.mediaselection.cometchatFileProviderAuthority
+import com.cometchat.uikit.compose.presentation.shared.snackbar.showKitSnackbar
 import com.cometchat.uikit.core.utils.CometChatLogger
 import com.cometchat.uikit.core.utils.MediaViewerSource
 
@@ -32,9 +33,10 @@ internal object ViewerLocalMedia {
         attachment: Attachment?,
         fileName: String,
         showToast: Boolean = true,
+        direction: LayoutDirection? = null,
         runInBackground: (() -> Unit) -> Unit = backgroundRunner
     ): Boolean = attachment != null &&
-        download(context, MediaViewerSource.of(attachment), fileName, attachment.fileMimeType, showToast, runInBackground)
+        download(context, MediaViewerSource.of(attachment), fileName, attachment.fileMimeType, showToast, direction, runInBackground)
 
     /**
      * Share option of the message long-press menu: shares [attachment]'s local copy.
@@ -93,15 +95,17 @@ internal object ViewerLocalMedia {
         fileName: String,
         mimeType: String?,
         showToast: Boolean = true,
+        direction: LayoutDirection? = null,
         runInBackground: (() -> Unit) -> Unit = backgroundRunner
     ): Boolean {
         val local = MediaViewerSource.localFile(context, source) ?: return false
         val app = context.applicationContext
-        if (showToast) Toast.makeText(context, R.string.cometchat_downloading, Toast.LENGTH_SHORT).show()
+        // Kit snackbars in the kit's direction (RTL developer-experience doc §1), not toasts.
+        if (showToast) context.showKitSnackbar(context.getString(R.string.cometchat_downloading), direction)
         runInBackground {
             if (!MediaViewerSource.saveToDownloads(app, local, fileName, mimeType)) {
                 Handler(Looper.getMainLooper()).post {
-                    Toast.makeText(app, R.string.cometchat_file_download_failed, Toast.LENGTH_SHORT).show()
+                    context.showKitSnackbar(context.getString(R.string.cometchat_file_download_failed), direction)
                 }
             }
         }

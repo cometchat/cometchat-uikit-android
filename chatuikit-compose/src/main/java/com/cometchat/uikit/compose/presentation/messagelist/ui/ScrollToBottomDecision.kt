@@ -44,6 +44,9 @@ internal fun bottomMessageIdentity(message: BaseMessage?): String? =
  * @param scrollToBottomOnNewMessage the component's configured auto-scroll policy.
  * @param lastIsOwn whether the new bottom message is the logged-in user's own message.
  * @param lastVisiblePos last visible item index before the update (for the within-5 check).
+ * @param previousLastStillPresent whether the previous bottom message is still in the list. A
+ *   go-to-message window replaces the list: it can grow the count and change the bottom, but
+ *   the old bottom is gone, so it is not an append and must not scroll away from the target.
  */
 internal fun shouldScrollToBottomOnUpdate(
     previousCount: Int,
@@ -53,11 +56,13 @@ internal fun shouldScrollToBottomOnUpdate(
     wasAtBottom: Boolean,
     scrollToBottomOnNewMessage: Boolean,
     lastIsOwn: Boolean,
-    lastVisiblePos: Int
+    lastVisiblePos: Int,
+    previousLastStillPresent: Boolean = true
 ): Boolean {
-    // Append = list grew AND the newest/bottom message changed. A prepend (pagination) grows
-    // the count but leaves the bottom message unchanged -> NOT an append -> do not scroll.
-    val isAppend = newCount > previousCount && newLastId != previousLastId
+    // Append = list grew AND the newest/bottom message changed AND the old bottom is still
+    // there. A prepend (pagination) leaves the bottom unchanged; a replaced window (jump to a
+    // message) drops the old bottom. Neither is an append -> do not scroll.
+    val isAppend = newCount > previousCount && newLastId != previousLastId && previousLastStillPresent
     if (!isAppend) return false
 
     return if (wasAtBottom) {

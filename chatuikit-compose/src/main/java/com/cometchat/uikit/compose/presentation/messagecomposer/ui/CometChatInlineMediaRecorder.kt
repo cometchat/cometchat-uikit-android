@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.messagecomposer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +33,8 @@ import com.cometchat.uikit.compose.presentation.shared.mediarecorder.AudioWavefo
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.viewmodel.RecordingState
 import java.io.File
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
+import java.util.Locale
 
 /**
  * @deprecated This component is deprecated and will be removed in a future release.
@@ -55,6 +59,7 @@ import java.io.File
  * - Permission handling for microphone access
  *
  * @param modifier Modifier for the recorder
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration from the message composer
  * @param recordingState Current recording state
  * @param recordingTime Formatted recording time (MM:SS)
@@ -79,7 +84,7 @@ public fun CometChatInlineMediaRecorder(
     modifier: Modifier = Modifier,
     style: CometChatMessageComposerStyle = CometChatMessageComposerStyle.default(),
     recordingState: RecordingState = RecordingState.START,
-    recordingTime: String = "00:00",
+    recordingTime: String = String.format(digitsLocale(Locale.getDefault()), "%02d:%02d", 0, 0),
     audioAmplitude: Float = 0f,
     onStartClick: () -> Unit = {},
     onPauseClick: () -> Unit = {},
@@ -88,188 +93,191 @@ public fun CometChatInlineMediaRecorder(
     onSendClick: (File) -> Unit = {},
     onDeleteClick: () -> Unit = {},
     onRestartClick: () -> Unit = {},
-    recordedFile: File? = null
+    recordedFile: File? = null,
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        when (recordingState) {
-            RecordingState.START -> {
-                // Centered start button
-                Spacer(modifier = Modifier.weight(1f))
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_start,
-                    contentDescription = stringResource(R.string.cometchat_a11y_start_recording),
-                    tint = CometChatTheme.colorScheme.errorColor,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onStartClick
-                )
-                Spacer(modifier = Modifier.weight(1f))
-            }
+    CometChatDirectionRoot(layoutDirection) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            when (recordingState) {
+                RecordingState.START -> {
+                    // Centered start button
+                    Spacer(modifier = Modifier.weight(1f))
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_start,
+                        contentDescription = stringResource(R.string.cometchat_a11y_start_recording),
+                        tint = CometChatTheme.colorScheme.errorColor,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onStartClick
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             
-            RecordingState.RECORDING -> {
-                val cdHoist2 = stringResource(R.string.cometchat_a11y_recording_time, recordingTime)
-                // [Delete] [Waveform] [Timer] [Pause] [Stop]
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_delete,
-                    contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onDeleteClick
-                )
+                RecordingState.RECORDING -> {
+                    val cdHoist2 = stringResource(R.string.cometchat_a11y_recording_time, recordingTime)
+                    // [Delete] [Waveform] [Timer] [Pause] [Stop]
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_delete,
+                        contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onDeleteClick
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Audio waveform
-                AudioWaveformView(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 4.dp),
-                    amplitude = audioAmplitude,
-                    barCount = 15,
-                    barColor = CometChatTheme.colorScheme.primary,
-                    isAnimating = true
-                )
+                    // Audio waveform
+                    AudioWaveformView(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 4.dp),
+                        amplitude = audioAmplitude,
+                        barCount = 15,
+                        barColor = CometChatTheme.colorScheme.primary,
+                        isAnimating = true
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Timer
-                Text(
-                    text = recordingTime,
-                    color = CometChatTheme.colorScheme.textColorPrimary,
-                    style = CometChatTheme.typography.bodyRegular,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .width(50.dp)
-                        .semantics { contentDescription = cdHoist2 }
-                )
+                    // Timer
+                    Text(
+                        text = recordingTime,
+                        color = CometChatTheme.colorScheme.textColorPrimary,
+                        style = CometChatTheme.typography.bodyRegular,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .width(50.dp)
+                            .semantics { contentDescription = cdHoist2 }
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Pause button
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_pause,
-                    contentDescription = stringResource(R.string.cometchat_a11y_pause_recording),
-                    tint = CometChatTheme.colorScheme.errorColor,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onPauseClick
-                )
+                    // Pause button
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_pause,
+                        contentDescription = stringResource(R.string.cometchat_a11y_pause_recording),
+                        tint = CometChatTheme.colorScheme.errorColor,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onPauseClick
+                    )
                 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                 
-                // Stop button
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_stop,
-                    contentDescription = stringResource(R.string.cometchat_a11y_stop_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onStopClick
-                )
-            }
+                    // Stop button
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_stop,
+                        contentDescription = stringResource(R.string.cometchat_a11y_stop_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onStopClick
+                    )
+                }
             
-            RecordingState.PAUSED -> {
-                val cdHoist1 = stringResource(R.string.cometchat_a11y_recording_time, recordingTime)
-                // [Delete] [Static Waveform] [Timer] [Resume] [Stop]
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_delete,
-                    contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onDeleteClick
-                )
+                RecordingState.PAUSED -> {
+                    val cdHoist1 = stringResource(R.string.cometchat_a11y_recording_time, recordingTime)
+                    // [Delete] [Static Waveform] [Timer] [Resume] [Stop]
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_delete,
+                        contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onDeleteClick
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Static waveform (paused)
-                AudioWaveformView(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 4.dp),
-                    amplitude = audioAmplitude,
-                    barCount = 15,
-                    barColor = CometChatTheme.colorScheme.primary,
-                    isAnimating = false // Static bars when paused
-                )
+                    // Static waveform (paused)
+                    AudioWaveformView(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 4.dp),
+                        amplitude = audioAmplitude,
+                        barCount = 15,
+                        barColor = CometChatTheme.colorScheme.primary,
+                        isAnimating = false // Static bars when paused
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Timer
-                Text(
-                    text = recordingTime,
-                    color = CometChatTheme.colorScheme.textColorPrimary,
-                    style = CometChatTheme.typography.bodyRegular,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .width(50.dp)
-                        .semantics { contentDescription = cdHoist1 }
-                )
+                    // Timer
+                    Text(
+                        text = recordingTime,
+                        color = CometChatTheme.colorScheme.textColorPrimary,
+                        style = CometChatTheme.typography.bodyRegular,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .width(50.dp)
+                            .semantics { contentDescription = cdHoist1 }
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Resume button (same as start icon)
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_start,
-                    contentDescription = stringResource(R.string.cometchat_a11y_resume_recording),
-                    tint = CometChatTheme.colorScheme.errorColor,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onResumeClick
-                )
+                    // Resume button (same as start icon)
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_start,
+                        contentDescription = stringResource(R.string.cometchat_a11y_resume_recording),
+                        tint = CometChatTheme.colorScheme.errorColor,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onResumeClick
+                    )
                 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                 
-                // Stop button
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_stop,
-                    contentDescription = stringResource(R.string.cometchat_a11y_stop_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onStopClick
-                )
-            }
+                    // Stop button
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_stop,
+                        contentDescription = stringResource(R.string.cometchat_a11y_stop_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onStopClick
+                    )
+                }
             
-            RecordingState.STOPPED -> {
-                // [Delete] [Audio Preview] [Restart] [Send]
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_delete,
-                    contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onDeleteClick
-                )
+                RecordingState.STOPPED -> {
+                    // [Delete] [Audio Preview] [Restart] [Send]
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_delete,
+                        contentDescription = stringResource(R.string.cometchat_a11y_delete_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onDeleteClick
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Audio preview bubble
-                AudioPreviewBubble(
-                    modifier = Modifier.weight(1f),
-                    duration = recordingTime
-                )
+                    // Audio preview bubble
+                    AudioPreviewBubble(
+                        modifier = Modifier.weight(1f),
+                        duration = recordingTime
+                    )
                 
-                Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                 
-                // Restart button
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_restart,
-                    contentDescription = stringResource(R.string.cometchat_a11y_restart_recording),
-                    tint = CometChatTheme.colorScheme.iconTintSecondary,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = onRestartClick
-                )
+                    // Restart button
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_restart,
+                        contentDescription = stringResource(R.string.cometchat_a11y_restart_recording),
+                        tint = CometChatTheme.colorScheme.iconTintSecondary,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = onRestartClick
+                    )
                 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                 
-                // Send button
-                RecorderButton(
-                    icon = R.drawable.cometchat_ic_media_recorder_send,
-                    contentDescription = stringResource(R.string.cometchat_a11y_send_recording),
-                    tint = CometChatTheme.colorScheme.iconTintHighlight,
-                    backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
-                    onClick = { recordedFile?.let { onSendClick(it) } }
-                )
+                    // Send button
+                    RecorderButton(
+                        icon = R.drawable.cometchat_ic_media_recorder_send,
+                        contentDescription = stringResource(R.string.cometchat_a11y_send_recording),
+                        tint = CometChatTheme.colorScheme.iconTintHighlight,
+                        backgroundColor = CometChatTheme.colorScheme.backgroundColor1,
+                        onClick = { recordedFile?.let { onSendClick(it) } }
+                    )
+                }
             }
         }
     }
@@ -329,7 +337,7 @@ private fun AudioPreviewBubble(
         Spacer(modifier = Modifier.width(8.dp))
         
         Text(
-            text = "Audio Recording",
+            text = stringResource(R.string.cometchat_audio_recording),
             color = CometChatTheme.colorScheme.textColorPrimary,
             style = CometChatTheme.typography.bodyRegular,
             modifier = Modifier.weight(1f)
@@ -343,4 +351,41 @@ private fun AudioPreviewBubble(
             style = CometChatTheme.typography.caption1Regular
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatInlineMediaRecorder(
+    modifier: Modifier = Modifier,
+    style: CometChatMessageComposerStyle = CometChatMessageComposerStyle.default(),
+    recordingState: RecordingState = RecordingState.START,
+    recordingTime: String = "00:00",
+    audioAmplitude: Float = 0f,
+    onStartClick: () -> Unit = {},
+    onPauseClick: () -> Unit = {},
+    onResumeClick: () -> Unit = {},
+    onStopClick: () -> Unit = {},
+    onSendClick: (File) -> Unit = {},
+    onDeleteClick: () -> Unit = {},
+    onRestartClick: () -> Unit = {},
+    recordedFile: File? = null
+) {
+    CometChatInlineMediaRecorder(
+        modifier = modifier,
+        style = style,
+        recordingState = recordingState,
+        recordingTime = recordingTime,
+        audioAmplitude = audioAmplitude,
+        onStartClick = onStartClick,
+        onPauseClick = onPauseClick,
+        onResumeClick = onResumeClick,
+        onStopClick = onStopClick,
+        onSendClick = onSendClick,
+        onDeleteClick = onDeleteClick,
+        onRestartClick = onRestartClick,
+        recordedFile = recordedFile
+    )
 }

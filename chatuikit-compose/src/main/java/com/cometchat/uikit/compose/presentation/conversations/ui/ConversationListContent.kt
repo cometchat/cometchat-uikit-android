@@ -1,6 +1,7 @@
 package com.cometchat.uikit.compose.presentation.conversations.ui
 
 import android.content.Context
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -144,7 +145,7 @@ internal fun ConversationListContent(
             .fillMaxSize()
             .background(style.backgroundColor)
             .semantics { 
-                contentDescription = context.getString(
+                contentDescription = context.localizedString(
                     R.string.cometchat_conversation_list_description,
                     uniqueConversations.size
                 )

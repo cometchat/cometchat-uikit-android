@@ -1,7 +1,8 @@
 package com.cometchat.uikit.compose.presentation.conversations.ui
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -34,6 +35,9 @@ import com.cometchat.chat.core.ConversationsRequest
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Conversation
 import com.cometchat.uikit.compose.R
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
 import com.cometchat.uikit.core.R as CoreR
 import com.cometchat.uikit.core.offline.OfflineNotice
 import com.cometchat.uikit.core.state.DeleteState
@@ -66,6 +70,7 @@ import java.text.SimpleDateFormat
  * @param modifier Modifier applied to the parent container
  * @param viewModel The ViewModel managing conversation state (optional, creates default if not provided)
  * @param style Style configuration for the component
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param title Toolbar title text
  * @param hideToolbar Whether to hide the entire toolbar
  * @param hideBackIcon Whether to hide the back navigation icon
@@ -173,317 +178,317 @@ public fun CometChatConversations(
     onEmpty: (() -> Unit)? = null,
     onBackPress: (() -> Unit)? = null,
     onSearchClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onSelection: ((List<Conversation>) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val kitSnackbar = kitSnackbarHost()
     
-    // Use localized strings with fallback to provided values
-    val localizedTitle = title ?: context.getString(R.string.cometchat_chats)
-    val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
+        // Use localized strings with fallback to provided values
+        val localizedTitle = title ?: context.getString(R.string.cometchat_chats)
+        val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
     
-    // Create default text formatters if none provided, applying mention style from the style object
-    val effectiveTextFormatters = textFormatters ?: remember(context, style.mentionStyle, mentionAllLabelId, mentionAllLabel) {
-        listOf(
-            CometChatMentionsFormatter(context).apply {
-                setConversationsMentionStyle(style.mentionStyle)
-                // Apply custom mention all label if both parameters are provided
-                if (!mentionAllLabelId.isNullOrEmpty() && !mentionAllLabel.isNullOrEmpty()) {
-                    setMentionAllLabel(mentionAllLabelId, mentionAllLabel)
-                }
-            }
-        )
-    }
-    
-    // Create default ViewModel if none provided
-    // Using viewModel() ensures the ViewModel survives configuration changes (like screen rotation)
-    val viewModel = conversationListViewModel ?: viewModel(
-        factory = CometChatConversationsViewModelFactory()
-    )
-    
-    // Initialize sound manager and configure sound settings
-    LaunchedEffect(viewModel) {
-        viewModel.initSoundManager(context)
-        viewModel.setDisableSoundForMessages(disableSoundForMessages)
-        customSoundForMessages?.let { viewModel.setCustomSoundForMessage(it) }
-    }
-    
-    // Apply conversations request builder if provided
-    LaunchedEffect(viewModel, conversationsRequestBuilder) {
-        conversationsRequestBuilder?.let { builder ->
-            viewModel.setConversationsRequestBuilder(builder)
-        }
-    }
-    
-    // Collect state from ViewModel
-    val uiState by viewModel.uiState.collectAsState()
-    // D84: the offline states ("Connect to search", "Connect to load chats"); always false offline off
-    val connectToSearch by viewModel.connectToSearch.collectAsState()
-    val connectToLoad by viewModel.connectToLoad.collectAsState()
-    val conversations by viewModel.conversations.collectAsState()
-    val typingIndicators by viewModel.typingIndicators.collectAsState()
-    val selectedConversations by viewModel.selectedConversations.collectAsState()
-    val deleteState by viewModel.deleteState.collectAsState()
-    
-    // Local state for delete dialog
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var conversationToDelete by remember { mutableStateOf<Conversation?>(null) }
-
-    // Local state for the unpin-conversation confirmation (only unpin confirms; pin is immediate).
-    var showUnpinDialog by remember { mutableStateOf(false) }
-    var conversationToUnpin by remember { mutableStateOf<Conversation?>(null) }
-    
-    // Offline notices (ENG-41088): one toast each. Not collected while hidden, so a hidden list
-    // never takes a notice another list would show.
-    if (!hideOfflineNotices) {
-        LaunchedEffect(viewModel) {
-            viewModel.offlineNotices.collect { notice ->
-                Toast.makeText(context, offlineNoticeText(context, notice), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    // Handle state callbacks
-    LaunchedEffect(uiState) {
-        when (val state = uiState) {
-            is UIState.Content -> onLoad?.invoke(state.conversations)
-            is UIState.Empty -> onEmpty?.invoke()
-            is UIState.Error -> onError?.invoke(state.exception)
-            is UIState.Loading -> { /* No callback for loading */ }
-        }
-    }
-
-    // D84 rule 5: a read failed online while rows stay on screen; onError still fires.
-    val currentOnError by rememberUpdatedState(onError)
-    LaunchedEffect(viewModel) {
-        viewModel.rowsKeptError.collect { currentOnError?.invoke(it) }
-    }
-    
-    // Handle delete state
-    LaunchedEffect(deleteState) {
-        when (deleteState) {
-            is DeleteState.Success -> {
-                viewModel.resetDeleteState()
-            }
-            is DeleteState.Failure -> {
-                onError?.invoke((deleteState as DeleteState.Failure).exception)
-                viewModel.resetDeleteState()
-            }
-            else -> { /* No action */ }
-        }
-    }
-    
-    // Create search box style from conversation list style
-    val searchBoxStyle = CometChatSearchBoxStyle.default(
-        backgroundColor = style.searchBackgroundColor,
-        textColor = style.searchTextColor,
-        textStyle = style.searchTextStyle,
-        placeholderColor = style.searchPlaceholderColor,
-        placeholderTextStyle = style.searchPlaceholderTextStyle,
-        startIcon = style.searchStartIcon,
-        startIconTint = style.searchStartIconTint,
-        endIcon = style.searchEndIcon,
-        endIconTint = style.searchEndIconTint,
-        cornerRadius = style.searchCornerRadius,
-        strokeWidth = style.searchStrokeWidth,
-        strokeColor = style.searchStrokeColor
-    )
-    
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-    ) {
-        // Toolbar
-        if (!hideToolbar) {
-            ConversationListToolbar(
-                title = localizedTitle,
-                style = style,
-                hideBackIcon = hideBackIcon,
-                selectionMode = selectionMode,
-                selectedCount = selectedConversations.size,
-                overflowMenu = overflowMenu,
-                onBackPress = onBackPress,
-                onDiscardSelection = { viewModel.clearSelection() },
-                onSubmitSelection = { onSelection?.invoke(viewModel.getSelectedConversations()) }
-            )
-        }
-        
-        // Search Box
-        if (!hideSearchBox) {
-            CometChatSearchBox(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                style = if (hideSearchEndIcon) {
-                    searchBoxStyle.copy(endIcon = null)
-                } else {
-                    searchBoxStyle
-                },
-                placeholderText = localizedSearchPlaceholder,
-                text = searchText,
-                enabled = false,
-                onClick = onSearchClick
-            )
-        }
-        
-        // Content area
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f)
-        ) {
-            when (uiState) {
-                is UIState.Loading -> {
-                    if (!hideLoadingState) {
-                        loadingView?.invoke() ?: CometChatLoadingState(style = style.loadingStateStyle)
+        // Create default text formatters if none provided, applying mention style from the style object
+        val effectiveTextFormatters = textFormatters ?: remember(context, style.mentionStyle, mentionAllLabelId, mentionAllLabel) {
+            listOf(
+                CometChatMentionsFormatter(context).apply {
+                    setConversationsMentionStyle(style.mentionStyle)
+                    // Apply custom mention all label if both parameters are provided
+                    if (!mentionAllLabelId.isNullOrEmpty() && !mentionAllLabel.isNullOrEmpty()) {
+                        setMentionAllLabel(mentionAllLabelId, mentionAllLabel)
                     }
                 }
-                
-                is UIState.Empty -> {
-                    if (!hideEmptyState) {
-                        emptyView?.invoke() ?: if (connectToSearch) {
-                            // D84 rule 7: an offline `searchKeyword` list.
-                            CometChatEmptyState(
-                                style = style.emptyStateStyle,
-                                title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search),
-                                subtitle = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_subtitle)
-                            )
-                        } else {
-                            CometChatEmptyState(
-                                style = style.emptyStateStyle,
-                                title = context.getString(R.string.cometchat_empty_conversations_title),
-                                subtitle = context.getString(R.string.cometchat_empty_conversations_subtitle)
-                            )
+            )
+        }
+    
+        // Create default ViewModel if none provided
+        // Using viewModel() ensures the ViewModel survives configuration changes (like screen rotation)
+        val viewModel = conversationListViewModel ?: viewModel(
+            factory = CometChatConversationsViewModelFactory()
+        )
+    
+        // Initialize sound manager and configure sound settings
+        LaunchedEffect(viewModel) {
+            viewModel.initSoundManager(context)
+            viewModel.setDisableSoundForMessages(disableSoundForMessages)
+            customSoundForMessages?.let { viewModel.setCustomSoundForMessage(it) }
+        }
+    
+        // Apply conversations request builder if provided
+        LaunchedEffect(viewModel, conversationsRequestBuilder) {
+            conversationsRequestBuilder?.let { builder ->
+                viewModel.setConversationsRequestBuilder(builder)
+            }
+        }
+    
+        // Collect state from ViewModel
+        val uiState by viewModel.uiState.collectAsState()
+        // D84: the offline states ("Connect to search", "Connect to load chats"); always false offline off
+        val connectToSearch by viewModel.connectToSearch.collectAsState()
+        val connectToLoad by viewModel.connectToLoad.collectAsState()
+        val conversations by viewModel.conversations.collectAsState()
+        val typingIndicators by viewModel.typingIndicators.collectAsState()
+        val selectedConversations by viewModel.selectedConversations.collectAsState()
+        val deleteState by viewModel.deleteState.collectAsState()
+    
+        // Local state for delete dialog
+        var showDeleteDialog by remember { mutableStateOf(false) }
+        var conversationToDelete by remember { mutableStateOf<Conversation?>(null) }
+
+        // Local state for the unpin-conversation confirmation (only unpin confirms; pin is immediate).
+        var showUnpinDialog by remember { mutableStateOf(false) }
+        var conversationToUnpin by remember { mutableStateOf<Conversation?>(null) }
+    
+        // Offline notices (ENG-41088): one kit snackbar each, in the list's direction. Not collected
+        // while hidden, so a hidden list never takes a notice another list would show.
+        if (!hideOfflineNotices) {
+            LaunchedEffect(viewModel) {
+                viewModel.offlineNotices.collect { notice ->
+                    kitSnackbar.show(offlineNoticeText(context, notice))
+                }
+            }
+        }
+
+        // Handle state callbacks
+        LaunchedEffect(uiState) {
+            when (val state = uiState) {
+                is UIState.Content -> onLoad?.invoke(state.conversations)
+                is UIState.Empty -> onEmpty?.invoke()
+                is UIState.Error -> onError?.invoke(state.exception)
+                is UIState.Loading -> { /* No callback for loading */ }
+            }
+        }
+
+        // D84 rule 5: a read failed online while rows stay on screen; onError still fires.
+        val currentOnError by rememberUpdatedState(onError)
+        LaunchedEffect(viewModel) {
+            viewModel.rowsKeptError.collect { currentOnError?.invoke(it) }
+        }
+    
+        // Handle delete state
+        LaunchedEffect(deleteState) {
+            when (deleteState) {
+                is DeleteState.Success -> {
+                    viewModel.resetDeleteState()
+                }
+                is DeleteState.Failure -> {
+                    onError?.invoke((deleteState as DeleteState.Failure).exception)
+                    viewModel.resetDeleteState()
+                }
+                else -> { /* No action */ }
+            }
+        }
+    
+        // Create search box style from conversation list style
+        val searchBoxStyle = CometChatSearchBoxStyle.default(
+            backgroundColor = style.searchBackgroundColor,
+            textColor = style.searchTextColor,
+            textStyle = style.searchTextStyle,
+            placeholderColor = style.searchPlaceholderColor,
+            placeholderTextStyle = style.searchPlaceholderTextStyle,
+            startIcon = style.searchStartIcon,
+            startIconTint = style.searchStartIconTint,
+            endIcon = style.searchEndIcon,
+            endIconTint = style.searchEndIconTint,
+            cornerRadius = style.searchCornerRadius,
+            strokeWidth = style.searchStrokeWidth,
+            strokeColor = style.searchStrokeColor
+        )
+    
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(style.backgroundColor)
+        ) {
+            // Toolbar
+            if (!hideToolbar) {
+                ConversationListToolbar(
+                    title = localizedTitle,
+                    style = style,
+                    hideBackIcon = hideBackIcon,
+                    selectionMode = selectionMode,
+                    selectedCount = selectedConversations.size,
+                    overflowMenu = overflowMenu,
+                    onBackPress = onBackPress,
+                    onDiscardSelection = { viewModel.clearSelection() },
+                    onSubmitSelection = { onSelection?.invoke(viewModel.getSelectedConversations()) }
+                )
+            }
+        
+            // Search Box
+            if (!hideSearchBox) {
+                CometChatSearchBox(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = if (hideSearchEndIcon) {
+                        searchBoxStyle.copy(endIcon = null)
+                    } else {
+                        searchBoxStyle
+                    },
+                    placeholderText = localizedSearchPlaceholder,
+                    text = searchText,
+                    enabled = false,
+                    onClick = onSearchClick
+                )
+            }
+        
+            // Content area
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is UIState.Loading -> {
+                        if (!hideLoadingState) {
+                            loadingView?.invoke() ?: CometChatLoadingState(style = style.loadingStateStyle)
                         }
                     }
-                }
-
-                is UIState.Error -> {
-                    if (!hideErrorState) {
-                        errorView?.invoke { viewModel.fetchConversations() }
-                            ?: if (connectToLoad) {
-                                // D84 rule 3: offline with nothing on screen: the offline state, no Retry.
+                
+                    is UIState.Empty -> {
+                        if (!hideEmptyState) {
+                            emptyView?.invoke() ?: if (connectToSearch) {
+                                // D84 rule 7: an offline `searchKeyword` list.
                                 CometChatEmptyState(
                                     style = style.emptyStateStyle,
-                                    title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_load_chats),
-                                    subtitle = ""
+                                    title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search),
+                                    subtitle = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_subtitle)
                                 )
                             } else {
-                                CometChatErrorState(
-                                    style = style.errorStateStyle,
-                                    title = context.getString(R.string.cometchat_error_conversations_title),
-                                    subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
-                                    onRetry = { viewModel.fetchConversations() }
+                                CometChatEmptyState(
+                                    style = style.emptyStateStyle,
+                                    title = context.getString(R.string.cometchat_empty_conversations_title),
+                                    subtitle = context.getString(R.string.cometchat_empty_conversations_subtitle)
                                 )
                             }
+                        }
                     }
-                }
+
+                    is UIState.Error -> {
+                        if (!hideErrorState) {
+                            errorView?.invoke { viewModel.fetchConversations() }
+                                ?: if (connectToLoad) {
+                                    // D84 rule 3: offline with nothing on screen: the offline state, no Retry.
+                                    CometChatEmptyState(
+                                        style = style.emptyStateStyle,
+                                        title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_load_chats),
+                                        subtitle = ""
+                                    )
+                                } else {
+                                    CometChatErrorState(
+                                        style = style.errorStateStyle,
+                                        title = context.getString(R.string.cometchat_error_conversations_title),
+                                        subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
+                                        onRetry = { viewModel.fetchConversations() }
+                                    )
+                                }
+                        }
+                    }
                 
-                is UIState.Content -> {
-                    ConversationListContent(
-                        conversations = conversations,
-                        typingIndicators = typingIndicators,
-                        selectedConversations = selectedConversations,
-                        selectionMode = selectionMode,
-                        style = style,
-                        hideUserStatus = hideUserStatus,
-                        hideGroupType = hideGroupType,
-                        hideReceipts = hideReceipts,
-                        hideSeparator = hideSeparator,
-                        hidePinOption = hidePinOption,
-                        hideDeleteOption = hideDeleteOption,
-                        dateTimeFormatter = dateTimeFormatter,
-                        textFormatters = effectiveTextFormatters,
-                        itemView = itemView,
-                        leadingView = leadingView,
-                        titleView = titleView,
-                        subtitleView = subtitleView,
-                        trailingView = trailingView,
-                        options = options,
-                        addOptions = addOptions,
-                        onItemClick = { conversation ->
-                            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-                                viewModel.selectConversation(conversation, selectionMode)
-                            } else {
-                                onItemClick?.invoke(conversation)
-                            }
-                        },
-                        onItemLongClick = { conversation ->
-                            onItemLongClick?.invoke(conversation)
-                        },
-                        onDeleteConversation = { conversation ->
-                            conversationToDelete = conversation
-                            showDeleteDialog = true
-                        },
-                        onPinToggle = { conversation ->
-                            if (conversation.isPinned) {
-                                // Only unpin confirms; pin is immediate.
-                                conversationToUnpin = conversation
-                                showUnpinDialog = true
-                            } else {
-                                viewModel.pinConversation(
-                                    conversation,
-                                    onError = { e ->
-                                        Toast.makeText(
-                                            context,
-                                            conversationPinErrorMessage(context, e),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                )
-                            }
-                        },
-                        onLoadMore = { viewModel.fetchConversations() },
-                        scrollToTopEvent = viewModel.scrollToTopEvent
-                    )
+                    is UIState.Content -> {
+                        ConversationListContent(
+                            conversations = conversations,
+                            typingIndicators = typingIndicators,
+                            selectedConversations = selectedConversations,
+                            selectionMode = selectionMode,
+                            style = style,
+                            hideUserStatus = hideUserStatus,
+                            hideGroupType = hideGroupType,
+                            hideReceipts = hideReceipts,
+                            hideSeparator = hideSeparator,
+                            hidePinOption = hidePinOption,
+                            hideDeleteOption = hideDeleteOption,
+                            dateTimeFormatter = dateTimeFormatter,
+                            textFormatters = effectiveTextFormatters,
+                            itemView = itemView,
+                            leadingView = leadingView,
+                            titleView = titleView,
+                            subtitleView = subtitleView,
+                            trailingView = trailingView,
+                            options = options,
+                            addOptions = addOptions,
+                            onItemClick = { conversation ->
+                                if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                                    viewModel.selectConversation(conversation, selectionMode)
+                                } else {
+                                    onItemClick?.invoke(conversation)
+                                }
+                            },
+                            onItemLongClick = { conversation ->
+                                onItemLongClick?.invoke(conversation)
+                            },
+                            onDeleteConversation = { conversation ->
+                                conversationToDelete = conversation
+                                showDeleteDialog = true
+                            },
+                            onPinToggle = { conversation ->
+                                if (conversation.isPinned) {
+                                    // Only unpin confirms; pin is immediate.
+                                    conversationToUnpin = conversation
+                                    showUnpinDialog = true
+                                } else {
+                                    viewModel.pinConversation(
+                                        conversation,
+                                        onError = { e ->
+                                            kitSnackbar.show(conversationPinErrorMessage(context, e))
+                                        }
+                                    )
+                                }
+                            },
+                            onLoadMore = { viewModel.fetchConversations() },
+                            scrollToTopEvent = viewModel.scrollToTopEvent
+                        )
+                    }
                 }
             }
         }
-    }
     
-    // Delete confirmation dialog
-    if (showDeleteDialog && conversationToDelete != null) {
-        CometChatDialog(
-            title = context.getString(R.string.cometchat_conversation_delete_message_title),
-            message = context.getString(R.string.cometchat_conversation_delete_message_subtitle),
-            positiveButtonText = context.getString(R.string.cometchat_delete),
-            negativeButtonText = context.getString(R.string.cometchat_cancel),
-            icon = painterResource(R.drawable.cometchat_ic_delete),
-            style = style.dialogStyle,
-            onPositiveClick = {
-                viewModel.deleteConversation(conversationToDelete!!)
-                showDeleteDialog = false
-                conversationToDelete = null
-            },
-            onNegativeClick = {
-                showDeleteDialog = false
-                conversationToDelete = null
-            }
-        )
-    }
+        // Delete confirmation dialog
+        if (showDeleteDialog && conversationToDelete != null) {
+            CometChatDialog(
+                title = context.getString(R.string.cometchat_conversation_delete_message_title),
+                message = context.getString(R.string.cometchat_conversation_delete_message_subtitle),
+                positiveButtonText = context.getString(R.string.cometchat_delete),
+                negativeButtonText = context.getString(R.string.cometchat_cancel),
+                icon = painterResource(R.drawable.cometchat_ic_delete),
+                style = style.dialogStyle,
+                onPositiveClick = {
+                    viewModel.deleteConversation(conversationToDelete!!)
+                    showDeleteDialog = false
+                    conversationToDelete = null
+                },
+                onNegativeClick = {
+                    showDeleteDialog = false
+                    conversationToDelete = null
+                }
+            )
+        }
 
-    // Unpin confirmation dialog — only unpin confirms (pin is immediate). Non-destructive:
-    // primary (purple) positive button, no icon.
-    if (showUnpinDialog && conversationToUnpin != null) {
-        CometChatDialog(
-            title = context.getString(R.string.cometchat_unpin_conversation_confirm_title),
-            message = context.getString(R.string.cometchat_unpin_conversation_confirm_body),
-            positiveButtonText = context.getString(R.string.cometchat_unpin),
-            negativeButtonText = context.getString(R.string.cometchat_cancel),
-            hideIcon = true,
-            style = CometChatDialogStyle.default(
-                positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
-            ),
-            onPositiveClick = {
-                viewModel.unpinConversation(conversationToUnpin!!)
-                showUnpinDialog = false
-                conversationToUnpin = null
-            },
-            onNegativeClick = {
-                showUnpinDialog = false
-                conversationToUnpin = null
-            }
-        )
+        // Unpin confirmation dialog — only unpin confirms (pin is immediate). Non-destructive:
+        // primary (purple) positive button, no icon.
+        if (showUnpinDialog && conversationToUnpin != null) {
+            CometChatDialog(
+                title = context.getString(R.string.cometchat_unpin_conversation_confirm_title),
+                message = context.getString(R.string.cometchat_unpin_conversation_confirm_body),
+                positiveButtonText = context.getString(R.string.cometchat_unpin),
+                negativeButtonText = context.getString(R.string.cometchat_cancel),
+                hideIcon = true,
+                style = CometChatDialogStyle.default(
+                    positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
+                ),
+                onPositiveClick = {
+                    viewModel.unpinConversation(conversationToUnpin!!)
+                    showUnpinDialog = false
+                    conversationToUnpin = null
+                },
+                onNegativeClick = {
+                    showUnpinDialog = false
+                    conversationToUnpin = null
+                }
+            )
+        }
     }
 }
 
@@ -613,7 +618,7 @@ private fun offlineNoticeText(context: Context, notice: OfflineNotice): String =
 private fun conversationPinErrorMessage(context: Context, e: CometChatException?): String {
     val limit = (e?.errorParams?.get("limit") as? Number)?.toInt()
     return if (limit != null) {
-        context.getString(R.string.cometchat_pin_conversation_limit_reached, limit)
+        context.localizedString(R.string.cometchat_pin_conversation_limit_reached, limit)
     } else {
         context.getString(R.string.cometchat_something_went_wrong)
     }
@@ -651,7 +656,7 @@ private fun ConversationListToolbar(
     if (isInSelectionMode) {
         // Selection mode toolbar - show just the count number (matches Java implementation)
         CometChatToolbar(
-            title = selectedCount.toString(),
+            title = selectedCount.toLocalizedString(),
             style = toolbarStyle.copy(
                 titleTextColor = style.selectionCountTextColor,
                 titleTextStyle = style.selectionCountTextStyle
@@ -743,4 +748,111 @@ private fun buildMenuItems(
     }
     
     return menuItems
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatConversations(
+    modifier: Modifier = Modifier,
+    conversationListViewModel: CometChatConversationsViewModel? = null,
+    style: CometChatConversationsStyle = CometChatConversationsStyle.default(),
+    title: String? = null,
+    hideToolbar: Boolean = false,
+    hideBackIcon: Boolean = true,
+    overflowMenu: (@Composable () -> Unit)? = null,
+    hideSearchBox: Boolean = false,
+    searchPlaceholderText: String? = null,
+    hideSearchEndIcon: Boolean = false,
+    searchText: String = "",
+    selectionMode: UIKitConstants.SelectionMode = UIKitConstants.SelectionMode.NONE,
+    hideUserStatus: Boolean = false,
+    hideGroupType: Boolean = false,
+    hideReceipts: Boolean = false,
+    hideSeparator: Boolean = false,
+    hidePinOption: Boolean = false,
+    hideDeleteOption: Boolean = false,
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    hideOfflineNotices: Boolean = false,
+    disableSoundForMessages: Boolean = false,
+    customSoundForMessages: Int? = null,
+    dateFormat: SimpleDateFormat? = null,
+    dateTimeFormatter: DateTimeFormatterCallback? = null,
+    conversationsRequestBuilder: ConversationsRequest.ConversationsRequestBuilder? = null,
+    mentionAllLabelId: String? = null,
+    mentionAllLabel: String? = null,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
+    itemView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
+    leadingView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
+    titleView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
+    subtitleView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
+    trailingView: (@Composable (Conversation, TypingIndicator?) -> Unit)? = null,
+    options: ((Context, Conversation) -> List<MenuItem>)? = null,
+    addOptions: ((Context, Conversation) -> List<MenuItem>)? = null,
+    onItemClick: ((Conversation) -> Unit)? = null,
+    onItemLongClick: ((Conversation) -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onLoad: ((List<Conversation>) -> Unit)? = null,
+    onEmpty: (() -> Unit)? = null,
+    onBackPress: (() -> Unit)? = null,
+    onSearchClick: (() -> Unit)? = null,
+    onSelection: ((List<Conversation>) -> Unit)? = null
+) {
+    CometChatConversations(
+        modifier = modifier,
+        conversationListViewModel = conversationListViewModel,
+        style = style,
+        title = title,
+        hideToolbar = hideToolbar,
+        hideBackIcon = hideBackIcon,
+        overflowMenu = overflowMenu,
+        hideSearchBox = hideSearchBox,
+        searchPlaceholderText = searchPlaceholderText,
+        hideSearchEndIcon = hideSearchEndIcon,
+        searchText = searchText,
+        selectionMode = selectionMode,
+        hideUserStatus = hideUserStatus,
+        hideGroupType = hideGroupType,
+        hideReceipts = hideReceipts,
+        hideSeparator = hideSeparator,
+        hidePinOption = hidePinOption,
+        hideDeleteOption = hideDeleteOption,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        hideOfflineNotices = hideOfflineNotices,
+        disableSoundForMessages = disableSoundForMessages,
+        customSoundForMessages = customSoundForMessages,
+        dateFormat = dateFormat,
+        dateTimeFormatter = dateTimeFormatter,
+        conversationsRequestBuilder = conversationsRequestBuilder,
+        mentionAllLabelId = mentionAllLabelId,
+        mentionAllLabel = mentionAllLabel,
+        textFormatters = textFormatters,
+        loadingView = loadingView,
+        emptyView = emptyView,
+        errorView = errorView,
+        itemView = itemView,
+        leadingView = leadingView,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        trailingView = trailingView,
+        options = options,
+        addOptions = addOptions,
+        onItemClick = onItemClick,
+        onItemLongClick = onItemLongClick,
+        onError = onError,
+        onLoad = onLoad,
+        onEmpty = onEmpty,
+        onBackPress = onBackPress,
+        onSearchClick = onSearchClick,
+        onSelection = onSelection
+    )
 }

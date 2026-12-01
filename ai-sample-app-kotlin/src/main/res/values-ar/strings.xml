@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic for the AI sample app. Copied from master-app-kotlin values-ar; labels that mean the
+     same as a kit string use the kit string instead and are not repeated here. -->
+<resources>
+    <!-- Login / home (copied from master-app-kotlin values-ar) -->
+    <string name="app_ai_agents">وكلاء الذكاء الاصطناعي</string>
+    <string name="app_login">تسجيل الدخول</string>
+    <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>
+    <string name="app_or">أو</string>
+    <string name="app_enter_your_uid">أدخل معرّف المستخدم (UID)</string>
+    <string name="app_enter_uid">أدخل UID</string>
+    <string name="app_continue">متابعة</string>
+    <string name="app_change">تغيير</string>
+    <string name="app_app_credentials">بيانات اعتماد التطبيق</string>
+    <string name="app_logout">تسجيل الخروج</string>
+
+    <!-- Same English text as a master-app-kotlin key; Arabic copied from that key -->
+    <string name="app_id">معرّف التطبيق</string>
+    <string name="auth_key">مفتاح المصادقة</string>
+    <string name="error_title">خطأ</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="ok">حسنًا</string>
+    <string name="enter_app_id">أدخل معرّف التطبيق</string>
+    <string name="enter_auth_key">أدخل مفتاح المصادقة</string>
+    <string name="select_region">اختر المنطقة</string>
+    <string name="region_eu">EU</string>
+    <string name="region_in">IN</string>
+    <string name="region_us">US</string>
+    <string name="error_sdk_init_failed">تعذّرت تهيئة CometChat SDK. يُرجى التحقق من بيانات الاعتماد والمحاولة مرة أخرى.</string>
+</resources>

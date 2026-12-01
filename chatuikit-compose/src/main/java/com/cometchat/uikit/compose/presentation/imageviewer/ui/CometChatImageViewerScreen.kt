@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.imageviewer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -46,93 +48,96 @@ public fun CometChatImageViewerScreen(
     style: CometChatImageViewerStyle = CometChatImageViewerStyle.default(),
     onBack: () -> Unit,
     onDownload: (url: String, fileName: String, mimeType: String) -> Unit = { _, _, _ -> },
+    layoutDirection: CometChatLayoutDirection? = null,
     onShare: (url: String, fileName: String, mimeType: String) -> Unit
 ) {
-    if (imageUrls.isEmpty()) return
+    CometChatDirectionRoot(layoutDirection) {
+        if (imageUrls.isEmpty()) return@CometChatDirectionRoot
 
-    var backgroundAlpha by remember { mutableFloatStateOf(1f) }
-    var toolbarVisible by remember { mutableStateOf(true) }
-    val pagerState = rememberPagerState(
-        initialPage = initialPage.coerceIn(0, imageUrls.lastIndex)
-    ) { imageUrls.size }
+        var backgroundAlpha by remember { mutableFloatStateOf(1f) }
+        var toolbarVisible by remember { mutableStateOf(true) }
+        val pagerState = rememberPagerState(
+            initialPage = initialPage.coerceIn(0, imageUrls.lastIndex)
+        ) { imageUrls.size }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(style.backgroundColor.copy(alpha = backgroundAlpha))
-    ) {
-        HorizontalPager(
-            state = pagerState,
-            // Keep the media within the system bar insets so the preview never bleeds
-            // under the status/navigation bars (not a full-bleed, edge-to-edge preview).
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.systemBars)
-        ) { page ->
-            // Non-image page (kind-mismatched attachment of a server-sent mixed payload) — show
-            // the Google Drive-style "No preview available" page with its own Download button.
-            // An EMPTY mime (legacy message) still tries the normal image preview.
-            val pageMime = mimeTypes.getOrElse(page) { "" }.lowercase()
-            if (pageMime.isNotEmpty() && !pageMime.startsWith("image/")) {
-                NoPreviewPage(
-                    onDownloadClick = {
-                        onDownload(
-                            imageUrls[page],
-                            fileNames.getOrElse(page) { "" },
-                            mimeTypes.getOrElse(page) { "" }
+                .background(style.backgroundColor.copy(alpha = backgroundAlpha))
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                // Keep the media within the system bar insets so the preview never bleeds
+                // under the status/navigation bars (not a full-bleed, edge-to-edge preview).
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.systemBars)
+            ) { page ->
+                // Non-image page (kind-mismatched attachment of a server-sent mixed payload) — show
+                // the Google Drive-style "No preview available" page with its own Download button.
+                // An EMPTY mime (legacy message) still tries the normal image preview.
+                val pageMime = mimeTypes.getOrElse(page) { "" }.lowercase()
+                if (pageMime.isNotEmpty() && !pageMime.startsWith("image/")) {
+                    NoPreviewPage(
+                        onDownloadClick = {
+                            onDownload(
+                                imageUrls[page],
+                                fileNames.getOrElse(page) { "" },
+                                mimeTypes.getOrElse(page) { "" }
+                            )
+                        }
+                    )
+                    return@HorizontalPager
+                }
+
+                var isLoading by remember { mutableStateOf(true) }
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    CometChatImagePreview(
+                        imageUrl = imageUrls[page],
+                        modifier = Modifier.fillMaxSize(),
+                        style = style,
+                        onDragStart = { toolbarVisible = false },
+                        onDragEnd = { toolbarVisible = true },
+                        onDismiss = onBack,
+                        onDragProgress = { fraction ->
+                            // fraction is |dragOffsetY| / screenHeight from CometChatImagePreview
+                            backgroundAlpha = 1f - fraction
+                        },
+                        onLoadingStateChange = { loading -> isLoading = loading }
+                    )
+
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            color = style.loadingIndicatorColor,
+                            modifier = Modifier.align(Alignment.Center)
                         )
                     }
-                )
-                return@HorizontalPager
-            }
-
-            var isLoading by remember { mutableStateOf(true) }
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                CometChatImagePreview(
-                    imageUrl = imageUrls[page],
-                    modifier = Modifier.fillMaxSize(),
-                    style = style,
-                    onDragStart = { toolbarVisible = false },
-                    onDragEnd = { toolbarVisible = true },
-                    onDismiss = onBack,
-                    onDragProgress = { fraction ->
-                        // fraction is |dragOffsetY| / screenHeight from CometChatImagePreview
-                        backgroundAlpha = 1f - fraction
-                    },
-                    onLoadingStateChange = { loading -> isLoading = loading }
-                )
-
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = style.loadingIndicatorColor,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
                 }
             }
-        }
 
-        ToolbarOverlay(
-            isVisible = toolbarVisible,
-            style = style,
-            onBackClick = onBack,
-            onDownloadClick = {
-                val page = pagerState.currentPage
-                onDownload(
-                    imageUrls[page],
-                    fileNames.getOrElse(page) { "" },
-                    mimeTypes.getOrElse(page) { "" }
-                )
-            },
-            onShareClick = {
-                val page = pagerState.currentPage
-                onShare(
-                    imageUrls[page],
-                    fileNames.getOrElse(page) { "" },
-                    mimeTypes.getOrElse(page) { "" }
-                )
-            }
-        )
+            ToolbarOverlay(
+                isVisible = toolbarVisible,
+                style = style,
+                onBackClick = onBack,
+                onDownloadClick = {
+                    val page = pagerState.currentPage
+                    onDownload(
+                        imageUrls[page],
+                        fileNames.getOrElse(page) { "" },
+                        mimeTypes.getOrElse(page) { "" }
+                    )
+                },
+                onShareClick = {
+                    val page = pagerState.currentPage
+                    onShare(
+                        imageUrls[page],
+                        fileNames.getOrElse(page) { "" },
+                        mimeTypes.getOrElse(page) { "" }
+                    )
+                }
+            )
+        }
     }
 }
 
@@ -156,13 +161,68 @@ public fun CometChatImageViewerScreen(
     style: CometChatImageViewerStyle = CometChatImageViewerStyle.default(),
     onBack: () -> Unit,
     onDownload: (url: String, fileName: String, mimeType: String) -> Unit = { _, _, _ -> },
+    layoutDirection: CometChatLayoutDirection? = null,
+    onShare: (url: String, fileName: String, mimeType: String) -> Unit
+) {
+    CometChatDirectionRoot(layoutDirection) {
+        CometChatImageViewerScreen(
+            imageUrls = listOf(imageUrl),
+            fileNames = listOf(fileName),
+            mimeTypes = listOf(mimeType),
+            initialPage = 0,
+            style = style,
+            onBack = onBack,
+            onDownload = onDownload,
+            onShare = onShare
+        )
+    }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatImageViewerScreen(
+    imageUrls: List<String>,
+    fileNames: List<String>,
+    mimeTypes: List<String>,
+    initialPage: Int = 0,
+    style: CometChatImageViewerStyle = CometChatImageViewerStyle.default(),
+    onBack: () -> Unit,
+    onDownload: (url: String, fileName: String, mimeType: String) -> Unit = { _, _, _ -> },
     onShare: (url: String, fileName: String, mimeType: String) -> Unit
 ) {
     CometChatImageViewerScreen(
-        imageUrls = listOf(imageUrl),
-        fileNames = listOf(fileName),
-        mimeTypes = listOf(mimeType),
-        initialPage = 0,
+        imageUrls = imageUrls,
+        fileNames = fileNames,
+        mimeTypes = mimeTypes,
+        initialPage = initialPage,
+        style = style,
+        onBack = onBack,
+        onDownload = onDownload,
+        onShare = onShare
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatImageViewerScreen(
+    imageUrl: String,
+    fileName: String,
+    mimeType: String,
+    style: CometChatImageViewerStyle = CometChatImageViewerStyle.default(),
+    onBack: () -> Unit,
+    onDownload: (url: String, fileName: String, mimeType: String) -> Unit = { _, _, _ -> },
+    onShare: (url: String, fileName: String, mimeType: String) -> Unit
+) {
+    CometChatImageViewerScreen(
+        imageUrl = imageUrl,
+        fileName = fileName,
+        mimeType = mimeType,
         style = style,
         onBack = onBack,
         onDownload = onDownload,

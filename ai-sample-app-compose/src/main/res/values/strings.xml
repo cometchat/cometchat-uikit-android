@@ -19,9 +19,6 @@
     <!-- App Credentials screen -->
     <string name="app_credentials_title">App Credentials</string>
     <string name="app_select_region">Select Region</string>
-    <string name="region_us">US</string>
-    <string name="region_eu">EU</string>
-    <string name="region_in">IN</string>
     <string name="app_app_id">App ID</string>
     <string name="app_enter_app_id">Enter App ID</string>
     <string name="app_auth_key">Auth Key</string>
@@ -38,4 +35,5 @@
     <string name="app_ok">OK</string>
     <string name="ai_chat_unavailable">Couldn\'t open this chat. Check your connection and try again.</string>
 
+    <string name="app_selected" translatable="true">Selected</string>
 </resources>

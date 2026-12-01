@@ -1,12 +1,13 @@
 package com.cometchat.uikit.compose.presentation.imageviewer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatActivityDirection
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.widget.Toast
+import com.cometchat.uikit.compose.presentation.shared.snackbar.showKitSnackbar
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,6 +31,7 @@ public class CometChatVideoViewerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CometChatActivityDirection.apply(this)
         enableEdgeToEdge()
 
         // List extras (multi-attachment swipe) with the single extras as fallback so pre-existing
@@ -80,7 +82,7 @@ public class CometChatVideoViewerActivity : ComponentActivity() {
                 )
                 .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
             (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-            Toast.makeText(this, R.string.cometchat_downloading, Toast.LENGTH_SHORT).show()
+            showKitSnackbar(getString(R.string.cometchat_downloading))
         } catch (e: Exception) {
             CometChatLogger.e(TAG, "Failed to download video: ${e.message}")
         }
