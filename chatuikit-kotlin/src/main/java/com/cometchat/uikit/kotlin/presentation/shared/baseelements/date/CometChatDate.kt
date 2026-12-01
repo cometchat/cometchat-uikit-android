@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.baseelements.date
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.graphics.Color
 import android.text.format.DateFormat
@@ -45,6 +46,17 @@ public class CometChatDate @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatDateStyle
 ) : LinearLayout(cometchatThemedContext(context), attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatDate::class.java.simpleName
@@ -492,33 +504,56 @@ public class CometChatDate @JvmOverloads constructor(
 
     /**
      * Sets padding/margins for the date text view.
+     *
      * This overrides the default View.setPadding to apply margins to the internal TextView
      * instead of padding on the outer container, matching the Java implementation behavior.
+     *
+     * The horizontal values are applied as direction-aware start/end margins, so `left`
+     * lands on the start side and `right` on the end side. Prefer [setPaddingRelative],
+     * whose parameter names say what the values mean.
      */
     override fun setPadding(left: Int, top: Int, right: Int, bottom: Int) {
         if (!::binding.isInitialized) {
             super.setPadding(left, top, right, bottom)
             return
         }
+        setPaddingRelative(left, top, right, bottom)
+    }
+
+    /**
+     * Sets padding/margins for the date text view.
+     *
+     * Applies direction-aware margins to the internal TextView: `start` is the left
+     * edge in an LTR layout and the right edge in an RTL layout, `end` the opposite.
+     * Negative values are treated as 0.
+     *
+     * @param start Start margin in pixels
+     * @param top Top margin in pixels
+     * @param end End margin in pixels
+     * @param bottom Bottom margin in pixels
+     */
+    override fun setPaddingRelative(start: Int, top: Int, end: Int, bottom: Int) {
+        if (!::binding.isInitialized) {
+            super.setPaddingRelative(start, top, end, bottom)
+            return
+        }
         val layoutParams = binding.tvDate.layoutParams
         if (layoutParams is MarginLayoutParams) {
-            layoutParams.setMargins(
-                if (left > -1) left else 0,
-                if (top > -1) top else 0,
-                if (right > -1) right else 0,
-                if (bottom > -1) bottom else 0
-            )
+            layoutParams.marginStart = if (start > -1) start else 0
+            layoutParams.topMargin = if (top > -1) top else 0
+            layoutParams.marginEnd = if (end > -1) end else 0
+            layoutParams.bottomMargin = if (bottom > -1) bottom else 0
             binding.tvDate.layoutParams = layoutParams
         }
     }
 
     /**
      * Sets padding/margins for the date text view.
-     * @deprecated Use setPadding instead for consistency with Java implementation.
+     * @deprecated Use [setPaddingRelative] instead; the values are start/end margins.
      */
-    @Deprecated("Use setPadding instead", ReplaceWith("setPadding(left, top, right, bottom)"))
-    public fun setDatePadding(left: Int, top: Int, right: Int, bottom: Int) {
-        setPadding(left, top, right, bottom)
+    @Deprecated("Use setPaddingRelative instead", ReplaceWith("setPaddingRelative(start, top, end, bottom)"))
+    public fun setDatePadding(start: Int, top: Int, end: Int, bottom: Int) {
+        setPaddingRelative(start, top, end, bottom)
     }
 
     public fun setDateTimeFormatterCallback(callback: DateTimeFormatterCallback?) {

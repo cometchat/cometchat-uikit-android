@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -660,10 +661,12 @@ internal object InternalContentRenderer {
         val margin8dp = context.resources.getDimensionPixelSize(R.dimen.cometchat_padding_2)
         when (alignment) {
             UIKitConstants.MessageBubbleAlignment.RIGHT -> {
-                layoutParams.setMargins(margin8dp, 0, 0, 0)
+                layoutParams.marginStart = margin8dp
+                layoutParams.marginEnd = 0
             }
             UIKitConstants.MessageBubbleAlignment.LEFT -> {
-                layoutParams.setMargins(0, 0, margin8dp, 0)
+                layoutParams.marginStart = 0
+                layoutParams.marginEnd = margin8dp
             }
             else -> { /* CENTER — no margin adjustment */ }
         }
@@ -1248,9 +1251,9 @@ internal object InternalContentRenderer {
                 ?.let { imageView?.imageTintList = ColorStateList.valueOf(it) }
 
             val replyText = if (message.replyCount == 1) {
-                "${message.replyCount} ${view.context.getString(R.string.cometchat_reply)}"
+                "${message.replyCount.toLocalizedString(view.context)} ${view.context.getString(R.string.cometchat_reply)}"
             } else {
-                "${message.replyCount} ${view.context.getString(R.string.cometchat_replies)}"
+                "${message.replyCount.toLocalizedString(view.context)} ${view.context.getString(R.string.cometchat_replies)}"
             }
             textView?.text = replyText
         } else {

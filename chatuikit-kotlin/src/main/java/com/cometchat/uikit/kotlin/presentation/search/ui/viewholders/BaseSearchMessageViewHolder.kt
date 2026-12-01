@@ -60,6 +60,7 @@ internal abstract class BaseSearchMessageViewHolder(
     protected var customItemView: View? = null
     protected var lastItemViewListener: SearchMessagesViewHolderListener<*>? = null
 
+
     /**
      * Gets the conversation title based on message context.
      *

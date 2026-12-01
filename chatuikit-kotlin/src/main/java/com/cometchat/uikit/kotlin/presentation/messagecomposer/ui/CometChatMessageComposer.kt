@@ -1,5 +1,12 @@
 package com.cometchat.uikit.kotlin.presentation.messagecomposer.ui
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
+import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -15,8 +22,8 @@ import android.view.View
 import android.widget.LinearLayout
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.Toast
 import androidx.annotation.ColorInt
+import androidx.annotation.DrawableRes
 import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
@@ -142,7 +149,10 @@ public class CometChatMessageComposer @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatMessageComposerStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatMessageComposer::class.java.simpleName
@@ -422,11 +432,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
     }
 
     private fun showAttachmentLimitToast(maxCount: Int) {
-        android.widget.Toast.makeText(
-            context,
-            context.getString(R.string.cometchat_attachment_count_exceeded, maxCount),
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
+        showKitSnackbar(context.localizedString(R.string.cometchat_attachment_count_exceeded, maxCount), aboveThis = true)
     }
 
     /**
@@ -1031,7 +1037,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             
             isVoiceRecordingAnimating = true
             binding.ivVoiceRecording.visibility = View.VISIBLE
-            val slideIn = android.view.animation.AnimationUtils.loadAnimation(context, R.anim.cometchat_slide_in_right)
+            val slideIn = android.view.animation.AnimationUtils.loadAnimation(context, voiceButtonSlideIn())
             slideIn.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
                 override fun onAnimationStart(animation: android.view.animation.Animation?) {}
                 override fun onAnimationEnd(animation: android.view.animation.Animation?) {
@@ -1048,7 +1054,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             binding.ivVoiceRecording.clearAnimation()
             
             isVoiceRecordingAnimating = true
-            val slideOut = android.view.animation.AnimationUtils.loadAnimation(context, R.anim.cometchat_slide_out_right)
+            val slideOut = android.view.animation.AnimationUtils.loadAnimation(context, voiceButtonSlideOut())
             slideOut.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
                 override fun onAnimationStart(animation: android.view.animation.Animation?) {}
                 override fun onAnimationEnd(animation: android.view.animation.Animation?) {
@@ -1074,7 +1080,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             
             isStickerAnimating = true
             binding.ivSticker.visibility = View.VISIBLE
-            val slideIn = android.view.animation.AnimationUtils.loadAnimation(context, R.anim.cometchat_slide_in_right)
+            val slideIn = android.view.animation.AnimationUtils.loadAnimation(context, voiceButtonSlideIn())
             slideIn.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
                 override fun onAnimationStart(animation: android.view.animation.Animation?) {}
                 override fun onAnimationEnd(animation: android.view.animation.Animation?) {
@@ -1091,7 +1097,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             binding.ivSticker.clearAnimation()
             
             isStickerAnimating = true
-            val slideOut = android.view.animation.AnimationUtils.loadAnimation(context, R.anim.cometchat_slide_out_right)
+            val slideOut = android.view.animation.AnimationUtils.loadAnimation(context, voiceButtonSlideOut())
             slideOut.setAnimationListener(object : android.view.animation.Animation.AnimationListener {
                 override fun onAnimationStart(animation: android.view.animation.Animation?) {}
                 override fun onAnimationEnd(animation: android.view.animation.Animation?) {
@@ -1169,6 +1175,17 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             binding.toolbarSeparator2.setBackgroundColor(style.separatorColor)
             binding.toolbarInputSeparator.setBackgroundColor(style.separatorColor)
         }
+    }
+
+    /**
+     * Text with no letters ("1+2=3") reads left to right instead of taking the RTL layout, which
+     * would show it backwards while typing (ENG-58494). Text with a letter still follows its first
+     * letter. An empty field keeps the layout's direction, so in an RTL chat the cursor still
+     * starts on the right.
+     */
+    private fun applyInputTextDirection(text: CharSequence?) {
+        val direction = if (text.isNullOrEmpty()) View.TEXT_DIRECTION_FIRST_STRONG else View.TEXT_DIRECTION_FIRST_STRONG_LTR
+        if (binding.etMessageInput.textDirection != direction) binding.etMessageInput.textDirection = direction
     }
 
     /**
@@ -2421,6 +2438,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         isEditMode: Boolean
     ) {
         val dialog = android.app.Dialog(context)
+        dialog.copyLayoutDirectionFrom(this)
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.cometchat_dialog_add_link)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -2488,6 +2506,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         selEnd: Int
     ) {
         val dialog = android.app.Dialog(context)
+        dialog.copyLayoutDirectionFrom(this)
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.cometchat_dialog_edit_link)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -2699,11 +2718,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
                                             // Document created successfully - no UI feedback needed
                                         },
                                         onError = { exception ->
-                                            Toast.makeText(
-                                                context,
-                                                exception.message ?: context.getString(R.string.cometchat_something_went_wrong),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
+                                            showKitSnackbar(exception.message ?: context.getString(R.string.cometchat_something_went_wrong), aboveThis = true)
                                             onError?.invoke(exception)
                                         }
                                     )
@@ -2717,11 +2732,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
                                             // Whiteboard created successfully - no UI feedback needed
                                         },
                                         onError = { exception ->
-                                            Toast.makeText(
-                                                context,
-                                                exception.message ?: context.getString(R.string.cometchat_something_went_wrong),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
+                                            showKitSnackbar(exception.message ?: context.getString(R.string.cometchat_something_went_wrong), aboveThis = true)
                                             onError?.invoke(exception)
                                         }
                                     )
@@ -2755,7 +2766,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
     private fun showCreatePollBottomSheet() {
         val activity = context as? AppCompatActivity
         if (activity == null) {
-            Toast.makeText(context, "Cannot show poll dialog - requires Activity context", Toast.LENGTH_SHORT).show()
+            showKitSnackbar("Cannot show poll dialog - requires Activity context", aboveThis = true)
             return
         }
 
@@ -2801,6 +2812,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         createPoll.setViewTreeSavedStateRegistryOwner(activity)
 
         createPollBottomSheet = BottomSheetDialog(context).apply {
+            copyLayoutDirectionFrom(this@CometChatMessageComposer)
             (createPoll.parent as? ViewGroup)?.removeView(createPoll)
             setContentView(createPoll)
             
@@ -2891,11 +2903,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
                     file = handleCameraResult()
                     contentType = "image"
                     if (file == null || !file.exists()) {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(R.string.cometchat_file_not_exist),
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
+                        showKitSnackbar(context.getString(R.string.cometchat_file_not_exist), aboveThis = true)
                         return
                     }
                 }
@@ -3136,11 +3144,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         val vm = viewModel ?: return
         val remaining = remainingAttachmentSlots()
         if (remaining in 1 until vm.maxAttachmentCount) {
-            android.widget.Toast.makeText(
-                context,
-                context.getString(R.string.cometchat_attachment_remaining_slots, remaining),
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+            showKitSnackbar(context.localizedString(R.string.cometchat_attachment_remaining_slots, remaining), aboveThis = true)
         }
     }
 
@@ -3615,6 +3619,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             }
         }
 
+        applyInputTextDirection(binding.etMessageInput.text)
         binding.etMessageInput.addTextChangedListener(object : TextWatcher {
             private var previousText: String = ""
             private var changeStart: Int = 0
@@ -3627,6 +3632,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 isTextChanging = true
+                applyInputTextDirection(s)
 
                 // Skip if we're applying rich text styling to avoid recursion
                 if (isApplyingRichTextStyling) return
@@ -5185,7 +5191,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
             ToolbarButtonDef(RichTextFormat.STRIKETHROUGH, R.drawable.cometchat_ic_format_strikethrough, "Strikethrough") { toggleFormat(RichTextFormat.STRIKETHROUGH) },
             null, // Separator 1
             ToolbarButtonDef(RichTextFormat.LINK, R.drawable.cometchat_ic_format_link, "Link") { showLinkDialog() },
-            ToolbarButtonDef(RichTextFormat.ORDERED_LIST, R.drawable.cometchat_ic_format_list_numbered, "Ordered List") { toggleFormat(RichTextFormat.ORDERED_LIST) },
+            ToolbarButtonDef(RichTextFormat.ORDERED_LIST, orderedListIconRes(), "Ordered List") { toggleFormat(RichTextFormat.ORDERED_LIST) },
             ToolbarButtonDef(RichTextFormat.BULLET_LIST, R.drawable.cometchat_ic_format_list_bullet, "Bullet List") { toggleFormat(RichTextFormat.BULLET_LIST) },
             null, // Separator 2
             ToolbarButtonDef(RichTextFormat.BLOCKQUOTE, R.drawable.cometchat_ic_format_quote, "Blockquote") { toggleFormat(RichTextFormat.BLOCKQUOTE) },
@@ -5236,6 +5242,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
                 layoutParams = ViewGroup.LayoutParams(buttonSizePx, buttonSizePx)
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 contentDescription = def.contentDesc
+                tag = def.format
                 setPadding(iconPaddingPx, iconPaddingPx, iconPaddingPx, iconPaddingPx)
                 setImageResource(def.drawableRes)
                 setColorFilter(normalIconTint, android.graphics.PorterDuff.Mode.SRC_IN)
@@ -6260,8 +6267,39 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
     // ==================== Lifecycle ====================
 
+    /**
+     * The ordered-list icon is not a mirror of itself: in RTL the list numbers sit on the
+     * right of the lines but must stay readable, so a separate drawing is used, chosen from
+     * the view's resolved layout direction.
+     */
+    @DrawableRes
+    private fun orderedListIconRes(): Int =
+        if (layoutDirection == View.LAYOUT_DIRECTION_RTL) R.drawable.cometchat_ic_format_list_numbered_rtl
+        else R.drawable.cometchat_ic_format_list_numbered
+
+    /** The voice button slides in from the composer's end edge: the right in LTR, the left in RTL. */
+    internal fun voiceButtonSlideIn(): Int =
+        if (isRtl) R.anim.cometchat_slide_in_left else R.anim.cometchat_slide_in_right
+
+    /** The voice button slides out to the composer's end edge: the right in LTR, the left in RTL. */
+    internal fun voiceButtonSlideOut(): Int =
+        if (isRtl) R.anim.cometchat_slide_out_left else R.anim.cometchat_slide_out_right
+
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+        // Can run from View's constructor, before this class's fields exist.
+        @Suppress("SENSELESS_COMPARISON")
+        if (binding == null) return
+        val iconRes = orderedListIconRes()
+        binding.ivFormatOrderedList.setImageResource(iconRes)
+        for ((button, _) in multilineToolbarButtons) {
+            if (button.tag == RichTextFormat.ORDERED_LIST) button.setImageResource(iconRes)
+        }
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         viewModel?.let { vm ->
             user?.let { vm.setUser(it) }
             group?.let { vm.setGroup(it) }
@@ -6425,4 +6463,19 @@ public class CometChatMessageComposer @JvmOverloads constructor(
      * Gets the bottom panel layout for custom content.
      */
     public fun getBottomPanelLayout(): android.widget.FrameLayout = binding.bottomPanelLayout
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

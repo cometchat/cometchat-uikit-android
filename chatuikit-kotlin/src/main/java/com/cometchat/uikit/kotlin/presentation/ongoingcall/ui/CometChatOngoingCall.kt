@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.cometchat.calls.core.CallSession
 import com.cometchat.calls.core.CometChatCalls
 import com.cometchat.chat.exceptions.CometChatException
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.core.constants.UIKitConstants.CallWorkFlow
 import com.cometchat.uikit.core.models.OngoingCallEvent
 import com.cometchat.uikit.core.models.OngoingCallUIState
@@ -27,6 +28,8 @@ import com.cometchat.uikit.core.utils.CallsUtils
 import com.cometchat.uikit.core.viewmodel.CometChatOngoingCallViewModel
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.ongoingcall.style.CometChatOngoingCallStyle
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.CoroutineScope
@@ -65,11 +68,29 @@ public class CometChatOngoingCall @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr), DefaultLifecycleObserver {
+) : MaterialCardView(context, attrs, defStyleAttr), DefaultLifecycleObserver, CometChatDirectedView {
 
     public companion object {
         private const val TAG = "CometChatOngoingCall"
     }
+
+    /** This component's own direction setting (ENG-41326), applied when attached. */
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 
     // ==================== Views ====================
     private lateinit var progressBar: ProgressBar
@@ -288,6 +309,7 @@ public class CometChatOngoingCall @JvmOverloads constructor(
      */
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         viewModel?.addListeners(lifecycleOwner)
         lifecycleOwner?.lifecycle?.addObserver(this)
         attachObservers()

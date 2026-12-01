@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.mediaviewer
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -91,6 +92,7 @@ public class CometChatVideoViewerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CometChatActivityDirection.apply(this)
         setContentView(R.layout.cometchat_activity_video_viewer)
 
         viewPager = findViewById(R.id.video_pager)
@@ -157,7 +159,8 @@ public class CometChatVideoViewerActivity : AppCompatActivity() {
             context = this,
             source = url,
             fileName = name,
-            mimeType = mimeTypes.getOrNull(currentPos)
+            mimeType = mimeTypes.getOrNull(currentPos),
+            anchor = findViewById(android.R.id.content)
         )
     }
 
@@ -214,6 +217,9 @@ public class CometChatVideoViewerActivity : AppCompatActivity() {
             val progressBar: ProgressBar = view.findViewById(R.id.item_progress_bar)
 
             val controller = MediaController(container.context)
+            // Playback controls are media: left-to-right in every language (ENG-41258), so the seek
+            // bar fills from the left and rewind/forward keep their places.
+            controller.layoutDirection = View.LAYOUT_DIRECTION_LTR
             controller.setAnchorView(videoView)
             videoView.setMediaController(controller)
             videoView.setVideoURI(Uri.parse(urls[position]))

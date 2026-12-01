@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.reactionlist.adapter
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -70,7 +71,7 @@ internal class ReactionsHeaderAdapter : RecyclerView.Adapter<ReactionsHeaderAdap
         val reactionCount = reactionCounts[position]
         
         // Build display text: "emoji count" (e.g., "All 8" or "👍 5")
-        val displayText = "${reactionCount.reaction} ${reactionCount.count}"
+        val displayText = "${reactionCount.reaction} ${reactionCount.count.toLocalizedString(holder.itemView.context)}"
         
         holder.binding.tvText.apply {
             text = displayText

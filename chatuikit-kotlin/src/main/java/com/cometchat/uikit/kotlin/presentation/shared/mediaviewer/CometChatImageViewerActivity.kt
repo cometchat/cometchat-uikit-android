@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.mediaviewer
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
@@ -85,6 +86,7 @@ public class CometChatImageViewerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CometChatActivityDirection.apply(this)
         postponeEnterTransition()
         setContentView(R.layout.cometchat_activity_image_viewer)
 
@@ -146,7 +148,8 @@ public class CometChatImageViewerActivity : AppCompatActivity() {
             context = this,
             source = urls!![currentPos],
             fileName = filenames!![currentPos],
-            mimeType = mimeTypes?.getOrNull(currentPos)
+            mimeType = mimeTypes?.getOrNull(currentPos),
+            anchor = findViewById(android.R.id.content)
         )
     }
 
@@ -268,7 +271,8 @@ public class CometChatImageViewerActivity : AppCompatActivity() {
                             context = context,
                             source = url,
                             fileName = name,
-                            mimeType = mimeTypes.getOrNull(position)
+                            mimeType = mimeTypes.getOrNull(position),
+                            anchor = it
                         )
                     }
                 }

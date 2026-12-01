@@ -1,5 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.groups.ui
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -25,6 +27,17 @@ public class CometChatGroupsItem @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     // View Binding
     internal val binding: CometchatGroupsListItemBinding = CometchatGroupsListItemBinding.inflate(
@@ -257,8 +270,7 @@ public class CometChatGroupsItem @JvmOverloads constructor(
 
         group?.let { g ->
             binding.tvGroupsSubtitle.visibility = View.VISIBLE
-            val membersText = context.getString(R.string.cometchat_members_count, g.membersCount)
-            binding.tvGroupsSubtitle.text = membersText
+            binding.tvGroupsSubtitle.text = membersCountText(g.membersCount)
             // Apply subtitle text color - use style value or fall back to theme default
             val subtitleColor = if (style.subtitleTextColor != 0) style.subtitleTextColor else com.cometchat.uikit.kotlin.theme.CometChatTheme.getTextColorSecondary(context)
             binding.tvGroupsSubtitle.setTextColor(subtitleColor)
@@ -267,6 +279,10 @@ public class CometChatGroupsItem @JvmOverloads constructor(
             binding.tvGroupsSubtitle.setTextAppearance(subtitleAppearance)
         }
     }
+
+    /** "13 Members", with the count in the app language's digits (ENG-57701). */
+    private fun membersCountText(count: Int): String =
+        context.localizedString(R.string.cometchat_members_count, count)
 
     private fun updateSelectionState() {
         // Update checkbox visibility and styling (matches ConversationListItem implementation)
@@ -308,7 +324,7 @@ public class CometChatGroupsItem @JvmOverloads constructor(
             val description = buildString {
                 append(g.name)
                 append(", ")
-                append(context.getString(R.string.cometchat_members_count, g.membersCount))
+                append(membersCountText(g.membersCount))
                 when (g.groupType) {
                     CometChatConstants.GROUP_TYPE_PRIVATE -> append(", private group")
                     CometChatConstants.GROUP_TYPE_PASSWORD -> append(", password protected group")

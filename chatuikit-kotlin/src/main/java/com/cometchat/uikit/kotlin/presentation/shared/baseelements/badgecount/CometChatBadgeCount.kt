@@ -1,5 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.shared.baseelements.badgecount
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
@@ -27,6 +29,17 @@ public class CometChatBadgeCount @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatBadgeStyle
 ) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatBadgeCount::class.java.simpleName
@@ -245,12 +258,12 @@ public class CometChatBadgeCount @JvmOverloads constructor(
         if(count<10){
             tvMessageCount.text = buildString {
                 append(" ")
-                append(count)
+                append(count.toLocalizedString(context))
                 append(" ")
             }
         }
         else if (count < 999) {
-            tvMessageCount.text = count.toString()
+            tvMessageCount.text = count.toLocalizedString(context)
         } else {
             tvMessageCount.setText(R.string.cometchat_unread_message_count_max)
         }

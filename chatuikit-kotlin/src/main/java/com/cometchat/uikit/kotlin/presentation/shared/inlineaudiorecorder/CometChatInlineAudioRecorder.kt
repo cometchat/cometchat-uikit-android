@@ -31,6 +31,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.File
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
 
 /**
  * CometChatInlineAudioRecorder provides inline audio recording within the message composer.
@@ -481,8 +482,8 @@ public class CometChatInlineAudioRecorder @JvmOverloads constructor(
         
         // Update duration text
         val displayTime = when (status) {
-            InlineAudioRecorderStatus.PLAYING -> viewModel?.formattedPosition ?: "00:00"
-            else -> viewModel?.formattedDuration ?: "00:00"
+            InlineAudioRecorderStatus.PLAYING -> viewModel?.formattedPosition ?: String.format(context.digitsLocale(), "%02d:%02d", 0, 0)
+            else -> viewModel?.formattedDuration ?: String.format(context.digitsLocale(), "%02d:%02d", 0, 0)
         }
         tvDuration.text = displayTime
         

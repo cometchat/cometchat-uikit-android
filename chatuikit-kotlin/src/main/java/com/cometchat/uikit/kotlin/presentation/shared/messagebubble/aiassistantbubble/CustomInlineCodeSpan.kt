@@ -9,7 +9,7 @@ import androidx.annotation.Dimension
 
 /**
  * Custom inline code span that renders inline `code` with a rounded
- * background rectangle, matching the Java reference implementation.
+ * background rectangle, always left to right, matching the Java reference implementation.
  */
 public class CustomInlineCodeSpan(
     @Dimension private val textSize: Int,
@@ -65,6 +65,13 @@ public class CustomInlineCodeSpan(
         // Draw text
         paint.color = textColor
         paint.textSize = textSize.toFloat()
-        canvas.drawText(text, start, end, rectLeft + paddingHorizontal, y.toFloat(), paint)
+        // Code always reads left to right, even when it starts with an Arabic string. The span is
+        // one replacement object to the paragraph's bidi pass, so it is already isolated from the
+        // sentence around it. A leading LRM (zero width) makes its own text an LTR paragraph,
+        // while Arabic words inside it still read right to left.
+        val code = LEFT_TO_RIGHT_MARK + text.subSequence(start, end)
+        canvas.drawText(code, 0, code.length, rectLeft + paddingHorizontal, y.toFloat(), paint)
     }
 }
+
+private const val LEFT_TO_RIGHT_MARK = "\u200E"

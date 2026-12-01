@@ -17,6 +17,7 @@ import com.bumptech.glide.Glide
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachment.MultiAttachmentUtils
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.cometchat.uikit.core.models.AttachmentUploadStatus
 import com.cometchat.uikit.core.models.AttachmentUploadTile
@@ -258,7 +259,8 @@ internal class CometChatAttachmentTileAdapter(
             if (done && isVideo && durationMillis != null) {
                 tvVideoDuration.visibility = View.VISIBLE
                 val totalSeconds = (durationMillis / 1000L).coerceAtLeast(0L)
-                tvVideoDuration.text = String.format("%d:%02d", totalSeconds / 60, totalSeconds % 60)
+                // The language's own digits ("٠:١٢" in Arabic)
+                tvVideoDuration.text = String.format(ctx.digitsLocale(), "%d:%02d", totalSeconds / 60, totalSeconds % 60)
                 tvVideoDuration.setTextColor(CometChatTheme.getColorWhite(ctx))
                 tvVideoDuration.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
@@ -592,17 +594,17 @@ internal class CometChatAttachmentTileAdapter(
         /** Formats a millisecond duration as `mm:ss` (e.g. 32_000 → "00:32"). */
         private fun formatDuration(durationMillis: Long): String {
             val totalSeconds = (durationMillis / 1000L).coerceAtLeast(0L)
-            return String.format("%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+            return String.format(ctx.digitsLocale(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
         }
 
         private fun formatSize(bytes: Long): String {
-            if (bytes <= 0) return "0 B"
+            if (bytes <= 0) return String.format(ctx.digitsLocale(), "%d B", 0)
             val units = arrayOf("B", "KB", "MB", "GB")
             var size = bytes.toDouble()
             var i = 0
             while (size >= 1024 && i < units.size - 1) { size /= 1024; i++ }
-            return if (size == size.toLong().toDouble()) "${size.toLong()} ${units[i]}"
-            else String.format("%.1f %s", size, units[i])
+            return if (size == size.toLong().toDouble()) String.format(ctx.digitsLocale(), "%d %s", size.toLong(), units[i])
+            else String.format(ctx.digitsLocale(), "%.1f %s", size, units[i])
         }
     }
 }

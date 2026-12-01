@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.polls.adapter
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyHintTextAlignment
 import android.content.res.ColorStateList
 import android.text.Editable
 import android.text.TextWatcher
@@ -171,7 +172,8 @@ internal class PollOptionsAdapter(
                     }
                 }
 
-                override fun afterTextChanged(s: Editable?) {}
+                // The "Add" hint sits at the field's start (ENG-57465); typed text follows its language
+                override fun afterTextChanged(s: Editable?) = binding.etOption.applyHintTextAlignment()
             }
             binding.etOption.addTextChangedListener(textWatcher)
 
@@ -192,6 +194,7 @@ internal class PollOptionsAdapter(
             // Remove and re-add to prevent callback during setText
             binding.etOption.removeTextChangedListener(textWatcher)
             binding.etOption.setText(option)
+            binding.etOption.applyHintTextAlignment()
             binding.etOption.addTextChangedListener(textWatcher)
 
             // Show/hide drag handle based on content

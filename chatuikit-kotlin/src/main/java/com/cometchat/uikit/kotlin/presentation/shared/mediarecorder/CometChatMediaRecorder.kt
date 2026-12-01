@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.mediarecorder
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -75,7 +78,10 @@ public class CometChatMediaRecorder @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatMediaRecorderStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatMediaRecorder::class.java.simpleName
@@ -128,10 +134,11 @@ public class CometChatMediaRecorder @JvmOverloads constructor(
     private var autoStartRecording: Boolean = false
 
     init {
+        // The layout's root is <merge>: inflate already adds its children to this view, and
+        // binding.root is this view itself, so it must not be added again (ENG-57338).
         binding = CometchatMediaRecorderBinding.inflate(
             LayoutInflater.from(getContext()), this
         )
-        addView(binding.root)
         Utils.initMaterialCard(this)
         setupAudioManager()
         applyStyleAttributes(attrs, defStyleAttr)
@@ -665,6 +672,7 @@ public class CometChatMediaRecorder @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         if (autoStartRecording && recordingState == RecordingState.IDLE) {
             post { startRecording() }
         }
@@ -689,4 +697,19 @@ public class CometChatMediaRecorder @JvmOverloads constructor(
         stopVisualizerUpdate()
         abandonAudioFocus()
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

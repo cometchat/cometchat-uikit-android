@@ -48,7 +48,7 @@ internal class ScopeAdapter(
     @SuppressLint("NotifyDataSetChanged")
     override fun onBindViewHolder(holder: RoleViewHolder, @SuppressLint("RecyclerView") position: Int) {
         val role = roles?.get(position) ?: return
-        holder.textViewRole.text = role
+        holder.textViewRole.text = roleLabel(role)
         holder.radioButton.isChecked = holder.adapterPosition == selectedPosition
         if (itemTextAppearance != 0) {
             holder.textViewRole.setTextAppearance(itemTextAppearance)
@@ -77,6 +77,14 @@ internal class ScopeAdapter(
     }
 
     override fun getItemCount(): Int = roles?.size ?: 0
+
+    /** The role as the user's language shows it; [roles] keep the scope values the SDK expects. */
+    private fun roleLabel(role: String): String = when {
+        role.equals(CometChatConstants.SCOPE_ADMIN, ignoreCase = true) -> context.getString(R.string.cometchat_admin)
+        role.equals(CometChatConstants.SCOPE_MODERATOR, ignoreCase = true) -> context.getString(R.string.cometchat_moderator)
+        role.equals(CometChatConstants.SCOPE_PARTICIPANT, ignoreCase = true) -> context.getString(R.string.cometchat_participant)
+        else -> role
+    }
 
     fun getSelectedRole(): String? {
         return if (selectedPosition != -1) roles?.get(selectedPosition) else null

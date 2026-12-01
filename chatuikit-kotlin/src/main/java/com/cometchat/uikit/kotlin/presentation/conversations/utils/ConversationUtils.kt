@@ -17,9 +17,11 @@ import com.cometchat.chat.models.TextMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.uikit.core.constants.UIKitConstants
+import com.cometchat.uikit.core.utils.GroupActionText
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.shared.utils.CallsUtils
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
+import com.cometchat.uikit.kotlin.shared.resources.utils.bidiIsolated
 import org.json.JSONObject
 import java.util.Locale
 
@@ -115,6 +117,12 @@ public object ConversationUtils {
         // Don't show prefix for Action messages - they already contain the actor name
         // (e.g., "John joined", "John left", "John kicked Mary")
         if (message is Action) {
+            return ""
+        }
+
+        // Group-call messages name their initiator in the text too ("You started a group call").
+        // A deleted one reads "This message was deleted", so it keeps the prefix.
+        if (message.type == UIKitConstants.MessageType.MEETING && message.deletedAt == 0L) {
             return ""
         }
 
@@ -367,13 +375,16 @@ public object ConversationUtils {
             UIKitConstants.MessageTemplateId.EXTENSION_DOCUMENT -> context.getString(R.string.cometchat_message_collaborative_document)
             UIKitConstants.MessageTemplateId.EXTENSION_WHITEBOARD -> context.getString(R.string.cometchat_message_collaborative_whiteboard)
             UIKitConstants.MessageType.MEETING -> {
-                // Handle meeting messages with sender name
-                val senderPrefix = getMessagePrefix(context, message)
-                val senderName = if (senderPrefix.isNotEmpty()) {
-                    senderPrefix.substringBefore(":")
-                } else ""
+                // The text names who started the call; the row adds no "Name:" prefix for it
+                val isMe = try {
+                    message.sender?.uid != null && message.sender?.uid == CometChatUIKit.getLoggedInUser()?.uid
+                } catch (e: Exception) {
+                    false
+                }
+                // "You" is a translated word, not a name: only a name gets the isolates
+                val senderName = if (isMe) context.getString(R.string.cometchat_you) else message.sender?.name.bidiIsolated()
 
-                if (senderName == context.getString(R.string.cometchat_you)) {
+                if (isMe) {
                     String.format(
                         Locale.US,
                         context.getString(R.string.cometchat_meeting_initiated_by_you),
@@ -396,54 +407,8 @@ public object ConversationUtils {
     }
 
 
-    private fun getActionMessageText(context: Context, action: Action): String {
-        if (action.action.equals(CometChatConstants.ActionKeys.ACTION_TYPE_GROUP_MEMBER, ignoreCase = true)) {
-            val actionBy = action.actionBy as? User
-            val actionOn = action.actionOn as? User
-
-            return when (action.action) {
-                CometChatConstants.ActionKeys.ACTION_JOINED -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_joined)}"
-                }
-                CometChatConstants.ActionKeys.ACTION_LEFT -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_left)}"
-                }
-                CometChatConstants.ActionKeys.ACTION_KICKED -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_kicked_by)} ${actionOn?.name}"
-                }
-                CometChatConstants.ActionKeys.ACTION_BANNED -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_banned)} ${actionOn?.name}"
-                }
-                CometChatConstants.ActionKeys.ACTION_UNBANNED -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_unban)} ${actionOn?.name}"
-                }
-                CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED -> {
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_added)} ${actionOn?.name}"
-                }
-                CometChatConstants.ActionKeys.ACTION_SCOPE_CHANGED -> {
-                    val newScope = action.newScope
-                    val scopeText = when (newScope?.lowercase()) {
-                        CometChatConstants.SCOPE_MODERATOR -> context.getString(R.string.cometchat_moderator)
-                        CometChatConstants.SCOPE_ADMIN -> context.getString(R.string.cometchat_admin)
-                        CometChatConstants.SCOPE_PARTICIPANT -> context.getString(R.string.cometchat_participant)
-                        else -> newScope ?: ""
-                    }
-                    "${actionBy?.name} ${context.getString(R.string.cometchat_made)} ${actionOn?.name} $scopeText"
-                }
-                else -> action.message ?: context.getString(R.string.cometchat_this_message_deleted)
-            }
-        } else if (action.action.equals(CometChatConstants.ActionKeys.ACTION_TYPE_MESSAGE, ignoreCase = true)) {
-            return when (action.action) {
-                CometChatConstants.ActionKeys.ACTION_MESSAGE_EDITED ->
-                    CometChatConstants.ActionMessages.ACTION_MESSAGE_EDITED_MESSAGE
-                CometChatConstants.ActionKeys.ACTION_MESSAGE_DELETED ->
-                    CometChatConstants.ActionMessages.ACTION_MESSAGE_DELETED_MESSAGE
-                else -> action.message ?: ""
-            }
-        }
-
-        return action.message ?: ""
-    }
+    private fun getActionMessageText(context: Context, action: Action): String =
+        GroupActionText.build(context, action)
 
     /**
      * Returns icon for text messages (link detection).

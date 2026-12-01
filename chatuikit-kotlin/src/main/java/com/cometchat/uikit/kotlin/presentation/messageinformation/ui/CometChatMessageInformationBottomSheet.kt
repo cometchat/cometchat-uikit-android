@@ -50,6 +50,13 @@ public class CometChatMessageInformationBottomSheet : BottomSheetDialogFragment(
     }
 
     private var messageInformationView: CometChatMessageInformation? = null
+
+    /** The opener's resolved layout direction; applied to the sheet's window (ENG-41326). */
+    private var hostLayoutDirection: Int = View.LAYOUT_DIRECTION_INHERIT
+
+    internal fun setHostLayoutDirection(direction: Int) {
+        hostLayoutDirection = direction
+    }
     private var message: BaseMessage? = null
     private var onError: ((CometChatException) -> Unit)? = null
     private var bubbleFactories: Map<String, BubbleFactory> = emptyMap()
@@ -57,6 +64,7 @@ public class CometChatMessageInformationBottomSheet : BottomSheetDialogFragment(
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.window?.decorView?.layoutDirection = hostLayoutDirection
         dialog.setOnShowListener {
             val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             bottomSheet?.let {

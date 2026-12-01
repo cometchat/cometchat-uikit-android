@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -68,7 +71,10 @@ public class CometChatMessageBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatMessageBubbleStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatMessageBubble::class.java.simpleName
@@ -1485,16 +1491,23 @@ public class CometChatMessageBubble @JvmOverloads constructor(
 
     /**
      * Sets the padding of the message container.
+     *
+     * The horizontal values are direction-aware: `start` is the left edge in an
+     * LTR layout and the right edge in an RTL layout, `end` the opposite. Negative
+     * values are treated as 0.
+     *
+     * @param start Start margin in pixels
+     * @param top Top margin in pixels
+     * @param end End margin in pixels
+     * @param bottom Bottom margin in pixels
      */
-    public fun setMessagePadding(left: Int, top: Int, right: Int, bottom: Int) {
+    public fun setMessagePadding(start: Int, top: Int, end: Int, bottom: Int) {
         val layoutParams = messageContainer?.layoutParams
         if (layoutParams is MarginLayoutParams) {
-            layoutParams.setMargins(
-                if (left > -1) left else 0,
-                if (top > -1) top else 0,
-                if (right > -1) right else 0,
-                if (bottom > -1) bottom else 0
-            )
+            layoutParams.marginStart = if (start > -1) start else 0
+            layoutParams.topMargin = if (top > -1) top else 0
+            layoutParams.marginEnd = if (end > -1) end else 0
+            layoutParams.bottomMargin = if (bottom > -1) bottom else 0
             messageContainer?.layoutParams = layoutParams
         }
     }
@@ -1515,4 +1528,25 @@ public class CometChatMessageBubble @JvmOverloads constructor(
     public fun getCurrentMessage(): BaseMessage? = currentMessage
     public fun getCurrentAlignment(): UIKitConstants.MessageBubbleAlignment = currentAlignment
     public fun getCurrentContentView(): View? = factoryContentView
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

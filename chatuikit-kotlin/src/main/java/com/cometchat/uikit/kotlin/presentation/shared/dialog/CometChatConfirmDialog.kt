@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.dialog
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyGlobalLayoutDirection
 import android.app.Dialog
 import android.content.Context
 import android.content.res.TypedArray
@@ -28,6 +29,12 @@ public class CometChatConfirmDialog(
     context: Context,
     @StyleRes private val themeResId: Int = 0
 ) : Dialog(context, themeResId) {
+
+    init {
+        // Shown on its own, the dialog follows the global setting; a kit opener's
+        // copyLayoutDirectionFrom (called before show) replaces this.
+        applyGlobalLayoutDirection()
+    }
 
     public companion object {
         private val TAG = CometChatConfirmDialog::class.java.simpleName

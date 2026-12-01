@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.uikit.core.state.FilterChipState
 import com.cometchat.uikit.kotlin.presentation.notificationfeed.style.CometChatNotificationFeedStyle
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 
 /**
@@ -138,7 +139,7 @@ internal class NotificationFeedFilterChipsAdapter(
             // Badge
             if (chip.unreadCount > 0) {
                 badge.visibility = View.VISIBLE
-                badge.text = if (chip.unreadCount > 99) "99+" else chip.unreadCount.toString()
+                badge.text = if (chip.unreadCount > 99) "${99.toLocalizedString(badge.context)}+" else chip.unreadCount.toLocalizedString(badge.context)
 
                 val badgeBgDrawable = GradientDrawable().apply {
                     cornerRadius = 10 * density

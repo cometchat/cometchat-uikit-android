@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.conversations.ui
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.graphics.Typeface
 import android.util.AttributeSet
@@ -44,6 +45,8 @@ import com.cometchat.uikit.kotlin.presentation.shared.typingindicator.CometChatT
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
 import com.cometchat.uikit.kotlin.shared.interfaces.DateTimeFormatterCallback
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.bidiIsolated
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 
 /**
@@ -76,6 +79,17 @@ public class CometChatConversationListItem @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatConversationListItem::class.java.simpleName
@@ -971,7 +985,8 @@ public class CometChatConversationListItem @JvmOverloads constructor(
                 val prefix = ConversationUtils.getMessagePrefix(context, lastMessage)
                 if (prefix.isNotEmpty()) {
                     senderPrefixTextView?.visibility = VISIBLE
-                    senderPrefixTextView?.text = prefix
+                    // The gap to the preview is the view's end margin (see the layout).
+                    senderPrefixTextView?.text = prefix.trimEnd()
                 } else {
                     senderPrefixTextView?.visibility = GONE
                 }
@@ -1016,11 +1031,11 @@ public class CometChatConversationListItem @JvmOverloads constructor(
             }
             typingUsers.size == 1 -> {
                 // Group with 1 user typing: "John is typing..."
-                "${typingUsers[0].name ?: ""} ${context.getString(R.string.cometchat_is_typing)}"
+                "${typingUsers[0].name.bidiIsolated()} ${context.getString(R.string.cometchat_is_typing)}"
             }
             else -> {
                 // Group with 2+ users typing: "X people are typing..."
-                "${typingUsers.size} ${context.getString(R.string.cometchat_users_are_typing)}"
+                "${typingUsers.size.toLocalizedString(context).bidiIsolated()} ${context.getString(R.string.cometchat_users_are_typing)}"
             }
         }
     }

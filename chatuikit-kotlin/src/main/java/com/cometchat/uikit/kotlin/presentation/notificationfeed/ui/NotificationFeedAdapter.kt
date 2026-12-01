@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.notificationfeed.ui
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.chat.models.NotificationFeedItem
 import com.cometchat.uikit.core.state.TimestampGroup
+import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.notificationfeed.style.CometChatNotificationFeedStyle
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import java.text.SimpleDateFormat
@@ -184,7 +186,7 @@ internal class NotificationFeedAdapter(
                 cardContainer.addView(cardView)
             } else {
                 val fallbackText = TextView(cardContainer.context).apply {
-                    text = "Unable to display notification"
+                    text = context.getString(R.string.cometchat_notification_unavailable)
                     textSize = 14f
                     setTextColor(CometChatTheme.getTextColorSecondary(cardContainer.context))
                     setPadding(
@@ -376,7 +378,7 @@ internal class NotificationFeedAdapter(
         container.addView(progressIndicator)
 
         val textView = android.widget.TextView(ctx).apply {
-            text = "Loading..."
+            text = context.getString(R.string.cometchat_loading)
             textSize = 14f
             setTextColor(CometChatTheme.getTextColorSecondary(ctx))
             gravity = Gravity.CENTER
@@ -409,7 +411,7 @@ internal class NotificationFeedAdapter(
         container.addView(retryIcon)
 
         val errorText = android.widget.TextView(parent.context).apply {
-            text = "Couldn't load more"
+            text = context.getString(R.string.cometchat_load_more_failed)
             textSize = 14f
             setTextColor(style.timestampTextColor.takeIf { it != 0 } ?: android.graphics.Color.GRAY)
             gravity = Gravity.CENTER
@@ -418,7 +420,7 @@ internal class NotificationFeedAdapter(
         container.addView(errorText)
 
         val retryText = android.widget.TextView(parent.context).apply {
-            text = "Tap to retry"
+            text = context.getString(R.string.cometchat_tap_to_retry)
             textSize = 14f
             setTextColor(
                 style.chipActiveBackgroundColor.takeIf { it != 0 }
@@ -447,10 +449,12 @@ internal class NotificationFeedAdapter(
         val isToday = calendar.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) &&
                 calendar.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)
 
+        // Arabic, Persian and Urdu write the date-time comma as "،".
+        val comma = if (Locale.getDefault().language in setOf("ar", "fa", "ur")) "،" else ","
         val format = when {
-            isToday -> SimpleDateFormat("h:mm a", Locale.getDefault())
-            inputYear == currentYear -> SimpleDateFormat("d MMMM, h:mm a", Locale.getDefault())
-            else -> SimpleDateFormat("d MMMM yyyy, h:mm a", Locale.getDefault())
+            isToday -> SimpleDateFormat("h:mm a", CometChatLocalize.getDefault())
+            inputYear == currentYear -> SimpleDateFormat("d MMMM'$comma' h:mm a", CometChatLocalize.getDefault())
+            else -> SimpleDateFormat("d MMMM yyyy'$comma' h:mm a", CometChatLocalize.getDefault())
         }
 
         return format.format(date)

@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.actionbubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.text.SpannableString
 import android.util.AttributeSet
@@ -10,6 +13,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
 import com.cometchat.chat.models.Action
+import com.cometchat.uikit.core.utils.GroupActionText
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
@@ -30,7 +34,10 @@ public class CometChatActionBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr) {
+) : MaterialCardView(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private lateinit var messageTextView: TextView
 
@@ -129,7 +136,8 @@ public class CometChatActionBubble @JvmOverloads constructor(
     // ========================================
 
     /**
-     * Sets the message to display in the action bubble.
+     * Sets the message to display in the action bubble. A group-member action shows the
+     * translated sentence from [GroupActionText]; any other action shows its server text.
      *
      * @param message The action message
      */
@@ -138,7 +146,7 @@ public class CometChatActionBubble @JvmOverloads constructor(
             setText("")
             return
         }
-        setText(message.message ?: "")
+        setText(GroupActionText.build(context, message))
     }
 
     /**
@@ -243,4 +251,25 @@ public class CometChatActionBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatActionBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

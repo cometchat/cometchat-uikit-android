@@ -2,12 +2,14 @@ package com.cometchat.uikit.kotlin.presentation.conversations.ui
 
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindAllRows
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindOnPresenceChange
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.Dimension
 import androidx.annotation.RawRes
@@ -22,6 +24,9 @@ import androidx.recyclerview.widget.SimpleItemAnimator
 import com.cometchat.chat.core.ConversationsRequest
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Conversation
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.offline.OfflineNotice
 import com.cometchat.uikit.core.resources.soundmanager.CometChatSoundManager
@@ -88,7 +93,7 @@ public class CometChatConversations @JvmOverloads constructor(
     defStyleAttr: Int = R.attr.cometchatConversationsStyle
     // ENG-39309: theme the view's context so ?attr/cometchat* resolves even when the host app's
     // theme does not derive from CometChatTheme.DayNight (otherwise inflate crashes).
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
 
     public companion object {
         private val TAG = CometChatConversations::class.java.simpleName
@@ -96,6 +101,9 @@ public class CometChatConversations @JvmOverloads constructor(
 
     // View Binding
     private val binding: CometchatConversationsListViewBinding
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     // ViewModel (shared from chatuikit-core)
     // Can be externally provided via setViewModel() or internally created
@@ -588,7 +596,7 @@ public class CometChatConversations @JvmOverloads constructor(
     }
 
     /**
-     * Renders the ViewModel's offline notices as a toast (ENG-41088). Not collected while
+     * Renders the ViewModel's offline notices as a kit snackbar in the list's direction (ENG-41088). Not collected while
      * [hideOfflineNotices] is set, so a hidden list never takes a notice another list would show.
      */
     private fun observeOfflineNotices() {
@@ -598,7 +606,7 @@ public class CometChatConversations @JvmOverloads constructor(
         if (hideOfflineNotices) return
         offlineNoticesJob = viewScope?.launch {
             vm.offlineNotices.collect { notice ->
-                Toast.makeText(context, offlineNoticeText(context, notice), Toast.LENGTH_SHORT).show()
+                showKitSnackbar(offlineNoticeText(context, notice))
             }
         }
     }
@@ -764,11 +772,7 @@ public class CometChatConversations @JvmOverloads constructor(
             }
             is DeleteState.Failure -> {
                 deleteAlertDialog?.dismiss()
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.cometchat_conversation_delete_error),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showKitSnackbar(context.getString(R.string.cometchat_conversation_delete_error))
             }
             is DeleteState.InProgress -> {
                 deleteAlertDialog?.showPositiveButtonProgress(true)
@@ -872,18 +876,10 @@ public class CometChatConversations @JvmOverloads constructor(
                 viewModel?.pinConversation(
                     conversation,
                     onSuccess = {
-                        android.widget.Toast.makeText(
-                            context,
-                            context.getString(R.string.cometchat_conversation_pinned),
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
+                        showKitSnackbar(context.getString(R.string.cometchat_conversation_pinned))
                     },
                     onError = { e ->
-                        android.widget.Toast.makeText(
-                            context,
-                            conversationPinErrorMessage(e),
-                            android.widget.Toast.LENGTH_SHORT
-                        ).show()
+                        showKitSnackbar(conversationPinErrorMessage(e))
                     }
                 )
             }
@@ -910,7 +906,7 @@ public class CometChatConversations @JvmOverloads constructor(
     private fun conversationPinErrorMessage(e: com.cometchat.chat.exceptions.CometChatException?): String {
         val limit = (e?.errorParams?.get("limit") as? Number)?.toInt()
         return if (limit != null) {
-            context.getString(R.string.cometchat_pin_conversation_limit_reached, limit)
+            context.localizedString(R.string.cometchat_pin_conversation_limit_reached, limit)
         } else {
             context.getString(R.string.cometchat_something_went_wrong)
         }
@@ -929,7 +925,7 @@ public class CometChatConversations @JvmOverloads constructor(
             setOnPositiveButtonClick {
                 dismiss()
                 viewModel?.unpinConversation(conversation) {
-                    android.widget.Toast.makeText(context, context.getString(R.string.cometchat_conversation_unpinned), android.widget.Toast.LENGTH_SHORT).show()
+                    showKitSnackbar(context.getString(R.string.cometchat_conversation_unpinned))
                 }
             }
             setOnNegativeButtonClick { dismiss() }
@@ -948,6 +944,7 @@ public class CometChatConversations @JvmOverloads constructor(
     private fun showDeleteConfirmationDialog(conversation: Conversation) {
         deleteAlertDialog = CometChatConfirmDialog(context, R.style.CometChatConfirmDialogStyle)
         deleteAlertDialog?.apply {
+            copyLayoutDirectionFrom(this@CometChatConversations)
             setConfirmDialogIcon(
                 ResourcesCompat.getDrawable(resources, R.drawable.cometchat_ic_delete, null)
             )
@@ -1497,6 +1494,21 @@ public class CometChatConversations @JvmOverloads constructor(
      * 
      * @param style The CometChatConversationsStyle to apply
      */
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
+
     public fun setStyle(style: CometChatConversationsStyle) {
         this.style = style
         applyStyle()
@@ -2017,6 +2029,12 @@ public class CometChatConversations @JvmOverloads constructor(
         if (id.isNotEmpty() && mentionAllLabel.isNotEmpty()) {
             cometchatMentionsFormatter?.setMentionAllLabel(id, mentionAllLabel)
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
     }
 
     override fun onDetachedFromWindow() {

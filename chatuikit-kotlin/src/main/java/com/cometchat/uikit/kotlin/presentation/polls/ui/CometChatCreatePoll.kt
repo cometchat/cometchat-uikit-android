@@ -1,5 +1,9 @@
 package com.cometchat.uikit.kotlin.presentation.polls.ui
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyHintTextAlignment
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.text.Editable
 import android.text.TextWatcher
@@ -35,7 +39,10 @@ public class CometChatCreatePoll @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatCreatePollStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private val binding: CometchatCreatePollBinding
     private var style: CometChatCreatePollStyle = CometChatCreatePollStyle.default(context)
@@ -75,7 +82,8 @@ public class CometChatCreatePoll @JvmOverloads constructor(
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
             setSendButtonState()
         }
-        override fun afterTextChanged(s: Editable?) {}
+        // The "Ask question" hint sits at the field's start (ENG-57465); typed text follows its language
+        override fun afterTextChanged(s: Editable?) = binding.etQuestion.applyHintTextAlignment()
     }
 
     /**
@@ -140,6 +148,7 @@ public class CometChatCreatePoll @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         
         // Observe isOptionsFilled to update send button state
         val lifecycleOwner = findViewTreeLifecycleOwner()
@@ -183,6 +192,7 @@ public class CometChatCreatePoll @JvmOverloads constructor(
 
 
     private fun setupQuestionInput() {
+        binding.etQuestion.applyHintTextAlignment()
         binding.etQuestion.addTextChangedListener(questionTextWatcher)
         binding.etQuestion.requestFocus()
     }
@@ -457,4 +467,19 @@ public class CometChatCreatePoll @JvmOverloads constructor(
      * Gets the options list.
      */
     public fun getOptions(): List<String> = optionsAdapter.getOptionsArrayList()
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

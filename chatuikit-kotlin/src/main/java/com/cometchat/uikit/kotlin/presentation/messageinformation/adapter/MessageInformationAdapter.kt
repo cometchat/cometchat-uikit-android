@@ -1,5 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.messageinformation.adapter
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedDatePattern
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -201,7 +203,7 @@ internal class MessageInformationAdapter(
          * Per design doc: Date/Time Formatting section.
          */
         private fun formatDateTime(milliseconds: Long): String {
-            val sdf = SimpleDateFormat("dd/M/yyyy, h:mm a", Locale.getDefault())
+            val sdf = SimpleDateFormat(localizedDatePattern("dd/M/yyyy, h:mm a", CometChatLocalize.getDefault()), CometChatLocalize.getDefault())
             return sdf.format(Date(milliseconds))
         }
     }

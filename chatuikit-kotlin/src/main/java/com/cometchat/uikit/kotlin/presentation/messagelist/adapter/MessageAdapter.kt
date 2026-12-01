@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.messagelist.adapter
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
@@ -406,7 +407,7 @@ internal class MessageAdapter @JvmOverloads constructor(
      * Custom time format for message timestamps.
      * Default format is "h:mm a" (e.g., "2:30 PM").
      */
-    var timeFormat: SimpleDateFormat = SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
+    var timeFormat: SimpleDateFormat = SimpleDateFormat("h:mm a", CometChatLocalize.getDefault())
 
     /**
      * Custom date format for date separators.
@@ -693,29 +694,6 @@ internal class MessageAdapter @JvmOverloads constructor(
     }
 
     /**
-     * Adjusts the alignment for RTL (Right-to-Left) layout direction.
-     *
-     * When the layout direction is RTL:
-     * - LEFT alignment is swapped to RIGHT
-     * - RIGHT alignment is swapped to LEFT
-     * - CENTER alignment remains unchanged
-     *
-     * @param alignment The original alignment
-     * @return The adjusted alignment for RTL, or the original if not RTL
-     */
-    internal fun adjustAlignmentForRTL(alignment: UIKitConstants.MessageBubbleAlignment): UIKitConstants.MessageBubbleAlignment {
-        if (layoutDirection != View.LAYOUT_DIRECTION_RTL) {
-            return alignment
-        }
-
-        return when (alignment) {
-            UIKitConstants.MessageBubbleAlignment.LEFT -> UIKitConstants.MessageBubbleAlignment.RIGHT
-            UIKitConstants.MessageBubbleAlignment.RIGHT -> UIKitConstants.MessageBubbleAlignment.LEFT
-            UIKitConstants.MessageBubbleAlignment.CENTER -> UIKitConstants.MessageBubbleAlignment.CENTER
-        }
-    }
-
-    /**
      * Extracts the alignment from a view type by reading the last digit.
      *
      * View types are encoded as "{factoryId}{alignmentSuffix}" where:
@@ -762,26 +740,6 @@ internal class MessageAdapter @JvmOverloads constructor(
         }
 
         return true
-    }
-
-    /**
-     * Determines whether read receipts should be shown for a message.
-     *
-     * Read receipts are shown when:
-     * - Layout direction is NOT RTL
-     * - disableReadReceipt is false
-     * - Alignment is NOT LEFT (only show for outgoing messages)
-     * - Message is NOT deleted
-     *
-     * @param message The message to check
-     * @param alignment The bubble alignment
-     * @return true if read receipts should be shown
-     */
-    internal fun shouldShowReadReceipt(message: BaseMessage, alignment: UIKitConstants.MessageBubbleAlignment): Boolean {
-        return layoutDirection != View.LAYOUT_DIRECTION_RTL &&
-               !disableReadReceipt &&
-               alignment != UIKitConstants.MessageBubbleAlignment.LEFT &&
-               message.deletedAt == 0L
     }
 
     /**
@@ -1170,7 +1128,7 @@ internal class MessageAdapter @JvmOverloads constructor(
                 RecyclerView.LayoutParams.WRAP_CONTENT
             )
             gravity = Gravity.START
-            setPadding(padding4, padding12, padding16, padding12)  // Match Compose: 4dp, 12dp, 16dp, 12dp
+            setPaddingRelative(padding4, padding12, padding16, padding12)  // Match Compose: start 4dp, top 12dp, end 16dp, bottom 12dp
         }
 
         val messageBubble = CometChatMessageBubble(context).apply {
@@ -1308,7 +1266,7 @@ internal class MessageAdapter @JvmOverloads constructor(
             when (alignment) {
                 UIKitConstants.MessageBubbleAlignment.LEFT -> {
                     gravity = Gravity.START
-                    setPadding(padding4, padding12, padding16, padding12)  // Match Compose: 4dp, 12dp, 16dp, 12dp
+                    setPaddingRelative(padding4, padding12, padding16, padding12)  // Match Compose: start 4dp, top 12dp, end 16dp, bottom 12dp
                 }
                 UIKitConstants.MessageBubbleAlignment.RIGHT -> {
                     gravity = Gravity.END
@@ -1890,34 +1848,34 @@ internal class MessageAdapter @JvmOverloads constructor(
      * Sets margins for all message bubbles (backward compatibility).
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    fun setBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        leftBubbleMargins = BubbleMargins(top, bottom, left, right)
-        rightBubbleMargins = BubbleMargins(top, bottom, left, right)
+    fun setBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        leftBubbleMargins = BubbleMargins(top, bottom, start, end)
+        rightBubbleMargins = BubbleMargins(top, bottom, start, end)
     }
 
     /**
      * Sets margins for left-aligned (incoming) message bubbles (backward compatibility).
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    fun setLeftBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        leftBubbleMargins = BubbleMargins(top, bottom, left, right)
+    fun setLeftBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        leftBubbleMargins = BubbleMargins(top, bottom, start, end)
     }
 
     /**
      * Sets margins for right-aligned (outgoing) message bubbles (backward compatibility).
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    fun setRightBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        rightBubbleMargins = BubbleMargins(top, bottom, left, right)
+    fun setRightBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        rightBubbleMargins = BubbleMargins(top, bottom, start, end)
     }
 
     // ========================================

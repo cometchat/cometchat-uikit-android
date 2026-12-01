@@ -1,5 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.messageinformation.ui
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedDatePattern
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -80,7 +85,10 @@ public class CometChatMessageInformation @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatMessageInformationStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatMessageInformation::class.java.simpleName
@@ -441,7 +449,7 @@ public class CometChatMessageInformation @JvmOverloads constructor(
      * Per design doc: Date/Time Formatting section.
      */
     private fun formatDateTime(milliseconds: Long): String {
-        val sdf = SimpleDateFormat("dd/M/yyyy, h:mm a", Locale.getDefault())
+        val sdf = SimpleDateFormat(localizedDatePattern("dd/M/yyyy, h:mm a", CometChatLocalize.getDefault()), CometChatLocalize.getDefault())
         return sdf.format(Date(milliseconds))
     }
 
@@ -783,6 +791,7 @@ public class CometChatMessageInformation @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         viewModel?.addListener()
     }
 
@@ -791,4 +800,19 @@ public class CometChatMessageInformation @JvmOverloads constructor(
         viewModel?.removeListener()
         super.onDetachedFromWindow()
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

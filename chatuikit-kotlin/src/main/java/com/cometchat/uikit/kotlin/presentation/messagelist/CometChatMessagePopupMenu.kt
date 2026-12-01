@@ -1,5 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.messagelist
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
+import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -304,6 +306,7 @@ public class CometChatMessagePopupMenu(
         // 10. Blur background
         dimBackground(activity)
 
+        popupWindow?.copyLayoutDirectionFrom(anchorView)
         popupWindow?.showAtLocation(
             anchorView,
             Gravity.TOP or Gravity.CENTER,
@@ -401,7 +404,7 @@ public class CometChatMessagePopupMenu(
                 recyclerView.post {
                     val width = recyclerView.width.toFloat()
                     if (width <= 0f) return@post
-                    recyclerView.translationX = if (forward) width else -width
+                    recyclerView.translationX = pageEntryOffset(forward, recyclerView.isRtl, width)
                     recyclerView.animate()
                         .translationX(0f)
                         .setDuration(200L)
@@ -579,8 +582,8 @@ public class CometChatMessagePopupMenu(
             tvReaction.setTextColor(emojiTextColor)
 
             val layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            layoutParams.rightMargin = margin
-            layoutParams.leftMargin = if (index == 0) 0 else margin
+            layoutParams.marginEnd = margin
+            layoutParams.marginStart = if (index == 0) 0 else margin
             chipView.layoutParams = layoutParams
 
             // Initial state: hidden for staggered animation
@@ -622,8 +625,8 @@ public class CometChatMessagePopupMenu(
         tvAddReaction.text = ""
 
         val addLayoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        addLayoutParams.leftMargin = margin
-        addLayoutParams.rightMargin = 0
+        addLayoutParams.marginStart = margin
+        addLayoutParams.marginEnd = 0
         addReactionView.layoutParams = addLayoutParams
 
         // Initial state for add reaction chip
@@ -794,4 +797,14 @@ public class CometChatMessagePopupMenu(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && activity.isDestroyed) return false
         return true
     }
+}
+
+/**
+ * Where a new options page starts its slide, as a translationX: "More" ([forward]) brings it in
+ * from the end edge, "Back" from the start edge. That is the right and left in LTR, mirrored in
+ * RTL, where the arrows mirror too.
+ */
+internal fun pageEntryOffset(forward: Boolean, rtl: Boolean, width: Float): Float {
+    val fromEnd = if (forward) width else -width
+    return if (rtl) -fromEnd else fromEnd
 }

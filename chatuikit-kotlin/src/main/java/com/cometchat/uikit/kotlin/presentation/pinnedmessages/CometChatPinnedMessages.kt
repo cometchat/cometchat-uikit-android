@@ -1,5 +1,11 @@
 package com.cometchat.uikit.kotlin.presentation.pinnedmessages
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,7 +14,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.findViewTreeLifecycleOwner
@@ -47,7 +52,10 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : LinearLayout(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : LinearLayout(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private val toolbar: CometChatToolbar
     private val emptyView: View
@@ -140,6 +148,7 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         val owner = findViewTreeLifecycleOwner() ?: return
         owner.lifecycleScope.launch {
             viewModel.messages.collect { adapter.submit(it) }
@@ -184,6 +193,7 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
     private fun showMessageInformation(message: BaseMessage) {
         val activity = Utils.getActivity(context) as? FragmentActivity ?: return
         CometChatMessageInformationBottomSheet.newInstance(message)
+            .apply { setHostLayoutDirection(this@CometChatPinnedMessages.layoutDirection) }
             .show(activity.supportFragmentManager, "pinned_message_information")
     }
 
@@ -195,6 +205,7 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
 
     private fun confirmUnpin(message: BaseMessage) {
         val dialog = CometChatConfirmDialog(context, com.cometchat.uikit.kotlin.R.style.CometChatConfirmDialogStyle)
+        dialog.copyLayoutDirectionFrom(this)
         dialog.hideDialogIcon(true)
         dialog.setTitleText(context.getString(R.string.cometchat_unpin_message_confirm_title))
         dialog.setSubtitleText(context.getString(R.string.cometchat_unpin_message_confirm_body))
@@ -214,6 +225,7 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
 
     private fun confirmDelete(message: BaseMessage) {
         val dialog = CometChatConfirmDialog(context)
+        dialog.copyLayoutDirectionFrom(this)
         dialog.setConfirmDialogIcon(
             ResourcesCompat.getDrawable(resources, R.drawable.cometchat_ic_delete, null)
         )
@@ -241,7 +253,7 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
             // The cap was hit: name it (from app settings) rather than a generic failure.
             CometChatPinnedMessagesViewModel.PinnedActionResult.PIN_LIMIT_REACHED ->
                 PinSaveUtils.pinnedMessagesLimit()
-                    ?.let { context.getString(R.string.cometchat_pin_limit_reached, it) }
+                    ?.let { context.localizedString(R.string.cometchat_pin_limit_reached, it) }
                     ?: context.getString(R.string.cometchat_pin_limit_reached_unknown)
             // Pin/unpin is offered to every member; the server enforces RBAC — a denial
             // surfaces as the shared permission toast.
@@ -251,6 +263,21 @@ public class CometChatPinnedMessages @JvmOverloads constructor(
             CometChatPinnedMessagesViewModel.PinnedActionResult.DELETED,
             CometChatPinnedMessagesViewModel.PinnedActionResult.PINNED -> return
         }
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        showKitSnackbar(message)
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

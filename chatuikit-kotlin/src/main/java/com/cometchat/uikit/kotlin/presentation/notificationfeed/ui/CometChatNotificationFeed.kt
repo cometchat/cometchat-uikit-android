@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.notificationfeed.ui
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -50,7 +53,10 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FrameLayout(context, attrs, defStyleAttr) {
+) : FrameLayout(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     // ViewModel
     private var viewModel: CometChatNotificationFeedViewModel? = null
@@ -76,7 +82,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
     private var filterChipsAdapter: NotificationFeedFilterChipsAdapter? = null
 
     // Configuration
-    private var title: String = "Notifications"
+    private var title: String = context.getString(R.string.cometchat_notifications)
     private var showHeader: Boolean = true
     private var showBackButton: Boolean = false
     private var showFilterChips: Boolean = true
@@ -138,7 +144,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(CometChatTheme.getTextColorPrimary(context))
             if (showBackButton) {
-                setPadding((8 * density).toInt(), 0, 0, 0)
+                setPaddingRelative((8 * density).toInt(), 0, 0, 0)
             }
         }
         headerLayout.addView(toolbarTitle, android.widget.LinearLayout.LayoutParams(
@@ -187,7 +193,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
             addView(progressIndicator)
 
             val loadingText = android.widget.TextView(context).apply {
-                text = "Loading..."
+                text = context.getString(R.string.cometchat_loading)
                 textSize = 14f
                 setTextColor(CometChatTheme.getTextColorSecondary(context))
                 gravity = android.view.Gravity.CENTER
@@ -215,7 +221,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
 
             // Title
             val titleText = TextView(context).apply {
-                text = "Nothing here yet"
+                text = context.getString(R.string.cometchat_notification_feed_empty_title)
                 textSize = 20f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(CometChatTheme.getTextColorPrimary(context))
@@ -226,7 +232,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
 
             // Subtitle
             val subtitleText = TextView(context).apply {
-                text = "New activity will appear here when available."
+                text = context.getString(R.string.cometchat_notification_feed_empty_subtitle)
                 textSize = 14f
                 setTextColor(CometChatTheme.getTextColorTertiary(context))
                 gravity = android.view.Gravity.CENTER
@@ -255,7 +261,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
 
         // Error title
         val errorTitle = TextView(context).apply {
-            text = "Oops!"
+            text = context.getString(R.string.cometchat_error_conversations_title)
             textSize = 20f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(CometChatTheme.getTextColorPrimary(context))
@@ -267,7 +273,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
 
         // Error subtitle
         val errorSubtitle = TextView(context).apply {
-            text = "Looks like something went wrong.\nPlease try again."
+            text = context.getString(R.string.cometchat_error_conversations_subtitle)
             textSize = 14f
             setTextColor(CometChatTheme.getTextColorTertiary(context))
             gravity = android.view.Gravity.CENTER
@@ -278,7 +284,7 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
 
         // Retry button — primary bg, white text, rounded
         retryButton = TextView(context).apply {
-            text = "Retry"
+            text = context.getString(R.string.cometchat_retry)
             textSize = 16f
             setTextColor(CometChatTheme.getTextColorWhite(context))
             gravity = android.view.Gravity.CENTER
@@ -583,4 +589,25 @@ public class CometChatNotificationFeed @JvmOverloads constructor(
         coroutineScope?.cancel()
         coroutineScope = null
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

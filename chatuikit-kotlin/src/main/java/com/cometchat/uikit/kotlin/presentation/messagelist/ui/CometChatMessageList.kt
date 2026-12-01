@@ -1,5 +1,11 @@
 package com.cometchat.uikit.kotlin.presentation.messagelist.ui
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.util.AttributeSet
@@ -29,6 +35,7 @@ import com.cometchat.uikit.core.offline.OfflineUi
 import com.cometchat.uikit.core.state.MessageListUIState
 import com.cometchat.uikit.core.utils.CometChatLogger
 import com.cometchat.uikit.core.viewmodel.CometChatMessageListViewModel
+import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
 import com.cometchat.uikit.kotlin.presentation.messageinformation.ui.CometChatMessageInformationBottomSheet
@@ -48,7 +55,6 @@ import com.cometchat.uikit.core.utils.AgentChatDetector
 import com.cometchat.uikit.core.utils.CometChatThreadSubscription
 import com.cometchat.uikit.core.utils.MessageOptionsUtils
 import com.cometchat.uikit.core.utils.PinSaveUtils
-import android.widget.Toast
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.cometchat.uikit.core.events.CometChatEvents
@@ -177,7 +183,10 @@ public class CometChatMessageList @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatMessageListStyle
-) : FrameLayout(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : FrameLayout(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     // ========================================
     // View References
@@ -801,6 +810,7 @@ public class CometChatMessageList @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         if (pendingObservation) {
             observeViewModel()
         }
@@ -1400,6 +1410,7 @@ public class CometChatMessageList @JvmOverloads constructor(
     private fun handleDeleteConfirmationRequest(message: BaseMessage) {
         // Show delete confirmation dialog using CometChatConfirmDialog
         val dialog = CometChatConfirmDialog(context)
+        dialog.copyLayoutDirectionFrom(this)
         
         // Set icon
         dialog.setConfirmDialogIcon(
@@ -1968,11 +1979,7 @@ public class CometChatMessageList @JvmOverloads constructor(
         val owner = findViewTreeLifecycleOwner() ?: return
         offlineNoticeJob = owner.lifecycleScope.launch {
             vm.offlineNotices.collect { notice ->
-                Toast.makeText(
-                    context,
-                    com.cometchat.uikit.core.offline.OfflineNoticeText.resolve(context, notice),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showKitSnackbar(com.cometchat.uikit.core.offline.OfflineNoticeText.resolve(context, notice))
             }
         }
     }
@@ -2072,7 +2079,6 @@ public class CometChatMessageList @JvmOverloads constructor(
         val swipeThreshold = resources.getDimensionPixelSize(R.dimen.cometchat_72dp).toFloat()
         val iconSize = resources.getDimensionPixelSize(R.dimen.cometchat_24dp)
         val maxCircleRadius = iconSize * 0.85f
-        val isRtl = resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
 
         itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.Callback() {
 
@@ -2103,7 +2109,8 @@ public class CometChatMessageList @JvmOverloads constructor(
 
                 // LTR: swipe left-to-right (START to END) = RIGHT
                 // RTL: swipe right-to-left (START to END) = LEFT
-                val swipeFlag = if (isRtl) ItemTouchHelper.LEFT else ItemTouchHelper.RIGHT
+                // Resolved at use time from the list's own direction (kit setting or app), not the app config.
+                val swipeFlag = if (this@CometChatMessageList.isRtl) ItemTouchHelper.LEFT else ItemTouchHelper.RIGHT
                 return makeMovementFlags(0, swipeFlag)
             }
 
@@ -2154,7 +2161,7 @@ public class CometChatMessageList @JvmOverloads constructor(
                     val iconMargin = resources.getDimensionPixelSize(R.dimen.cometchat_padding_4)
                     val centerY = itemView.top + itemView.height / 2f
                     // LTR: icon on the left (start) side; RTL: icon on the right (start) side
-                    val centerX = if (isRtl) {
+                    val centerX = if (this@CometChatMessageList.isRtl) {
                         itemView.right - iconMargin - iconSize / 2f
                     } else {
                         itemView.left + iconMargin + iconSize / 2f
@@ -3669,42 +3676,42 @@ public class CometChatMessageList @JvmOverloads constructor(
     // ========================================
 
     /**
-     * Sets margins for both left and right message bubbles.
+     * Sets margins for both incoming and outgoing message bubbles.
      * Delegates to the [MessageAdapter]'s [MessageAdapter.setBubbleMargin] method.
      *
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    public fun setBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        messageAdapter.setBubbleMargin(top, bottom, left, right)
+    public fun setBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        messageAdapter.setBubbleMargin(top, bottom, start, end)
     }
 
     /**
-     * Sets margins for left-aligned (incoming) message bubbles only.
+     * Sets margins for incoming (start-aligned) message bubbles only.
      * Delegates to the [MessageAdapter]'s [MessageAdapter.setLeftBubbleMargin] method.
      *
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    public fun setLeftBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        messageAdapter.setLeftBubbleMargin(top, bottom, left, right)
+    public fun setLeftBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        messageAdapter.setLeftBubbleMargin(top, bottom, start, end)
     }
 
     /**
-     * Sets margins for right-aligned (outgoing) message bubbles only.
+     * Sets margins for outgoing (end-aligned) message bubbles only.
      * Delegates to the [MessageAdapter]'s [MessageAdapter.setRightBubbleMargin] method.
      *
      * @param top Top margin in dp
      * @param bottom Bottom margin in dp
-     * @param left Left/start margin in dp
-     * @param right Right/end margin in dp
+     * @param start Start margin in dp (left edge in LTR, right edge in RTL)
+     * @param end End margin in dp (right edge in LTR, left edge in RTL)
      */
-    public fun setRightBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        messageAdapter.setRightBubbleMargin(top, bottom, left, right)
+    public fun setRightBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        messageAdapter.setRightBubbleMargin(top, bottom, start, end)
     }
 
     // ========================================
@@ -4230,7 +4237,7 @@ public class CometChatMessageList @JvmOverloads constructor(
                 is CometChatThreadSubscription.ToggleResult.Failure ->
                     context.getString(R.string.cometchat_thread_subscription_failed)
             }
-            Toast.makeText(context, toast, Toast.LENGTH_SHORT).show()
+            showKitSnackbar(toast)
         }
     }
 
@@ -4295,11 +4302,11 @@ public class CometChatMessageList @JvmOverloads constructor(
                     UIKitConstants.MessageOption.SAVE -> R.string.cometchat_message_saved
                     else -> R.string.cometchat_message_unsaved
                 }
-                Toast.makeText(context, context.getString(toastRes), Toast.LENGTH_SHORT).show()
+                showKitSnackbar(context.getString(toastRes))
             }
 
             override fun onError(e: com.cometchat.chat.exceptions.CometChatException?) {
-                Toast.makeText(context, pinSaveErrorMessage(e), Toast.LENGTH_SHORT).show()
+                showKitSnackbar(pinSaveErrorMessage(e))
             }
         }
         when (optionId) {
@@ -4319,10 +4326,10 @@ public class CometChatMessageList @JvmOverloads constructor(
         when (val failure = PinSaveUtils.classifyFailure(e)) {
             is PinSaveUtils.Failure.LimitReached -> when (failure.scope) {
                 PinSaveUtils.LimitScope.PINNED_MESSAGES ->
-                    failure.limit?.let { context.getString(R.string.cometchat_pin_limit_reached, it) }
+                    failure.limit?.let { context.localizedString(R.string.cometchat_pin_limit_reached, it) }
                         ?: context.getString(R.string.cometchat_pin_limit_reached_unknown)
                 PinSaveUtils.LimitScope.SAVED_MESSAGES ->
-                    failure.limit?.let { context.getString(R.string.cometchat_save_limit_reached, it) }
+                    failure.limit?.let { context.localizedString(R.string.cometchat_save_limit_reached, it) }
                         ?: context.getString(R.string.cometchat_save_limit_reached_unknown)
             }
             PinSaveUtils.Failure.PermissionDenied ->
@@ -4338,6 +4345,7 @@ public class CometChatMessageList @JvmOverloads constructor(
      */
     private fun showFlagMessageDialog(message: BaseMessage) {
         val flagDialog = CometChatFlagMessageDialog(context, message)
+        flagDialog.copyLayoutDirectionFrom(this)
         currentFlagDialog = flagDialog
         
         // Set flag reasons - fetch from SDK
@@ -4504,6 +4512,7 @@ public class CometChatMessageList @JvmOverloads constructor(
         val activity = context as? androidx.fragment.app.FragmentActivity ?: return
         
         val bottomSheet = CometChatMessageInformationBottomSheet.newInstance(message)
+        bottomSheet.setHostLayoutDirection(layoutDirection)
         bottomSheet.setBubbleFactories(bubbleFactories)
         bottomSheet.setOnErrorListener { exception ->
             onError?.invoke(exception)
@@ -4547,6 +4556,7 @@ public class CometChatMessageList @JvmOverloads constructor(
             emojiKeyboard = CometChatEmojiKeyboard()
         }
 
+        emojiKeyboard?.setHostLayoutDirection(layoutDirection)
         emojiKeyboard?.show(context)
         emojiKeyboard?.setOnClick(object : EmojiKeyBoardView.OnClick {
             override fun onClick(emoji: String) {
@@ -4573,6 +4583,7 @@ public class CometChatMessageList @JvmOverloads constructor(
      */
     private fun openReactionListBottomSheet(emoji: String, baseMessage: BaseMessage) {
         val dialog = BottomSheetDialog(context)
+        dialog.copyLayoutDirectionFrom(this)
         bottomSheetDialog = dialog
 
         val reactionList = CometChatReactionList(context)
@@ -4609,6 +4620,7 @@ public class CometChatMessageList @JvmOverloads constructor(
         if (emojiKeyboard == null) {
             emojiKeyboard = CometChatEmojiKeyboard()
         }
+        emojiKeyboard?.setHostLayoutDirection(layoutDirection)
         emojiKeyboard?.show(context)
         emojiKeyboard?.setOnClick(object : EmojiKeyBoardView.OnClick {
             override fun onClick(emoji: String) {
@@ -5025,6 +5037,21 @@ public class CometChatMessageList @JvmOverloads constructor(
     public fun getRecyclerView(): RecyclerView? = recyclerViewMessageList
     internal fun getAdapter(): MessageAdapter = messageAdapter
     public fun getViewModel(): CometChatMessageListViewModel? = viewModel
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }
 
 /**

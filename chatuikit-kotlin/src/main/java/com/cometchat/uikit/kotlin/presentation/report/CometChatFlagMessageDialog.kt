@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.report
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyGlobalLayoutDirection
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -38,6 +39,12 @@ public class CometChatFlagMessageDialog(
     context: Context,
     private val message: BaseMessage
 ) : Dialog(context) {
+
+    init {
+        // Shown on its own, the dialog follows the global setting; a kit opener's
+        // copyLayoutDirectionFrom (called before show) replaces this.
+        applyGlobalLayoutDirection()
+    }
 
     public companion object {
         private val TAG = CometChatFlagMessageDialog::class.java.simpleName
@@ -316,7 +323,8 @@ public class CometChatFlagMessageDialog(
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         val marginPx = Utils.convertDpToPx(context, 6f).toInt()
-        params.setMargins(0, 0, marginPx, marginPx)
+        params.marginEnd = marginPx
+        params.bottomMargin = marginPx
         chipCard.layoutParams = params
         chipCard.cardElevation = 0f
 

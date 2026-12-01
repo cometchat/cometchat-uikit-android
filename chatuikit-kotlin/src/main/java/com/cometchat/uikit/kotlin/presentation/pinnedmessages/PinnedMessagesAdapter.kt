@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.pinnedmessages
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -41,7 +42,6 @@ import com.cometchat.uikit.kotlin.shared.formatters.CometChatMentionsFormatter
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Adapter for the Pinned Messages screen. Each row renders the real message bubble
@@ -139,8 +139,9 @@ internal class PinnedMessagesAdapter(
     inner class PinnedViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val bubble: CometChatMessageBubble = itemView.findViewById(R.id.pinned_item_bubble)
         private val popupMenu = CometChatPopupMenu(itemView.context, 0)
-        private val dateFormat = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
+        private val dateFormat = SimpleDateFormat("dd/MM/yy", CometChatLocalize.getDefault())
         private var headerName: TextView? = null
+        private var headerDot: TextView? = null
         private var headerDate: TextView? = null
 
         fun bind(message: BaseMessage) {
@@ -271,6 +272,7 @@ internal class PinnedMessagesAdapter(
                 .inflate(R.layout.cometchat_pinned_message_header, bubble.getHeaderView(), false)
             bubble.setHeaderView(header)
             headerName = header.findViewById(R.id.pinned_header_name)
+            headerDot = header.findViewById(R.id.pinned_header_dot)
             headerDate = header.findViewById(R.id.pinned_header_date)
             headerName?.let {
                 val twoSpPx = TypedValue.applyDimension(

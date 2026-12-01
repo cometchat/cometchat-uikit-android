@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.search.ui.viewholders
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +16,7 @@ import com.cometchat.uikit.kotlin.presentation.search.utils.SearchMessagesViewHo
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.date.CometChatDate
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachment.MultiAttachmentUtils
 import com.cometchat.uikit.kotlin.shared.interfaces.DateTimeFormatterCallback
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 
 /**
  * ViewHolder for image message items in search results.
@@ -116,7 +118,7 @@ internal class SearchImageMessageViewHolder(
         binding.multiAttachmentOverlay.visibility = if (isMulti) View.VISIBLE else View.GONE
         setThumbnailBlur(binding.ivThumbnail, isMulti)
 
-        if (isMulti) binding.tvMultiAttachmentCount.text = "+${attachments.size - 1}"
+        if (isMulti) binding.tvMultiAttachmentCount.text = (attachments.size - 1).toPlusCount(binding.root.context)
         binding.tvSubtitleView.text = buildMediaSubtitle(
             message, attachments.size, R.drawable.cometchat_ic_conversations_photo,
             R.string.cometchat_message_image, uid, guid

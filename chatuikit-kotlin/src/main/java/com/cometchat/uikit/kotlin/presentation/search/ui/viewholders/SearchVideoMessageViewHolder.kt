@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.search.ui.viewholders
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
@@ -19,6 +20,7 @@ import com.cometchat.uikit.kotlin.presentation.search.utils.SearchMessagesViewHo
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.date.CometChatDate
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachment.MultiAttachmentUtils
 import com.cometchat.uikit.kotlin.shared.interfaces.DateTimeFormatterCallback
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 
 /**
  * ViewHolder for video message items in search results.
@@ -148,7 +150,7 @@ internal class SearchVideoMessageViewHolder(
         val thumbnailUrl = MultiAttachmentUtils.thumbnailUrl(message)
 
         if (isMulti) {
-            binding.tvMultiAttachmentCount.text = "+${attachments.size - 1}"
+            binding.tvMultiAttachmentCount.text = (attachments.size - 1).toPlusCount(binding.root.context)
             if (thumbnailUrl != null) {
                 pendingFrameUrl = null
                 loadThumbnail(thumbnailUrl)

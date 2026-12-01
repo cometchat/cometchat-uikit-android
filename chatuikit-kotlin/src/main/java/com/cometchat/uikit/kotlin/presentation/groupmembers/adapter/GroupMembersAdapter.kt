@@ -619,14 +619,12 @@ internal class GroupMembersAdapter(
                     binding.cometchatScopeCard.setCardBackgroundColor(scopeChipBackgroundColor)
                     binding.cometchatScopeCard.strokeWidth = scopeChipStrokeWidth
                     binding.cometchatScopeCard.strokeColor = scopeChipStrokeColor
-                    val scopeText = scope.replaceFirstChar { it.uppercase() }
-                    binding.cometchatScopeText.text = scopeText
+                    binding.cometchatScopeText.text = context.getString(R.string.cometchat_admin)
                     binding.cometchatScopeText.setTextColor(scopeChipTextColor)
                 } else if (UIKitConstants.GroupMemberScope.MODERATOR.equals(scope)) {
                     binding.cometchatScopeCard.setCardBackgroundColor(scopeChipBackgroundColor)
                     binding.cometchatScopeCard.strokeWidth = 0
-                    val scopeText = scope.replaceFirstChar { it.uppercase() }
-                    binding.cometchatScopeText.text = scopeText
+                    binding.cometchatScopeText.text = context.getString(R.string.cometchat_moderator)
                     binding.cometchatScopeText.setTextColor(scopeChipTextColor)
                 } else {
                     // Unknown scope or any other value — hide the chip
