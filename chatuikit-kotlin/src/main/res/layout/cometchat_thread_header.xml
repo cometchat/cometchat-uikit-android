@@ -23,6 +23,7 @@
         <TextView
             android:id="@+id/tv_replies"
             android:layout_width="0dp"
+            android:textAlignment="viewStart"
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:paddingStart="@dimen/cometchat_padding_5"

@@ -1,11 +1,11 @@
 package com.cometchat.uikit.kotlin.shared.resources.utils
 
+import com.cometchat.uikit.kotlin.shared.resources.localise.CometChatLocalize
 import android.content.Context
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.shared.interfaces.DateTimeFormatterCallback
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
  * Utility object for date and time formatting operations.
@@ -58,9 +58,9 @@ public object DateUtils {
         }
 
         // Default formatting
-        val lastMessageTime = SimpleDateFormat("h:mm a", Locale.US).format(Date(timestamp))
-        val lastMessageDate = SimpleDateFormat("dd MMM yyyy", Locale.US).format(Date(timestamp))
-        val lastMessageWeek = SimpleDateFormat("EEE", Locale.US).format(Date(timestamp))
+        val lastMessageTime = SimpleDateFormat("h:mm a", CometChatLocalize.getDefault()).format(Date(timestamp))
+        val lastMessageDate = SimpleDateFormat("dd MMM yyyy", CometChatLocalize.getDefault()).format(Date(timestamp))
+        val lastMessageWeek = SimpleDateFormat("EEE", CometChatLocalize.getDefault()).format(Date(timestamp))
 
         return when {
             diffTimeStamp < 24 * 60 * 60 * 1000 -> lastMessageTime

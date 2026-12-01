@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">Megszakítva</string>
     <string name="cometchat_rejected_call" translatable="true">Elutasítva</string>
     <string name="cometchat_busy_call" translatable="true">Foglalt</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Kimenő Hívás</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Bejövő Hívás</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Hívás elfogadva</string>
+    <string name="cometchat_call_status_ended" translatable="true">Hívás Befejezve</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Hívás megválaszolatlan</string>
+    <string name="cometchat_call_status_missed" translatable="true">Nem fogadott Hívás</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Hívás Megszakítva</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Hívás Elutasítva</string>
+    <string name="cometchat_call_status_busy" translatable="true">Hívás Foglalt</string>
     <string name="cometchat_you" translatable="true">Ön</string>
     <string name="cometchat_edit" translatable="true">Szerkesztés</string>
     <string name="cometchat_delete" translatable="true">Törlés</string>
@@ -137,6 +146,7 @@ Kérjük, próbálja újra.</string>
     <string name="cometchat_text_translated" translatable="true">A szöveg lefordítva</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Írja be üzenetét…</string>
     <string name="cometchat_last_seen" translatable="true">Legutóbbi aktivitás</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s, %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Nem sikerült törölni a beszélgetést</string>
     <string name="cometchat_message_info" translatable="true">Üzenet adatai</string>
     <string name="cometchat_read" translatable="true">Elolvasva</string>
@@ -471,4 +481,18 @@ Kérjük, próbálja újra.</string>
     <string name="cometchat_saved_messages_header">Mentett üzenetek</string>
     <string name="cometchat_conversation_pinned">Beszélgetés kitűzve</string>
     <string name="cometchat_conversation_unpinned">Beszélgetés kitűzése megszüntetve</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Koppintson az újrapróbálkozáshoz</string>
+    <string name="cometchat_loading" translatable="true">Betöltés…</string>
+    <string name="cometchat_notifications" translatable="true">Értesítések</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Itt még nincs semmi</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Az új tevékenységek itt jelennek meg, amint elérhetők.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Az értesítés nem jeleníthető meg</string>
+    <string name="cometchat_load_more_failed" translatable="true">Nem sikerült többet betölteni</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

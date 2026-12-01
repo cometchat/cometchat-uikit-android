@@ -41,6 +41,7 @@
             <TextView
                 android:id="@+id/tv_description"
                 android:layout_width="match_parent"
+                android:textAlignment="viewStart"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/cometchat_margin_4"
                 android:layout_marginTop="8dp"

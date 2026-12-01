@@ -1,5 +1,9 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.audiobubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.PorterDuff
@@ -40,7 +44,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Locale
 
 /**
  * Audio message bubble with waveform bars, playback progress visualization,
@@ -53,7 +56,10 @@ public class CometChatAudioBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatAudioBubbleStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private const val TAG = "CometChatAudioBubble"
@@ -281,7 +287,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
         subtitleTextView.visibility = View.VISIBLE
         // Show file size initially (like v5), duration appears after play is tapped
         val fileSize = attachment?.fileSize ?: 0
-        subtitleTextView.text = if (fileSize > 0) formatFileSize(fileSize) else "00:00 / 00:00"
+        subtitleTextView.text = if (fileSize > 0) formatFileSize(fileSize) else "${formatTime(0)} / ${formatTime(0)}"
 
         // Offline (G9): play the local file when there is one; never downloaded and unreachable →
         // "available when online", and a tap asks the SDK to download. Null when offline is off.
@@ -336,7 +342,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
         }
         playIconImageView.visibility = View.VISIBLE
         subtitleTextView.visibility = View.VISIBLE
-        subtitleTextView.text = "00:00 / 00:00"
+        subtitleTextView.text = "${formatTime(0)} / ${formatTime(0)}"
     }
 
     // ========================================
@@ -404,7 +410,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
         }) {
             handler.post {
                 val dur = ps.totalDuration
-                subtitleTextView.text = "00:00 / ${formatTime(dur)}"
+                subtitleTextView.text = "${formatTime(0)} / ${formatTime(dur)}"
                 ps.play()
                 showPauseState()
                 startPolling()
@@ -456,7 +462,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
                 } else if (ps.playState == PlayState.STOPPED) {
                     // Playback completed
                     waveformView.setProgress(0f)
-                    subtitleTextView.text = "00:00 / ${formatTime(dur = ps.totalDuration)}"
+                    subtitleTextView.text = "${formatTime(0)} / ${formatTime(dur = ps.totalDuration)}"
                     showPlayState()
                 }
             }
@@ -494,7 +500,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
     private fun showIdleState() {
         showPlayState()
         waveformView.setProgress(0f)
-        subtitleTextView.text = "00:00 / 00:00"
+        subtitleTextView.text = "${formatTime(0)} / ${formatTime(0)}"
     }
 
     private fun resetVisualState() {
@@ -509,19 +515,19 @@ public class CometChatAudioBubble @JvmOverloads constructor(
     }
 
     private fun formatTime(dur: Long): String {
-        if (dur <= 0) return "00:00"
-        val totalSeconds = dur / 1000
+        // Digits follow the locale (Arabic-Indic in Arabic), including the zero clock.
+        val totalSeconds = dur.coerceAtLeast(0) / 1000
         val minutes = (totalSeconds / 60).toInt()
         val seconds = (totalSeconds % 60).toInt()
-        return String.format(Locale.US, "%02d:%02d", minutes, seconds)
+        return String.format(context.digitsLocale(), "%02d:%02d", minutes, seconds)
     }
 
     private fun formatFileSize(bytes: Int): String {
         return when {
-            bytes <= 0 -> "0 KB"
-            bytes < 1024 -> "$bytes B"
-            bytes < 1024 * 1024 -> "${bytes / 1024} KB"
-            else -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+            bytes <= 0 -> String.format(context.digitsLocale(), "%d KB", 0)
+            bytes < 1024 -> String.format(context.digitsLocale(), "%d B", bytes)
+            bytes < 1024 * 1024 -> String.format(context.digitsLocale(), "%d KB", bytes / 1024)
+            else -> String.format(context.digitsLocale(), "%.1f MB", bytes / (1024.0 * 1024.0))
         }
     }
 
@@ -641,4 +647,25 @@ public class CometChatAudioBubble @JvmOverloads constructor(
     public fun getPlayIconImageView(): View = playIconImageView
     /** Gets the pause icon ImageView. */
     public fun getPauseIconImageView(): View = pauseIconImageView
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

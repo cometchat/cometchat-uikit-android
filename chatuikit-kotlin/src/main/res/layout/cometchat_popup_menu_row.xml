@@ -20,6 +20,7 @@
 
     <TextView
         android:id="@+id/menu_item"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1" />

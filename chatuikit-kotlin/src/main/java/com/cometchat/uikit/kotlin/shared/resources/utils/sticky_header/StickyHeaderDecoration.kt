@@ -95,6 +95,10 @@ internal class StickyHeaderDecoration(
 
         adapter.onBindHeaderViewHolder(holder, position, headerId)
 
+        // The header is drawn, never attached, so it does not inherit the list's direction:
+        // copy it, or "start" would resolve to the left in an RTL list.
+        headerView.layoutDirection = parent.layoutDirection
+
         // Measure and layout the header
         val widthSpec = View.MeasureSpec.makeMeasureSpec(parent.measuredWidth, View.MeasureSpec.EXACTLY)
         val heightSpec = View.MeasureSpec.makeMeasureSpec(parent.measuredHeight, View.MeasureSpec.UNSPECIFIED)

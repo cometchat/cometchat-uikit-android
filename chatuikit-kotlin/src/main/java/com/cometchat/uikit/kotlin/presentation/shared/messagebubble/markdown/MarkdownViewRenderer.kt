@@ -159,12 +159,19 @@ public object MarkdownViewRenderer {
 
     // ── Segment views ───────────────────────────────────────────────────
 
-    /** Plain paragraph view. [MentionMovementMethod] makes the mention (TagSpan) clicks work. */
+    /**
+     * Plain paragraph view. [MentionMovementMethod] makes the mention (TagSpan) clicks work.
+     * It fills the bubble's width so the paragraph lines up by its own language (TextView's
+     * START gravity is paragraph-relative): English starts at the left even in an RTL chat.
+     * A paragraph with no letters at all ("123 + 456 = 579 !") reads left to right instead of
+     * taking the RTL layout, which would show it backwards (ENG-58494).
+     */
     private fun createTextView(context: Context, style: Style): TextView = TextView(context).apply {
         layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         )
+        textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR
         if (style.textAppearance != 0) setTextAppearance(style.textAppearance)
         if (style.textColor != 0) setTextColor(style.textColor)
         if (style.linkColor != 0) setLinkTextColor(style.linkColor)
@@ -175,6 +182,9 @@ public object MarkdownViewRenderer {
     /**
      * Fenced code block: rounded, bordered container with an optional language label above the
      * monospace code. Sender uses the extended primary palette, receiver background2 + default stroke.
+     *
+     * Code always reads left to right and starts at the left edge, in an RTL chat too and when a
+     * line starts with an Arabic string or comment: the container is LTR and its text is forced LTR.
      */
     private fun createCodeBlockView(
         context: Context,
@@ -212,6 +222,7 @@ public object MarkdownViewRenderer {
                 cornerRadius = dpToPx(context, 8).toFloat()
                 setStroke(1, borderColor)
             }
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
 
         if (language.isNotEmpty()) {
@@ -219,6 +230,7 @@ public object MarkdownViewRenderer {
                 text = language
                 setTextColor(adjustAlpha(codeTextColor, 0.5f))
                 typeface = Typeface.MONOSPACE
+                textDirection = View.TEXT_DIRECTION_LTR
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, CODE_LANGUAGE_TEXT_SIZE_SP)
                 setPadding(dpToPx(context, 12), dpToPx(context, 8), dpToPx(context, 12), 0)
             })
@@ -229,6 +241,7 @@ public object MarkdownViewRenderer {
             text = code
             setTextColor(codeTextColor)
             typeface = Typeface.MONOSPACE
+            textDirection = View.TEXT_DIRECTION_LTR
             setTextSize(TypedValue.COMPLEX_UNIT_SP, CODE_TEXT_SIZE_SP)
             setPadding(dpToPx(context, 12), dpToPx(context, 8), dpToPx(context, 12), dpToPx(context, 8))
         })
@@ -248,9 +261,11 @@ public object MarkdownViewRenderer {
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
+            // The bullet or number sits at the start of the item's own language.
+            layoutDirection = textLayoutDirection(itemText)
         }
 
         container.addView(TextView(context).apply {
@@ -308,7 +323,9 @@ public object MarkdownViewRenderer {
                     outline.setRoundRect(0, 0, view.width, view.height, cornerRadius)
                 }
             }
-            setPadding(0, 0, dpToPx(context, 12), 0)
+            setPaddingRelative(0, 0, dpToPx(context, 12), 0)
+            // The stripe sits at the start of the quote's own language.
+            layoutDirection = textLayoutDirection(segments.joinToString("\n") { it.text })
         }
 
         val stripeView = View(context).apply {
@@ -323,6 +340,7 @@ public object MarkdownViewRenderer {
         }
 
         val contentBuilder = SpannableStringBuilder()
+        val inlineCodeRanges = mutableListOf<IntRange>()
         for ((index, segment) in segments.withIndex()) {
             if (index > 0) contentBuilder.append("\n")
             val (plainText, inlineSpans) = MarkdownRenderer.parseInline(segment.text)
@@ -343,8 +361,10 @@ public object MarkdownViewRenderer {
                 if (androidSpan != null) {
                     contentBuilder.setSpan(androidSpan, spanStart, spanEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
+                if (span.format == RichTextFormat.INLINE_CODE) inlineCodeRanges.add(spanStart until spanEnd)
             }
         }
+        isolateLtr(contentBuilder, inlineCodeRanges)
 
         val contentTextView = createTextView(context, style).apply {
             text = contentBuilder
@@ -371,7 +391,7 @@ public object MarkdownViewRenderer {
         @ColorInt linkColor: Int,
         style: Style,
         mentionSpans: List<MentionSpanInfo> = emptyList()
-    ): SpannableString {
+    ): CharSequence {
         val (plainText, inlineSpans) = MarkdownRenderer.parseInline(text)
         val spannable = SpannableString(plainText)
 
@@ -391,6 +411,7 @@ public object MarkdownViewRenderer {
             }
         }
 
+        val inlineCodeRanges = mutableListOf<IntRange>()
         for (span in inlineSpans) {
             val start = span.start.coerceAtMost(plainText.length)
             val end = span.end.coerceAtMost(plainText.length)
@@ -410,6 +431,7 @@ public object MarkdownViewRenderer {
                     spannable.setSpan(StrikethroughSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
                 RichTextFormat.INLINE_CODE -> {
+                    inlineCodeRanges.add(start until end)
                     spannable.setSpan(TypefaceSpan("monospace"), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     val inlineCodeBg = if (style.isOutgoing) {
                         WHITE_20_PERCENT
@@ -435,7 +457,21 @@ public object MarkdownViewRenderer {
             }
         }
 
-        return spannable
+        if (inlineCodeRanges.isEmpty()) return spannable
+        return SpannableStringBuilder(spannable).also { isolateLtr(it, inlineCodeRanges) }
+    }
+
+    /**
+     * Wraps each of [ranges] in a left-to-right isolate (LRI … PDI), so inline code reads left to
+     * right inside an Arabic sentence and doesn't reorder the words around it. The marks go
+     * outside the code's spans (they are EXCLUSIVE_EXCLUSIVE), so the code background doesn't
+     * grow. Ranges are offsets in [builder] before any insertion.
+     */
+    internal fun isolateLtr(builder: SpannableStringBuilder, ranges: List<IntRange>) {
+        for (range in ranges.sortedByDescending { it.first }) {
+            builder.insert(range.last + 1, POP_DIRECTIONAL_ISOLATE)
+            builder.insert(range.first, LEFT_TO_RIGHT_ISOLATE)
+        }
     }
 
     // ── Mention span overlay ────────────────────────────────────────────
@@ -530,9 +566,26 @@ public object MarkdownViewRenderer {
         return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
     }
 
+    /**
+     * Layout direction of [text]'s first strong character (its own language), or inherit when
+     * it has none (digits, emoji), so rows built around a paragraph follow the paragraph.
+     */
+    internal fun textLayoutDirection(text: CharSequence): Int {
+        for (codePoint in text.codePoints()) {
+            when (Character.getDirectionality(codePoint)) {
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return View.LAYOUT_DIRECTION_LTR
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT,
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return View.LAYOUT_DIRECTION_RTL
+            }
+        }
+        return View.LAYOUT_DIRECTION_INHERIT
+    }
+
     private fun dpToPx(context: Context, dp: Int): Int =
         (dp * context.resources.displayMetrics.density).toInt()
 
+    internal const val LEFT_TO_RIGHT_ISOLATE: String = "\u2066"
+    internal const val POP_DIRECTIONAL_ISOLATE: String = "\u2069"
     private const val BULLET_PREFIX = "•  "
     private const val CODE_TEXT_SIZE_SP = 13f
     private const val CODE_LANGUAGE_TEXT_SIZE_SP = 11f

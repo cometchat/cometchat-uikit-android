@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.shared.resources.utils
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
@@ -211,9 +212,9 @@ public object Utils {
 
         // Apply default formats if dateFormat is null
         val format = dateFormat ?: if (inputYear == currentYear) {
-            SimpleDateFormat("d MMMM, h:mm a", CometChatLocalize.getDefault())
+            SimpleDateFormat(localizedDatePattern("d MMMM, h:mm a", CometChatLocalize.getDefault()), CometChatLocalize.getDefault())
         } else {
-            SimpleDateFormat("d MMMM yyyy, h:mm a", CometChatLocalize.getDefault())
+            SimpleDateFormat(localizedDatePattern("d MMMM yyyy, h:mm a", CometChatLocalize.getDefault()), CometChatLocalize.getDefault())
         }
 
         return format.format(date)
@@ -247,19 +248,19 @@ public object Utils {
         // Check if the timestamp is within the last hour
         return when {
             diffInMinutes == 0L -> {
-                "$lastSeenPrefix ${context.resources.getQuantityString(
+                "$lastSeenPrefix ${context.localizedQuantityString(
                     R.plurals.cometchat_last_seen_minutes_ago, 1, 1
                 )}"
             }
             diffInMinutes < 60 -> {
-                "$lastSeenPrefix ${context.resources.getQuantityString(
+                "$lastSeenPrefix ${context.localizedQuantityString(
                     R.plurals.cometchat_last_seen_minutes_ago, 
                     diffInMinutes.toInt(), 
                     diffInMinutes.toInt()
                 )}"
             }
             diffInHours < 24 -> {
-                "$lastSeenPrefix ${context.resources.getQuantityString(
+                "$lastSeenPrefix ${context.localizedQuantityString(
                     R.plurals.cometchat_last_seen_hours_ago, 
                     diffInHours.toInt(), 
                     diffInHours.toInt()
@@ -268,14 +269,11 @@ public object Utils {
             else -> {
                 // Determine if the timestamp is within the current year
                 val isSameYear = lastSeen.get(Calendar.YEAR) == now.get(Calendar.YEAR)
-                val datePattern = if (isSameYear) {
-                    "dd MMM 'at' hh:mm a"
-                } else {
-                    "dd MMM yyyy 'at' hh:mm a"
-                }
-                
-                val dateFormat = SimpleDateFormat(datePattern, Locale.getDefault())
-                "$lastSeenPrefix ${dateFormat.format(Date(timestampMs))}"
+                val datePattern = if (isSameYear) "dd MMM" else "dd MMM yyyy"
+                val date = SimpleDateFormat(datePattern, CometChatLocalize.getDefault()).format(Date(timestampMs))
+                val time = SimpleDateFormat("hh:mm a", CometChatLocalize.getDefault()).format(Date(timestampMs))
+                // "at" comes from a translated string, never from the date pattern
+                "$lastSeenPrefix ${context.getString(R.string.cometchat_last_seen_date_at_time, date, time)}"
             }
         }
     }
@@ -385,6 +383,7 @@ public object Utils {
         val intent = CometChatImageViewerActivity.createIntent(
             imageView.context, urls, mimeTypes, fileNames
         )
+        CometChatActivityDirection.putInto(intent, imageView)
         imageView.context.startActivity(intent)
     }
 
@@ -447,7 +446,8 @@ public object Utils {
      * @return A formatted string (e.g., "1.5 MB", "256 KB")
      */
     public fun getFileSize(size: Long): String {
-        if (size <= 0) return "0 B"
+        val locale = digitsLocale(Locale.getDefault())
+        if (size <= 0) return String.format(locale, "%d B", 0)
 
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
         val digitGroups = (Math.log10(size.toDouble()) / Math.log10(1024.0)).toInt()
@@ -455,9 +455,9 @@ public object Utils {
 
         val sizeValue = size / Math.pow(1024.0, index.toDouble())
         return if (sizeValue == sizeValue.toLong().toDouble()) {
-            "${sizeValue.toLong()} ${units[index]}"
+            String.format(locale, "%d %s", sizeValue.toLong(), units[index])
         } else {
-            String.format("%.1f %s", sizeValue, units[index])
+            String.format(locale, "%.1f %s", sizeValue, units[index])
         }
     }
 

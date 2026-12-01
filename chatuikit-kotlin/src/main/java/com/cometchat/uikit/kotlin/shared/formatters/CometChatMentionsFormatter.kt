@@ -5,7 +5,6 @@ import android.content.res.TypedArray
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.view.View
 import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
 import com.cometchat.chat.core.CometChat
@@ -711,11 +710,9 @@ open public class CometChatMentionsFormatter(
         baseMessage: BaseMessage,
         spannable: SpannableStringBuilder
     ): SpannableStringBuilder? {
-        return if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-            getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.RIGHT, spannable)
-        } else {
-            getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.LEFT, spannable)
-        }
+        // LEFT = incoming on every direction (MessageBubbleAlignment never flips); the bubble
+        // row itself mirrors, so no direction read is needed here.
+        return getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.LEFT, spannable)
     }
 
     override fun prepareRightMessageBubbleSpan(
@@ -723,11 +720,8 @@ open public class CometChatMentionsFormatter(
         baseMessage: BaseMessage,
         spannable: SpannableStringBuilder
     ): SpannableStringBuilder? {
-        return if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-            getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.LEFT, spannable)
-        } else {
-            getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.RIGHT, spannable)
-        }
+        // RIGHT = outgoing on every direction (see prepareLeftMessageBubbleSpan).
+        return getBubbleSpan(baseMessage, UIKitConstants.MessageBubbleAlignment.RIGHT, spannable)
     }
 
     override fun prepareComposerSpan(

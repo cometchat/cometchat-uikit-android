@@ -78,6 +78,7 @@
                     android:id="@+id/tvMessageHeaderName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
                     android:ellipsize="end"
                     android:maxLines="1"
                     tools:text="John Doe" />
@@ -94,6 +95,7 @@
                     android:id="@+id/tvMessageHeaderSubtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
                     android:ellipsize="end"
                     android:maxLines="1"
                     tools:text="Online" />
@@ -102,6 +104,7 @@
                     android:id="@+id/tvMessageHeaderTypingIndicator"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:visibility="gone"

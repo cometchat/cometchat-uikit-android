@@ -97,10 +97,11 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Container for markdown-rendered segments -->
+            <!-- Container for markdown-rendered segments. Rows fill the bubble's width so each
+                 paragraph lines up by its own language, not by the screen's direction. -->
             <LinearLayout
                 android:id="@+id/markdown_content_container"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:minWidth="@dimen/cometchat_100dp"
@@ -111,8 +112,9 @@
             <!-- Fallback TextView for non-markdown text (hidden when markdown is used) -->
             <TextView
                 android:id="@+id/cometchat_text_bubble_text_view"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textDirection="firstStrongLtr"
                 android:autoLink="all"
                 android:gravity="center_vertical"
                 android:minWidth="@dimen/cometchat_100dp"
@@ -150,10 +152,15 @@
                     android:text="@string/cometchat_text_translated"
                     android:textAppearance="?attr/cometchatTextAppearanceCaption2Regular" />
             </LinearLayout>
+            <!-- match_parent, not wrap_content: this column is wrap_content and its other rows
+                 are match_parent, so a wrap_content label here would be the only child that
+                 sizes the column and an edited bubble would shrink to the label (ENG-57283).
+                 viewStart keeps the label on the bubble's start side. -->
             <TextView
                 android:id="@+id/text_edited"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
                 android:layout_marginStart="@dimen/cometchat_margin_3"
                 android:layout_marginEnd="@dimen/cometchat_margin_3"
                 android:layout_marginTop="@dimen/cometchat_margin_1"

@@ -10,14 +10,6 @@
     android:paddingEnd="@dimen/cometchat_padding_4"
     android:paddingBottom="@dimen/cometchat_padding_2">
 
-    <TextView
-        android:id="@+id/textViewRole"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textColor="?attr/cometchatTextColorPrimary"
-        android:textSize="16sp" />
-
     <androidx.appcompat.widget.AppCompatRadioButton
         android:id="@+id/radioButton"
         android:layout_width="@dimen/cometchat_26dp"
@@ -25,4 +17,14 @@
         android:layout_margin="0dp"
         android:buttonTint="@color/cometchat_color_success"
         android:padding="0dp" />
+
+    <TextView
+        android:id="@+id/textViewRole"
+        android:textAlignment="viewStart"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="@dimen/cometchat_margin_3"
+        android:textColor="?attr/cometchatTextColorPrimary"
+        android:textSize="16sp" />
 </LinearLayout>

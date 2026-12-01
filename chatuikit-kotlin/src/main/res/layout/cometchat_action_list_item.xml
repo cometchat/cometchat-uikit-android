@@ -36,9 +36,10 @@
 
         <TextView
             android:id="@+id/text"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:layout_gravity="center_vertical|start"
             android:layout_marginStart="@dimen/cometchat_margin_2" />
 
     </LinearLayout>

@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.deletebubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -32,7 +35,10 @@ public class CometChatDeleteBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr) {
+) : MaterialCardView(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private lateinit var deleteIconImageView: ImageView
     private lateinit var messageTextView: TextView
@@ -290,4 +296,25 @@ public class CometChatDeleteBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatDeleteBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

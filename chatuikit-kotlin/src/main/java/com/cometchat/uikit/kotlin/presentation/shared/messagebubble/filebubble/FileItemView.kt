@@ -16,6 +16,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
 
 /**
  * A helper view that represents a single file item within a file bubble.
@@ -212,7 +213,7 @@ internal class FileItemView @JvmOverloads constructor(
     }
 
     private fun formatFileSize(sizeInBytes: Long): String {
-        if (sizeInBytes <= 0) return "0 B"
+        if (sizeInBytes <= 0) return String.format(context.digitsLocale(), "%d B", 0)
 
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
         val digitGroups = (Math.log10(sizeInBytes.toDouble()) / Math.log10(1024.0)).toInt()
@@ -220,9 +221,9 @@ internal class FileItemView @JvmOverloads constructor(
 
         val size = sizeInBytes / Math.pow(1024.0, index.toDouble())
         return if (size == size.toLong().toDouble()) {
-            "${size.toLong()} ${units[index]}"
+            String.format(context.digitsLocale(), "%d %s", size.toLong(), units[index])
         } else {
-            String.format("%.1f %s", size, units[index])
+            String.format(context.digitsLocale(), "%.1f %s", size, units[index])
         }
     }
 

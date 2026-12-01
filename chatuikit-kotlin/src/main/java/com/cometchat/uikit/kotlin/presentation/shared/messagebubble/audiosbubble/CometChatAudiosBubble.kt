@@ -1,5 +1,11 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.audiosbubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -40,7 +46,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.Locale
 
 /**
  * ENG-36737 — per-type multi-attachment bubble for picker-selected audio (mp3 etc.). Renders every
@@ -63,7 +68,10 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr) {
+) : LinearLayout(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private var style: CometChatAudioBubbleStyle = CometChatAudioBubbleStyle()
     private var isOutgoing: Boolean = false
@@ -283,7 +291,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
             if (!url.isNullOrEmpty()) {
                 val name = holder.attachment.fileName ?: System.currentTimeMillis().toString()
                 // Offline on (D-324): the local copy is saved with no network call; else today's download.
-                if (!MediaUtils.downloadLocalAttachment(context, holder.attachment, name)) {
+                if (!MediaUtils.downloadLocalAttachment(context, holder.attachment, name, anchor = it)) {
                     Utils.downloadFile(context, url, name)
                 }
             }
@@ -323,13 +331,13 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
         }
         card.setOnClickListener {
             context.startActivity(
-                CometChatImageViewerActivity.createIntent(
+                CometChatActivityDirection.putInto(CometChatImageViewerActivity.createIntent(
                     context,
                     // Offline on (D-324): the local copy first, so the page's Download needs no network.
                     listOf(com.cometchat.uikit.core.utils.MediaViewerSource.of(attachment)),
                     listOf(attachment.fileMimeType.orEmpty()),
                     listOf(attachment.fileName.orEmpty())
-                )
+                ), this)
             )
         }
         card.setOnLongClickListener { v -> Utils.performAdapterClick(v); true }
@@ -367,7 +375,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
                 if (!url.isNullOrEmpty()) {
                     val name = attachment.fileName ?: System.currentTimeMillis().toString()
                     // Offline on (D-324): the local copy is saved with no network call; else today's download.
-                    if (!MediaUtils.downloadLocalAttachment(context, attachment, name)) {
+                    if (!MediaUtils.downloadLocalAttachment(context, attachment, name, anchor = it)) {
                         Utils.downloadFile(context, url, name)
                     }
                 }
@@ -406,7 +414,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
         }
         val label = TextView(context).apply {
             text = if (expanded) context.getString(R.string.cometchat_show_less)
-            else context.getString(R.string.cometchat_show_n_more, hidden)
+            else context.localizedString(R.string.cometchat_show_n_more, hidden)
             gravity = android.view.Gravity.CENTER
             setTextColor(accentColor())
             textSize = 15f
@@ -700,9 +708,9 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     }
 
     private fun formatTime(ms: Long): String {
-        if (ms <= 0) return "00:00"
-        val totalSeconds = ms / 1000
-        return String.format(Locale.US, "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+        // Digits follow the locale (Arabic-Indic in Arabic), including the zero clock.
+        val totalSeconds = ms.coerceAtLeast(0) / 1000
+        return String.format(context.digitsLocale(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -721,4 +729,25 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
          */
         private val durationCache = LruCache<String, Long>(DURATION_CACHE_MAX)
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

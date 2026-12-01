@@ -24,7 +24,10 @@ internal class ImageAndCountAdapter(
             .inflate(R.layout.cometchat_image_and_count_row_layout, parent, false)
         val overlap = 20
         val layoutParams = view.layoutParams as? ViewGroup.MarginLayoutParams
-        layoutParams?.setMargins(0, 0, if (viewType == 0) 0 else -overlap, 0)
+        layoutParams?.let {
+            it.marginStart = 0
+            it.marginEnd = if (viewType == 0) 0 else -overlap
+        }
         return ViewHolder(view)
     }
 

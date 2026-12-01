@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagepreview
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -52,6 +53,17 @@ public class CometChatMessagePreview @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : MaterialCardView(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     private val binding: CometchatMessagePreviewBinding
     

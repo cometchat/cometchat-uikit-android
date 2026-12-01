@@ -1,6 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.filebubble
 
-import android.annotation.SuppressLint
+import com.cometchat.uikit.kotlin.shared.resources.utils.fileSubtitle
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedFileSize
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
@@ -25,7 +29,6 @@ import com.cometchat.uikit.kotlin.shared.resources.utils.MediaUtils
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
 import java.io.File
-import java.text.SimpleDateFormat
 
 /**
  * A custom view that represents a file bubble used for displaying file attachments
@@ -43,7 +46,10 @@ public class CometChatFileBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr) {
+) : MaterialCardView(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private lateinit var parentLayout: LinearLayout
     private lateinit var horizontalContainer: LinearLayout
@@ -129,7 +135,7 @@ public class CometChatFileBubble @JvmOverloads constructor(
             if (fileUrl.isNotEmpty()) {
                 val defaultTitle = titleText.ifEmpty { System.currentTimeMillis().toString() }
                 // Offline on (D-324): the local copy is saved with no network call; else today's download.
-                if (!MediaUtils.downloadLocalAttachment(context, message?.attachment, defaultTitle)) {
+                if (!MediaUtils.downloadLocalAttachment(context, message?.attachment, defaultTitle, anchor = this)) {
                     Utils.downloadFile(context, fileUrl, defaultTitle)
                 }
             }
@@ -265,24 +271,19 @@ public class CometChatFileBubble @JvmOverloads constructor(
      *
      * @param mediaMessage The [MediaMessage] to be set.
      */
-    @SuppressLint("SimpleDateFormat")
     public fun setMessage(mediaMessage: MediaMessage?) {
         if (mediaMessage == null) return
         this.message = mediaMessage
 
         val attachment = mediaMessage.attachment
-        val dateFormatterPattern = "d MMM, yyyy"
-
         if (attachment != null) {
             val size = attachment.fileSize
 
             // Set file icon based on MIME type
             setFileIconFromMimeType(attachment.fileMimeType, attachment.fileUrl)
 
-            // Format subtitle text
-            val subTitleText = SimpleDateFormat(dateFormatterPattern).format(mediaMessage.sentAt * 1000) +
-                    " • " + Utils.getFileSize(size) +
-                    " • " + attachment.fileUrl.substringAfterLast(".")
+            // Subtitle as in the storybook: sent date • size
+            val subTitleText = fileSubtitle(context, mediaMessage.sentAt, size.toLong())
 
             // Set file URL and text without automatically showing download icon
             setFileUrlInternal(attachment.fileUrl, attachment.fileName ?: "", subTitleText)
@@ -308,9 +309,7 @@ public class CometChatFileBubble @JvmOverloads constructor(
             offlinePlaceholderAttachment = null
             // Handle file from local path - no download needed for local files
             mediaMessage.file?.let { file ->
-                val subTitleText = SimpleDateFormat(dateFormatterPattern).format(mediaMessage.sentAt * 1000) +
-                        " • " + Utils.getFileSize(file.length().toInt()) +
-                        " • " + file.path.substringAfterLast(".")
+                val subTitleText = fileSubtitle(context, mediaMessage.sentAt, file.length())
 
                 setFileIconFromMimeType(Utils.getMimeTypeFromFile(context, file), file.path)
                 downloadIconImageView.visibility = View.GONE
@@ -596,7 +595,7 @@ public class CometChatFileBubble @JvmOverloads constructor(
         if (attachments.isEmpty()) return
         val attachment = attachments.first()
         setFileIconFromMimeType(attachment.fileMimeType, attachment.fileUrl)
-        setFileUrl(attachment.fileUrl, attachment.fileName ?: "", Utils.getFileSize(attachment.fileSize))
+        setFileUrl(attachment.fileUrl, attachment.fileName ?: "", localizedFileSize(context, attachment.fileSize.toLong()))
     }
 
     /**
@@ -632,4 +631,25 @@ public class CometChatFileBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatFileBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

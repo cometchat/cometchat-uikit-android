@@ -1,5 +1,9 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.videosbubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.digitsLocale
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaMetadataRetriever
@@ -15,7 +19,6 @@ import com.cometchat.uikit.core.utils.MediaSourceResolver
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.imagesbubble.CometChatImagesBubble
 import com.google.android.material.card.MaterialCardView
-import java.util.Locale
 
 /**
  * ENG-36737 — per-type multi-attachment bubble that renders every video attachment of a message as a
@@ -27,7 +30,10 @@ public class CometChatVideosBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : CometChatImagesBubble(context, attrs, defStyleAttr) {
+) : CometChatImagesBubble(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     init {
         setRenderAsVideo(true)
@@ -57,7 +63,9 @@ public class CometChatVideosBubble @JvmOverloads constructor(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
             ).apply {
                 gravity = Gravity.BOTTOM or Gravity.START
-                setMargins(dp(6), 0, 0, dp(6))
+                // Start-side gap, so the pill keeps its inset when RTL moves it to the right
+                marginStart = dp(6)
+                bottomMargin = dp(6)
             }
             setBackgroundColor(0x8C000000.toInt())
             setPadding(dp(6), dp(2), dp(6), dp(2))
@@ -100,6 +108,27 @@ public class CometChatVideosBubble @JvmOverloads constructor(
 
     private fun formatDuration(ms: Long): String {
         val totalSeconds = ms / 1000
-        return String.format(Locale.US, "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
+        return String.format(context.digitsLocale(), "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

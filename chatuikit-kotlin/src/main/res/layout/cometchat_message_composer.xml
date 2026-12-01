@@ -109,6 +109,7 @@
 
                         <TextView
                             android:id="@+id/tvEditPreviewTitle"
+                            android:textAlignment="viewStart"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:text="@string/cometchat_edit_message"
@@ -119,6 +120,7 @@
 
                         <TextView
                             android:id="@+id/tvEditPreviewMessage"
+                            android:textAlignment="viewStart"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
@@ -167,6 +169,7 @@
 
                         <TextView
                             android:id="@+id/tvMessagePreviewTitle"
+                            android:textAlignment="viewStart"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/cometchat_margin_2"
@@ -178,6 +181,7 @@
 
                         <TextView
                             android:id="@+id/tvMessagePreviewSubtitle"
+                            android:textAlignment="viewStart"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/cometchat_margin_2"

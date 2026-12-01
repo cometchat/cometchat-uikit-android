@@ -53,7 +53,8 @@
                     android:imeOptions="actionSearch"
                     android:lines="1"
                     android:maxLines="1"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textAlignment="viewStart" />
 
                 <ImageView
                     android:id="@+id/iv_clear"
@@ -303,6 +304,7 @@
 
                 <TextView
                     android:id="@+id/tv_conversations_header"
+                    android:textAlignment="viewStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/cometchat_margin_4"
@@ -339,6 +341,7 @@
 
                 <TextView
                     android:id="@+id/tv_messages_header"
+                    android:textAlignment="viewStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/cometchat_margin_4"

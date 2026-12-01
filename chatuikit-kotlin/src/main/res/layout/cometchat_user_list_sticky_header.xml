@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:gravity="start"
+        android:textAlignment="viewStart"
         android:maxLines="1"
         android:textAllCaps="true" />
 

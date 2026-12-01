@@ -32,6 +32,7 @@
     <!-- Title -->
     <TextView
         android:id="@+id/tvOptionTitle"
+        android:textAlignment="viewStart"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"

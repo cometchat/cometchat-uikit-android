@@ -41,6 +41,7 @@
 
                     <TextView
                         android:id="@+id/tv_message_layout_title"
+                        android:textAlignment="viewStart"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:maxLines="2"
@@ -73,6 +74,7 @@
 
                 <TextView
                     android:id="@+id/tv_message_layout_subtitle"
+                    android:textAlignment="viewStart"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

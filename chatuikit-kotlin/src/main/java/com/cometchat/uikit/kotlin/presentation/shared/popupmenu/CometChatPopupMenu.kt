@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.popupmenu
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -20,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.uikit.core.utils.CometChatLogger
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.google.android.material.card.MaterialCardView
 
@@ -325,9 +327,13 @@ public class CometChatPopupMenu(
 
         // Align popup's right edge with anchor's right edge (matching Java implementation)
         // Java: xOffset = location[0] + anchorView.getWidth()
-        val xOffset = location[0] + anchorView.width
-        // Ensure popup doesn't go off screen on the right
-        val adjustedXOffset = minOf(screenWidth - popupWidth - marginInPixels, xOffset)
+        // RTL mirrors it: the popup opens towards the anchor's start (left) and stays on screen
+        val adjustedXOffset = if (anchorView.isRtl) {
+            maxOf(marginInPixels, location[0] - popupWidth)
+        } else {
+            // Ensure popup doesn't go off screen on the right
+            minOf(screenWidth - popupWidth - marginInPixels, location[0] + anchorView.width)
+        }
 
         // Calculate Y offset based on position preference
         val yOffset = when (position) {
@@ -358,6 +364,7 @@ public class CometChatPopupMenu(
         }
 
         CometChatLogger.d(TAG, "show() — showAtLocation: x=$adjustedXOffset, y=$yOffset, position=$position, popupWindow=${popupWindow?.hashCode()}")
+        popupWindow?.copyLayoutDirectionFrom(anchorView)
         popupWindow?.showAtLocation(anchorView, Gravity.NO_GRAVITY, adjustedXOffset, yOffset)
         CometChatLogger.d(TAG, "show() — popup shown, isShowing=${popupWindow?.isShowing}")
     }

@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One audio-attachment player row inside CometChatAudiosBubble: play/pause circle, file name,
      flat seek bar + elapsed/total time, trailing download icon. Colors are applied at bind time
-     from the bubble alignment (translucent card on the tinted outgoing bubble). -->
+     from the bubble alignment (translucent card on the tinted outgoing bubble).
+     The card is a media player: it stays left-to-right in every language and kit direction
+     (ENG-41258, storybook data-media-ltr="row"), so play sits at the left and the seek bar fills
+     from the left. Digits in the time follow the locale. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:layoutDirection="ltr"
     android:orientation="horizontal"
     android:padding="10dp">
 

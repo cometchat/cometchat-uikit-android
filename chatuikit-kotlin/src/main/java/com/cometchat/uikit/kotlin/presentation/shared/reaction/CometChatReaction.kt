@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.reaction
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
+import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
 import android.content.res.TypedArray
 import android.util.AttributeSet
@@ -27,6 +30,17 @@ public class CometChatReaction @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : MaterialCardView(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     private val tvReactionEmoji: TextView
     private val tvReactionCount: TextView
@@ -150,7 +164,7 @@ public class CometChatReaction @JvmOverloads constructor(
     private fun configureReactionTexts() {
         val currentEmoji = emoji ?: return
         if (currentEmoji == "+") {
-            val countText = "+$count"
+            val countText = count.toPlusCount(context)
             tvReactionCount.text = countText
             tvReactionEmoji.visibility = GONE
             spaceBetween.visibility = GONE
@@ -161,7 +175,7 @@ public class CometChatReaction @JvmOverloads constructor(
             spaceBetween.visibility = GONE
             tvReactionCount.visibility = GONE
             if (count > 0) {
-                tvReactionCount.text = count.toString()
+                tvReactionCount.text = count.toLocalizedString(context)
                 spaceBetween.visibility = VISIBLE
                 tvReactionCount.visibility = VISIBLE
             }

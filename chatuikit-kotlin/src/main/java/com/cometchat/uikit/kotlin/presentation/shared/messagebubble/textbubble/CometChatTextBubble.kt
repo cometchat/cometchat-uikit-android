@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.textbubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
@@ -48,7 +51,10 @@ public class CometChatTextBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr) {
+) : MaterialCardView(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     // View references bound from XML layout
     private lateinit var parentViewLayout: LinearLayout
@@ -433,15 +439,25 @@ public class CometChatTextBubble @JvmOverloads constructor(
         TextViewCompat.setCompoundDrawableTintList(messageTextView, ColorStateList.valueOf(color))
     }
 
-    public fun setTextViewMargin(leftMargin: Int, topMargin: Int, rightMargin: Int, bottomMargin: Int) {
+    /**
+     * Sets the margins of the message text view, in dp.
+     *
+     * The horizontal values are direction-aware: `startMargin` is the left edge in
+     * an LTR layout and the right edge in an RTL layout, `endMargin` the opposite.
+     * Negative values are treated as 0.
+     *
+     * @param startMargin Start margin in dp
+     * @param topMargin Top margin in dp
+     * @param endMargin End margin in dp
+     * @param bottomMargin Bottom margin in dp
+     */
+    public fun setTextViewMargin(startMargin: Int, topMargin: Int, endMargin: Int, bottomMargin: Int) {
         val layoutParams = messageTextView.layoutParams
         if (layoutParams is ViewGroup.MarginLayoutParams) {
-            layoutParams.setMargins(
-                if (leftMargin > -1) dpToPx(leftMargin) else 0,
-                if (topMargin > -1) dpToPx(topMargin) else 0,
-                if (rightMargin > -1) dpToPx(rightMargin) else 0,
-                if (bottomMargin > -1) dpToPx(bottomMargin) else 0
-            )
+            layoutParams.marginStart = if (startMargin > -1) dpToPx(startMargin) else 0
+            layoutParams.topMargin = if (topMargin > -1) dpToPx(topMargin) else 0
+            layoutParams.marginEnd = if (endMargin > -1) dpToPx(endMargin) else 0
+            layoutParams.bottomMargin = if (bottomMargin > -1) dpToPx(bottomMargin) else 0
             messageTextView.layoutParams = layoutParams
         }
     }
@@ -699,4 +715,25 @@ public class CometChatTextBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatTextBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

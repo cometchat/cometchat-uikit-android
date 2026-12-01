@@ -15,11 +15,13 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <!-- Sender prefix text (e.g., "You: " or "John: ") -->
+    <!-- Sender prefix text (e.g., "You:" or "John:"). The gap to the preview is a margin, not a
+         trailing space: a trailing space inside LTR text ends up on the far side in an RTL row. -->
     <TextView
         android:id="@+id/tv_sender_prefix"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/cometchat_margin_1"
         android:maxLines="1"
         android:textStyle="bold"
         android:visibility="gone"
@@ -39,6 +41,9 @@
         tools:visibility="visible" />
 
     <!-- Subtitle text (message preview) -->
+    <!-- viewStart: the preview aligns to the row's start edge in both directions. The default
+         (gravity) alignment follows the text's own script, so an English preview would sit at
+         the left edge of an RTL row. -->
     <TextView
         android:id="@+id/tv_subtitle"
         android:layout_width="0dp"
@@ -46,6 +51,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
+        android:textAlignment="viewStart"
         tools:text="Hello, how are you?" />
 
     <!-- Typing indicator text -->

@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">Отменён</string>
     <string name="cometchat_rejected_call" translatable="true">Отклонён</string>
     <string name="cometchat_busy_call" translatable="true">Занято</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Исходящий Звонок</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Входящий Звонок</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Звонок принят(а)</string>
+    <string name="cometchat_call_status_ended" translatable="true">Звонок Завершён</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Звонок без ответа</string>
+    <string name="cometchat_call_status_missed" translatable="true">Пропущен Звонок</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Звонок Отменён</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Звонок Отклонён</string>
+    <string name="cometchat_call_status_busy" translatable="true">Звонок Занято</string>
     <string name="cometchat_you" translatable="true">Вы</string>
     <string name="cometchat_edit" translatable="true">Редактировать</string>
     <string name="cometchat_delete" translatable="true">Удалить</string>
@@ -137,6 +146,7 @@
     <string name="cometchat_text_translated" translatable="true">Текст переведён</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Введите ваше сообщение…</string>
     <string name="cometchat_last_seen" translatable="true">Был(а) в сети</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s в %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Не удалось удалить беседу</string>
     <string name="cometchat_message_info" translatable="true">Информация о сообщении</string>
     <string name="cometchat_read" translatable="true">Прочитано</string>
@@ -471,4 +481,18 @@
     <string name="cometchat_saved_messages_header">Сохранённые сообщения</string>
     <string name="cometchat_conversation_pinned">Беседа закреплена</string>
     <string name="cometchat_conversation_unpinned">Беседа откреплена</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Нажмите, чтобы повторить</string>
+    <string name="cometchat_loading" translatable="true">Загрузка…</string>
+    <string name="cometchat_notifications" translatable="true">Уведомления</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Здесь пока ничего нет</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Новые события появятся здесь, когда будут доступны.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Не удалось показать уведомление</string>
+    <string name="cometchat_load_more_failed" translatable="true">Не удалось загрузить ещё</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

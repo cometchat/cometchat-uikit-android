@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.snackbar
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -59,6 +60,7 @@ public object CometChatSnackBar {
         if (popupWidth == 0) return // composer not laid out yet — nothing to anchor to
 
         val popup = PopupWindow(content, popupWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            copyLayoutDirectionFrom(anchor)
             isFocusable = false // never steal focus from the input / keyboard
             isOutsideTouchable = false
             elevation = 6f * density

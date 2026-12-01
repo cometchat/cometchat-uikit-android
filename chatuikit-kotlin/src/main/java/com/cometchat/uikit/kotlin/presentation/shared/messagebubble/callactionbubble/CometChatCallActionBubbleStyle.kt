@@ -2,11 +2,11 @@ package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.callactionb
 
 import android.content.Context
 import android.content.res.TypedArray
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
+import androidx.core.graphics.ColorUtils
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.DIMENSION_NOT_SET
@@ -103,6 +103,11 @@ public data class CometChatCallActionBubbleStyle(
             )
         }
 
+        /** The missed-call pill: the theme's error color at 10%, as in the Compose kit and the storybook. */
+        @ColorInt
+        private fun missedCallPillColor(context: Context): Int =
+            ColorUtils.setAlphaComponent(CometChatTheme.getErrorColor(context), 0x1A)
+
         private fun extractFromMessageBubbleStyle(
             context: Context,
             @Suppress("UNUSED_PARAMETER") messageBubbleStyleAttr: Int
@@ -174,8 +179,8 @@ public data class CometChatCallActionBubbleStyle(
                 ) ?: CometChatTheme.getTextAppearanceCaption1Regular(context),
                 missedCallBackgroundColor = typedArray?.getColor(
                     R.styleable.CometChatCallActionBubble_cometchatCallActionBubbleMissedCallBackgroundColor,
-                    Color.parseColor("#1AFF0000")
-                ) ?: Color.parseColor("#1AFF0000"),
+                    missedCallPillColor(context)
+                ) ?: missedCallPillColor(context),
                 missedCallBackgroundDrawable = typedArray?.getDrawable(
                     R.styleable.CometChatCallActionBubble_cometchatCallActionBubbleMissedCallBackgroundDrawable
                 ),

@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">Annullata</string>
     <string name="cometchat_rejected_call" translatable="true">Rifiutata</string>
     <string name="cometchat_busy_call" translatable="true">Occupato</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">In uscita Chiamata</string>
+    <string name="cometchat_call_status_incoming" translatable="true">In entrata Chiamata</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Chiamata accettato</string>
+    <string name="cometchat_call_status_ended" translatable="true">Chiamata Terminato</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Chiamata senza risposta</string>
+    <string name="cometchat_call_status_missed" translatable="true">Persa Chiamata</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Chiamata Annullata</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Chiamata Rifiutata</string>
+    <string name="cometchat_call_status_busy" translatable="true">Chiamata Occupato</string>
     <string name="cometchat_you" translatable="true">Tu</string>
     <string name="cometchat_edit" translatable="true">Modifica</string>
     <string name="cometchat_delete" translatable="true">Elimina</string>
@@ -134,6 +143,7 @@
     <string name="cometchat_text_translated" translatable="true">Testo tradotto</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Digita il tuo messaggio…</string>
     <string name="cometchat_last_seen" translatable="true">Ultima visualizzazione</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s alle %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Impossibile eliminare la conversazione</string>
     <string name="cometchat_message_info" translatable="true">Informazioni sul messaggio</string>
     <string name="cometchat_read" translatable="true">Letto</string>
@@ -464,4 +474,18 @@
     <string name="cometchat_saved_messages_header">Messaggi salvati</string>
     <string name="cometchat_conversation_pinned">Conversazione fissata</string>
     <string name="cometchat_conversation_unpinned">Conversazione non più fissata</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Tocca per riprovare</string>
+    <string name="cometchat_loading" translatable="true">Caricamento…</string>
+    <string name="cometchat_notifications" translatable="true">Notifiche</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Ancora niente qui</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Le nuove attività appariranno qui quando disponibili.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Impossibile visualizzare la notifica</string>
+    <string name="cometchat_load_more_failed" translatable="true">Impossibile caricarne altri</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

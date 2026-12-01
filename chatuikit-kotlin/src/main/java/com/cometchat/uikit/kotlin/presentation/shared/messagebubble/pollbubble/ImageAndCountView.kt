@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.pollbubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -45,7 +46,7 @@ public class ImageAndCountView @JvmOverloads constructor(
      */
     public fun setData(list: List<ImageTextPoJo>, count: Int) {
         adapter.setList(list)
-        countView.text = count.toString()
+        countView.text = count.toLocalizedString(context)
     }
 
     /**

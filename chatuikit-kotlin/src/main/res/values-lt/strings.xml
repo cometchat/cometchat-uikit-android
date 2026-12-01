@@ -23,6 +23,15 @@
     <string name="cometchat_cancel_call" translatable="true">Atšauktas</string>
     <string name="cometchat_rejected_call" translatable="true">Atmestas</string>
     <string name="cometchat_busy_call" translatable="true">Užimta</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Išeinantis Skambutis</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Įeinantis Skambutis</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Skambutis priimta</string>
+    <string name="cometchat_call_status_ended" translatable="true">Skambutis Baigta</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Skambutis neatsakyta</string>
+    <string name="cometchat_call_status_missed" translatable="true">Praleistas Skambutis</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Skambutis Atšauktas</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Skambutis Atmestas</string>
+    <string name="cometchat_call_status_busy" translatable="true">Skambutis Užimta</string>
     <string name="cometchat_you" translatable="true">Jūs</string>
     <string name="cometchat_edit" translatable="true">Redaguoti</string>
     <string name="cometchat_delete" translatable="true">Ištrinti</string>
@@ -136,6 +145,7 @@ Pabandykite dar kartą.</string>
     <string name="cometchat_text_translated" translatable="true">Tekstas išverstas</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Įveskite savo žinutę…</string>
     <string name="cometchat_last_seen" translatable="true">Paskutinį kartą matytas</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Nepavyko ištrinti pokalbio</string>
     <string name="cometchat_message_info" translatable="true">Žinutės informacija</string>
     <string name="cometchat_read" translatable="true">Perskaityta</string>
@@ -470,4 +480,18 @@ Pabandykite dar kartą.</string>
     <string name="cometchat_saved_messages_header">Išsaugotos žinutės</string>
     <string name="cometchat_conversation_pinned">Pokalbis prisegtas</string>
     <string name="cometchat_conversation_unpinned">Pokalbis atsegtas</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Palieskite, kad bandytumėte dar kartą</string>
+    <string name="cometchat_loading" translatable="true">Įkeliama…</string>
+    <string name="cometchat_notifications" translatable="true">Pranešimai</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Čia dar nieko nėra</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Nauja veikla bus rodoma čia, kai tik atsiras.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Nepavyko parodyti pranešimo</string>
+    <string name="cometchat_load_more_failed" translatable="true">Nepavyko įkelti daugiau</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

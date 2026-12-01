@@ -162,62 +162,75 @@
                 android:src="@drawable/cometchat_ic_media_recorder_delete"
                 app:tint="?attr/cometchatIconTintSecondary" />
 
-            <!-- Play Button -->
-            <ImageView
-                android:id="@+id/play_button"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="@dimen/cometchat_padding_2"
-                android:scaleType="centerInside"
-                android:src="@drawable/cometchat_ic_media_recorder_play"
-                app:tint="?attr/cometchatIconTintHighlight" />
-
-            <!-- Pause Button (hidden by default, shown during playback) -->
-            <ImageView
-                android:id="@+id/pause_button"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="@dimen/cometchat_padding_2"
-                android:scaleType="centerInside"
-                android:src="@drawable/cometchat_ic_media_recorder_pause"
-                android:visibility="gone"
-                app:tint="?attr/cometchatIconTintHighlight" />
-
-            <!-- Waveform visualization with progress (matches Figma design) -->
-            <com.cometchat.uikit.kotlin.presentation.shared.mediarecorder.CometChatAudioVisualizer
-                android:id="@+id/recorded_waveform"
+            <!-- Player unit (play/pause, waveform, seek, time): media, so it stays left-to-right in
+                 every language and kit direction (ENG-41258). Delete, re-record and send keep the
+                 component's direction. -->
+            <LinearLayout
+                android:id="@+id/recorded_player_group"
                 android:layout_width="0dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="@dimen/cometchat_margin_1"
-                android:layout_marginEnd="@dimen/cometchat_margin_1"
-                android:layout_weight="1" />
-
-            <!-- Hidden SeekBar for touch interaction (overlays waveform) -->
-            <SeekBar
-                android:id="@+id/seek_bar"
-                android:layout_width="0dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="@dimen/cometchat_margin_1"
-                android:layout_marginEnd="@dimen/cometchat_margin_1"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:max="100"
-                android:progress="0"
-                android:progressDrawable="@android:color/transparent"
-                android:thumb="@null"
-                android:visibility="gone" />
+                android:gravity="center_vertical"
+                android:layoutDirection="ltr"
+                android:orientation="horizontal">
 
-            <!-- Duration -->
-            <Chronometer
-                android:id="@+id/recorded_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/cometchat_margin_2"
-                android:format="0:00"
-                android:textAppearance="?attr/cometchatTextAppearanceCaption1Regular"
-                android:textColor="?attr/cometchatTextColorSecondary"
-                tools:text="0:00" />
+                <!-- Play Button -->
+                <ImageView
+                    android:id="@+id/play_button"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="@dimen/cometchat_padding_2"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/cometchat_ic_media_recorder_play"
+                    app:tint="?attr/cometchatIconTintHighlight" />
+
+                <!-- Pause Button (hidden by default, shown during playback) -->
+                <ImageView
+                    android:id="@+id/pause_button"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="@dimen/cometchat_padding_2"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/cometchat_ic_media_recorder_pause"
+                    android:visibility="gone"
+                    app:tint="?attr/cometchatIconTintHighlight" />
+
+                <!-- Waveform visualization with progress (matches Figma design) -->
+                <com.cometchat.uikit.kotlin.presentation.shared.mediarecorder.CometChatAudioVisualizer
+                    android:id="@+id/recorded_waveform"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="@dimen/cometchat_margin_1"
+                    android:layout_marginEnd="@dimen/cometchat_margin_1"
+                    android:layout_weight="1" />
+
+                <!-- Hidden SeekBar for touch interaction (overlays waveform) -->
+                <SeekBar
+                    android:id="@+id/seek_bar"
+                    android:layout_width="0dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="@dimen/cometchat_margin_1"
+                    android:layout_marginEnd="@dimen/cometchat_margin_1"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressDrawable="@android:color/transparent"
+                    android:thumb="@null"
+                    android:visibility="gone" />
+
+                <!-- Duration -->
+                <Chronometer
+                    android:id="@+id/recorded_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/cometchat_margin_2"
+                    android:format="0:00"
+                    android:textAppearance="?attr/cometchatTextAppearanceCaption1Regular"
+                    android:textColor="?attr/cometchatTextColorSecondary"
+                    tools:text="0:00" />
+            </LinearLayout>
 
             <!-- Mic/Re-record Button -->
             <ImageView

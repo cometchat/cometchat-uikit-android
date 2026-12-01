@@ -30,12 +30,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/cometchat_margin_2"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:textAlignment="viewStart" />
 
         <com.cometchat.uikit.kotlin.presentation.shared.messagebubble.pollbubble.ImageAndCountView
             android:id="@+id/image_and_count_view"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/cometchat_margin_2" />
     </LinearLayout>
 
     <ProgressBar

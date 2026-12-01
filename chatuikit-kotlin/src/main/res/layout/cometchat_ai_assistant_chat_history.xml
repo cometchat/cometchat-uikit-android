@@ -15,8 +15,8 @@
         android:orientation="horizontal"
         android:paddingTop="@dimen/cometchat_padding_4"
         android:paddingBottom="@dimen/cometchat_padding_4"
-        android:paddingLeft="@dimen/cometchat_padding_3"
-        android:paddingRight="@dimen/cometchat_padding_3"
+        android:paddingStart="@dimen/cometchat_padding_3"
+        android:paddingEnd="@dimen/cometchat_padding_3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -32,6 +32,7 @@
         <TextView
             android:id="@+id/tv_chat_history"
             android:layout_width="0dp"
+            android:textAlignment="viewStart"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/cometchat_chat_history" />
@@ -55,8 +56,8 @@
         android:orientation="horizontal"
         android:paddingTop="@dimen/cometchat_padding_4"
         android:paddingBottom="@dimen/cometchat_padding_4"
-        android:paddingLeft="@dimen/cometchat_padding_3"
-        android:paddingRight="@dimen/cometchat_padding_3"
+        android:paddingStart="@dimen/cometchat_padding_3"
+        android:paddingEnd="@dimen/cometchat_padding_3"
         app:layout_constraintTop_toBottomOf="@id/divider"
         tools:ignore="UseCompoundDrawables">
 

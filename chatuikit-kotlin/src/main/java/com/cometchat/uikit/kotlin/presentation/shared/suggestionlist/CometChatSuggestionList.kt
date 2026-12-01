@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.suggestionlist
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.util.AttributeSet
@@ -102,6 +103,17 @@ public class CometChatSuggestionList @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatSuggestionListStyle
 ) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatSuggestionList::class.java.simpleName

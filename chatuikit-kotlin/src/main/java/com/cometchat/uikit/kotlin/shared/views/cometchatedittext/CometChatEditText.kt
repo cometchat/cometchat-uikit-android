@@ -5,6 +5,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatEditText
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyHintTextAlignment
 import com.cometchat.uikit.kotlin.shared.mentions.CometChatTextWatcher
 import com.cometchat.uikit.kotlin.shared.spans.NonEditableSpan
 import kotlin.math.abs
@@ -69,12 +70,14 @@ public class CometChatEditText @JvmOverloads constructor(
         }
 
         override fun afterTextChanged(s: Editable?) {
+            applyHintTextAlignment()
             _textWatcher?.afterTextChanged(s)
         }
     }
 
     init {
         addTextChangedListener(internalTextWatcher)
+        applyHintTextAlignment()
     }
 
     /**

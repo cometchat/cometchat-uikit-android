@@ -2,6 +2,9 @@ package com.cometchat.uikit.kotlin.presentation.users.ui
 
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindAllRows
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindOnPresenceChange
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -51,7 +54,10 @@ public class CometChatUsers @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatUsersStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatUsers::class.java.simpleName
@@ -397,9 +403,7 @@ public class CometChatUsers @JvmOverloads constructor(
         }
 
         // Toolbar submit selection callback
-        binding.toolbar.setOnSubmitSelection {
-            onSelection?.invoke(viewModel?.getSelectedUsers() ?: emptyList())
-        }
+        updateSubmitSelectionCallback()
 
         // Adapter click listeners
         usersAdapter.setOnItemClick { _, position, user ->
@@ -702,6 +706,22 @@ public class CometChatUsers @JvmOverloads constructor(
      */
     public fun setOnSelection(callback: (List<User>) -> Unit) {
         onSelection = callback
+        updateSubmitSelectionCallback()
+    }
+
+    /**
+     * Wires the toolbar's submit (✓) only when [onSelection] is set, so the ✓ is hidden
+     * when tapping it would do nothing.
+     */
+    private fun updateSubmitSelectionCallback() {
+        val callback = onSelection
+        binding.toolbar.setOnSubmitSelection(
+            if (callback != null) {
+                { callback(viewModel?.getSelectedUsers() ?: emptyList()) }
+            } else {
+                null
+            }
+        )
     }
 
     /**
@@ -1160,6 +1180,7 @@ public class CometChatUsers @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         startObservingViewModel()
         viewModel?.fetchUsers()
     }
@@ -1170,4 +1191,19 @@ public class CometChatUsers @JvmOverloads constructor(
         viewScope?.cancel()
         viewScope = null
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

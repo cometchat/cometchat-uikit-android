@@ -18,12 +18,14 @@ import com.cometchat.uikit.kotlin.theme.CometChatTheme
  * Span for blockquote formatting in WYSIWYG rich text editing.
  *
  * Extends [LeadingMarginSpan.Standard] to indent text and implements
- * [LineBackgroundSpan] to draw the left stripe indicator and an optional
+ * [LineBackgroundSpan] to draw the start-edge stripe indicator and an optional
  * background fill.
  *
  * Drawing the stripe via [LineBackgroundSpan.drawBackground] instead of
  * [LeadingMarginSpan.drawLeadingMargin] ensures the stripe is always
- * positioned at the absolute left edge of the text area.
+ * positioned at the edge of the text area, on the side where the quoted
+ * paragraph starts: the left for English, the right for Arabic (where the
+ * leading margin goes too).
  *
  * @see RichTextFormatSpan
  * @see RichTextFormat.BLOCKQUOTE
@@ -156,7 +158,13 @@ public class BlockquoteFormatSpan : LeadingMarginSpan.Standard, RichTextFormatSp
         val effectiveColor = getEffectiveStripeColor()
         if (effectiveColor != 0) {
             paint.color = effectiveColor
-            val stripeRight = left + stripeWidth.toFloat()
+            // The leading margin is on the paragraph's start side, so the stripe goes there too.
+            val stripeLeft = if (isRtlParagraph(text, spanStart, spanEnd)) {
+                right - stripeWidth.toFloat()
+            } else {
+                left.toFloat()
+            }
+            val stripeRight = stripeLeft + stripeWidth.toFloat()
 
             if (backgroundColor != 0) {
                 canvas.save()
@@ -168,16 +176,28 @@ public class BlockquoteFormatSpan : LeadingMarginSpan.Standard, RichTextFormatSp
                 radii[6] = bottomR; radii[7] = bottomR
                 path.addRoundRect(rectF, radii, Path.Direction.CW)
                 canvas.clipPath(path)
-                canvas.drawRect(left.toFloat(), drawTop, stripeRight, drawBottom, paint)
+                canvas.drawRect(stripeLeft, drawTop, stripeRight, drawBottom, paint)
                 canvas.restore()
             } else {
-                canvas.drawRect(left.toFloat(), drawTop, stripeRight, drawBottom, paint)
+                canvas.drawRect(stripeLeft, drawTop, stripeRight, drawBottom, paint)
             }
         }
 
         paint.style = originalStyle
         paint.color = originalColor
         paint.isAntiAlias = originalAntiAlias
+    }
+
+    /** Whether the quoted text's first strong character is right-to-left (Arabic, Hebrew…). */
+    private fun isRtlParagraph(text: CharSequence, start: Int, end: Int): Boolean {
+        for (codePoint in text.subSequence(start, minOf(end, text.length)).codePoints()) {
+            when (Character.getDirectionality(codePoint)) {
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT,
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+            }
+        }
+        return false
     }
 
     private fun drawRoundRectWithCorners(

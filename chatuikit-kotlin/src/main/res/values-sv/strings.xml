@@ -22,6 +22,15 @@
     <string name="cometchat_cancel_call" translatable="true">Avbruten</string>
     <string name="cometchat_rejected_call" translatable="true">Avvisad</string>
     <string name="cometchat_busy_call" translatable="true">Upptaget</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Utgående Samtal</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Inkommande Samtal</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Samtal accepterad</string>
+    <string name="cometchat_call_status_ended" translatable="true">Samtal Avslutad</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Samtal obesvarad</string>
+    <string name="cometchat_call_status_missed" translatable="true">Missat Samtal</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Samtal Avbruten</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Samtal Avvisad</string>
+    <string name="cometchat_call_status_busy" translatable="true">Samtal Upptaget</string>
     <string name="cometchat_you" translatable="true">Du</string>
     <string name="cometchat_edit" translatable="true">Redigera</string>
     <string name="cometchat_delete" translatable="true">Ta bort</string>
@@ -135,6 +144,7 @@ Vänligen försök igen.</string>
     <string name="cometchat_text_translated" translatable="true">Text översatt</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Skriv ditt meddelande…</string>
     <string name="cometchat_last_seen" translatable="true">Senast sedd</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s kl. %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Kunde inte ta bort konversationen</string>
     <string name="cometchat_message_info" translatable="true">Meddelandeinformation</string>
     <string name="cometchat_read" translatable="true">Läst</string>
@@ -469,4 +479,18 @@ Vänligen försök igen.</string>
     <string name="cometchat_saved_messages_header">Sparade meddelanden</string>
     <string name="cometchat_conversation_pinned">Konversation fäst</string>
     <string name="cometchat_conversation_unpinned">Konversation lossad</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Tryck för att försöka igen</string>
+    <string name="cometchat_loading" translatable="true">Läser in…</string>
+    <string name="cometchat_notifications" translatable="true">Aviseringar</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Inget här ännu</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Ny aktivitet visas här när den finns tillgänglig.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Det går inte att visa aviseringen</string>
+    <string name="cometchat_load_more_failed" translatable="true">Det gick inte att läsa in fler</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

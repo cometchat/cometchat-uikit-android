@@ -6,7 +6,6 @@
     android:layout_height="wrap_content"
     android:animateLayoutChanges="true"
     android:gravity="end"
-    android:layoutDirection="ltr"
     android:orientation="vertical">
 
     <RelativeLayout

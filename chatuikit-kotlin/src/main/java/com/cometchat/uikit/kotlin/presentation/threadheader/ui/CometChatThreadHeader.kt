@@ -1,5 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.threadheader.ui
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -19,7 +24,6 @@ import com.cometchat.uikit.core.events.CometChatThreadEvent
 import com.cometchat.uikit.core.utils.CometChatThreadSubscription
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
-import android.widget.Toast
 import com.cometchat.uikit.kotlin.databinding.CometchatThreadHeaderBinding
 import com.cometchat.uikit.kotlin.presentation.messagelist.adapter.MessageAdapter
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleFactory
@@ -71,7 +75,10 @@ public class CometChatThreadHeader @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatThreadHeaderStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatThreadHeader::class.java.simpleName
@@ -128,8 +135,8 @@ public class CometChatThreadHeader @JvmOverloads constructor(
 
     // ==================== Bubble Margins ====================
 
-    private var leftBubbleMargin: IntArray? = null  // [top, bottom, left, right]
-    private var rightBubbleMargin: IntArray? = null // [top, bottom, left, right]
+    private var leftBubbleMargin: IntArray? = null  // [top, bottom, start, end]
+    private var rightBubbleMargin: IntArray? = null // [top, bottom, start, end]
 
     // ==================== Message Adapter ====================
 
@@ -287,6 +294,7 @@ public class CometChatThreadHeader @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         // Always attach observers when attached to window
         attachObservers()
         viewModel?.addListener()
@@ -364,9 +372,9 @@ public class CometChatThreadHeader @JvmOverloads constructor(
     private fun updateReplyCount(count: Int) {
         // TODO: Implement in Task 4.5 - Format and display reply count
         val text = when {
-            count == 0 -> "0 ${context.getString(R.string.cometchat_replies)}"
-            count == 1 -> "1 ${context.getString(R.string.cometchat_reply)}"
-            else -> "$count ${context.getString(R.string.cometchat_replies)}"
+            count == 0 -> "${0.toLocalizedString(context)} ${context.getString(R.string.cometchat_replies)}"
+            count == 1 -> "${1.toLocalizedString(context)} ${context.getString(R.string.cometchat_reply)}"
+            else -> "${count.toLocalizedString(context)} ${context.getString(R.string.cometchat_replies)}"
         }
         binding.tvReplies.text = text
     }
@@ -447,23 +455,15 @@ public class CometChatThreadHeader @JvmOverloads constructor(
         CometChatThreadSubscription.toggle(root, threadSubscribed) { result ->
             when (result) {
                 is CometChatThreadSubscription.ToggleResult.Success -> {
-                    Toast.makeText(
-                        context,
-                        context.getString(
+                    showKitSnackbar(context.getString(
                             if (result.subscribed) R.string.cometchat_thread_subscribed_toast
                             else R.string.cometchat_thread_unsubscribed_toast
-                        ),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                        ))
                     onThreadSubscriptionChange?.invoke(result.subscribed)
                 }
 
                 is CometChatThreadSubscription.ToggleResult.Failure -> {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.cometchat_thread_subscription_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showKitSnackbar(context.getString(R.string.cometchat_thread_subscription_failed))
                 }
             }
         }
@@ -672,29 +672,29 @@ public class CometChatThreadHeader @JvmOverloads constructor(
     }
 
     /**
-     * Sets the margins for left-aligned (incoming) message bubbles.
+     * Sets the margins for incoming (start-aligned) message bubbles.
      *
      * @param top Top margin in pixels
      * @param bottom Bottom margin in pixels
-     * @param left Left margin in pixels
-     * @param right Right margin in pixels
+     * @param start Start margin in pixels (left edge in LTR, right edge in RTL)
+     * @param end End margin in pixels (right edge in LTR, left edge in RTL)
      */
-    public fun setLeftBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        leftBubbleMargin = intArrayOf(top, bottom, left, right)
-        messageAdapter?.setLeftBubbleMargin(top, bottom, left, right)
+    public fun setLeftBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        leftBubbleMargin = intArrayOf(top, bottom, start, end)
+        messageAdapter?.setLeftBubbleMargin(top, bottom, start, end)
     }
 
     /**
-     * Sets the margins for right-aligned (outgoing) message bubbles.
+     * Sets the margins for outgoing (end-aligned) message bubbles.
      *
      * @param top Top margin in pixels
      * @param bottom Bottom margin in pixels
-     * @param left Left margin in pixels
-     * @param right Right margin in pixels
+     * @param start Start margin in pixels (left edge in LTR, right edge in RTL)
+     * @param end End margin in pixels (right edge in LTR, left edge in RTL)
      */
-    public fun setRightBubbleMargin(top: Int, bottom: Int, left: Int, right: Int) {
-        rightBubbleMargin = intArrayOf(top, bottom, left, right)
-        messageAdapter?.setRightBubbleMargin(top, bottom, left, right)
+    public fun setRightBubbleMargin(top: Int, bottom: Int, start: Int, end: Int) {
+        rightBubbleMargin = intArrayOf(top, bottom, start, end)
+        messageAdapter?.setRightBubbleMargin(top, bottom, start, end)
     }
 
     /**
@@ -822,4 +822,19 @@ public class CometChatThreadHeader @JvmOverloads constructor(
      * @return The bubble factories map (read-only copy)
      */
     public fun getBubbleFactories(): Map<String, BubbleFactory>? = messageAdapter?.getBubbleFactories()
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

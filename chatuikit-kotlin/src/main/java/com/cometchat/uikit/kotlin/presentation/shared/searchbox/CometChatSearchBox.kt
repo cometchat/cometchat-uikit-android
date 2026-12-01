@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.searchbox
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
@@ -15,6 +16,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.StyleRes
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.databinding.CometchatSearchBoxBinding
+import com.cometchat.uikit.kotlin.shared.layoutdirection.applyHintTextAlignment
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
 
@@ -27,6 +29,17 @@ public class CometChatSearchBox @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : MaterialCardView(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatSearchBox::class.java.simpleName
@@ -49,6 +62,7 @@ public class CometChatSearchBox @JvmOverloads constructor(
     init {
         binding = CometchatSearchBoxBinding.inflate(LayoutInflater.from(context), this, true)
         Utils.initMaterialCard(this)
+        binding.etSearch.applyHintTextAlignment()
         setupListeners()
     }
 
@@ -68,6 +82,7 @@ public class CometChatSearchBox @JvmOverloads constructor(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
+                binding.etSearch.applyHintTextAlignment()
                 eventListener?.let { listener ->
                     if (s.toString().isEmpty()) {
                         setSearchInputEndIconVisibility(View.GONE)

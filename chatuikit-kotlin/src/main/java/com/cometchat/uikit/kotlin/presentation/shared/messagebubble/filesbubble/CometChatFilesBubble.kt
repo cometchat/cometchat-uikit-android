@@ -1,5 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.filesbubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.fileSubtitle
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.text.TextUtils
@@ -24,7 +29,7 @@ import com.google.android.material.card.MaterialCardView
 
 /**
  * ENG-36737 — per-type multi-attachment bubble that renders every non-media attachment as a stack of
- * file cards (colored type icon + name + size/ext + download). More than 3 files collapse behind a
+ * file cards (colored type icon + name + date/size + download). More than 3 files collapse behind a
  * "+N more" / "Show less" toggle. Cards are a translucent overlay (white on the tinted outgoing
  * bubble, subtle dark on incoming). Replaces the single CometChatFileBubble when
  * `enableMultipleAttachments` is on.
@@ -33,7 +38,10 @@ public class CometChatFilesBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr) {
+) : LinearLayout(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private var style: CometChatFileBubbleStyle = CometChatFileBubbleStyle()
     private var isOutgoing: Boolean = false
@@ -177,7 +185,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
 
     // The caption is the user's message text, so it matches the image/video bubble caption
     // (full white on the tinted outgoing bubble, primary on incoming) rather than the dimmer
-    // subtitle used for file size/ext.
+    // subtitle used for the date and size.
     private fun captionColor(): Int =
         if (isOutgoing) CometChatTheme.getColorWhite(context)
         else CometChatTheme.getTextColorPrimary(context)
@@ -232,14 +240,9 @@ public class CometChatFilesBubble @JvmOverloads constructor(
             setTextColor(titleColor())
             textSize = 15f
         }
-        // Prefer the SDK extension / file name — the URL is signed ("...mp3?Expires=...") and its
-        // last segment isn't a clean extension.
-        val ext = (attachment.fileExtension?.trim('.')?.takeIf { it.isNotEmpty() }
-            ?: attachment.fileName?.substringAfterLast('.', "")?.takeIf { it.isNotEmpty() }
-            ?: attachment.fileUrl?.substringBefore('?')?.substringAfterLast('.', "").orEmpty())
-            .uppercase()
         val subtitle = TextView(context).apply {
-            text = Utils.getFileSize(attachment.fileSize) + (if (ext.isNotEmpty()) " • $ext" else "")
+            // As in the storybook: sent date • size
+            text = fileSubtitle(context, captionMessage?.sentAt ?: 0L, attachment.fileSize.toLong())
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(subtitleColor())
@@ -256,7 +259,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
                 if (!attachment.fileUrl.isNullOrEmpty()) {
                     val name = attachment.fileName ?: System.currentTimeMillis().toString()
                     // Offline on (D-324): the local copy is saved with no network call; else today's download.
-                    if (!MediaUtils.downloadLocalAttachment(context, attachment, name)) {
+                    if (!MediaUtils.downloadLocalAttachment(context, attachment, name, anchor = it)) {
                         Utils.downloadFile(context, attachment.fileUrl, name)
                     }
                 }
@@ -298,7 +301,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
         }
         val label = TextView(context).apply {
             text = if (expanded) context.getString(R.string.cometchat_show_less)
-            else context.getString(R.string.cometchat_show_n_more, hidden)
+            else context.localizedString(R.string.cometchat_show_n_more, hidden)
             gravity = Gravity.CENTER
             setTextColor(accentColor())
             textSize = 15f
@@ -333,4 +336,25 @@ public class CometChatFilesBubble @JvmOverloads constructor(
     public companion object {
         private const val COLLAPSED_COUNT = 3
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

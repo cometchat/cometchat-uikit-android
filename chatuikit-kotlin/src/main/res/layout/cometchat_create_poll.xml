@@ -27,6 +27,7 @@
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
+                android:textAlignment="viewStart"
                 android:layout_height="wrap_content"
                 android:paddingStart="@dimen/cometchat_padding_2"
                 android:paddingTop="@dimen/cometchat_padding_3"
@@ -57,6 +58,7 @@
                 <TextView
                     android:id="@+id/tvQuestion"
                     android:layout_width="match_parent"
+                    android:textAlignment="viewStart"
                     android:layout_height="wrap_content"
                     android:text="@string/cometchat_question" />
 
@@ -80,6 +82,7 @@
                 <TextView
                     android:id="@+id/tvOptions"
                     android:layout_width="match_parent"
+                    android:textAlignment="viewStart"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/cometchat_margin_5"
                     android:text="@string/cometchat_options" />

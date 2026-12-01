@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachment
 
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
 import android.text.Spanned
 import android.text.TextUtils
 import android.view.View
@@ -123,10 +124,10 @@ public object MultiAttachmentUtils {
      */
     public fun countLabel(context: Context, messageType: String?, count: Int): String =
         when (messageType?.lowercase()) {
-            UIKitConstants.MessageType.IMAGE -> context.getString(R.string.cometchat_n_images, count)
-            UIKitConstants.MessageType.VIDEO -> context.getString(R.string.cometchat_n_videos, count)
-            UIKitConstants.MessageType.AUDIO -> context.getString(R.string.cometchat_n_audio, count)
-            else -> context.getString(R.string.cometchat_n_files, count)
+            UIKitConstants.MessageType.IMAGE -> context.localizedString(R.string.cometchat_n_images, count)
+            UIKitConstants.MessageType.VIDEO -> context.localizedString(R.string.cometchat_n_videos, count)
+            UIKitConstants.MessageType.AUDIO -> context.localizedString(R.string.cometchat_n_audio, count)
+            else -> context.localizedString(R.string.cometchat_n_files, count)
         }
 
     /**

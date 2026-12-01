@@ -1,5 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.videobubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
@@ -36,6 +41,7 @@ import com.cometchat.uikit.core.utils.MediaSourceResolver
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.MediaLoadRecoveryListener
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.OfflineMediaPlaceholder
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachment.MultiAttachmentUtils
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
@@ -65,7 +71,10 @@ public class CometChatVideoBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatVideoBubbleStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatVideoBubble::class.java.simpleName
@@ -790,7 +799,7 @@ public class CometChatVideoBubble @JvmOverloads constructor(
             ).apply {
                 gravity = Gravity.CENTER
             }
-            text = "+$moreCount"
+            text = moreCount.toPlusCount(context)
             setTextColor(currentStyle.moreOverlayTextColor)
             if (currentStyle.moreOverlayTextAppearance != 0) {
                 setTextAppearance(currentStyle.moreOverlayTextAppearance)
@@ -972,13 +981,13 @@ public class CometChatVideoBubble @JvmOverloads constructor(
         if (videoItems.isNotEmpty()) {
             // Play in the in-app (non full-screen) video player with download + share actions.
             context.startActivity(
-                com.cometchat.uikit.kotlin.presentation.shared.mediaviewer.CometChatVideoViewerActivity.createIntent(
+                CometChatActivityDirection.putInto(com.cometchat.uikit.kotlin.presentation.shared.mediaviewer.CometChatVideoViewerActivity.createIntent(
                     context,
                     videoItems.map { it.first },
                     videoItems.map { it.second },
                     videoItems.map { it.third },
                     startIndex.coerceIn(0, videoItems.lastIndex)
-                )
+                ), this)
             )
         } else if (file != null && file!!.exists()) {
             com.cometchat.uikit.kotlin.shared.resources.utils.MediaUtils.openFile(context, file!!)
@@ -1176,4 +1185,25 @@ public class CometChatVideoBubble @JvmOverloads constructor(
             }
         }
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

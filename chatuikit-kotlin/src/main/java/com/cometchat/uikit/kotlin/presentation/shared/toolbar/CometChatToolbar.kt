@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.toolbar
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -18,6 +19,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 
 /**
@@ -47,6 +49,17 @@ public class CometChatToolbar @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : LinearLayout(context, attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatToolbar::class.java.simpleName
@@ -154,9 +167,12 @@ public class CometChatToolbar @JvmOverloads constructor(
                 LayoutParams.WRAP_CONTENT,
                 1f
             )
-            // No left padding - back icon has marginEnd when visible
-            // Right padding for spacing from action buttons
-            setPadding(0, 0, Utils.convertDpToPx(context, 16), 0)
+            // No start padding - back icon has marginEnd when visible
+            // End padding for spacing from action buttons
+            setPaddingRelative(0, 0, Utils.convertDpToPx(context, 16), 0)
+            // Align to the view's start edge so the title follows the kit direction,
+            // not its own text direction
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
@@ -171,7 +187,8 @@ public class CometChatToolbar @JvmOverloads constructor(
                 LayoutParams.WRAP_CONTENT,
                 1f
             )
-            setPadding(Utils.convertDpToPx(context, 4), 0, Utils.convertDpToPx(context, 16), 0)
+            setPaddingRelative(Utils.convertDpToPx(context, 4), 0, Utils.convertDpToPx(context, 16), 0)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             maxLines = 1
             visibility = GONE
         }
@@ -406,9 +423,13 @@ public class CometChatToolbar @JvmOverloads constructor(
 
     /**
      * Sets the callback for submit selection action.
+     * The submit icon is shown in selection mode only while a callback is set.
      */
     public fun setOnSubmitSelection(callback: (() -> Unit)?) {
         onSubmitSelection = callback
+        if (isSelectionMode) {
+            submitIconView.visibility = if (callback != null) VISIBLE else GONE
+        }
     }
 
     /**
@@ -585,7 +606,7 @@ public class CometChatToolbar @JvmOverloads constructor(
             titleTextView.visibility = GONE
             selectionCountTextView.visibility = VISIBLE
             discardIconView.visibility = VISIBLE
-            submitIconView.visibility = VISIBLE
+            submitIconView.visibility = if (onSubmitSelection != null) VISIBLE else GONE
             backIconView.visibility = GONE
             updateSelectionCountText()
         } else {
@@ -600,6 +621,6 @@ public class CometChatToolbar @JvmOverloads constructor(
 
     private fun updateSelectionCountText() {
         // Match Java implementation: show just the count number
-        selectionCountTextView.text = selectionCount.toString()
+        selectionCountTextView.text = selectionCount.toLocalizedString(context)
     }
 }

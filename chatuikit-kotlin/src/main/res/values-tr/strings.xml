@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">İptal Edildi</string>
     <string name="cometchat_rejected_call" translatable="true">Reddedildi</string>
     <string name="cometchat_busy_call" translatable="true">Meşgul</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Giden Çağrı</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Gelen Çağrı</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Çağrı kabul edildi</string>
+    <string name="cometchat_call_status_ended" translatable="true">Çağrı Sonlandırıldı</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Çağrı cevapsız</string>
+    <string name="cometchat_call_status_missed" translatable="true">Kaçırıldı Çağrı</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Çağrı İptal Edildi</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Çağrı Reddedildi</string>
+    <string name="cometchat_call_status_busy" translatable="true">Çağrı Meşgul</string>
     <string name="cometchat_you" translatable="true">Sen</string>
     <string name="cometchat_edit" translatable="true">Düzenle</string>
     <string name="cometchat_delete" translatable="true">Sil</string>
@@ -134,6 +143,7 @@
     <string name="cometchat_text_translated" translatable="true">Metin Çevrildi</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Mesajınızı yazın…</string>
     <string name="cometchat_last_seen" translatable="true">Son Görülme</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Sohbet silinemedi</string>
     <string name="cometchat_message_info" translatable="true">Mesaj Bilgisi</string>
     <string name="cometchat_read" translatable="true">Okundu</string>
@@ -464,4 +474,18 @@
     <string name="cometchat_saved_messages_header">Kaydedilmiş mesajlar</string>
     <string name="cometchat_conversation_pinned">Sohbet sabitlendi</string>
     <string name="cometchat_conversation_unpinned">Sohbetin sabitlemesi kaldırıldı</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Yeniden denemek için dokunun</string>
+    <string name="cometchat_loading" translatable="true">Yükleniyor…</string>
+    <string name="cometchat_notifications" translatable="true">Bildirimler</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Henüz burada bir şey yok</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">Yeni etkinlikler mevcut olduğunda burada görünecek.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Bildirim görüntülenemiyor</string>
+    <string name="cometchat_load_more_failed" translatable="true">Daha fazlası yüklenemedi</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

@@ -1,6 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.callactionbubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +18,7 @@ import com.cometchat.chat.core.Call
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.core.CometChatUIKit
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.STYLE_NOT_SET
 import com.cometchat.uikit.kotlin.presentation.shared.utils.CallsUtils
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
@@ -39,7 +44,10 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : MaterialCardView(context, attrs, defStyleAttr) {
+) : MaterialCardView(context, attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private lateinit var callIconImageView: ImageView
     private lateinit var statusTextView: TextView
@@ -102,15 +110,24 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
         val strokeWidthValue = if (isMissedCall) 0f else style.strokeWidth
 
         // Bubble container styling
-        // Background handled by wrapper CometChatMessageBubble - content views are transparent by default
-        // if (bgColor != 0) setCardBackgroundColor(bgColor)
+        // The outer CometChatMessageBubble is transparent for call messages. A missed call gets its
+        // own light red pill without the outline, as in the storybook and the Compose kit; the
+        // others keep the app's background (transparent if none) with the outline. Reset on every
+        // apply: bubbles are recycled.
+        setCardBackgroundColor(
+            when {
+                isMissedCall -> style.missedCallBackgroundColor
+                style.backgroundColor != STYLE_NOT_SET -> style.backgroundColor
+                else -> Color.TRANSPARENT
+            }
+        )
         if (style.cornerRadius != 0f) radius = style.cornerRadius
         strokeWidth = strokeWidthValue.toInt()
         if (style.strokeColor != 0) strokeColor = style.strokeColor
 
-        // Text styling
-        if (textColor != 0) statusTextView.setTextColor(textColor)
+        // Text styling: the appearance first, so a color it carries doesn't replace the (missed) text color
         if (textAppearance != 0) statusTextView.setTextAppearance(textAppearance)
+        if (textColor != 0) statusTextView.setTextColor(textColor)
 
         // Icon styling
         if (iconTint != 0) callIconImageView.setColorFilter(iconTint)
@@ -135,12 +152,14 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
         val isInitiator = initiatorUid == loggedInUserId
         val callStatus = message.callStatus
 
-        // Missed call: status is UNANSWERED AND logged-in user is NOT the initiator
-        // (i.e., they received the call but didn't answer)
-        isMissedCall = callStatus == CometChatConstants.CALL_STATUS_UNANSWERED && !isInitiator
+        // Missed call: the same rule as the "Missed Call" label and the Compose kit (a 1:1 call the
+        // other person started that ended unanswered, cancelled or busy), plus an unanswered
+        // group call the logged-in user didn't start
+        isMissedCall = CallsUtils.isMissedCall(message) ||
+            (callStatus == CometChatConstants.CALL_STATUS_UNANSWERED && !isInitiator)
 
         // Set icon based on call type, status, and initiator
-        val iconRes = getCallIcon(isVideo, isInitiator, callStatus)
+        val iconRes = getCallIcon(isVideo, isInitiator, callStatus, isMissedCall)
         callIconImageView.setImageResource(iconRes)
 
         // Status text: one label per call status, as in v5 (e.g. "Call Ended", "Call Rejected").
@@ -165,7 +184,7 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
         isMissedCall = isMissed
 
         val callStatus = if (isMissed) CometChatConstants.CALL_STATUS_UNANSWERED else null
-        val iconRes = getCallIcon(isVideo, isInitiator, callStatus)
+        val iconRes = getCallIcon(isVideo, isInitiator, callStatus, isMissed)
         callIconImageView.setImageResource(iconRes)
 
         val statusText = getCallStatusText(isVideo, isInitiator, callStatus)
@@ -174,8 +193,10 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
         applyStyle()
     }
 
-    private fun getCallIcon(isVideo: Boolean, isInitiator: Boolean, callStatus: String?): Int {
+    private fun getCallIcon(isVideo: Boolean, isInitiator: Boolean, callStatus: String?, isMissed: Boolean): Int {
         return when {
+            isMissed ->
+                if (isVideo) R.drawable.cometchat_ic_missed_video_call else R.drawable.cometchat_ic_missed_voice_call
             isVideo -> when (callStatus) {
                 CometChatConstants.CALL_STATUS_INITIATED -> {
                     if (isInitiator) R.drawable.cometchat_ic_outgoing_video_call
@@ -328,4 +349,25 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatCallActionBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

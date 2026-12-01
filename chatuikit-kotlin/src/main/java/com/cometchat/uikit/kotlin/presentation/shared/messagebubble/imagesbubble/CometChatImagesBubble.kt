@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.imagesbubble
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
 import android.content.Context
 import android.text.TextUtils
 import android.util.AttributeSet
@@ -32,6 +33,7 @@ import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.multiattachm
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import com.google.android.material.card.MaterialCardView
 
 /**
@@ -318,7 +320,7 @@ open public class CometChatImagesBubble @JvmOverloads constructor(
                 setBackgroundColor(0x99000000.toInt())
                 setTextColor(0xFFFFFFFF.toInt())
                 textSize = 22f
-                text = "+$overlayMore"
+                text = overlayMore.toPlusCount(context)
             }
             card.addView(overlay)
         }

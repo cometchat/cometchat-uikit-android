@@ -14,11 +14,13 @@ import android.os.Parcelable
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.view.View
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import com.cometchat.uikit.core.utils.CometChatLogger
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -676,9 +678,10 @@ public object MediaUtils {
         source: String,
         fileName: String,
         mimeType: String?,
+        anchor: View? = null,
         runInBackground: (() -> Unit) -> Unit = backgroundRunner
     ) {
-        if (!saveLocalCopy(context, source, fileName, mimeType, runInBackground)) {
+        if (!saveLocalCopy(context, source, fileName, mimeType, anchor, runInBackground)) {
             downloadFile(context = context, url = source, fileName = fileName, extension = "")
         }
     }
@@ -708,10 +711,11 @@ public object MediaUtils {
         context: Context,
         attachment: com.cometchat.chat.models.Attachment?,
         fileName: String,
+        anchor: View? = null,
         runInBackground: (() -> Unit) -> Unit = backgroundRunner
     ): Boolean = attachment != null && saveLocalCopy(
         context, com.cometchat.uikit.core.utils.MediaViewerSource.of(attachment), fileName,
-        attachment.fileMimeType, runInBackground
+        attachment.fileMimeType, anchor, runInBackground
     )
 
     /**
@@ -770,20 +774,33 @@ public object MediaUtils {
         source: String,
         fileName: String,
         mimeType: String?,
+        anchor: View?,
         runInBackground: (() -> Unit) -> Unit
     ): Boolean {
         val local = com.cometchat.uikit.core.utils.MediaViewerSource.localFile(context, source) ?: return false
         val app = context.applicationContext
-        android.widget.Toast.makeText(context, R.string.cometchat_downloading, android.widget.Toast.LENGTH_SHORT).show()
+        notifyDownload(context, anchor, R.string.cometchat_downloading)
         runInBackground {
             val saved = com.cometchat.uikit.core.utils.MediaViewerSource.saveToDownloads(app, local, fileName, mimeType)
             if (!saved) {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    android.widget.Toast.makeText(app, R.string.cometchat_file_download_failed, android.widget.Toast.LENGTH_SHORT).show()
+                    notifyDownload(app, anchor, R.string.cometchat_file_download_failed)
                 }
             }
         }
         return true
+    }
+
+    /**
+     * Download progress messages: a kit snackbar in [anchor]'s direction (RTL developer-experience
+     * doc §1), or a toast when the caller has no view to anchor it to.
+     */
+    private fun notifyDownload(context: Context, anchor: View?, @androidx.annotation.StringRes message: Int) {
+        if (anchor != null) {
+            anchor.showKitSnackbar(anchor.context.getString(message))
+        } else {
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**

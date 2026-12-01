@@ -1,5 +1,8 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.pollbubble
 
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -70,7 +73,10 @@ public class CometChatPollBubble @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatPollBubbleStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     private val question: TextView
     private val pollAnswerAdapter: PollAnswerAdapter
@@ -126,8 +132,12 @@ public class CometChatPollBubble @JvmOverloads constructor(
         )
         typedArray.recycle()
 
+        // A bubble created outside the message list's bubble theme (showcases, custom
+        // templates) resolves no poll style: fall back to the incoming one, or the
+        // unselected radio has no stroke and the poll shows no radios (ENG-57189).
+        val defStyleRes = if (styleResId != 0) styleResId else R.style.CometChatIncomingPollBubbleStyle
         typedArray = context.theme.obtainStyledAttributes(
-            attrs, R.styleable.CometChatPollBubble, defStyleAttr, styleResId
+            attrs, R.styleable.CometChatPollBubble, defStyleAttr, defStyleRes
         )
         extractAttributesAndApplyDefaults(typedArray)
     }
@@ -572,4 +582,25 @@ public class CometChatPollBubble @JvmOverloads constructor(
     public companion object {
         private val TAG = CometChatPollBubble::class.java.simpleName
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Parents exist now, so the nearest enclosing kit component can be found.
+        cometChatLayoutDirectionDelegate.apply()
+    }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

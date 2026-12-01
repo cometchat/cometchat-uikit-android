@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The player row (play button, waveform, elapsed time) is media: it stays left-to-right in every
+     language and under every kit direction (ENG-41258, storybook data-media-ltr). The bubble around it
+     still mirrors. Digits in the time follow the locale. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -6,6 +9,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:layoutDirection="ltr"
     android:orientation="horizontal">
 
     <com.google.android.material.card.MaterialCardView

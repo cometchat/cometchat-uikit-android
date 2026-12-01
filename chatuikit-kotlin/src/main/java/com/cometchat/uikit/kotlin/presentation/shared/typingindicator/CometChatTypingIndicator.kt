@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.typingindicator
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.appcompat.widget.AppCompatTextView
 import com.cometchat.chat.models.TypingIndicator
 import com.cometchat.uikit.kotlin.R
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.bidiIsolated
 import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
 /**
  * CometChatTypingIndicator is a custom view that displays typing status.
@@ -31,6 +33,17 @@ public class CometChatTypingIndicator @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatTypingIndicatorStyle
 ) : AppCompatTextView(cometchatThemedContext(context), attrs, defStyleAttr) {
+    /**
+     * Base component: no direction setting of its own. Inside a kit component it follows that
+     * component; on its own it follows the global setting, and under AUTO the app.
+     */
+    private val baseLayoutDirection = CometChatLayoutDirectionDelegate(this)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        baseLayoutDirection.apply()
+    }
+
 
     public companion object {
         private val TAG = CometChatTypingIndicator::class.java.simpleName
@@ -143,7 +156,7 @@ public class CometChatTypingIndicator @JvmOverloads constructor(
         
         val typingText = if (isGroupConversation && indicator.sender != null) {
             val senderName = indicator.sender.name ?: context.getString(R.string.cometchat_user)
-            "$senderName ${context.getString(R.string.cometchat_is_typing)}"
+            "${senderName.bidiIsolated()} ${context.getString(R.string.cometchat_is_typing)}"
         } else {
             context.getString(R.string.cometchat_typing)
         }
