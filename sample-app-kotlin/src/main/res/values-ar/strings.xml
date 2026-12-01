@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic for the sample app's chat-flow screens (Group Details, User Info, thread, member
+     dialogs, New Group / Join Group sheets). Labels that mean the same as a kit string use the
+     kit string instead and are not repeated here. -->
+<resources>
+    <!-- Messages Screen -->
+    <string name="thread">سلسلة الرسائل</string>
+    <string name="app_unblock_user">إلغاء حظر المستخدم</string>
+
+    <!-- Group Details -->
+    <string name="group_details">معلومات المجموعة</string>
+    <string name="leave">مغادرة</string>
+    <string name="delete_and_exit">حذف ومغادرة</string>
+    <string name="add_members">إضافة أعضاء</string>
+    <plurals name="app_members_count">
+        <item quantity="zero">لا يوجد أعضاء</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%1$s أعضاء</item>
+        <item quantity="many">%1$s عضوًا</item>
+        <item quantity="other">%1$s عضو</item>
+    </plurals>
+
+    <!-- User Details -->
+    <string name="user_details">معلومات المستخدم</string>
+    <string name="block_user">حظر</string>
+    <string name="unblock_user">إلغاء الحظر</string>
+    <string name="block">حظر</string>
+    <string name="unblock">إلغاء الحظر</string>
+    <string name="you_have_blocked_this_user">لقد حظرت %1$s</string>
+    <string name="has_blocked_you">قام %1$s بحظرك</string>
+
+    <!-- Group Member Errors -->
+    <string name="participant_scope_with_group">يمكن لمسؤولي المجموعة فقط تنفيذ هذا الإجراء. صلاحية المستخدم %1$s في المجموعة %2$s هي \'participant\'.</string>
+    <string name="participant_scope_without_group">يمكن لمسؤولي المجموعة فقط تنفيذ هذا الإجراء. صلاحية المستخدم %1$s هي \'participant\'.</string>
+
+    <!-- Details Screens -->
+    <string name="delete_chat">حذف المحادثة</string>
+    <string name="delete_chat_title">حذف المحادثة</string>
+    <string name="delete_chat_message">هل أنت متأكد من حذف هذه المحادثة؟ هذا الإجراء لا يمكن التراجع عنه.</string>
+    <string name="view_members">عرض الأعضاء</string>
+    <string name="banned_members">الأعضاء المحظورون</string>
+    <string name="no_banned_members">لا يوجد أعضاء محظورون</string>
+    <string name="no_longer_part_of_group">لم تعد عضوًا في هذه المجموعة</string>
+
+    <!-- Create Group -->
+    <string name="app_new_group">مجموعة جديدة</string>
+    <string name="app_group_type">نوع المجموعة</string>
+    <string name="app_group_name">اسم المجموعة</string>
+    <string name="app_group_hint_name">أدخل اسم المجموعة</string>
+    <string name="app_password">كلمة المرور</string>
+    <string name="app_hint_enter_the_password">أدخل كلمة المرور</string>
+    <string name="app_btn_create_group">إنشاء مجموعة</string>
+    <string name="app_type_public">عامة</string>
+    <string name="app_type_private">خاصة</string>
+    <string name="app_type_protected">محمية</string>
+
+    <!-- Join Group -->
+    <string name="app_join_group">الانضمام إلى المجموعة</string>
+    <string name="app_enter_the_password">أدخل كلمة المرور</string>
+
+    <!-- Login / home (copied from master-app-kotlin values-ar) -->
+    <string name="app_login">تسجيل الدخول</string>
+    <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>
+    <string name="app_or">أو</string>
+    <string name="app_enter_your_uid">أدخل معرّف المستخدم (UID)</string>
+    <string name="app_enter_uid">أدخل UID</string>
+    <string name="app_continue">متابعة</string>
+    <string name="app_change">تغيير</string>
+    <string name="app_app_credentials">بيانات اعتماد التطبيق</string>
+
+    <!-- Same English text as a master-app-kotlin key; Arabic copied from that key -->
+    <string name="logout">تسجيل الخروج</string>
+    <string name="create_conversation">إنشاء محادثة</string>
+    <string name="saved_messages">الرسائل المحفوظة</string>
+    <string name="unblock_user_title">إلغاء حظر المستخدم</string>
+    <string name="error_title">خطأ</string>
+    <string name="app_id">معرّف التطبيق</string>
+    <string name="auth_key">مفتاح المصادقة</string>
+    <string name="new_chat">دردشة جديدة</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="app_block_user_unable_to_send_message">لا يمكنك إرسال رسالة إلى هذه المجموعة لأنك لم تعد عضوًا فيها.</string>
+    <string name="app_unban_member_title">رفع الحظر عن %1$s</string>
+    <string name="app_unban_member_message">هل أنت متأكد من رغبتك في رفع الحظر عن %1$s؟</string>
+    <string name="cancel">إلغاء</string>
+    <string name="ok">حسنًا</string>
+    <string name="back">رجوع</string>
+    <string name="content_desc_back">رجوع</string>
+    <string name="block_user_title">حظر المستخدم</string>
+    <string name="block_user_message">هل أنت متأكد من رغبتك في حظر هذا المستخدم؟</string>
+    <string name="unblock_message">لا يمكن إرسال رسالة لأن المستخدم محظور</string>
+    <string name="unblock_user_message">هل أنت متأكد من رغبتك في إلغاء حظر هذا المستخدم؟</string>
+    <string name="delete_group">حذف المجموعة</string>
+    <string name="delete_group_confirmation">هل أنت متأكد من رغبتك في حذف هذه المجموعة؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="leave_group">مغادرة المجموعة</string>
+    <string name="leave_group_confirmation">هل أنت متأكد من رغبتك في مغادرة هذه المجموعة؟</string>
+    <string name="no_banned_members_subtitle">لا يوجد أعضاء محظورون في هذه المجموعة</string>
+    <string name="enter_app_id">أدخل معرّف التطبيق</string>
+    <string name="enter_auth_key">أدخل مفتاح المصادقة</string>
+    <string name="select_region">اختر المنطقة</string>
+    <string name="region_eu">EU</string>
+    <string name="region_in">IN</string>
+    <string name="region_us">US</string>
+    <string name="error_sdk_init_failed">تعذّرت تهيئة CometChat SDK. يُرجى التحقق من بيانات الاعتماد والمحاولة مرة أخرى.</string>
+</resources>
