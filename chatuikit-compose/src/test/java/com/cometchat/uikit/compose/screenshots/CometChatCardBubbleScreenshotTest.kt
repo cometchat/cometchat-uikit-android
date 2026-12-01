@@ -16,6 +16,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -65,6 +66,9 @@ class CometChatCardBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -72,7 +76,8 @@ class CometChatCardBubbleScreenshotTest {
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -117,4 +122,9 @@ class CometChatCardBubbleScreenshotTest {
     @Test fun fallback_incoming() = capture(content = bubble(INCOMING, withCard = false))
 
     @Test fun fallback_outgoing() = capture(content = bubble(OUTGOING, withCard = false))
+
+    // ── right-to-left ──
+
+    /** Same as [card_incoming], but through the kit's global direction setting (ENG-41259). */
+    @Test fun card_incoming_rtl() = capture(rtl = true, content = bubble(INCOMING, withCard = true))
 }

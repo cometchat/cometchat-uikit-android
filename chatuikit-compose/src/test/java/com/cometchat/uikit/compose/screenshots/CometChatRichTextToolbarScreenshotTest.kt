@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.messagecomposer.ui.CometChatRichTextToolbar
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
@@ -73,6 +74,9 @@ class CometChatRichTextToolbarScreenshotTest {
         )
     )
 
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -108,7 +112,9 @@ class CometChatRichTextToolbarScreenshotTest {
         disabledFormats: Set<RichTextFormat> = emptySet(),
         enabledFormats: Set<RichTextFormat> = RichTextFormat.entries.toSet(),
         withClose: Boolean = false,
+        rtl: Boolean = false,
     ) {
+        kitDirection.set(rtl)
         composeTestRule.setContent {
             CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 Column(
@@ -179,4 +185,9 @@ class CometChatRichTextToolbarScreenshotTest {
     @Test fun stateTextGroupOnly() = capture(enabledFormats = TEXT_GROUP)
 
     @Test fun stateSingleFormatEnabled() = capture(enabledFormats = setOf(RichTextFormat.BOLD))
+
+    // ── right-to-left ──
+
+    /** Same as [stateDefault], but through the kit's global direction setting (ENG-41259). */
+    @Test fun stateDefault_rtl() = capture(rtl = true)
 }

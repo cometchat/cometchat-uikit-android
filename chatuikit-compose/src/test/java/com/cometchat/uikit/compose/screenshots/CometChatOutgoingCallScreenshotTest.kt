@@ -31,6 +31,7 @@ import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -73,6 +74,9 @@ class CometChatOutgoingCallScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/outgoingcall"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     @Before
     fun setupFakeImageLoader() {
@@ -457,9 +461,26 @@ class CometChatOutgoingCallScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateCallingAudio], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateCallingAudio_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatOutgoingCall(
+                    call = createMockCall("session-1", CometChatConstants.CALL_TYPE_AUDIO, "Iron Man"),
+                    modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                    disableSoundForCalls = true
+                )
+            }
+        }
+    }
+
     // ==================== Helper: Capture Composable ====================
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }

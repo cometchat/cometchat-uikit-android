@@ -22,6 +22,15 @@
     <string name="cometchat_cancel_call" translatable="true">已取消</string>
     <string name="cometchat_rejected_call" translatable="true">已拒绝</string>
     <string name="cometchat_busy_call" translatable="true">忙线</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">呼出 通话</string>
+    <string name="cometchat_call_status_incoming" translatable="true">呼入 通话</string>
+    <string name="cometchat_call_status_accepted" translatable="true">通话 已接受</string>
+    <string name="cometchat_call_status_ended" translatable="true">通话 已结束</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">通话 未接听</string>
+    <string name="cometchat_call_status_missed" translatable="true">未接 通话</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">通话 已取消</string>
+    <string name="cometchat_call_status_rejected" translatable="true">通话 已拒绝</string>
+    <string name="cometchat_call_status_busy" translatable="true">通话 忙线</string>
     <string name="cometchat_you" translatable="true">你</string>
     <string name="cometchat_edit" translatable="true">编辑</string>
     <string name="cometchat_delete" translatable="true">删除</string>
@@ -132,6 +141,7 @@
     <string name="cometchat_text_translated" translatable="true">文本已翻译</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">输入消息…</string>
     <string name="cometchat_last_seen" translatable="true">上次在线</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">无法删除对话</string>
     <string name="cometchat_message_info" translatable="true">消息信息</string>
     <string name="cometchat_read" translatable="true">已读</string>
@@ -589,4 +599,27 @@
     <string name="cometchat_message_option_more">更多</string>
     <string name="cometchat_message_option_back">返回</string>
     <string name="cometchat_message_type_icon">消息类型图标</string>
+    <string name="cometchat_message_generic" translatable="true">消息</string>
+    <string name="cometchat_audio_recording" translatable="true">录音</string>
+    <string name="cometchat_tap_to_retry" translatable="true">点按以重试</string>
+    <string name="cometchat_loading" translatable="true">正在加载…</string>
+    <string name="cometchat_notifications" translatable="true">通知</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">这里还没有内容</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">有新动态时将显示在这里。</string>
+    <string name="cometchat_notification_unavailable" translatable="true">无法显示通知</string>
+    <string name="cometchat_load_more_failed" translatable="true">无法加载更多</string>
+    <string name="cometchat_failed_to_load" translatable="true">加载失败</string>
+    <string name="cometchat_failed_to_load_sticker" translatable="true">贴纸加载失败</string>
+    <string name="cometchat_a11y_tap_to_scroll_bottom" translatable="true">点按以滚动到底部</string>
+    <string name="cometchat_a11y_incoming_message_from" translatable="true" formatted="true">来自 %1$s 的接收消息</string>
+    <string name="cometchat_a11y_outgoing_message_from" translatable="true" formatted="true">来自 %1$s 的发送消息</string>
+    <string name="cometchat_a11y_system_message_from" translatable="true" formatted="true">来自 %1$s 的系统消息</string>
+    <string name="cometchat_a11y_message_from" translatable="true" formatted="true">来自 %1$s 的消息</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

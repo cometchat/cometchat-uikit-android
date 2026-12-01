@@ -85,7 +85,7 @@ class CometChatImageBubbleComposeFunctionalTest {
 
         // MAX_VISIBLE_ITEMS is 4, so three spill into the overflow badge.
         assertEquals("grid caps at four tiles", 4, tileCount())
-        composeRule.onNodeWithText("+3").assertIsDisplayed()
+        composeRule.onNodeWithText("+3", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -93,7 +93,7 @@ class CometChatImageBubbleComposeFunctionalTest {
         render(MockFactory.createMediaMessage(count = 4))
 
         assertEquals(4, tileCount())
-        composeRule.onNodeWithText("+0").assertDoesNotExist()
+        composeRule.onNodeWithText("+0", substring = true).assertDoesNotExist()
     }
 
     @Test

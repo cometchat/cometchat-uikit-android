@@ -1,5 +1,13 @@
 package com.cometchat.uikit.compose.screenshots
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +49,7 @@ import com.cometchat.uikit.core.domain.usecase.RefreshConversationListUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatConversationsViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -82,6 +91,9 @@ class CometChatConversationsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/conversations"
         )
     )
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         private const val AVATAR_BASE_URL = "https://data-us.cometchat.io/assets/images/avatars"
@@ -346,13 +358,22 @@ class CometChatConversationsScreenshotTest {
         composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateContent], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        captureComposable(rtl = true) { PreviewConversationListContent() }
+    }
+
     // ==================== Helper: Static Capture ====================
 
     /**
      * Launches a fresh Activity, sets Compose content, and captures a screenshot.
      * Each call gets a fresh Activity with a clean ViewModelStore.
      */
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }
@@ -386,6 +407,83 @@ class CometChatConversationsScreenshotTest {
             }
         }
         composeTestRule.waitForIdle()
+    }
+
+    // ==================== Long titles (ENG-57185) ====================
+
+    /**
+     * ENG-57185 (option A, 16 Nov): every long row text is cut at its end, as on iOS. In an
+     * RTL row a pure-English title keeps its beginning, and the "…" sits at its end; mixed
+     * English-name + Arabic and Arabic text also cut at their end; short text is untouched.
+     */
+    @Test
+    fun longTitles_rtl() = captureLongTitles(LayoutDirection.Rtl)
+
+    @Test
+    fun longTitles() = captureLongTitles(LayoutDirection.Ltr)
+
+    private fun captureLongTitles(direction: LayoutDirection) {
+        val viewModel = createViewModel(createLongTitleConversations())
+        composeTestRule.activity.setContent {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    CometChatConversations(
+                        modifier = Modifier.fillMaxSize(),
+                        conversationListViewModel = viewModel
+                    )
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+        assertLongTitlesCutAtTheirEnd()
+        composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
+    }
+
+    /** Every long title and preview keeps its beginning and is cut at its end; short text is whole. */
+    private fun assertLongTitlesCutAtTheirEnd() {
+        fun layoutOf(text: String): TextLayoutResult {
+            val node = composeTestRule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            val results = mutableListOf<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            return results.single()
+        }
+        val long = LONG_TITLE_ROWS.filter { it.first != "Thor" }.flatMap { listOf(it.first, it.second) }
+        for (text in long) {
+            val layout = layoutOf(text)
+            assertTrue("$text is not cut", layout.isLineEllipsized(0))
+            assertEquals("$text lost its beginning", 0, layout.getLineStart(0))
+            val visibleEnd = layout.getLineEnd(0, visibleEnd = true)
+            assertTrue("$text is cut but not at its end ($visibleEnd)", visibleEnd in 1 until text.length)
+        }
+        for (text in listOf("Thor", "On my way!")) {
+            assertFalse("$text should not be cut", layoutOf(text).isLineEllipsized(0))
+        }
+    }
+
+    private fun createLongTitleConversations(): List<Conversation> {
+        return LONG_TITLE_ROWS.mapIndexed { i, (name, text) ->
+            val user = mock<User>()
+            whenever(user.uid).thenReturn("long_$i")
+            whenever(user.name).thenReturn(name)
+            whenever(user.status).thenReturn(CometChatConstants.USER_STATUS_OFFLINE)
+
+            val message = mock<TextMessage>()
+            whenever(message.id).thenReturn((i + 1).toLong())
+            whenever(message.text).thenReturn(text)
+            whenever(message.sentAt).thenReturn(FIXED_TIMESTAMP - (i * 300L))
+            whenever(message.sender).thenReturn(user)
+            whenever(message.receiverType).thenReturn(CometChatConstants.RECEIVER_TYPE_USER)
+            whenever(message.category).thenReturn(CometChatConstants.CATEGORY_MESSAGE)
+            whenever(message.type).thenReturn(CometChatConstants.MESSAGE_TYPE_TEXT)
+
+            val conversation = mock<Conversation>()
+            whenever(conversation.conversationId).thenReturn("conv_long_$i")
+            whenever(conversation.conversationType).thenReturn(CometChatConstants.CONVERSATION_TYPE_USER)
+            whenever(conversation.conversationWith).thenReturn(user)
+            whenever(conversation.lastMessage).thenReturn(message)
+            whenever(conversation.unreadMessageCount).thenReturn(0)
+            conversation
+        }
     }
 
     // ==================== Deterministic Mock Data ====================
@@ -487,3 +585,14 @@ class CometChatConversationsScreenshotTest {
         )
     }
 }
+
+/** Pure English, pure Arabic, English name + Arabic (mixed), and a short row. */
+private val LONG_TITLE_ROWS = listOf(
+    "Quarterly planning sync with the whole design team" to
+        "Can everyone review the roadmap before Thursday's planning session?",
+    "فريق التصميم والتطوير والتسويق في المكتب الرئيسي" to
+        "هل يمكن للجميع مراجعة الخطة قبل اجتماع يوم الخميس القادم؟",
+    "Andrew Joseph Montgomery and the planning team" to
+        "Andrew Joseph بدأ مكالمة جماعية مع فريق التصميم والتطوير والتسويق",
+    "Thor" to "On my way!",
+)

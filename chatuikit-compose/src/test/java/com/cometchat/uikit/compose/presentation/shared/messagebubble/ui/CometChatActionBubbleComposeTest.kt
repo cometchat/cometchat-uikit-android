@@ -10,6 +10,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.chat.models.Action
+import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatActionBubbleStyle
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.propmatrix.Denominator
@@ -108,4 +111,55 @@ class CometChatActionBubbleComposeTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText(long).assertIsDisplayed()
     }
+
+    // ── ENG-57301: the Action overload shows core's GroupActionText line ──
+
+    private fun action(type: String, key: String, newScope: String? = null) = Action().apply {
+        id = 42
+        this.type = type
+        this.action = key
+        actionBy = User().apply { uid = "john"; name = "John Smith" }
+        actionOn = User().apply { uid = "maria"; name = "Maria Lopez" }
+        this.newScope = newScope
+        message = "SERVER TEXT"
+    }
+
+    private fun groupMember(key: String, newScope: String? = null) =
+        action(CometChatConstants.ActionKeys.ACTION_TYPE_GROUP_MEMBER, key, newScope)
+
+    private fun assertBubbleShows(expected: String, message: Action) {
+        composeRule.setContent { CometChatTheme { CometChatActionBubble(message = message) } }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(expected).assertIsDisplayed()
+    }
+
+    @Test
+    fun theActionOverload_groupAction_showsTheBuiltSentence() {
+        assertBubbleShows("\u2068John Smith\u2069 added \u2068Maria Lopez\u2069", groupMember(CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED))
+        assertEquals(0, composeRule.onAllNodesWithText("SERVER TEXT").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun theActionOverload_scopeChange_showsTheBuiltSentence() = assertBubbleShows(
+        "\u2068John Smith\u2069 made \u2068Maria Lopez\u2069 moderator",
+        groupMember(CometChatConstants.ActionKeys.ACTION_SCOPE_CHANGED, CometChatConstants.SCOPE_MODERATOR)
+    )
+
+    @Test
+    fun theActionOverload_nonGroupMemberType_showsServerText() = assertBubbleShows(
+        "SERVER TEXT", action(CometChatConstants.ActionKeys.ACTION_TYPE_MESSAGE, CometChatConstants.ActionKeys.ACTION_MESSAGE_DELETED)
+    )
+
+    @Test
+    fun theActionOverload_unknownAction_showsServerText() = assertBubbleShows("SERVER TEXT", groupMember("promoted"))
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun theActionOverload_arabic_isolatesTheLatinNames() =
+        assertBubbleShows("\u2068John Smith\u2069 أضاف \u2068Maria Lopez\u2069", groupMember(CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED))
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun theActionOverload_arabicJoined_isolatesTheLatinName() =
+        assertBubbleShows("\u2068John Smith\u2069 انضم", groupMember(CometChatConstants.ActionKeys.ACTION_JOINED))
 }

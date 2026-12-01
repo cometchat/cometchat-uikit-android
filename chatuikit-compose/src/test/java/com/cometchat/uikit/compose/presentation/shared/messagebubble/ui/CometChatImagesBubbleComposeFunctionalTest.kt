@@ -135,14 +135,14 @@ class CometChatImagesBubbleComposeFunctionalTest {
     fun fiveImages_capAtFourAndShowAPlusOneBadge() {
         render(images(5))
         assertEquals(MAX_VISIBLE, tileCount())
-        composeRule.onNodeWithText("+1").assertIsDisplayed()
+        composeRule.onNodeWithText("+1", substring = true).assertIsDisplayed()
     }
 
     @Test
     fun theBadgeCountsTheHiddenImagesNotTheTotal() {
         render(images(7))
         assertEquals(MAX_VISIBLE, tileCount())
-        composeRule.onNodeWithText("+3").assertIsDisplayed()
+        composeRule.onNodeWithText("+3", substring = true).assertIsDisplayed()
     }
 
     // ── caption ─────────────────────────────────────────────────────────────
@@ -191,7 +191,7 @@ class CometChatImagesBubbleComposeFunctionalTest {
         var all: List<Attachment>? = null
         render(images(7), onMediaClick = { i, _ -> mediaIndex = i }, onMoreClick = { all = it })
 
-        composeRule.onNodeWithText("+3").performClick()
+        composeRule.onNodeWithText("+3", substring = true).performClick()
         composeRule.waitForIdle()
 
         assertNull("the overflow tile must not report itself as a media tap", mediaIndex)

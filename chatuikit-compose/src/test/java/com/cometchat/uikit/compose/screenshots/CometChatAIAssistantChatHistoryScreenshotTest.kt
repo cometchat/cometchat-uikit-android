@@ -15,6 +15,7 @@ import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.core.viewmodel.CometChatAIAssistantChatHistoryViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -134,6 +135,7 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
 
     private fun capture(
         dark: Boolean = false,
+        rtl: Boolean = false,
         emptyStateView: (@Composable () -> Unit)? = null,
         errorStateView: (@Composable () -> Unit)? = null,
     ) {
@@ -146,6 +148,7 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
             CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 CometChatAIAssistantChatHistory(
                     viewModel = viewModel,
+                    layoutDirection = if (rtl) CometChatLayoutDirection.RTL else null,
                     onCloseClick = {},
                     onNewChatClick = {},
                     emptyStateView = emptyStateView,
@@ -235,5 +238,40 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
     fun loading_dark() {
         answerWith()
         capture(dark = true)
+    }
+
+    // ── right-to-left (ENG-57186): each row's text at the row's start (right) ──
+
+    /** Rows with the given texts; English ones end in punctuation to show it stays put. */
+    private fun historyOf(vararg texts: String): List<BaseMessage> =
+        texts.mapIndexed { i, text ->
+            MockFactory.createTextMessage(id = (i + 1).toLong(), text = text, sentAt = FIXED_SENT_AT)
+        }
+
+    private val englishRows = arrayOf("Plan my trip to Lisbon?", "Summarise this article.", "Chat 3")
+    private val arabicRows = arrayOf("خطط لرحلتي إلى لشبونة؟", "لخص هذا المقال.", "محادثة ٣")
+
+    @Test
+    fun content_rtl() {
+        answerWith(messages = historyOf(*englishRows))
+        capture(rtl = true)
+    }
+
+    @Test
+    fun content_rtl_dark() {
+        answerWith(messages = historyOf(*englishRows))
+        capture(dark = true, rtl = true)
+    }
+
+    @Test
+    fun content_rtl_arabic() {
+        answerWith(messages = historyOf(*arabicRows))
+        capture(rtl = true)
+    }
+
+    @Test
+    fun content_rtl_arabic_dark() {
+        answerWith(messages = historyOf(*arabicRows))
+        capture(dark = true, rtl = true)
     }
 }

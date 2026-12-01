@@ -26,6 +26,7 @@ import com.cometchat.uikit.core.domain.usecase.GetUserUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatMessageHeaderViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -61,6 +62,9 @@ class CometChatMessageHeaderScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/messageheader"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     @Before
     fun setupFakeImageLoader() {
@@ -126,7 +130,8 @@ class CometChatMessageHeaderScreenshotTest {
      * Launches an ActivityScenario, sets composable content, and captures a screenshot.
      * Lets the Activity handle layout naturally — simplified approach matching real-world usage.
      */
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }
@@ -477,6 +482,26 @@ class CometChatMessageHeaderScreenshotTest {
                     user = user,
                     hideMenuIcon = true,
                     options = null
+                )
+            }
+        }
+    }
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [stateUserOnline] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateUserOnline_rtl() {
+        val vm = createViewModel()
+        val user = createMockUser(uid = "user-1", name = "Alice Johnson", status = CometChatConstants.USER_STATUS_ONLINE)
+        vm.setUser(user)
+
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatMessageHeader(
+                    modifier = Modifier.fillMaxWidth(),
+                    messageHeaderViewModel = vm,
+                    user = user
                 )
             }
         }

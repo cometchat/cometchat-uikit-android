@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatTextBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatTextBubble
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -76,21 +80,32 @@ class CometChatTextBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         const val FIXED_SENT_AT = 1_729_011_360L
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
+        const val CODE_BLOCK_EN = "Run this:\n```kotlin\nval greeting = \"مرحبا\"\n\"مرحبا\".length\n}\n```\nthen reload."
+        const val CODE_BLOCK_AR = "شغّل هذا:\n```kotlin\nval greeting = \"مرحبا\"\n\"مرحبا\".length\n}\n```\nثم أعد التحميل."
+        const val INLINE_CODE_AR = "شغّل `npm run build` قبل الدفع."
 
     }
 
     private fun captureBubble(
         dark: Boolean = false,
+        rtl: Boolean = false,
         content: @Composable () -> Unit,
     ) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
                 CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                    ) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -98,6 +113,7 @@ class CometChatTextBubbleScreenshotTest {
                             .padding(16.dp)
                     ) {
                         content()
+                    }
                     }
                 }
             }
@@ -180,6 +196,38 @@ class CometChatTextBubbleScreenshotTest {
     fun codeBlock_dark() =
         captureBubble(dark = true, content = bubble("before\n```\nval x = 1\n```\nafter", UIKitConstants.MessageBubbleAlignment.LEFT))
 
+    // ── code always reads left to right (ENG-57187) ─────────────────────────
+    // English/Arabic × light/dark. The code block has a line that starts in Arabic and a line
+    // with no strong letter; both start at the left edge in an RTL chat.
+
+    @Test
+    fun inlineCode_dark() =
+        captureBubble(dark = true, content = bubble("call `buildPositionMap()` first", UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun inlineCode_rtl_light() =
+        captureBubble(rtl = true, content = bubble(INLINE_CODE_AR, UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun inlineCode_rtl_dark() =
+        captureBubble(dark = true, rtl = true, content = bubble(INLINE_CODE_AR, UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun codeBlockMixed_light() =
+        captureBubble(content = bubble(CODE_BLOCK_EN, UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun codeBlockMixed_dark() =
+        captureBubble(dark = true, content = bubble(CODE_BLOCK_EN, UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun codeBlockMixed_rtl_light() =
+        captureBubble(rtl = true, content = bubble(CODE_BLOCK_AR, UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    @Test
+    fun codeBlockMixed_rtl_dark() =
+        captureBubble(dark = true, rtl = true, content = bubble(CODE_BLOCK_AR, UIKitConstants.MessageBubbleAlignment.LEFT))
+
     @Test
     fun blockquote_light() =
         captureBubble(content = bubble("> a quoted line\nand a reply", UIKitConstants.MessageBubbleAlignment.LEFT))
@@ -187,4 +235,11 @@ class CometChatTextBubbleScreenshotTest {
     @Test
     fun markdownLink_light() =
         captureBubble(content = bubble("see [CometChat](https://cometchat.com) for docs", UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    // ── right-to-left ──
+
+    /** Same as [incoming_light], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun incoming_light_rtl() =
+        captureBubble(rtl = true, content = messageBubble("Hello from the other side", UIKitConstants.MessageBubbleAlignment.LEFT))
 }

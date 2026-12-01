@@ -82,6 +82,37 @@ class ScrollToBottomDecisionTest : FunSpec({
         ) shouldBe false
     }
 
+    // A go-to-message window replaces the list: older + target + newer. The count grows and the
+    // bottom changes, but the old bottom (the newest message) is gone → not an append, so the
+    // list stays on the target instead of scrolling to the window's bottom and paging forward.
+    test("replaced go-to-message window does not scroll even if user was at bottom") {
+        shouldScrollToBottomOnUpdate(
+            previousCount = 30,
+            newCount = 61,
+            previousLastId = "id:456745",
+            newLastId = "id:450646",     // the window's bottom, older than the old bottom
+            wasAtBottom = true,
+            scrollToBottomOnNewMessage = true,
+            lastIsOwn = true,
+            lastVisiblePos = 29,
+            previousLastStillPresent = false
+        ) shouldBe false
+    }
+
+    test("append with the old bottom still present scrolls as before") {
+        shouldScrollToBottomOnUpdate(
+            previousCount = 30,
+            newCount = 31,
+            previousLastId = "id:100",
+            newLastId = "id:101",
+            wasAtBottom = true,
+            scrollToBottomOnNewMessage = true,
+            lastIsOwn = false,
+            lastVisiblePos = 29,
+            previousLastStillPresent = true
+        ) shouldBe true
+    }
+
     // Invariant 2 — incoming append at the bottom with scrollToBottomOnNewMessage=true scrolls.
     test("append at bottom with scrollToBottomOnNewMessage=true scrolls") {
         shouldScrollToBottomOnUpdate(

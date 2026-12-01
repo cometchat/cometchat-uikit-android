@@ -31,6 +31,7 @@ import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.After
 import org.junit.Before
@@ -73,6 +74,9 @@ class CometChatThreadHeaderScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/threadheader"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private lateinit var cometChatMock: MockedStatic<com.cometchat.chat.core.CometChat>
 
@@ -151,7 +155,8 @@ class CometChatThreadHeaderScreenshotTest {
         return message
     }
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }
@@ -478,6 +483,26 @@ class CometChatThreadHeaderScreenshotTest {
                     parentMessage = parentMessage,
                     viewModel = viewModel,
                     maxHeight = 200.dp
+                )
+            }
+        }
+    }
+
+    // ── right-to-left ──
+
+    /** Same as [stateWithMessage], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateWithMessage_rtl() {
+        val viewModel = createViewModel()
+        val parentMessage = createParentMessage(replyCount = 5)
+        viewModel.setParentMessage(parentMessage)
+
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatThreadHeader(
+                    modifier = Modifier.fillMaxWidth(),
+                    parentMessage = parentMessage,
+                    viewModel = viewModel
                 )
             }
         }

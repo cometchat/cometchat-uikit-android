@@ -34,6 +34,7 @@ import com.cometchat.uikit.core.domain.usecase.StartGroupCallUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatCallButtonsViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -76,6 +77,9 @@ class CometChatCallButtonsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/callbuttons"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     @Before
     fun setupFakeImageLoader() {
@@ -603,9 +607,29 @@ class CometChatCallButtonsScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateWithButtonText], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateWithButtonText_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatCallButtons(
+                    modifier = Modifier.wrapContentSize(),
+                    viewModel = createViewModel(),
+                    user = createMockUser("user-1", "Iron Man"),
+                    voiceButtonText = "Voice Call",
+                    videoButtonText = "Video Call",
+                    buttonTextVisibility = View.VISIBLE
+                )
+            }
+        }
+    }
+
     // ==================== Helper: Capture Composable ====================
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }

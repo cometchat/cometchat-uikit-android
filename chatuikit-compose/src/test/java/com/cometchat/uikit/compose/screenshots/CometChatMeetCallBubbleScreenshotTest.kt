@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -50,6 +51,9 @@ class CometChatMeetCallBubbleScreenshotTest {
         options = RoborazziRule.Options(outputDirectoryPath = "../screenshot-gallery/compose/meetcallbubble")
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val INCOMING = UIKitConstants.MessageBubbleAlignment.LEFT
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
@@ -57,7 +61,8 @@ class CometChatMeetCallBubbleScreenshotTest {
         val canvasDark = Color(0xFF121212)
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { a ->
             a.setContent {
@@ -92,5 +97,10 @@ class CometChatMeetCallBubbleScreenshotTest {
     @Test fun call_incoming_dark() = capture(dark = true, content = bubble(INCOMING))
 
     @Test fun call_outgoing_dark() = capture(dark = true, content = bubble(OUTGOING))
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [call_incoming] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test fun call_incoming_rtl() = capture(rtl = true, content = bubble(INCOMING))
 
 }

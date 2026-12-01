@@ -8,10 +8,13 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.Call
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.models.User
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.utils.CallType
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.utils.getCallType
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -76,5 +79,33 @@ class CometChatCallActionBubbleStatusLabelTest {
         assertLabel(
             call(UIKitConstants.CallStatusConstants.ENDED, other, CometChatConstants.RECEIVER_TYPE_GROUP),
             "Incoming video call"
+        )
+
+    // Arabic: whole labels in Arabic word order, worded like the storybook's call action badges
+
+    @Test @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi") fun arabic_missed_putsTheNounFirst() =
+        assertLabel(call(UIKitConstants.CallStatusConstants.CANCELLED, other), "مكالمة فائتة")
+
+    @Test @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi") fun arabic_incoming_putsTheNounFirst() =
+        assertLabel(call(UIKitConstants.CallStatusConstants.INITIATED, other), "مكالمة واردة")
+
+    @Test @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi") fun arabic_ended_readsAsASentence() =
+        assertLabel(call(UIKitConstants.CallStatusConstants.ENDED, me), "انتهت المكالمة")
+
+    // ENG-57339: every call labelled "Missed Call" is drawn as missed (red pill, missed icon), as in Views
+
+    @Test fun cancelledByOther_isDrawnAsMissed() =
+        assertEquals(CallType.VIDEO_MISSED, getCallType(call(UIKitConstants.CallStatusConstants.CANCELLED, other)))
+
+    @Test fun busyForOther_isDrawnAsMissed() =
+        assertEquals(CallType.VIDEO_MISSED, getCallType(call(UIKitConstants.CallStatusConstants.BUSY, other)))
+
+    @Test fun cancelledByMe_staysOutgoing() =
+        assertEquals(CallType.VIDEO_OUTGOING, getCallType(call(UIKitConstants.CallStatusConstants.CANCELLED, me)))
+
+    @Test fun groupUnansweredByOther_staysMissed() =
+        assertEquals(
+            CallType.VIDEO_MISSED,
+            getCallType(call(UIKitConstants.CallStatusConstants.UNANSWERED, other, CometChatConstants.RECEIVER_TYPE_GROUP))
         )
 }

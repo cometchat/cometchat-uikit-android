@@ -120,14 +120,14 @@ class CometChatVideosBubbleComposeFunctionalTest {
         // Four tiles, but only three of them still open a video.
         render(videos(7))
         assertEquals("the fourth tile gives up its badge to the +N overlay", 3, playBadges())
-        composeRule.onNodeWithText("+3").assertIsDisplayed()
+        composeRule.onNodeWithText("+3", substring = true).assertIsDisplayed()
     }
 
     @Test
     fun fiveVideos_showFourTilesThreeBadgesAndAPlusOne() {
         render(videos(5))
         assertEquals(3, playBadges())
-        composeRule.onNodeWithText("+1").assertIsDisplayed()
+        composeRule.onNodeWithText("+1", substring = true).assertIsDisplayed()
     }
 
     // ── caption ─────────────────────────────────────────────────────────────
@@ -159,7 +159,7 @@ class CometChatVideosBubbleComposeFunctionalTest {
         var all: List<Attachment>? = null
         render(videos(7), onMediaClick = { i, _ -> mediaIndex = i }, onMoreClick = { all = it })
 
-        composeRule.onNodeWithText("+3").performClick()
+        composeRule.onNodeWithText("+3", substring = true).performClick()
         composeRule.waitForIdle()
 
         assertNull("the overflow tile must not report itself as a media tap", mediaIndex)

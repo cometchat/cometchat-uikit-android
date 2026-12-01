@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.createpoll.ui.CometChatCreatePoll
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -56,6 +57,9 @@ class CometChatCreatePollScreenshotTest {
         )
     )
 
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         const val QUESTION_FIELD = "Poll question input"
         const val QUESTION = "Where should we go for the team outing?"
@@ -70,7 +74,9 @@ class CometChatCreatePollScreenshotTest {
         hideToolbar: Boolean = false,
         isSubmitting: Boolean = false,
         errorMessage: String? = null,
+        rtl: Boolean = false,
     ) {
+        kitDirection.set(rtl)
         composeRule.setContent {
             CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 CometChatCreatePoll(
@@ -174,6 +180,16 @@ class CometChatCreatePollScreenshotTest {
     @Test
     fun withACustomTitle() {
         render(title = "Team outing")
+        capture()
+    }
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** The filled form as in [filled], mirrored through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun filled_rtl() {
+        render(rtl = true)
+        fillTheForm()
         capture()
     }
 }

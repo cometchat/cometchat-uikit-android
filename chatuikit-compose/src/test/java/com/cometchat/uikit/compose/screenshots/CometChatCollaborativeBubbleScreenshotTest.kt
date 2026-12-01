@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -45,6 +46,9 @@ class CometChatCollaborativeBubbleScreenshotTest {
         options = RoborazziRule.Options(outputDirectoryPath = "../screenshot-gallery/compose/collaborativebubble")
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val INCOMING = UIKitConstants.MessageBubbleAlignment.LEFT
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
@@ -52,7 +56,8 @@ class CometChatCollaborativeBubbleScreenshotTest {
         val canvasDark = Color(0xFF121212)
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { a ->
             a.setContent {
@@ -93,4 +98,9 @@ class CometChatCollaborativeBubbleScreenshotTest {
     @Test fun whiteboard_outgoing() = capture(content = bubble(OUTGOING, whiteboard = true, title = "Collaborative Whiteboard"))
 
     @Test fun longTitle_incoming() = capture(content = bubble(INCOMING, title = "A noticeably longer collaborative document title that wraps"))
+
+    // ── right-to-left ──
+
+    /** Same as [document_incoming], but through the kit's global direction setting (ENG-41259). */
+    @Test fun document_incoming_rtl() = capture(rtl = true, content = bubble(INCOMING))
 }

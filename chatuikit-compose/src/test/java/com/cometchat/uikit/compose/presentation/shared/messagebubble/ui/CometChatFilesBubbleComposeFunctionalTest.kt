@@ -80,10 +80,11 @@ class CometChatFilesBubbleComposeFunctionalTest {
     }
 
     @Test
-    fun theSubtitleCarriesSizeAndType() {
-        // formatFileSubtitle joins the two with a bullet; 3,200,000 bytes -> 3.1 MB.
+    fun theSubtitleCarriesTheDateAndSize_notTheType() {
+        // As in the storybook: "<sent date> • <size>"; 3,200,000 bytes -> 3.1 MB, no type badge.
         render(files(1))
-        composeRule.onNodeWithText("3.1 MB • PDF").assertIsDisplayed()
+        composeRule.onNodeWithText("3.1 MB", substring = true).assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithText("• PDF", substring = true).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -170,6 +171,8 @@ class CometChatFilesBubbleComposeFunctionalTest {
             extension = "zip",
         )
         render(mixed)
-        composeRule.onNodeWithText("3.1 MB • ZIP").assertIsDisplayed()
+        // The type shows in the icon only; the subtitle is the date and size.
+        composeRule.onNodeWithText("3.1 MB", substring = true).assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithText("• ZIP", substring = true).fetchSemanticsNodes().size)
     }
 }

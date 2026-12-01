@@ -31,6 +31,7 @@ import com.cometchat.uikit.core.domain.usecase.GetStickersUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatStickerKeyboardViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -77,6 +78,9 @@ class CometChatStickerKeyboardScreenshotTest {
 
     @get:Rule(order = 1)
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     private lateinit var getStickersUseCase: GetStickersUseCase
 
@@ -253,7 +257,8 @@ class CometChatStickerKeyboardScreenshotTest {
         return CometChatStickerKeyboardViewModel(getStickersUseCase)
     }
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         composeTestRule.setContent { content() }
 
         // Wait for all pending compositions, coroutines, and image loading to complete.
@@ -446,6 +451,22 @@ class CometChatStickerKeyboardScreenshotTest {
                 primary = Color(0xFF6851D6)
             )
             CometChatTheme(colorScheme = customColors) {
+                CometChatStickerKeyboard(
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = viewModel
+                )
+            }
+        }
+    }
+
+    // ── right-to-left ──
+
+    /** Same as [stateContent], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        val viewModel = createContentViewModel()
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
                 CometChatStickerKeyboard(
                     modifier = Modifier.fillMaxSize(),
                     viewModel = viewModel

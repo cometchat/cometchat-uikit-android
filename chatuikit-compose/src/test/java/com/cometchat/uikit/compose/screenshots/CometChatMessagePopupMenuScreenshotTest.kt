@@ -12,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.messagelist.ui.CometChatMessagePopupMenu
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -67,6 +68,9 @@ class CometChatMessagePopupMenuScreenshotTest {
     @get:Rule(order = 1)
     val testName = TestName()
 
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
+
     private lateinit var cometChat: MockedStatic<CometChat>
     private lateinit var originalZone: TimeZone
 
@@ -99,7 +103,9 @@ class CometChatMessagePopupMenuScreenshotTest {
         quickReactions: List<String> = DEFAULT_REACTIONS,
         showQuickReactions: Boolean = true,
         messageAlignment: UIKitConstants.MessageListAlignment = UIKitConstants.MessageListAlignment.STANDARD,
+        rtl: Boolean = false,
     ) {
+        kitDirection.set(rtl)
         composeRule.setContent {
             CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 CometChatMessagePopupMenu(
@@ -163,4 +169,9 @@ class CometChatMessagePopupMenuScreenshotTest {
     @Test fun withCustomQuickReactions() = capture(quickReactions = listOf("🎉", "🚀", "👀"))
 
     @Test fun withASingleOption() = capture(menuItems = options("Reply"))
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [standard] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test fun standard_rtl() = capture(rtl = true)
 }

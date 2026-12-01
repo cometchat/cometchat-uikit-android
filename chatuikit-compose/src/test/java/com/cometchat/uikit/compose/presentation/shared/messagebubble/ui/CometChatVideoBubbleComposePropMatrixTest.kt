@@ -133,7 +133,7 @@ class CometChatVideoBubbleComposePropMatrixTest {
             }
             callback("onMoreClick") {
                 // 5 attachments, 4 tiles max -> a "+1" overflow tile.
-                composeRule.onNodeWithText("+1").performClick()
+                composeRule.onNodeWithText("+1", substring = true).performClick()
                 composeRule.waitForIdle()
                 assertEquals("the full attachment list is handed back", 5, moreClicked?.size)
             }

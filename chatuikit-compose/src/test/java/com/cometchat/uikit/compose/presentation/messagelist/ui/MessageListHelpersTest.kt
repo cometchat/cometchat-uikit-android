@@ -50,8 +50,9 @@ class MessageListHelpersTest {
         // Should not be "Today" or "Yesterday"
         assertTrue(result != "Today")
         assertTrue(result != "Yesterday")
-        // Should contain year
-        assertTrue(result.contains(","))
+        // Should contain the year (punctuation is the locale's own, so not asserted)
+        val year = Calendar.getInstance().apply { timeInMillis = twoDaysAgo * 1000 }.get(Calendar.YEAR)
+        assertTrue(result.contains(year.toString()))
     }
 
     @Test

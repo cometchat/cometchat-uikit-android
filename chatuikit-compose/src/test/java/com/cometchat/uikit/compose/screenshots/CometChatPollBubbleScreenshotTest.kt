@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -84,7 +87,7 @@ class CometChatPollBubbleScreenshotTest {
         val canvasDark = Color(0xFF121212)
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -93,7 +96,11 @@ class CometChatPollBubbleScreenshotTest {
                         modifier = Modifier.fillMaxSize()
                             .background(if (dark) canvasDark else canvasLight)
                             .padding(16.dp)
-                    ) { content() }
+                    ) {
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+                        ) { content() }
+                    }
                 }
             }
         }
@@ -137,4 +144,20 @@ class CometChatPollBubbleScreenshotTest {
 
     @Test fun longQuestion_incoming() =
         capture(content = poll(INCOMING, "A noticeably longer poll question that has to wrap across more than one line"))
+
+    // ── right-to-left: question at the start, radio → option text → avatars + count ──
+
+    @Test fun threeOptions_incoming_rtl() = capture(rtl = true, content = poll(INCOMING))
+
+    @Test fun threeOptions_outgoing_rtl() = capture(rtl = true, content = poll(OUTGOING))
+
+    // An English question and option that wrap: every line at the start (right), not the left
+    @Test fun longQuestion_incoming_rtl() = capture(
+        rtl = true,
+        content = poll(
+            INCOMING,
+            "A noticeably longer poll question that has to wrap across more than one line",
+            listOf("A fairly long option that wraps to a second line", "Blue", "Green"),
+        ),
+    )
 }

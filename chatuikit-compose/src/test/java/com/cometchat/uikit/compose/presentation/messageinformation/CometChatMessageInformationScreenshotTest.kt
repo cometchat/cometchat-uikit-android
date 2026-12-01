@@ -41,6 +41,7 @@ import com.cometchat.uikit.core.data.datasource.MessageReceiptEventListener
 import com.cometchat.uikit.core.domain.repository.MessageInformationRepository
 import com.cometchat.uikit.core.viewmodel.CometChatMessageInformationViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -101,6 +102,9 @@ class CometChatMessageInformationScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/messageinformation"
         )
     )
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         // Fixed epoch timestamps — deterministic across runs
@@ -403,6 +407,16 @@ class CometChatMessageInformationScreenshotTest {
         composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateContent], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        setContentWithReceipts(viewModel = createViewModel(createReceiptUsers(5)), rtl = true)
+        composeTestRule.waitForIdle()
+        composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
+    }
+
     // ==================== Helper: Interaction Content ====================
 
     /**
@@ -419,8 +433,10 @@ class CometChatMessageInformationScreenshotTest {
         hideToolBar: Boolean = false,
         style: (@Composable () -> CometChatMessageInformationStyle)? = null,
         bubbleView: (@Composable (BaseMessage) -> Unit)? = null,
-        isDarkTheme: Boolean = false
+        isDarkTheme: Boolean = false,
+        rtl: Boolean = false
     ) {
+        kitDirection.set(rtl)
         composeTestRule.activity.setContent {
             CometChatTheme(colorScheme = if (isDarkTheme) darkColorScheme() else lightColorScheme()) {
                 CometChatMessageInformation(

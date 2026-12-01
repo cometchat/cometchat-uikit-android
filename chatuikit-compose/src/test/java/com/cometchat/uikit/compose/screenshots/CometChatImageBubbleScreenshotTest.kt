@@ -18,6 +18,7 @@ import com.cometchat.chat.models.Attachment
 import com.cometchat.chat.models.MediaMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -83,6 +84,9 @@ class CometChatImageBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         const val FIXED_SENT_AT = MockFactory.FIXED_SENT_AT
         val canvasLight = Color(0xFFF4F4F4)
@@ -94,7 +98,8 @@ class CometChatImageBubbleScreenshotTest {
 
 
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -175,4 +180,9 @@ class CometChatImageBubbleScreenshotTest {
 
     @Test
     fun withCaption_outgoing() = capture(content = bubble(3, OUTGOING, caption = "three from the trip"))
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [oneImage_incoming] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test fun oneImage_incoming_rtl() = capture(rtl = true, content = bubble(1, INCOMING))
 }

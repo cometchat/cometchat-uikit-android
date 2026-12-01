@@ -1,6 +1,8 @@
 package com.cometchat.uikit.compose.screenshots
 
 import android.graphics.drawable.ColorDrawable
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.resetKitLocaleCache
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -133,10 +135,11 @@ class CometChatPinnedMessagesScreenshotTest {
         val queue = ArrayDeque(pages.toList())
         val req = mock<MessagesRequest>()
         doAnswer { invocation ->
-            val cb = invocation.getArgument<CometChat.CallbackListener<List<BaseMessage>>>(0)
-            cb.onSuccess(queue.removeFirstOrNull() ?: emptyList())
+            // The SDK's two-phase fetch: the list reads the server phase.
+            invocation.getArgument<CometChat.MessageFetchListener>(0)
+                .onServerMessages(queue.removeFirstOrNull() ?: emptyList())
             null
-        }.whenever(req).fetchNext(any<com.cometchat.chat.core.CometChat.CallbackListener<List<com.cometchat.chat.models.BaseMessage>>>())
+        }.whenever(req).fetchNext(any<CometChat.MessageFetchListener>())
         return req
     }
 
@@ -267,4 +270,49 @@ class CometChatPinnedMessagesScreenshotTest {
             }
         }
     }
+
+    // ── ENG-57299: row texts take the row's direction; long names are cut at their end ──
+    // A long English name ending in "!", an Arabic name and a short English name ending in "!".
+    // In an RTL list (the kit setting, `layoutDirection = RTL`) the English names read as one RTL
+    // paragraph (the "!" sits at the row's end, on the left; the long name is cut at its end,
+    // the "…" next to the avatar side). LTR rows are unchanged. Light/dark × English (LTR) /
+    // Arabic kit strings (`ar`, RTL).
+
+    /** The `ar` variants below must not leave the kit's cached locale behind (see [resetKitLocaleCache]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
+    private fun longNamesPage(): List<BaseMessage> = listOf(
+        createPinnedMessage(1L, "Team standup moved to 10am tomorrow.", createUser("long", "Alexander Maximilian Montgomery-Wellington the Third!")),
+        createPinnedMessage(2L, "هذا عنوان عشاء يوم الجمعة.", createUser("ar", "جورج آلان")),
+        createPinnedMessage(3L, "See you at six!", createUser("bang", "George Alan!")),
+    )
+
+    private fun captureLongNames(rtl: Boolean, dark: Boolean) {
+        val vm = createViewModelWithPages(longNamesPage())
+        captureComposable {
+            CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                CometChatPinnedMessages(
+                    viewModel = vm,
+                    user = createUser("peer-1", "Alice Smith"),
+                    layoutDirection = if (rtl) CometChatLayoutDirection.RTL else null,
+                )
+            }
+        }
+    }
+
+    @Test fun longNames() = captureLongNames(rtl = false, dark = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark() = captureLongNames(rtl = false, dark = true)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun longNames_rtl() = captureLongNames(rtl = true, dark = false)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark_rtl() = captureLongNames(rtl = true, dark = true)
 }

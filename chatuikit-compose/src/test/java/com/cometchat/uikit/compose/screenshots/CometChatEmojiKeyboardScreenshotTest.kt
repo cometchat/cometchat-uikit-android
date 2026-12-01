@@ -19,6 +19,7 @@ import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +57,9 @@ class CometChatEmojiKeyboardScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/emojikeyboard"
         )
     )
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     // ==================== Section 1: UI States ====================
 
@@ -273,9 +277,26 @@ class CometChatEmojiKeyboardScreenshotTest {
         }
     }
 
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [stateContent] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatEmojiKeyboard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(400.dp)
+                )
+            }
+        }
+    }
+
     // ==================== Helper Methods ====================
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         composeTestRule.activity.setContent { content() }
         composeTestRule.waitForIdle()
         ShadowLooper.idleMainLooper()

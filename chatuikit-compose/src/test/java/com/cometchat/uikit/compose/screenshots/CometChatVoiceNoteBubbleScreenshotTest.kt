@@ -18,6 +18,7 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.MediaMessage
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.LocalEnableMultipleAttachments
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -84,6 +85,9 @@ class CometChatVoiceNoteBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -93,7 +97,8 @@ class CometChatVoiceNoteBubbleScreenshotTest {
         const val AUDIO_EXT = "mp3"
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -164,4 +169,9 @@ class CometChatVoiceNoteBubbleScreenshotTest {
     @Test
     fun voiceNote_withCaption_outgoing() =
         capture(content = bubble(OUTGOING, caption = "Listen when you get a minute"))
+
+    // ── right-to-left ──
+
+    /** Same as [voiceNote_incoming], but through the kit's global direction setting (ENG-41259). */
+    @Test fun voiceNote_incoming_rtl() = capture(rtl = true, content = bubble(INCOMING))
 }

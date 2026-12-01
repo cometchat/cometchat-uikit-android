@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.screenshots
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.resetKitLocaleCache
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,7 @@ import com.cometchat.chat.models.FlagReason
 import com.cometchat.uikit.compose.presentation.report.CometChatFlagMessageDialog
 import com.cometchat.uikit.compose.presentation.report.CometChatFlagMessageDialogStyle
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -49,6 +51,11 @@ import org.robolectric.shadows.ShadowDialog
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatFlagMessageDialogScreenshotTest {
+
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57197).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
 
     @get:Rule
     val roborazziRule = RoborazziRule(
@@ -383,6 +390,41 @@ class CometChatFlagMessageDialogScreenshotTest {
     }
 
     // ==================== Helper Methods ====================
+
+    // ==================== Right-to-left (ENG-57197) ====================
+    // The description (wraps) and the error text sit at the dialog's start (right), every line;
+    // light/dark × English/Arabic (kit strings from the `ar` qualifier).
+
+    private fun captureRtl(dark: Boolean) = captureComposable {
+        CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            CometChatFlagMessageDialog(
+                flagReasons = createFlagReasons(),
+                style = CometChatFlagMessageDialogStyle.default(),
+                showRemarkField = true,
+                showError = true,
+                showProgress = false,
+                onReportClick = {},
+                onCancelClick = {},
+                onCloseClick = {},
+                layoutDirection = CometChatLayoutDirection.RTL
+            )
+        }
+    }
+
+    @Test
+    fun stateError_rtl() = captureRtl(dark = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun stateError_rtl_dark() = captureRtl(dark = true)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun stateError_rtl_arabic() = captureRtl(dark = false)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun stateError_rtl_arabic_dark() = captureRtl(dark = true)
 
     private fun captureComposable(content: @Composable () -> Unit) {
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)

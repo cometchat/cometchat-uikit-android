@@ -7,9 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ActivityScenario
@@ -20,6 +17,7 @@ import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.Reaction
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.reactionlist.ui.CometChatReactionList
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -60,6 +58,9 @@ class CometChatReactionListScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -97,19 +98,16 @@ class CometChatReactionListScreenshotTest {
         rtl: Boolean = false,
         content: @Composable () -> Unit,
     ) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                ) {
                 CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(if (dark) canvasDark else canvasLight)
                     ) { content() }
-                }
                 }
             }
         }

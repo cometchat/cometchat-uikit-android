@@ -11,6 +11,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.messagecomposer.ui.CometChatLinkEditDialog
 import com.cometchat.uikit.compose.presentation.messagecomposer.ui.CometChatLinkPopupDialog
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -69,6 +70,9 @@ class CometChatLinkDialogsScreenshotTest {
     @get:Rule
     val testName = TestName()
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         const val TEXT = "the release notes"
         const val URL = "https://example.invalid/release-notes"
@@ -78,7 +82,8 @@ class CometChatLinkDialogsScreenshotTest {
      * Sets the content on a real Activity, lets the looper settle, then draws the dialog's own
      * window — the Activity behind it holds nothing.
      */
-    private fun capture(content: @Composable () -> Unit) {
+    private fun capture(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }
@@ -172,6 +177,16 @@ class CometChatLinkDialogsScreenshotTest {
     fun linkPopupDark() = capture {
         CometChatTheme(colorScheme = darkColorScheme()) {
             CometChatLinkPopupDialog(url = URL)
+        }
+    }
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [addLinkFilled] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun addLinkFilled_rtl() = capture(rtl = true) {
+        CometChatTheme {
+            CometChatLinkEditDialog(initialText = TEXT, initialUrl = URL)
         }
     }
 }

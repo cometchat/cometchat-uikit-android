@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.LocalEnableMultipleAttachments
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -73,6 +74,9 @@ class CometChatFileBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -82,7 +86,8 @@ class CometChatFileBubbleScreenshotTest {
         const val FILE_EXT = "pdf"
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -178,5 +183,10 @@ class CometChatFileBubbleScreenshotTest {
     @Test
     fun withCaption_outgoing() =
         capture(content = bubble(2, OUTGOING, caption = "both drafts attached"))
+
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [oneFile_incoming] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test fun oneFile_incoming_rtl() = capture(rtl = true, content = bubble(1, INCOMING))
 
 }

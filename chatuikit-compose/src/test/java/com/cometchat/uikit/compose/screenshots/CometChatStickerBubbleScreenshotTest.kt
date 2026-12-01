@@ -19,6 +19,7 @@ import coil.ImageLoader
 import kotlinx.coroutines.Dispatchers
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -94,6 +95,9 @@ class CometChatStickerBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -101,7 +105,8 @@ class CometChatStickerBubbleScreenshotTest {
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -143,4 +148,9 @@ class CometChatStickerBubbleScreenshotTest {
     @Test fun sticker_incoming_dark() = capture(dark = true, content = bubble(INCOMING))
 
     @Test fun sticker_outgoing_dark() = capture(dark = true, content = bubble(OUTGOING))
+
+    // ── right-to-left ──
+
+    /** Same as [sticker_incoming], but through the kit's global direction setting (ENG-41259). */
+    @Test fun sticker_incoming_rtl() = capture(rtl = true, content = bubble(INCOMING))
 }

@@ -33,6 +33,7 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometCha
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatFilesBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatImagesBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatVideosBubble
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -74,6 +75,9 @@ class MultiAttachmentBubblesScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/multiattachmentbubbles"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         /** Every message carries this exact instant: 15 Oct 2024, 4:56 PM GMT. */
@@ -154,7 +158,8 @@ class MultiAttachmentBubblesScreenshotTest {
     private val canvasLight = Color(0xFFEEEEEE)
     private val canvasDark = Color(0xFF121212)
 
-    private fun captureBubble(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun captureBubble(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         captureComposable {
             CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 Column(
@@ -476,6 +481,21 @@ class MultiAttachmentBubblesScreenshotTest {
             BubbleChrome(outgoing = false) {
                 CometChatImagesBubble(
                     message = mediaMessage(CometChatConstants.MESSAGE_TYPE_IMAGE, imageAttachments(6)),
+                    alignment = UIKitConstants.MessageBubbleAlignment.LEFT
+                )
+            }
+        }
+    }
+
+    // ── right-to-left ──
+
+    /** Same as [imagesGrid_threeImages], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun imagesGrid_threeImages_rtl() {
+        captureBubble(rtl = true) {
+            BubbleChrome(outgoing = false) {
+                CometChatImagesBubble(
+                    message = mediaMessage(CometChatConstants.MESSAGE_TYPE_IMAGE, imageAttachments(3)),
                     alignment = UIKitConstants.MessageBubbleAlignment.LEFT
                 )
             }

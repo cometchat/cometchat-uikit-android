@@ -17,6 +17,7 @@ import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.messagelist.ui.CometChatMessageList
 import com.cometchat.uikit.compose.presentation.threadheader.ui.CometChatThreadScreen
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -58,6 +59,9 @@ class CometChatThreadScreenScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/threadscreen"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
@@ -107,7 +111,8 @@ class CometChatThreadScreenScreenshotTest {
             replies().forEach { addMessage(it) }
         }
 
-    private fun capture(dark: Boolean = false) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -150,4 +155,9 @@ class CometChatThreadScreenScreenshotTest {
     @Test fun threadWithReplies() = capture()
 
     @Test fun threadWithReplies_dark() = capture(dark = true)
+
+    // ── right-to-left ──
+
+    /** Same as [threadWithReplies], but through the kit's global direction setting (ENG-41259). */
+    @Test fun threadWithReplies_rtl() = capture(rtl = true)
 }

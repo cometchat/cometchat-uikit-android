@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.groups
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.resetKitLocaleCache
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -48,6 +50,7 @@ import com.cometchat.uikit.core.domain.usecase.JoinGroupUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatGroupsViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -87,6 +90,9 @@ class CometChatGroupsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/groups"
         )
     )
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         private const val AVATAR_BASE_URL = "https://data-us.cometchat.io/assets/images/avatars/"
@@ -590,6 +596,20 @@ class CometChatGroupsScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateContent], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl_kitSetting() {
+        captureComposable(rtl = true) {
+            CometChatTheme {
+                CometChatGroups(
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = createViewModel(createGroups(5))
+                )
+            }
+        }
+    }
 
     // ==================== Helper: Static Capture ====================
 
@@ -597,7 +617,8 @@ class CometChatGroupsScreenshotTest {
      * Launches a fresh Activity, sets Compose content, and captures a screenshot.
      * Each call gets a fresh Activity with a clean ViewModelStore.
      */
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }
@@ -787,4 +808,47 @@ class CometChatGroupsScreenshotTest {
             this.membersCount = membersCount
         }
     }
+
+    /** The `ar` variants below must not leave the kit's cached locale behind (see [resetKitLocaleCache]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
+    // ── ENG-57198: row texts take the row's direction; long names are cut at their end ──
+    // RTL through the kit setting (`layoutDirection = RTL`) in an English app. A long English
+    // name ending in "!", an Arabic name and short English names: the English title and the
+    // member count read as one RTL paragraph (a trailing "!" sits at the left; a long name is cut at its end), the Arabic one is
+    // unchanged. Light/dark × English/Arabic kit strings (`ar` qualifier).
+
+    private fun longNameItems(): List<Group> = listOf(
+        Group().apply { guid = "long"; name = "Alexander Maximilian Montgomery-Wellington the Third!"; groupType = CometChatConstants.GROUP_TYPE_PUBLIC; membersCount = 1200 },
+        Group().apply { guid = "ar"; name = "فريق التصميم"; groupType = CometChatConstants.GROUP_TYPE_PRIVATE; membersCount = 8 },
+        Group().apply { guid = "bang"; name = "Design Team!"; groupType = CometChatConstants.GROUP_TYPE_PUBLIC; membersCount = 5 },
+    ) + createGroups(2)
+
+    @Test fun stateContent_rtl() = captureComposable {
+        CometChatTheme(colorScheme = lightColorScheme()) {
+            CometChatGroups(modifier = Modifier.fillMaxSize(), viewModel = createViewModel(createGroups(5)), layoutDirection = CometChatLayoutDirection.RTL)
+        }
+    }
+
+    private fun captureLongNames(dark: Boolean) = captureComposable {
+        CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            CometChatGroups(modifier = Modifier.fillMaxSize(), viewModel = createViewModel(longNameItems()), layoutDirection = CometChatLayoutDirection.RTL)
+        }
+    }
+
+    @Test fun longName_rtl() = captureLongNames(dark = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longName_rtl_dark() = captureLongNames(dark = true)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun longName_rtl_kitArabic() = captureLongNames(dark = false)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun longName_rtl_kitArabic_dark() = captureLongNames(dark = true)
 }

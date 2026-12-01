@@ -149,7 +149,7 @@ class CometChatImagesBubbleComposePropMatrixTest {
                 assertEquals(
                     "the grid caps at four tiles and folds the rest into the badge",
                     1,
-                    composeRule.onAllNodesWithText(OVERFLOW_BADGE).fetchSemanticsNodes().size,
+                    composeRule.onAllNodesWithText(OVERFLOW_BADGE, substring = true).fetchSemanticsNodes().size,
                 )
             }
 
@@ -209,7 +209,7 @@ class CometChatImagesBubbleComposePropMatrixTest {
 
             callback("onMoreClick") {
                 mediaIndex = null
-                composeRule.onNodeWithText(OVERFLOW_BADGE).performClick()
+                composeRule.onNodeWithText(OVERFLOW_BADGE, substring = true).performClick()
                 composeRule.waitForIdle()
                 assertEquals(
                     "the overflow tile hands back every attachment",

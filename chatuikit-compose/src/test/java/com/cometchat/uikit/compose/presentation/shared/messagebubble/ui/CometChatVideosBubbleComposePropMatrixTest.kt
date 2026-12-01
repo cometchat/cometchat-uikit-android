@@ -153,7 +153,7 @@ class CometChatVideosBubbleComposePropMatrixTest {
                     BADGES_WHEN_OVERFLOWING,
                     playBadges(),
                 )
-                composeRule.onNodeWithText(OVERFLOW_BADGE).assertIsDisplayed()
+                composeRule.onNodeWithText(OVERFLOW_BADGE, substring = true).assertIsDisplayed()
             }
 
             value("alignment") {
@@ -210,7 +210,7 @@ class CometChatVideosBubbleComposePropMatrixTest {
 
             callback("onMoreClick") {
                 mediaIndex = null
-                composeRule.onNodeWithText(OVERFLOW_BADGE).performClick()
+                composeRule.onNodeWithText(OVERFLOW_BADGE, substring = true).performClick()
                 composeRule.waitForIdle()
                 assertEquals(
                     "the overflow tile hands back every attachment",

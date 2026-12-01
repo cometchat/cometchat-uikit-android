@@ -11,8 +11,8 @@ import java.util.Locale
  * bubble — including the one baked into the screenshot baselines. Worth its own tests
  * because two of its behaviours are easy to change by accident:
  *
- * - it formats with an explicit `Locale.US`, so a device in a locale with
- *   non-ASCII digits still renders the same glyphs the baselines contain;
+ * - it formats in the device locale, so Arabic shows Arabic-Indic digits (the storybook's
+ *   digits rule) while the English baselines keep their ASCII glyphs;
  * - minutes are **not** rolled into hours, so a 90-minute recording reads `90:00`,
  *   not `1:30:00`. That is a deliberate two-field format, and a future "fix" that
  *   adds an hours field would silently break every baseline and every layout that
@@ -62,12 +62,13 @@ class AudioDurationFormatTest {
         assertEquals("150:00", formatDurationMs(150L * 60_000L))
 
     @Test
-    fun formattingIgnoresTheDefaultLocale() {
-        // Arabic-Indic digits would otherwise replace the ASCII ones and diverge from
-        // every recorded baseline.
+    fun formattingFollowsTheDefaultLocale() {
+        // Storybook digits rule: Arabic-Indic digits in Arabic, ASCII in English.
         val original = Locale.getDefault()
         try {
             Locale.setDefault(Locale.forLanguageTag("ar-EG"))
+            assertEquals("٠١:٠٥", formatDurationMs(65_000L))
+            Locale.setDefault(Locale.US)
             assertEquals("01:05", formatDurationMs(65_000L))
         } finally {
             Locale.setDefault(original)

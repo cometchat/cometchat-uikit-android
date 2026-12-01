@@ -17,6 +17,7 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.AIAssistantMessage
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.core.constants.UIKitConstants
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -60,6 +61,9 @@ class CometChatAIAssistantBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val INCOMING = UIKitConstants.MessageBubbleAlignment.LEFT
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
@@ -73,7 +77,8 @@ class CometChatAIAssistantBubbleScreenshotTest {
         val canvasDark = Color(0xFF121212)
     }
 
-    private fun capture(dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -166,4 +171,9 @@ class CometChatAIAssistantBubbleScreenshotTest {
 
     @Test fun oneToOne_transparentByDesign_outgoing() =
         capture(content = bubble(PLAIN, OUTGOING, inGroup = false))
+
+    // ── right-to-left ──
+
+    /** Same as [plainAnswer_incoming], but through the kit's global direction setting (ENG-41259). */
+    @Test fun plainAnswer_incoming_rtl() = capture(rtl = true, content = bubble(PLAIN, INCOMING))
 }

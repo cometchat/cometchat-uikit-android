@@ -1,6 +1,8 @@
 package com.cometchat.uikit.compose.presentation.groupmembers
 
 import android.content.Context
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.resetKitLocaleCache
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -49,6 +51,7 @@ import com.cometchat.uikit.core.domain.usecase.KickGroupMemberUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatGroupMembersViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -88,6 +91,9 @@ class CometChatGroupMembersScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/groupmembers"
         )
     )
+
+    @get:Rule(order = 2)
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         private const val AVATAR_BASE_URL = "https://data-us.cometchat.io/assets/images/avatars/"
@@ -615,6 +621,21 @@ class CometChatGroupMembersScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateContent], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme {
+                CometChatGroupMembers(
+                    group = createGroup(),
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = createViewModel(createGroupMembers(5))
+                )
+            }
+        }
+    }
 
     // ==================== Helper: Static Capture ====================
 
@@ -627,7 +648,8 @@ class CometChatGroupMembersScreenshotTest {
      * LaunchedEffect — not in the ViewModel's init — so the compose test
      * framework's idle mechanism is required to synchronize.
      */
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         composeTestRule.activity.setContent { content() }
         composeTestRule.waitForIdle()
         composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
@@ -824,4 +846,48 @@ class CometChatGroupMembersScreenshotTest {
             this.status = status
         }
     }
+
+    // ── ENG-57299: row texts take the row's direction; long names are cut at their end ──
+    // A long English name ending in "!", an Arabic name and a short English name ending in "!".
+    // In an RTL list (the kit setting, `layoutDirection = RTL`) the English names read as one RTL
+    // paragraph (the "!" sits at the row's end, on the left; the long name is cut at its end,
+    // the "…" next to the avatar side). LTR rows are unchanged. Light/dark × English (LTR) /
+    // Arabic kit strings (`ar`, RTL).
+
+    /** The `ar` variants below must not leave the kit's cached locale behind (see [resetKitLocaleCache]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
+    private fun longNameMembers(): List<GroupMember> = listOf(
+        createMockGroupMember("long", "Alexander Maximilian Montgomery-Wellington the Third!", CometChatConstants.SCOPE_ADMIN, CometChatConstants.USER_STATUS_ONLINE),
+        createMockGroupMember("ar", "جورج آلان", CometChatConstants.SCOPE_MODERATOR, CometChatConstants.USER_STATUS_OFFLINE),
+        createMockGroupMember("bang", "George Alan!", CometChatConstants.SCOPE_PARTICIPANT, CometChatConstants.USER_STATUS_ONLINE),
+    ) + createGroupMembers(2)
+
+    private fun captureLongNames(rtl: Boolean, dark: Boolean) = captureComposable {
+        CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+            CometChatGroupMembers(
+                group = createGroup(),
+                modifier = Modifier.fillMaxSize(),
+                viewModel = createViewModel(longNameMembers()),
+                layoutDirection = if (rtl) CometChatLayoutDirection.RTL else null,
+            )
+        }
+    }
+
+    @Test fun longNames() = captureLongNames(rtl = false, dark = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark() = captureLongNames(rtl = false, dark = true)
+
+    // English kit strings here: under the `ar` qualifier this screen's harness shows "Group must
+    // be set before fetching members" in LTR too, so the error is not about direction (ENG-57299
+    // ledger, section 3).
+    @Test fun longNames_rtl() = captureLongNames(rtl = true, dark = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark_rtl() = captureLongNames(rtl = true, dark = true)
 }

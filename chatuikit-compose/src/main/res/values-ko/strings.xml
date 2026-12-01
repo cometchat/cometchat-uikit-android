@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">취소됨</string>
     <string name="cometchat_rejected_call" translatable="true">거부됨</string>
     <string name="cometchat_busy_call" translatable="true">통화 중</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">발신 통화</string>
+    <string name="cometchat_call_status_incoming" translatable="true">수신 통화</string>
+    <string name="cometchat_call_status_accepted" translatable="true">통화 수락됨</string>
+    <string name="cometchat_call_status_ended" translatable="true">통화 종료됨</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">통화 응답 없음</string>
+    <string name="cometchat_call_status_missed" translatable="true">부재중 통화</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">통화 취소됨</string>
+    <string name="cometchat_call_status_rejected" translatable="true">통화 거부됨</string>
+    <string name="cometchat_call_status_busy" translatable="true">통화 통화 중</string>
     <string name="cometchat_you" translatable="true">당신</string>
     <string name="cometchat_edit" translatable="true">편집</string>
     <string name="cometchat_delete" translatable="true">삭제</string>
@@ -134,6 +143,7 @@
     <string name="cometchat_text_translated" translatable="true">텍스트 번역됨</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">메시지를 입력하세요…</string>
     <string name="cometchat_last_seen" translatable="true">마지막으로 봄</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">대화를 삭제할 수 없습니다</string>
     <string name="cometchat_message_info" translatable="true">메시지 정보</string>
     <string name="cometchat_read" translatable="true">읽음</string>
@@ -588,4 +598,27 @@
     <string name="cometchat_message_option_more">더보기</string>
     <string name="cometchat_message_option_back">뒤로</string>
     <string name="cometchat_message_type_icon">메시지 유형 아이콘</string>
+    <string name="cometchat_message_generic" translatable="true">메시지</string>
+    <string name="cometchat_audio_recording" translatable="true">오디오 녹음</string>
+    <string name="cometchat_tap_to_retry" translatable="true">탭하여 다시 시도</string>
+    <string name="cometchat_loading" translatable="true">불러오는 중…</string>
+    <string name="cometchat_notifications" translatable="true">알림</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">아직 아무것도 없습니다</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">새로운 활동이 있으면 여기에 표시됩니다.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">알림을 표시할 수 없습니다</string>
+    <string name="cometchat_load_more_failed" translatable="true">더 불러오지 못했습니다</string>
+    <string name="cometchat_failed_to_load" translatable="true">불러오지 못했습니다</string>
+    <string name="cometchat_failed_to_load_sticker" translatable="true">스티커를 불러오지 못했습니다</string>
+    <string name="cometchat_a11y_tap_to_scroll_bottom" translatable="true">탭하여 맨 아래로 스크롤</string>
+    <string name="cometchat_a11y_incoming_message_from" translatable="true" formatted="true">%1$s님의 수신 메시지</string>
+    <string name="cometchat_a11y_outgoing_message_from" translatable="true" formatted="true">%1$s님의 발신 메시지</string>
+    <string name="cometchat_a11y_system_message_from" translatable="true" formatted="true">%1$s의 시스템 메시지</string>
+    <string name="cometchat_a11y_message_from" translatable="true" formatted="true">%1$s님의 메시지</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

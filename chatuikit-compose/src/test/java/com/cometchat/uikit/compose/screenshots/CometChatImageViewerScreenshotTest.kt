@@ -29,6 +29,7 @@ import com.cometchat.uikit.compose.theme.darkColorScheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -66,6 +67,9 @@ class CometChatImageViewerScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/imageviewer"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     // ==================== Colors (matching chatuikit-kotlin) ====================
 
@@ -360,6 +364,24 @@ class CometChatImageViewerScreenshotTest {
         }
     }
 
+    // ── right-to-left ───────────────────────────────────────────────────────
+
+    /** [stateContent] mirrored through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateContent_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatImageViewerScreen(
+                    imageUrl = mockImages[0].url,
+                    fileName = mockImages[0].fileName,
+                    mimeType = mockImages[0].mimeType,
+                    onBack = {},
+                    onShare = { _, _, _ -> }
+                )
+            }
+        }
+    }
+
     // ==================== Helper: Mock Image Bitmap ====================
 
     /**
@@ -424,7 +446,8 @@ class CometChatImageViewerScreenshotTest {
 
     // ==================== Helper: Composable Capture ====================
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }

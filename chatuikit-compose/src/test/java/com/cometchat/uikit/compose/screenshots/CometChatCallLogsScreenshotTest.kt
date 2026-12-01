@@ -31,6 +31,7 @@ import com.cometchat.uikit.core.domain.usecase.FetchCallLogsUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatCallLogsViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.Before
 import org.junit.Rule
@@ -77,6 +78,9 @@ class CometChatCallLogsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/calllogs"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val FIXED_TIMESTAMP = 1735689600L
@@ -285,9 +289,25 @@ class CometChatCallLogsScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateEmpty], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateEmpty_rtl() {
+        captureComposable(rtl = true) {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatCallLogs(
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = createViewModel(emptyList())
+                )
+            }
+        }
+    }
+
     // ==================== Helper: Capture Composable ====================
 
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }

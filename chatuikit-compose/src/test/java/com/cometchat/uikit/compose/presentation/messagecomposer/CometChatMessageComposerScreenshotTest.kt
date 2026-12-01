@@ -43,6 +43,7 @@ import com.cometchat.uikit.core.domain.usecase.SendTextMessageUseCase
 import com.cometchat.uikit.core.viewmodel.CometChatMessageComposerViewModel
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import org.junit.After
 import org.junit.Before
@@ -90,6 +91,9 @@ class CometChatMessageComposerScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/compose/messagecomposer"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         private const val AVATAR_BASE_URL = "https://data-us.cometchat.io/assets/images/avatars/"
@@ -616,13 +620,34 @@ class CometChatMessageComposerScreenshotTest {
         }
     }
 
+    // ── right-to-left ──
+
+    /** Same as [stateIdle], but through the kit's global direction setting (ENG-41259). */
+    @Test
+    fun stateIdle_rtl() {
+        val viewModel = createViewModel()
+        val user = createTargetUser()
+        viewModel.setUser(user)
+
+        captureComposable(rtl = true) {
+            CometChatTheme {
+                CometChatMessageComposer(
+                    modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                    user = user,
+                    viewModel = viewModel
+                )
+            }
+        }
+    }
+
     // ==================== Helper: Static Capture ====================
 
     /**
      * Launches a fresh Activity, sets Compose content, and captures a screenshot.
      * Each call gets a fresh Activity with a clean ViewModelStore.
      */
-    private fun captureComposable(content: @Composable () -> Unit) {
+    private fun captureComposable(rtl: Boolean = false, content: @Composable () -> Unit) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent { content() }

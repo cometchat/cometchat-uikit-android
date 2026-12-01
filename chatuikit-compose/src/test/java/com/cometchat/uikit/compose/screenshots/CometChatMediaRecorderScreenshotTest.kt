@@ -7,15 +7,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.uikit.compose.presentation.shared.mediarecorder.ui.CometChatMediaRecorder
+import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.darkColorScheme
@@ -64,6 +62,9 @@ class CometChatMediaRecorderScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         val canvasLight = Color(0xFFF4F4F4)
         val canvasDark = Color(0xFF121212)
@@ -104,21 +105,18 @@ class CometChatMediaRecorderScreenshotTest {
     }
 
     private fun capture(vm: CometChatMediaRecorderViewModel, dark: Boolean = false, rtl: Boolean = false) {
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
-                CompositionLocalProvider(
-                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
-                ) {
-                    CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(if (dark) canvasDark else canvasLight)
-                                .padding(16.dp)
-                        ) {
-                            CometChatMediaRecorder(viewModel = vm)
-                        }
+                CometChatTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(if (dark) canvasDark else canvasLight)
+                            .padding(16.dp)
+                    ) {
+                        CometChatMediaRecorder(viewModel = vm)
                     }
                 }
             }
