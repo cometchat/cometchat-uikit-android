@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.aiassistantbubble
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -87,6 +89,7 @@ import org.commonmark.node.Node
  * Both modes share the same Markdown rendering pipeline and styling.
  *
  * @param modifier Modifier for the composable
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param streamMessage Optional StreamMessage for streaming mode
  * @param aiAssistantMessage Optional AIAssistantMessage for static mode
  * @param style Style configuration for the bubble
@@ -98,20 +101,23 @@ public fun CometChatAIAssistantBubble(
     streamMessage: StreamMessage? = null,
     aiAssistantMessage: AIAssistantMessage? = null,
     style: CometChatAIAssistantBubbleStyle = CometChatAIAssistantBubbleStyle.incoming(),
-    aiStreamService: CometChatAIStreamService? = CometChatAIStreamService.getInstance()
+    aiStreamService: CometChatAIStreamService? = CometChatAIStreamService.getInstance(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    when {
-        streamMessage != null -> StreamingMode(
-            message = streamMessage,
-            style = style,
-            aiStreamService = aiStreamService,
-            modifier = modifier
-        )
-        aiAssistantMessage != null -> StaticMode(
-            message = aiAssistantMessage,
-            style = style,
-            modifier = modifier
-        )
+    CometChatDirectionRoot(layoutDirection) {
+        when {
+            streamMessage != null -> StreamingMode(
+                message = streamMessage,
+                style = style,
+                aiStreamService = aiStreamService,
+                modifier = modifier
+            )
+            aiAssistantMessage != null -> StaticMode(
+                message = aiAssistantMessage,
+                style = style,
+                modifier = modifier
+            )
+        }
     }
 }
 
@@ -755,4 +761,25 @@ private fun isMaterialTheme(context: Context): Boolean {
     val hasMaterial = a.hasValue(0)
     a.recycle()
     return hasMaterial
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAIAssistantBubble(
+    modifier: Modifier = Modifier,
+    streamMessage: StreamMessage? = null,
+    aiAssistantMessage: AIAssistantMessage? = null,
+    style: CometChatAIAssistantBubbleStyle = CometChatAIAssistantBubbleStyle.incoming(),
+    aiStreamService: CometChatAIStreamService? = CometChatAIStreamService.getInstance()
+) {
+    CometChatAIAssistantBubble(
+        modifier = modifier,
+        streamMessage = streamMessage,
+        aiAssistantMessage = aiAssistantMessage,
+        style = style,
+        aiStreamService = aiStreamService
+    )
 }

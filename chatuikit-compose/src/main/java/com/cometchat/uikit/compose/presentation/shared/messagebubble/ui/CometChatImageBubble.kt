@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toPlusCount
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -79,6 +83,7 @@ private const val TAG = "CometChatImageBubble"
  * @param message The [MediaMessage] containing image attachment(s)
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance
  * @param onImageClick Callback when an image is clicked (index, attachment)
  * @param onMoreClick Callback when the "+N" overlay is clicked (all attachments)
@@ -100,58 +105,60 @@ public fun CometChatImageBubble(
     textFormatters: List<CometChatTextFormatter> = emptyList(),
     onImageClick: ((Int, Attachment) -> Unit)? = null,
     onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Extract attachments from message
-    val attachments = remember(message.id) {
-        extractAttachments(message)
-    }
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_image_message_with_image_s, attachments.size)
+    CometChatDirectionRoot(layoutDirection) {
+        // Extract attachments from message
+        val attachments = remember(message.id) {
+            extractAttachments(message)
+        }
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_image_message_with_image_s, attachments.size)
 
-    // Extract local file path from metadata (for in-progress uploads)
-    val localFilePath = remember(message.id) {
-        getLocalFilePathFromMetadata(message)
-    }
+        // Extract local file path from metadata (for in-progress uploads)
+        val localFilePath = remember(message.id) {
+            getLocalFilePathFromMetadata(message)
+        }
 
-    // Extract thumbnail URL from metadata (for completed uploads)
-    val thumbnailUrl = remember(message.id) {
-        extractThumbnailUrlFromMetadata(message)
-    }
+        // Extract thumbnail URL from metadata (for completed uploads)
+        val thumbnailUrl = remember(message.id) {
+            extractThumbnailUrlFromMetadata(message)
+        }
 
-    // Debug logging
-    CometChatLogger.d(TAG, "=== CometChatImageBubble Debug ===")
-    CometChatLogger.d(TAG, "Message ID: ${message.id}")
-    CometChatLogger.d(TAG, "Attachments count: ${attachments.size}")
-    CometChatLogger.d(TAG, "Local file path: $localFilePath")
-    CometChatLogger.d(TAG, "Thumbnail URL from metadata: $thumbnailUrl")
-    CometChatLogger.d(TAG, "Attachment URL: ${attachments.firstOrNull()?.fileUrl}")
-    CometChatLogger.d(TAG, "Metadata: ${message.metadata}")
+        // Debug logging
+        CometChatLogger.d(TAG, "=== CometChatImageBubble Debug ===")
+        CometChatLogger.d(TAG, "Message ID: ${message.id}")
+        CometChatLogger.d(TAG, "Attachments count: ${attachments.size}")
+        CometChatLogger.d(TAG, "Local file path: $localFilePath")
+        CometChatLogger.d(TAG, "Thumbnail URL from metadata: $thumbnailUrl")
+        CometChatLogger.d(TAG, "Attachment URL: ${attachments.firstOrNull()?.fileUrl}")
+        CometChatLogger.d(TAG, "Metadata: ${message.metadata}")
 
-    Column(
-        modifier = modifier
-            .width(240.dp)
-            .padding(start = 4.dp, top = 4.dp, end = 4.dp)
-            .semantics {
-                contentDescription = cdHoist2
-            }
-    ) {
-        when {
-            attachments.isEmpty() -> {
-                // No attachments yet — message may be in-progress (uploading).
-                // Use the local file path for preview if available.
-                val previewUrl = localFilePath ?: message.file?.absolutePath ?: ""
-                SingleImageView(
-                    url = previewUrl,
-                    style = style,
-                    onClick = { },
-                    onLongClick = onLongClick
-                )
-            }
-            attachments.size == 1 -> {
-                // Java flow (MessageBubbleUtils):
-                // 1. Local file from metadata "path" → if exists, use it
-                // 2. attachment.fileUrl (primary URL)
-                // 3. If no local file AND thumbnail exists → override with thumbnail
+        Column(
+            modifier = modifier
+                .width(240.dp)
+                .padding(start = 4.dp, top = 4.dp, end = 4.dp)
+                .semantics {
+                    contentDescription = cdHoist2
+                }
+        ) {
+            when {
+                attachments.isEmpty() -> {
+                    // No attachments yet — message may be in-progress (uploading).
+                    // Use the local file path for preview if available.
+                    val previewUrl = localFilePath ?: message.file?.absolutePath ?: ""
+                    SingleImageView(
+                        url = previewUrl,
+                        style = style,
+                        onClick = { },
+                        onLongClick = onLongClick
+                    )
+                }
+                attachments.size == 1 -> {
+                    // Java flow (MessageBubbleUtils):
+                    // 1. Local file from metadata "path" → if exists, use it
+                    // 2. attachment.fileUrl (primary URL)
+                    // 3. If no local file AND thumbnail exists → override with thumbnail
                 // Offline (G9): local path → URL → placeholder. Null when offline is off: today's path.
                 // Re-resolve when the connection comes back (G9).
                 val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
@@ -197,38 +204,39 @@ public fun CometChatImageBubble(
                     )
                 }
             }
-            else -> {
-                // Multiple images - grid layout
-                ImageGrid(
-                    attachments = attachments,
-                    style = style,
-                    onImageClick = onImageClick,
-                    onMoreClick = onMoreClick,
-                    onLongClick = onLongClick
-                )
+                else -> {
+                    // Multiple images - grid layout
+                    ImageGrid(
+                        attachments = attachments,
+                        style = style,
+                        onImageClick = onImageClick,
+                        onMoreClick = onMoreClick,
+                        onLongClick = onLongClick
+                    )
+                }
             }
-        }
 
-        // Caption — same formatter + block markdown pipeline as the text bubble (see
-        // MarkdownSegments), so mentions, rich text and code/quote/list blocks all render.
-        if (!caption.isNullOrEmpty()) {
-            val formatted = rememberCaptionFormatterOutput(caption, message, alignment, textFormatters)
-            MarkdownSegments(
-                sourceText = formatted?.text ?: caption,
-                formattedText = formatted,
-                textStyle = style.captionTextStyle,
-                textColor = style.captionTextColor,
-                linkColor = style.captionTextColor,
-                isOutgoing = alignment == UIKitConstants.MessageBubbleAlignment.RIGHT,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            )
-            if (message.editedAt > 0) {
-                Text(
-                    text = stringResource(R.string.cometchat_edited),
-                    style = CometChatTheme.typography.caption2Regular,
-                    color = style.captionTextColor,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            // Caption — same formatter + block markdown pipeline as the text bubble (see
+            // MarkdownSegments), so mentions, rich text and code/quote/list blocks all render.
+            if (!caption.isNullOrEmpty()) {
+                val formatted = rememberCaptionFormatterOutput(caption, message, alignment, textFormatters)
+                MarkdownSegments(
+                    sourceText = formatted?.text ?: caption,
+                    formattedText = formatted,
+                    textStyle = style.captionTextStyle,
+                    textColor = style.captionTextColor,
+                    linkColor = style.captionTextColor,
+                    isOutgoing = alignment == UIKitConstants.MessageBubbleAlignment.RIGHT,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
+                if (message.editedAt > 0) {
+                    Text(
+                        text = stringResource(R.string.cometchat_edited),
+                        style = CometChatTheme.typography.caption2Regular,
+                        color = style.captionTextColor,
+                        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+                    )
+                }
             }
         }
     }
@@ -405,7 +413,7 @@ private fun SingleImageView(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Failed to load",
+                            text = stringResource(R.string.cometchat_failed_to_load),
                             style = CometChatTheme.typography.caption1Regular,
                             color = CometChatTheme.colorScheme.textColorTertiary
                         )
@@ -622,7 +630,7 @@ private fun GridImageItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "+$moreCount",
+                    text = moreCount.toPlusCount(),
                     style = style.moreOverlayTextStyle,
                     color = style.moreOverlayTextColor
                 )
@@ -647,54 +655,115 @@ public fun CometChatImageBubble(
     caption: String? = null,
     onImageClick: ((Int, Attachment) -> Unit)? = null,
     onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_image_message_with_image_s, attachments.size)
-    Column(
-        modifier = modifier
-            .widthIn(max = style.maxGridWidth)
-            .semantics {
-                contentDescription = cdHoist1
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_image_message_with_image_s, attachments.size)
+        Column(
+            modifier = modifier
+                .widthIn(max = style.maxGridWidth)
+                .semantics {
+                    contentDescription = cdHoist1
+                }
+        ) {
+            when {
+                attachments.isEmpty() -> {
+                    SingleImageView(
+                        url = "",
+                        style = style,
+                        onClick = { },
+                        onLongClick = onLongClick
+                    )
+                }
+                attachments.size == 1 -> {
+                    SingleImageView(
+                        url = attachments[0].fileUrl ?: "",
+                        style = style,
+                        onClick = { onImageClick?.invoke(0, attachments[0]) },
+                        onLongClick = onLongClick
+                    )
+                }
+                else -> {
+                    ImageGrid(
+                        attachments = attachments,
+                        style = style,
+                        onImageClick = onImageClick,
+                        onMoreClick = onMoreClick,
+                        onLongClick = onLongClick
+                    )
+                }
             }
-    ) {
-        when {
-            attachments.isEmpty() -> {
-                SingleImageView(
-                    url = "",
-                    style = style,
-                    onClick = { },
-                    onLongClick = onLongClick
-                )
-            }
-            attachments.size == 1 -> {
-                SingleImageView(
-                    url = attachments[0].fileUrl ?: "",
-                    style = style,
-                    onClick = { onImageClick?.invoke(0, attachments[0]) },
-                    onLongClick = onLongClick
-                )
-            }
-            else -> {
-                ImageGrid(
-                    attachments = attachments,
-                    style = style,
-                    onImageClick = onImageClick,
-                    onMoreClick = onMoreClick,
-                    onLongClick = onLongClick
-                )
-            }
-        }
 
-        if (!caption.isNullOrEmpty()) {
-            Text(
-                text = caption,
-                style = style.captionTextStyle,
-                color = style.captionTextColor,
-                modifier = Modifier.padding(
-                    horizontal = 12.dp,
-                    vertical = 8.dp
+            if (!caption.isNullOrEmpty()) {
+                Text(
+                    text = caption,
+                    style = style.captionTextStyle,
+                    color = style.captionTextColor,
+                    modifier = Modifier.padding(
+                        horizontal = 12.dp,
+                        vertical = 8.dp
+                    )
                 )
-            )
+            }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatImageBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatImageBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatImageBubbleStyle.outgoing() else -> CometChatImageBubbleStyle.incoming() },
+    caption: String? = message.caption,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    onImageClick: ((Int, Attachment) -> Unit)? = null,
+    onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatImageBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        textFormatters = textFormatters,
+        onImageClick = onImageClick,
+        onMoreClick = onMoreClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatImageBubble(
+    attachments: List<Attachment>,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatImageBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatImageBubbleStyle.outgoing() else -> CometChatImageBubbleStyle.incoming() },
+    caption: String? = null,
+    onImageClick: ((Int, Attachment) -> Unit)? = null,
+    onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatImageBubble(
+        attachments = attachments,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        onImageClick = onImageClick,
+        onMoreClick = onMoreClick,
+        onLongClick = onLongClick
+    )
 }

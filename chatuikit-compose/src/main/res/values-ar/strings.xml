@@ -22,14 +22,23 @@
     <string name="cometchat_cancel_call" translatable="true">ملغاة</string>
     <string name="cometchat_rejected_call" translatable="true">مرفوضة</string>
     <string name="cometchat_busy_call" translatable="true">مشغولة</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">مكالمة صادرة</string>
+    <string name="cometchat_call_status_incoming" translatable="true">مكالمة واردة</string>
+    <string name="cometchat_call_status_accepted" translatable="true">تم الرد على المكالمة</string>
+    <string name="cometchat_call_status_ended" translatable="true">انتهت المكالمة</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">لم يتم الرد على المكالمة</string>
+    <string name="cometchat_call_status_missed" translatable="true">مكالمة فائتة</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">أُلغيت المكالمة</string>
+    <string name="cometchat_call_status_rejected" translatable="true">رُفضت المكالمة</string>
+    <string name="cometchat_call_status_busy" translatable="true">الخط مشغول</string>
     <string name="cometchat_you" translatable="true">أنت</string>
     <string name="cometchat_edit" translatable="true">تعديل</string>
     <string name="cometchat_delete" translatable="true">حذف</string>
     <string name="cometchat_share" translatable="true">مشاركة</string>
     <string name="cometchat_copy" translatable="true">نسخ</string>
     <string name="cometchat_translate" translatable="true">ترجمة</string>
-    <string name="cometchat_message_privately" translatable="true">رسالة خاصة</string>
-    <string name="cometchat_reply_uppercase" translatable="true">رد</string>
+    <string name="cometchat_message_privately" translatable="true">إرسال رسالة خاصة</string>
+    <string name="cometchat_reply_uppercase" translatable="true">الرد في السلسلة</string>
     <string name="cometchat_info" translatable="true">"معلومات"</string>
     <string name="cometchat_online" translatable="true">متصل</string>
     <string name="cometchat_offline" translatable="true">غير متصل</string>
@@ -63,7 +72,7 @@
     <string name="cometchat_group_call" translatable="true">مكالمة جماعية</string>
     <string name="cometchat_updating" translatable="true">جارٍ التحديث</string>
     <string name="cometchat_chats" translatable="true">الدردشات</string>
-    <string name="cometchat_downloading" translatable="true">جارٍ التحميل</string>
+    <string name="cometchat_downloading" translatable="true">جارٍ التنزيل</string>
     <string name="cometchat_today" translatable="true">اليوم</string>
     <string name="cometchat_replies" translatable="true">الردود</string>
     <string name="cometchat_new_message" translatable="true">رسالة جديدة</string>
@@ -106,7 +115,7 @@
     <string name="cometchat_all" translatable="true">الكل</string>
     <string name="cometchat_tap_to_remove" translatable="true">اضغط للإزالة</string>
     <string name="cometchat_avatar" translatable="true">أفاتار CometChat</string>
-    <string name="cometchat_unread_message_count_max" translatable="true">999+</string>
+    <string name="cometchat_unread_message_count_max" translatable="true">٩٩٩+</string>
     <string name="cometchat_empty_conversations_title" translatable="true">لا توجد محادثات حتى الآن</string>
     <string name="cometchat_empty_conversations_subtitle" translatable="true">ابدأ دردشة جديدة أو ادعُ الآخرين للانضمام إلى&#10;المحادثة.</string>
     <string name="cometchat_error_conversations_title" translatable="true">عفوًا!</string>
@@ -132,6 +141,7 @@
     <string name="cometchat_text_translated" translatable="true">تم ترجمة النص</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">اكتب رسالتك…</string>
     <string name="cometchat_last_seen" translatable="true">آخر ظهور</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s الساعة %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">تعذر حذف المحادثة</string>
     <string name="cometchat_message_info" translatable="true">معلومات الرسالة</string>
     <string name="cometchat_read" translatable="true">تم القراءة</string>
@@ -156,7 +166,7 @@
     <string name="cometchat_search" translatable="true">بحث</string>
     <string name="cometchat_groups" translatable="true">المجموعات</string>
     <string name="cometchat_group_list_empty_state_title" translatable="true">لم يتم العثور على مجموعات</string>
-    <string name="cometchat_group_list_empty_state_subtitle" translatable="true">أنشئ أو انضم إلى مجموعات لترى أنها مدرجة هنا وتبدأ التعاون.</string>
+    <string name="cometchat_group_list_empty_state_subtitle" translatable="true">أنشئ مجموعات أو انضم إليها لتظهر هنا وتبدأ التعاون.</string>
     <string name="cometchat_group_list_error_state_title" translatable="true">عفوًا!</string>
     <string name="cometchat_group_list_error_state_subtitle" translatable="true">يبدو أن هناك خطأ ما. يرجى المحاولة مرة أخرى.</string>
     <string name="cometchat_members" translatable="true">الأعضاء</string>
@@ -387,7 +397,7 @@
     <string name="cometchat_a11y_numbered_list" translatable="true">قائمة مرقمة</string>
     <string name="cometchat_a11y_ongoing_call" translatable="true">مكالمة جارية</string>
     <string name="cometchat_a11y_open_ai_options" translatable="true">فتح خيارات الذكاء الاصطناعي</string>
-    <string name="cometchat_a11y_options" translatable="true">الخيارات</string>
+    <string name="cometchat_a11y_options" translatable="true">خيارات</string>
     <string name="cometchat_a11y_outgoing_call_to" translatable="true">مكالمة صادرة إلى %1$s</string>
     <string name="cometchat_a11y_pause" translatable="true">إيقاف مؤقت</string>
     <string name="cometchat_a11y_pause_playback" translatable="true">إيقاف التشغيل مؤقتاً</string>
@@ -508,7 +518,7 @@
     <string name="cometchat_new_message_count_plural" translatable="true">%1$d رسائل جديدة</string>
     <string name="cometchat_new_message_count_singular" translatable="true">%1$d رسالة جديدة</string>
     <string name="cometchat_no_members_found" translatable="true">لم يتم العثور على أعضاء</string>
-    <string name="cometchat_no_members_found_subtitle" translatable="true">أضف أعضاء إلى المجموعة لتراهم هنا.</string>
+    <string name="cometchat_no_members_found_subtitle" translatable="true">أضف أعضاءً إلى المجموعة وستظهر هنا.</string>
     <string name="cometchat_no_messages_yet" translatable="true">لا توجد رسائل بعد</string>
     <string name="cometchat_no_preview_available" translatable="true">لا تتوفر معاينة</string>
     <string name="cometchat_no_preview_subtitle" translatable="true">هذا النوع من الملفات لا يدعم المعاينة.</string>
@@ -522,8 +532,8 @@
     <string name="cometchat_search_empty_subtitle" translatable="true">لم يتم العثور على نتائج مطابقة. جرّب كلمة مفتاحية أخرى.</string>
     <string name="cometchat_search_empty_title" translatable="true">لا توجد نتائج</string>
     <string name="cometchat_search_in" translatable="true">البحث في</string>
-    <string name="cometchat_search_initial_subtitle" translatable="true">ابحث عن محادثات أو رسائل بكتابة كلمة مفتاحية أعلاه.</string>
-    <string name="cometchat_search_initial_title" translatable="true">ابدأ البحث</string>
+    <string name="cometchat_search_initial_subtitle" translatable="true">ابحث عن المحادثات أو الرسائل عن طريق كتابة كلمة مفتاحية أعلاه.</string>
+    <string name="cometchat_search_initial_title" translatable="true">ابدأ بحثك</string>
     <string name="cometchat_select_new_scope_for" translatable="true">اختر دوراً جديداً لـ %1$s</string>
     <string name="cometchat_selected" translatable="true">محدد</string>
     <string name="cometchat_selected_count" translatable="true">تم تحديد %1$d</string>
@@ -586,4 +596,27 @@
     <string name="cometchat_a11y_hide_formatting_options" translatable="true">إخفاء خيارات التنسيق</string>
     <string name="cometchat_a11y_close_stickers" translatable="true">إغلاق الملصقات</string>
     <string name="cometchat_a11y_open_stickers" translatable="true">فتح الملصقات</string>
+    <string name="cometchat_message_generic" translatable="true">رسالة</string>
+    <string name="cometchat_audio_recording" translatable="true">تسجيل صوتي</string>
+    <string name="cometchat_tap_to_retry" translatable="true">انقر لإعادة المحاولة</string>
+    <string name="cometchat_loading" translatable="true">جارٍ التحميل…</string>
+    <string name="cometchat_notifications" translatable="true">الإشعارات</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">لا يوجد شيء هنا بعد</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">سيظهر النشاط الجديد هنا عند توفره.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">تعذّر عرض الإشعار</string>
+    <string name="cometchat_load_more_failed" translatable="true">تعذّر تحميل المزيد</string>
+    <string name="cometchat_failed_to_load" translatable="true">تعذّر التحميل</string>
+    <string name="cometchat_failed_to_load_sticker" translatable="true">تعذّر تحميل الملصق</string>
+    <string name="cometchat_a11y_tap_to_scroll_bottom" translatable="true">انقر للانتقال إلى الأسفل</string>
+    <string name="cometchat_a11y_incoming_message_from" translatable="true" formatted="true">رسالة واردة من %1$s</string>
+    <string name="cometchat_a11y_outgoing_message_from" translatable="true" formatted="true">رسالة صادرة من %1$s</string>
+    <string name="cometchat_a11y_system_message_from" translatable="true" formatted="true">رسالة نظام من %1$s</string>
+    <string name="cometchat_a11y_message_from" translatable="true" formatted="true">رسالة من %1$s</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s بايت</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s كيلوبايت</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s ميغابايت</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s غيغابايت</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s تيرابايت</string>
 </resources>

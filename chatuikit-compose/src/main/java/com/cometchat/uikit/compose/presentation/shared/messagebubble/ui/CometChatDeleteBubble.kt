@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +45,7 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
  * @param message The [BaseMessage] that was deleted (used for context)
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since [CometChatDeleteBubbleStyle]
  *   extends [CometChatMessageBubbleStyle], all wrapper properties (backgroundColor, cornerRadius,
  *   strokeWidth, strokeColor) are directly accessible on the style object.
@@ -57,13 +60,16 @@ public fun CometChatDeleteBubble(
         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatDeleteBubbleStyle.outgoing()
         else -> CometChatDeleteBubbleStyle.incoming()
     },
-    text: String = stringResource(id = R.string.cometchat_this_message_deleted)
+    text: String = stringResource(id = R.string.cometchat_this_message_deleted),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    DeleteBubbleContent(
-        modifier = modifier,
-        style = style,
-        text = text
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        DeleteBubbleContent(
+            modifier = modifier,
+            style = style,
+            text = text
+        )
+    }
 }
 
 /**
@@ -78,13 +84,16 @@ public fun CometChatDeleteBubble(
         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatDeleteBubbleStyle.outgoing()
         else -> CometChatDeleteBubbleStyle.incoming()
     },
-    text: String = stringResource(id = R.string.cometchat_this_message_deleted)
+    text: String = stringResource(id = R.string.cometchat_this_message_deleted),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    DeleteBubbleContent(
-        modifier = modifier,
-        style = style,
-        text = text
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        DeleteBubbleContent(
+            modifier = modifier,
+            style = style,
+            text = text
+        )
+    }
 }
 
 @Composable
@@ -117,4 +126,44 @@ private fun DeleteBubbleContent(
             color = style.textColor
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatDeleteBubble(
+    message: BaseMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatDeleteBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatDeleteBubbleStyle.outgoing() else -> CometChatDeleteBubbleStyle.incoming() },
+    text: String = stringResource(id = R.string.cometchat_this_message_deleted)
+) {
+    CometChatDeleteBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        text = text
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatDeleteBubble(
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatDeleteBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatDeleteBubbleStyle.outgoing() else -> CometChatDeleteBubbleStyle.incoming() },
+    text: String = stringResource(id = R.string.cometchat_this_message_deleted)
+) {
+    CometChatDeleteBubble(
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        text = text
+    )
 }

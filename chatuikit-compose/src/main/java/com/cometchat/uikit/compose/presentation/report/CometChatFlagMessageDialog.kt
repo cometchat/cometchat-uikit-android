@@ -1,5 +1,11 @@
 package com.cometchat.uikit.compose.presentation.report
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -115,252 +121,265 @@ public fun CometChatFlagMessageDialog(
     onReportClick: (FlagDetail) -> Unit,
     onCancelClick: () -> Unit,
     onCloseClick: () -> Unit = onCancelClick,
+    layoutDirection: CometChatLayoutDirection? = null,
     onDismiss: () -> Unit = onCancelClick
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
     
-    // State
-    var selectedChipIndex by remember { mutableIntStateOf(-1) }
-    var remarkText by remember { mutableStateOf("") }
+        // State
+        var selectedChipIndex by remember { mutableIntStateOf(-1) }
+        var remarkText by remember { mutableStateOf("") }
     
-    // Default localization map
-    val defaultLocalizationMap = remember {
-        mapOf(
-            "spam" to R.string.cometchat_flag_reason_spam,
-            "sexual" to R.string.cometchat_flag_reason_sexual,
-            "harassment" to R.string.cometchat_flag_reason_harassment
-        )
-    }
-    val effectiveLocalizationMap = remember(localizationMap) {
-        defaultLocalizationMap + localizationMap
-    }
+        // Default localization map
+        val defaultLocalizationMap = remember {
+            mapOf(
+                "spam" to R.string.cometchat_flag_reason_spam,
+                "sexual" to R.string.cometchat_flag_reason_sexual,
+                "harassment" to R.string.cometchat_flag_reason_harassment
+            )
+        }
+        val effectiveLocalizationMap = remember(localizationMap) {
+            defaultLocalizationMap + localizationMap
+        }
     
-    // Helper function to get localized flag reason name
-    fun getLocalizedReasonName(flagReason: FlagReason): String {
-        val reasonId = flagReason.id?.lowercase() ?: return flagReason.name ?: ""
-        val resourceId = effectiveLocalizationMap[reasonId]
-        return if (resourceId != null) {
-            try {
-                context.getString(resourceId)
-            } catch (e: Exception) {
+        // Helper function to get localized flag reason name
+        fun getLocalizedReasonName(flagReason: FlagReason): String {
+            val reasonId = flagReason.id?.lowercase() ?: return flagReason.name ?: ""
+            val resourceId = effectiveLocalizationMap[reasonId]
+            return if (resourceId != null) {
+                try {
+                    context.getString(resourceId)
+                } catch (e: Exception) {
+                    flagReason.name ?: ""
+                }
+            } else {
                 flagReason.name ?: ""
             }
-        } else {
-            flagReason.name ?: ""
         }
-    }
     
-    val isReportEnabled = selectedChipIndex >= 0
+        val isReportEnabled = selectedChipIndex >= 0
     
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = dismissOnBackPress,
-            dismissOnClickOutside = dismissOnClickOutside
-        )
-    ) {
-        val cdHoist1 = stringResource(R.string.cometchat_a11y_flag_message_dialog)
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .semantics { contentDescription = cdHoist1 },
-            shape = RoundedCornerShape(style.borderRadius),
-            colors = CardDefaults.cardColors(containerColor = style.backgroundColor),
-            border = if (style.strokeWidth > 0.dp) {
-                BorderStroke(style.strokeWidth, style.strokeColor)
-            } else null
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = dismissOnBackPress,
+                dismissOnClickOutside = dismissOnClickOutside
+            )
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                // Header with title and close button
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = title ?: stringResource(R.string.cometchat_report),
-                        style = style.titleTextStyle,
-                        color = style.titleColor
-                    )
-                    IconButton(
-                        onClick = onCloseClick,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.cometchat_ic_close),
-                            contentDescription = stringResource(R.string.cometchat_a11y_close),
-                            tint = style.closeIconColor
-                        )
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                // Description
-                Text(
-                    text = description ?: stringResource(R.string.cometchat_report_message_description),
-                    style = style.subtitleTextStyle,
-                    color = style.subtitleColor
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                // Separator line
-                Box(
+            CometChatOverlayDirection {
+                val cdHoist1 = stringResource(R.string.cometchat_a11y_flag_message_dialog)
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(2.dp)
-                        .background(style.separatorColor)
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                // Flag reason chips
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    maxItemsInEachRow = Int.MAX_VALUE
+                        .padding(horizontal = 16.dp)
+                        .semantics { contentDescription = cdHoist1 },
+                    shape = RoundedCornerShape(style.borderRadius),
+                    colors = CardDefaults.cardColors(containerColor = style.backgroundColor),
+                    border = if (style.strokeWidth > 0.dp) {
+                        BorderStroke(style.strokeWidth, style.strokeColor)
+                    } else null
                 ) {
-                    flagReasons.forEachIndexed { index, reason ->
-                        val isSelected = selectedChipIndex == index
-                        FlagReasonChip(
-                            text = getLocalizedReasonName(reason),
-                            isSelected = isSelected,
-                            style = style,
-                            onClick = { selectedChipIndex = index }
-                        )
-                    }
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Remark field section
-                if (showRemarkField) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.cometchat_report_reason_label),
-                            style = style.remarkFieldTitleTextStyle,
-                            color = style.remarkFieldTitleTextColor
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.cometchat_report_optional_label),
-                            style = style.remarkFieldTitleTextStyle,
-                            color = style.remarkFieldHintTextColor
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(8.dp))
-                    
-                    // Remark input field
-                    Surface(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 120.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        color = style.remarkFieldBackgroundColor,
-                        border = BorderStroke(1.dp, style.remarkFieldStrokeColor)
+                            .padding(16.dp)
                     ) {
-                        BasicTextField(
-                            value = remarkText,
-                            onValueChange = { remarkText = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp),
-                            textStyle = style.remarkFieldTextStyle.copy(color = style.remarkFieldTextColor),
-                            cursorBrush = SolidColor(style.remarkFieldTextColor),
-                            decorationBox = { innerTextField ->
-                                Box {
-                                    if (remarkText.isEmpty()) {
-                                        Text(
-                                            text = remarkHint ?: stringResource(R.string.cometchat_report_remark_hint),
-                                            style = style.remarkFieldTextStyle,
-                                            color = style.remarkFieldHintTextColor
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            }
-                        )
-                    }
-                    
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-                
-                // Error message
-                if (showError) {
-                    Text(
-                        text = stringResource(R.string.cometchat_report_error_message),
-                        style = style.errorTextStyle,
-                        color = style.errorTextColor
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Cancel button
-                    FlagDialogButton(
-                        modifier = Modifier.weight(1f),
-                        text = cancelButtonText ?: stringResource(R.string.cometchat_cancel),
-                        textColor = style.cancelButtonEnabledTextColor,
-                        textStyle = style.cancelButtonTextStyle,
-                        backgroundColor = style.cancelButtonEnabledBackgroundColor,
-                        strokeColor = style.buttonStrokeColor,
-                        strokeWidth = style.buttonStrokeWidth,
-                        cornerRadius = style.buttonCornerRadius,
-                        showProgress = false,
-                        onClick = onCancelClick
-                    )
-                    
-                    // Report button
-                    FlagDialogButton(
-                        modifier = Modifier
-                            .weight(1f)
-                            .alpha(if (isReportEnabled) 1f else 0.6f),
-                        text = reportButtonText ?: stringResource(R.string.cometchat_report),
-                        textColor = if (isReportEnabled) {
-                            style.reportButtonEnabledTextColor
-                        } else {
-                            style.reportButtonDisabledTextColor
-                        },
-                        textStyle = style.reportButtonTextStyle,
-                        backgroundColor = if (isReportEnabled) {
-                            style.reportButtonEnabledBackgroundColor
-                        } else {
-                            style.reportButtonDisabledBackgroundColor
-                        },
-                        strokeColor = Color.Transparent,
-                        strokeWidth = 0.dp,
-                        cornerRadius = style.buttonCornerRadius,
-                        showProgress = showProgress,
-                        progressColor = style.progressIndicatorColor,
-                        enabled = isReportEnabled,
-                        onClick = {
-                            if (isReportEnabled && selectedChipIndex >= 0 && selectedChipIndex < flagReasons.size) {
-                                val selectedReason = flagReasons[selectedChipIndex]
-                                val flagDetail = FlagDetail().apply {
-                                    reasonId = selectedReason.id
-                                    remark = remarkText
-                                }
-                                onReportClick(flagDetail)
+                        // Header with title and close button
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = title ?: stringResource(R.string.cometchat_report),
+                                style = style.titleTextStyle,
+                                color = style.titleColor
+                            )
+                            IconButton(
+                                onClick = onCloseClick,
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.cometchat_ic_close),
+                                    contentDescription = stringResource(R.string.cometchat_a11y_close),
+                                    tint = style.closeIconColor
+                                )
                             }
                         }
-                    )
+                
+                        Spacer(modifier = Modifier.height(8.dp))
+                
+                        // Description. Option A (ENG-57197): every line sits at the dialog's start
+                        // whatever its language, also when it wraps.
+                        val descriptionText = description ?: stringResource(R.string.cometchat_report_message_description)
+                        Text(
+                            text = descriptionText,
+                            style = style.subtitleTextStyle,
+                            color = style.subtitleColor,
+                            textAlign = layoutStartTextAlign(descriptionText, LocalLayoutDirection.current),
+                            modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start)
+                        )
+                
+                        Spacer(modifier = Modifier.height(16.dp))
+                
+                        // Separator line
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .background(style.separatorColor)
+                        )
+                
+                        Spacer(modifier = Modifier.height(16.dp))
+                
+                        // Flag reason chips
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = Int.MAX_VALUE
+                        ) {
+                            flagReasons.forEachIndexed { index, reason ->
+                                val isSelected = selectedChipIndex == index
+                                FlagReasonChip(
+                                    text = getLocalizedReasonName(reason),
+                                    isSelected = isSelected,
+                                    style = style,
+                                    onClick = { selectedChipIndex = index }
+                                )
+                            }
+                        }
+                
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Remark field section
+                        if (showRemarkField) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.cometchat_report_reason_label),
+                                    style = style.remarkFieldTitleTextStyle,
+                                    color = style.remarkFieldTitleTextColor
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.cometchat_report_optional_label),
+                                    style = style.remarkFieldTitleTextStyle,
+                                    color = style.remarkFieldHintTextColor
+                                )
+                            }
+                    
+                            Spacer(modifier = Modifier.height(8.dp))
+                    
+                            // Remark input field
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 120.dp),
+                                shape = RoundedCornerShape(8.dp),
+                                color = style.remarkFieldBackgroundColor,
+                                border = BorderStroke(1.dp, style.remarkFieldStrokeColor)
+                            ) {
+                                BasicTextField(
+                                    value = remarkText,
+                                    onValueChange = { remarkText = it },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(8.dp),
+                                    textStyle = style.remarkFieldTextStyle.copy(color = style.remarkFieldTextColor),
+                                    cursorBrush = SolidColor(style.remarkFieldTextColor),
+                                    decorationBox = { innerTextField ->
+                                        Box {
+                                            if (remarkText.isEmpty()) {
+                                                Text(
+                                                    text = remarkHint ?: stringResource(R.string.cometchat_report_remark_hint),
+                                                    style = style.remarkFieldTextStyle,
+                                                    color = style.remarkFieldHintTextColor
+                                                )
+                                            }
+                                            innerTextField()
+                                        }
+                                    }
+                                )
+                            }
+                    
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                
+                        // Error message
+                        if (showError) {
+                            val errorText = stringResource(R.string.cometchat_report_error_message)
+                            Text(
+                                text = errorText,
+                                style = style.errorTextStyle,
+                                color = style.errorTextColor,
+                                textAlign = layoutStartTextAlign(errorText, LocalLayoutDirection.current),
+                                modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                
+                        Spacer(modifier = Modifier.height(8.dp))
+                
+                        // Buttons
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Cancel button
+                            FlagDialogButton(
+                                modifier = Modifier.weight(1f),
+                                text = cancelButtonText ?: stringResource(R.string.cometchat_cancel),
+                                textColor = style.cancelButtonEnabledTextColor,
+                                textStyle = style.cancelButtonTextStyle,
+                                backgroundColor = style.cancelButtonEnabledBackgroundColor,
+                                strokeColor = style.buttonStrokeColor,
+                                strokeWidth = style.buttonStrokeWidth,
+                                cornerRadius = style.buttonCornerRadius,
+                                showProgress = false,
+                                onClick = onCancelClick
+                            )
+                    
+                            // Report button
+                            FlagDialogButton(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .alpha(if (isReportEnabled) 1f else 0.6f),
+                                text = reportButtonText ?: stringResource(R.string.cometchat_report),
+                                textColor = if (isReportEnabled) {
+                                    style.reportButtonEnabledTextColor
+                                } else {
+                                    style.reportButtonDisabledTextColor
+                                },
+                                textStyle = style.reportButtonTextStyle,
+                                backgroundColor = if (isReportEnabled) {
+                                    style.reportButtonEnabledBackgroundColor
+                                } else {
+                                    style.reportButtonDisabledBackgroundColor
+                                },
+                                strokeColor = Color.Transparent,
+                                strokeWidth = 0.dp,
+                                cornerRadius = style.buttonCornerRadius,
+                                showProgress = showProgress,
+                                progressColor = style.progressIndicatorColor,
+                                enabled = isReportEnabled,
+                                onClick = {
+                                    if (isReportEnabled && selectedChipIndex >= 0 && selectedChipIndex < flagReasons.size) {
+                                        val selectedReason = flagReasons[selectedChipIndex]
+                                        val flagDetail = FlagDetail().apply {
+                                            reasonId = selectedReason.id
+                                            remark = remarkText
+                                        }
+                                        onReportClick(flagDetail)
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
+        
             }
         }
     }
@@ -458,4 +477,50 @@ private fun FlagDialogButton(
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+public fun CometChatFlagMessageDialog(
+    flagReasons: List<FlagReason>,
+    style: CometChatFlagMessageDialogStyle = CometChatFlagMessageDialogStyle.default(),
+    localizationMap: Map<String, Int> = emptyMap(),
+    title: String? = null,
+    description: String? = null,
+    remarkHint: String? = null,
+    cancelButtonText: String? = null,
+    reportButtonText: String? = null,
+    showRemarkField: Boolean = true,
+    showError: Boolean = false,
+    showProgress: Boolean = false,
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = false,
+    onReportClick: (FlagDetail) -> Unit,
+    onCancelClick: () -> Unit,
+    onCloseClick: () -> Unit = onCancelClick,
+    onDismiss: () -> Unit = onCancelClick
+) {
+    CometChatFlagMessageDialog(
+        flagReasons = flagReasons,
+        style = style,
+        localizationMap = localizationMap,
+        title = title,
+        description = description,
+        remarkHint = remarkHint,
+        cancelButtonText = cancelButtonText,
+        reportButtonText = reportButtonText,
+        showRemarkField = showRemarkField,
+        showError = showError,
+        showProgress = showProgress,
+        dismissOnBackPress = dismissOnBackPress,
+        dismissOnClickOutside = dismissOnClickOutside,
+        onReportClick = onReportClick,
+        onCancelClick = onCancelClick,
+        onCloseClick = onCloseClick,
+        onDismiss = onDismiss
+    )
 }

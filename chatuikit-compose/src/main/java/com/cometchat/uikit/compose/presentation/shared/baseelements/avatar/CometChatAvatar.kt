@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.baseelements.avatar
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,66 +103,68 @@ public fun CometChatAvatar(
     placeholder: Painter? = null,
     style: AvatarStyle = AvatarStyle.default()
 ) {
-    // State to track if image loading failed
-    var imageLoadFailed by remember(avatarUrl) { mutableStateOf(false) }
+    CometChatBaseDirection {
+        // State to track if image loading failed
+        var imageLoadFailed by remember(avatarUrl) { mutableStateOf(false) }
     
-    // Use style values directly - defaults are now in AvatarStyle.default()
-    val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.extendedPrimaryColor500
-    val txtColor = style.textColor ?: CometChatTheme.colorScheme.primaryButtonIconTint
-    val txtStyle = style.textStyle ?: CometChatTheme.typography.bodyBold
+        // Use style values directly - defaults are now in AvatarStyle.default()
+        val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.extendedPrimaryColor500
+        val txtColor = style.textColor ?: CometChatTheme.colorScheme.primaryButtonIconTint
+        val txtStyle = style.textStyle ?: CometChatTheme.typography.bodyBold
     
-    // Generate initials from name
-    val initials = remember(name) { getInitials(name) }
+        // Generate initials from name
+        val initials = remember(name) { getInitials(name) }
     
-    // Determine shape - use CircleShape when cornerRadius is >= half the minimum dimension for truly circular avatars
-    val shape = if (style.cornerRadius >= 50.dp) {
-        CircleShape
-    } else {
-        RoundedCornerShape(style.cornerRadius)
-    }
-    
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .then(
-                if (style.borderWidth > 0.dp && style.borderColor != null) {
-                    Modifier.border(style.borderWidth, style.borderColor, shape)
-                } else {
-                    Modifier
-                }
-            )
-            .background(bgColor),
-        contentAlignment = Alignment.Center
-    ) {
-        // Show image if URL is provided and hasn't failed
-        if (!avatarUrl.isNullOrEmpty() && !imageLoadFailed) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(avatarUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = stringResource(R.string.cometchat_a11y_avatar_for, name),
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-                placeholder = placeholder,
-                error = placeholder,
-                onError = {
-                    imageLoadFailed = true
-                },
-                onSuccess = {
-                    imageLoadFailed = false
-                }
-            )
+        // Determine shape - use CircleShape when cornerRadius is >= half the minimum dimension for truly circular avatars
+        val shape = if (style.cornerRadius >= 50.dp) {
+            CircleShape
+        } else {
+            RoundedCornerShape(style.cornerRadius)
         }
+    
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .then(
+                    if (style.borderWidth > 0.dp && style.borderColor != null) {
+                        Modifier.border(style.borderWidth, style.borderColor, shape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .background(bgColor),
+            contentAlignment = Alignment.Center
+        ) {
+            // Show image if URL is provided and hasn't failed
+            if (!avatarUrl.isNullOrEmpty() && !imageLoadFailed) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(avatarUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = stringResource(R.string.cometchat_a11y_avatar_for, name),
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Crop,
+                    placeholder = placeholder,
+                    error = placeholder,
+                    onError = {
+                        imageLoadFailed = true
+                    },
+                    onSuccess = {
+                        imageLoadFailed = false
+                    }
+                )
+            }
         
-        // Show initials if no image URL or image failed to load
-        if (avatarUrl.isNullOrEmpty() || imageLoadFailed) {
-            Text(
-                text = initials.uppercase(),
-                style = txtStyle,
-                color = txtColor,
-                textAlign = TextAlign.Center
-            )
+            // Show initials if no image URL or image failed to load
+            if (avatarUrl.isNullOrEmpty() || imageLoadFailed) {
+                Text(
+                    text = initials.uppercase(),
+                    style = txtStyle,
+                    color = txtColor,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
@@ -191,33 +194,35 @@ public fun CometChatAvatar(
     contentDescription: String? = null,
     style: AvatarStyle = AvatarStyle.default()
 ) {
-    val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.extendedPrimaryColor500
+    CometChatBaseDirection {
+        val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.extendedPrimaryColor500
     
-    val shape = if (style.cornerRadius >= 50.dp) {
-        CircleShape
-    } else {
-        RoundedCornerShape(style.cornerRadius)
-    }
+        val shape = if (style.cornerRadius >= 50.dp) {
+            CircleShape
+        } else {
+            RoundedCornerShape(style.cornerRadius)
+        }
     
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .then(
-                if (style.borderWidth > 0.dp && style.borderColor != null) {
-                    Modifier.border(style.borderWidth, style.borderColor, shape)
-                } else {
-                    Modifier
-                }
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .then(
+                    if (style.borderWidth > 0.dp && style.borderColor != null) {
+                        Modifier.border(style.borderWidth, style.borderColor, shape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .background(bgColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painter,
+                contentDescription = contentDescription,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop
             )
-            .background(bgColor),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            painter = painter,
-            contentDescription = contentDescription,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop
-        )
+        }
     }
 }
 

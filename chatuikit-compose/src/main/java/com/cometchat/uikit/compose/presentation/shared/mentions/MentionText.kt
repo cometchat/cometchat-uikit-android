@@ -5,13 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.TextMessage
 import com.cometchat.chat.models.User
@@ -211,7 +209,6 @@ public fun MentionText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip
 ) {
-    val layoutDirection = LocalLayoutDirection.current
     val loggedInUserId = remember { CometChatUIKit.getLoggedInUser()?.uid }
     
     // Build map of user IDs to names for parsing
@@ -231,16 +228,8 @@ public fun MentionText(
         )
     }
     
-    // Apply RTL-aware text style
-    val effectiveTextStyle = remember(textStyle, layoutDirection) {
-        if (layoutDirection == LayoutDirection.Rtl) {
-            textStyle.copy(
-                textDirection = androidx.compose.ui.text.style.TextDirection.Rtl
-            )
-        } else {
-            textStyle
-        }
-    }
+    // Text reads in its own language's direction, unless the caller chose one.
+    val effectiveTextStyle = remember(textStyle) { textStyle.withContentDirection() }
     
     ClickableText(
         text = annotatedString,
@@ -350,17 +339,9 @@ public fun MentionText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip
 ) {
-    val layoutDirection = LocalLayoutDirection.current
     
-    val effectiveTextStyle = remember(textStyle, layoutDirection) {
-        if (layoutDirection == LayoutDirection.Rtl) {
-            textStyle.copy(
-                textDirection = androidx.compose.ui.text.style.TextDirection.Rtl
-            )
-        } else {
-            textStyle
-        }
-    }
+    // Text reads in its own language's direction, unless the caller chose one.
+    val effectiveTextStyle = remember(textStyle) { textStyle.withContentDirection() }
     
     ClickableText(
         text = annotatedText,
@@ -443,3 +424,11 @@ public fun BaseMessage.mentionsCurrentUser(): Boolean {
     val loggedInUserId = CometChatUIKit.getLoggedInUser()?.uid ?: return false
     return mentionedUsers?.any { it.uid == loggedInUserId } == true
 }
+
+/** Content direction (the text's own language) when the style leaves the direction unset. */
+private fun TextStyle.withContentDirection(): TextStyle =
+    if (textDirection == androidx.compose.ui.text.style.TextDirection.Unspecified) {
+        copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)
+    } else {
+        this
+    }

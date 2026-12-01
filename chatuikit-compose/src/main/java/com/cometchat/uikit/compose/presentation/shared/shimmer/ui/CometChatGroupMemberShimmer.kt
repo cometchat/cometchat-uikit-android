@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.shimmer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -70,56 +71,58 @@ public fun CometChatGroupMemberShimmer(
     modifier: Modifier = Modifier,
     style: CometChatGroupMemberShimmerStyle = CometChatGroupMemberShimmerStyle.default()
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_group_member)
-    // Use shared shimmer brush for synchronized animation across all elements
-    val brush = useShimmerBrush(style.shimmerConfig)
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_group_member)
+        // Use shared shimmer brush for synchronized animation across all elements
+        val brush = useShimmerBrush(style.shimmerConfig)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = style.horizontalPadding,
-                vertical = style.verticalPadding
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = style.horizontalPadding,
+                    vertical = style.verticalPadding
+                )
+                .semantics {
+                    contentDescription = cdHoist1
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Avatar placeholder (circle)
+            Box(
+                modifier = Modifier
+                    .size(style.avatarSize)
+                    .graphicsLayer {
+                        // Enable hardware acceleration for smooth animation
+                    }
+                    .clip(CircleShape)
+                    .background(brush)
             )
-            .semantics {
-                contentDescription = cdHoist1
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Avatar placeholder (circle)
-        Box(
-            modifier = Modifier
-                .size(style.avatarSize)
-                .graphicsLayer {
-                    // Enable hardware acceleration for smooth animation
-                }
-                .clip(CircleShape)
-                .background(brush)
-        )
 
-        Spacer(modifier = Modifier.width(style.contentSpacing))
+            Spacer(modifier = Modifier.width(style.contentSpacing))
 
-        // Name placeholder (60% width)
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(style.nameWidth)
-                .height(style.nameHeight)
-                .graphicsLayer { }
-                .clip(RoundedCornerShape(style.placeholderCornerRadius))
-                .background(brush)
-        )
+            // Name placeholder (60% width)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(style.nameWidth)
+                    .height(style.nameHeight)
+                    .graphicsLayer { }
+                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                    .background(brush)
+            )
 
-        Spacer(modifier = Modifier.width(style.contentSpacing))
+            Spacer(modifier = Modifier.width(style.contentSpacing))
 
-        // Scope badge placeholder on trailing side
-        Box(
-            modifier = Modifier
-                .width(style.scopeBadgeWidth)
-                .height(style.scopeBadgeHeight)
-                .graphicsLayer { }
-                .clip(RoundedCornerShape(style.placeholderCornerRadius))
-                .background(brush)
-        )
+            // Scope badge placeholder on trailing side
+            Box(
+                modifier = Modifier
+                    .width(style.scopeBadgeWidth)
+                    .height(style.scopeBadgeHeight)
+                    .graphicsLayer { }
+                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                    .background(brush)
+            )
+        }
     }
 }

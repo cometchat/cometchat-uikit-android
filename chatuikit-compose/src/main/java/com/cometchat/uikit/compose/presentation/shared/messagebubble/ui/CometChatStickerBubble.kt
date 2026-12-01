@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -54,6 +56,7 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @param message The [CustomMessage] containing sticker data in customData
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since [CometChatStickerBubbleStyle]
  *   extends [CometChatMessageBubbleStyle], all wrapper properties (backgroundColor, cornerRadius,
  *   strokeWidth, strokeColor) are directly accessible on the style object.
@@ -71,24 +74,27 @@ public fun CometChatStickerBubble(
         else -> CometChatStickerBubbleStyle.incoming()
     },
     onClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Extract sticker URL from customData
-    val stickerUrl = remember(message.id) {
-        extractStickerUrl(message)
-    }
-    val stickerName = remember(message.id) {
-        extractStickerName(message)
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        // Extract sticker URL from customData
+        val stickerUrl = remember(message.id) {
+            extractStickerUrl(message)
+        }
+        val stickerName = remember(message.id) {
+            extractStickerName(message)
+        }
 
-    CometChatStickerBubble(
-        stickerUrl = stickerUrl,
-        stickerName = stickerName,
-        modifier = modifier,
-        style = style,
-        onClick = onClick,
-        onLongClick = onLongClick
-    )
+        CometChatStickerBubble(
+            stickerUrl = stickerUrl,
+            stickerName = stickerName,
+            modifier = modifier,
+            style = style,
+            onClick = onClick,
+            onLongClick = onLongClick
+        )
+    }
 }
 
 /**
@@ -103,16 +109,19 @@ public fun CometChatStickerBubble(
     modifier: Modifier = Modifier,
     style: CometChatStickerBubbleStyle = CometChatStickerBubbleStyle.default(),
     onClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    StickerBubbleContent(
-        stickerUrl = stickerUrl,
-        stickerName = stickerName,
-        modifier = modifier,
-        style = style,
-        onClick = onClick,
-        onLongClick = onLongClick
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        StickerBubbleContent(
+            stickerUrl = stickerUrl,
+            stickerName = stickerName,
+            modifier = modifier,
+            style = style,
+            onClick = onClick,
+            onLongClick = onLongClick
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -168,7 +177,7 @@ private fun StickerBubbleContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Failed to load sticker",
+                        text = stringResource(R.string.cometchat_failed_to_load_sticker),
                         style = CometChatTheme.typography.caption1Regular,
                         color = CometChatTheme.colorScheme.textColorTertiary
                     )
@@ -203,4 +212,52 @@ private fun extractStickerName(message: CustomMessage): String? {
     } catch (e: Exception) {
         null
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatStickerBubble(
+    message: CustomMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatStickerBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatStickerBubbleStyle.outgoing() else -> CometChatStickerBubbleStyle.incoming() },
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatStickerBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onClick = onClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatStickerBubble(
+    stickerUrl: String,
+    stickerName: String? = null,
+    modifier: Modifier = Modifier,
+    style: CometChatStickerBubbleStyle = CometChatStickerBubbleStyle.default(),
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatStickerBubble(
+        stickerUrl = stickerUrl,
+        stickerName = stickerName,
+        modifier = modifier,
+        style = style,
+        onClick = onClick,
+        onLongClick = onLongClick
+    )
 }

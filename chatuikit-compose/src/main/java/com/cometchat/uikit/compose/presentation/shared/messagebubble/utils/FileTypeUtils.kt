@@ -2,6 +2,8 @@ package com.cometchat.uikit.compose.presentation.shared.messagebubble.utils
 
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.core.constants.UIKitConstants
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
+import java.util.Locale
 
 /**
  * Enum representing different file types for display in file bubbles.
@@ -99,7 +101,8 @@ public fun getFileTypeIcon(fileType: FileType): Int {
  * @return A formatted string (e.g., "1.5 MB", "200 KB")
  */
 public fun formatFileSize(sizeInBytes: Long): String {
-    if (sizeInBytes <= 0) return "0 B"
+    val locale = digitsLocale(Locale.getDefault())
+    if (sizeInBytes <= 0) return String.format(locale, "%d B", 0)
     
     val units = arrayOf("B", "KB", "MB", "GB", "TB")
     val digitGroups = (Math.log10(sizeInBytes.toDouble()) / Math.log10(1024.0)).toInt()
@@ -107,9 +110,9 @@ public fun formatFileSize(sizeInBytes: Long): String {
     
     val size = sizeInBytes / Math.pow(1024.0, index.toDouble())
     return if (size == size.toLong().toDouble()) {
-        "${size.toLong()} ${units[index]}"
+        String.format(locale, "%d %s", size.toLong(), units[index])
     } else {
-        String.format("%.1f %s", size, units[index])
+        String.format(locale, "%.1f %s", size, units[index])
     }
 }
 

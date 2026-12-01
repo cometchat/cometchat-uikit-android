@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toPlusCount
 import android.media.MediaMetadataRetriever
 import android.util.LruCache
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -65,6 +66,7 @@ import com.cometchat.uikit.compose.presentation.shared.formatters.CometChatTextF
 import com.cometchat.uikit.compose.presentation.shared.formatters.FormatterUtils
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatImagesBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatVideosBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.cometchatFontBold
 import com.cometchat.uikit.core.constants.UIKitConstants
@@ -75,6 +77,7 @@ import com.cometchat.uikit.core.utils.MediaSource
 import com.cometchat.uikit.core.utils.MediaSourceResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * Shared building blocks for the per-type multi-attachment bubbles
@@ -578,7 +581,7 @@ private fun MediaTile(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "+$overlayMoreCount",
+                    text = overlayMoreCount.toPlusCount(),
                     style = style.moreOverlayTextStyle,
                     color = style.moreOverlayTextColor
                 )
@@ -640,7 +643,8 @@ private fun OfflineGridTilePlaceholder(placeholder: MediaSource.Placeholder, wid
 // Video thumbnail + duration, loaded on-the-fly from the video URL (iOS-compatible; no metadata).
 // ---------------------------------------------------------------------------------------------
 
-private data class VideoTileMeta(val thumbnail: ImageBitmap?, val durationLabel: String?)
+// The duration is kept as a number and written at display time, in the app language's digits
+private data class VideoTileMeta(val thumbnail: ImageBitmap?, val durationMs: Long?)
 
 /** Max decoded video frames kept in memory; each entry holds a full-frame bitmap. */
 private const val VIDEO_META_CACHE_MAX = 50
@@ -770,7 +774,7 @@ private fun VideoTileContent(
                 )
             }
 
-            if (style.showVideoDuration) meta?.durationLabel?.let { label ->
+            if (style.showVideoDuration) meta?.durationMs?.let { formatDurationMs(it, currentDigitsLocale()) }?.let { label ->
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -804,7 +808,7 @@ private suspend fun loadVideoMeta(url: String): VideoTileMeta = withContext(Disp
         val frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
         VideoTileMeta(
             thumbnail = frame?.asImageBitmap(),
-            durationLabel = durationMs?.takeIf { it > 0 }?.let { formatDurationMs(it) }
+            durationMs = durationMs?.takeIf { it > 0 }
         )
     } catch (e: Exception) {
         VideoTileMeta(null, null)

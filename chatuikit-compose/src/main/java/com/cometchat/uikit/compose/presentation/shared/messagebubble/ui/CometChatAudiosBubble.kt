@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatMediaLtr
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedStringResource
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.media.MediaMetadataRetriever
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -62,6 +66,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 private const val TAG = "AudiosBubble"
 private const val COLLAPSED_AUDIO_COUNT = 3
@@ -101,75 +106,78 @@ public fun CometChatAudiosBubble(
     textFormatters: List<CometChatTextFormatter> = emptyList(),
     showDownloadIcon: Boolean = true,
     onDownloadClick: ((Int) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Every attachment stays in the list — a kind-mismatched one (server-sent mixed payload)
-    // renders as an inert broken card rather than being dropped.
-    val audios = remember(message.id) { resolveAttachments(message) }
-    if (audios.isEmpty()) return
+    CometChatDirectionRoot(layoutDirection) {
+        // Every attachment stays in the list — a kind-mismatched one (server-sent mixed payload)
+        // renders as an inert broken card rather than being dropped.
+        val audios = remember(message.id) { resolveAttachments(message) }
+        if (audios.isEmpty()) return@CometChatDirectionRoot
 
-    var expanded by remember(message.id) { mutableStateOf(false) }
-    val canCollapse = audios.size > COLLAPSED_AUDIO_COUNT
-    val visibleCount = if (!canCollapse || expanded) audios.size else COLLAPSED_AUDIO_COUNT
-    val hiddenCount = audios.size - visibleCount
+        var expanded by remember(message.id) { mutableStateOf(false) }
+        val canCollapse = audios.size > COLLAPSED_AUDIO_COUNT
+        val visibleCount = if (!canCollapse || expanded) audios.size else COLLAPSED_AUDIO_COUNT
+        val hiddenCount = audios.size - visibleCount
 
-    // Translucent overlay like the files bubble (the incoming/outgoing tint lives in the style
-    // factories). A single audio sits directly on the bubble (no overlay); the card treatment
-    // only separates multiples, regardless of the style.
-    val cardColor = if (audios.size == 1) Color.Transparent else style.cardBackgroundColor
+        // Translucent overlay like the files bubble (the incoming/outgoing tint lives in the style
+        // factories). A single audio sits directly on the bubble (no overlay); the card treatment
+        // only separates multiples, regardless of the style.
+        val cardColor = if (audios.size == 1) Color.Transparent else style.cardBackgroundColor
 
-    Column(
-        modifier = modifier
-            .width(MULTI_ATTACHMENT_BUBBLE_WIDTH)
-            // Match the media bubbles' inset so audios/images/videos in one batch align identically.
-            // 0 bottom while the timestamp row below provides the visual gap; pad it when the row
-            // is hidden (non-last batch bubble) so the cards aren't flush with the bubble edge.
-            .padding(
-                start = 5.dp,
-                top = 5.dp,
-                end = 5.dp,
-                bottom = if (LocalTimestampHidden.current) 4.dp else 0.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
-    ) {
-        for (index in 0 until visibleCount) {
-            val attachment = audios[index]
-            if (attachment.isAudio()) {
-                AudioAttachmentCard(
-                    attachment = attachment,
-                    cardColor = cardColor,
+        Column(
+            modifier = modifier
+                .width(MULTI_ATTACHMENT_BUBBLE_WIDTH)
+                // Match the media bubbles' inset so audios/images/videos in one batch align identically.
+                // 0 bottom while the timestamp row below provides the visual gap; pad it when the row
+                // is hidden (non-last batch bubble) so the cards aren't flush with the bubble edge.
+                .padding(
+                    start = 5.dp,
+                    top = 5.dp,
+                    end = 5.dp,
+                    bottom = if (LocalTimestampHidden.current) 4.dp else 0.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
+        ) {
+            for (index in 0 until visibleCount) {
+                val attachment = audios[index]
+                if (attachment.isAudio()) {
+                    AudioAttachmentCard(
+                        attachment = attachment,
+                        cardColor = cardColor,
+                        style = style,
+                        showDownloadIcon = showDownloadIcon,
+                        onDownloadClick = { onDownloadClick?.invoke(index) },
+                        onLongClick = onLongClick
+                    )
+                } else {
+                    BrokenAttachmentCard(
+                        attachment = attachment,
+                        cardColor = cardColor,
+                        style = style,
+                        showDownloadIcon = showDownloadIcon,
+                        onDownloadClick = { onDownloadClick?.invoke(index) },
+                        onLongClick = onLongClick
+                    )
+                }
+            }
+
+            if (canCollapse) {
+                AudioExpandToggle(
+                    expanded = expanded,
+                    hiddenCount = hiddenCount,
                     style = style,
-                    showDownloadIcon = showDownloadIcon,
-                    onDownloadClick = { onDownloadClick?.invoke(index) },
-                    onLongClick = onLongClick
-                )
-            } else {
-                BrokenAttachmentCard(
-                    attachment = attachment,
                     cardColor = cardColor,
-                    style = style,
-                    showDownloadIcon = showDownloadIcon,
-                    onDownloadClick = { onDownloadClick?.invoke(index) },
-                    onLongClick = onLongClick
+                    onToggle = { expanded = !expanded }
                 )
             }
-        }
 
-        if (canCollapse) {
-            AudioExpandToggle(
-                expanded = expanded,
-                hiddenCount = hiddenCount,
-                style = style,
-                cardColor = cardColor,
-                onToggle = { expanded = !expanded }
+            MultiAttachmentCaption(
+                caption, style.captionTextColor, style.captionTextStyle,
+                isEdited = message.editedAt > 0,
+                message = message, alignment = alignment, textFormatters = textFormatters
             )
         }
-
-        MultiAttachmentCaption(
-            caption, style.captionTextColor, style.captionTextStyle,
-            isEdited = message.editedAt > 0,
-            message = message, alignment = alignment, textFormatters = textFormatters
-        )
     }
 }
 
@@ -190,6 +198,7 @@ private fun AudioAttachmentCard(
     onLongClick: (() -> Unit)?
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val digits = currentDigitsLocale()
     val scope = rememberCoroutineScope()
 
     val audioUrl = attachment.fileUrl ?: ""
@@ -201,14 +210,14 @@ private fun AudioAttachmentCard(
     var isDownloading by remember(stateId) { mutableStateOf(false) }
     var isInitializing by remember(stateId) { mutableStateOf(false) }
     var progress by remember(stateId) { mutableFloatStateOf(0f) }
-    var durationText by remember(stateId) { mutableStateOf("00:00/00:00") }
+    var durationText by remember(stateId) { mutableStateOf("${formatDurationMs(0, digits)}/${formatDurationMs(0, digits)}") }
 
     val playbackState = remember(stateId) { AudioBubbleStateManager.getOrCreate(stateId, audioUrl, null) }
     var playState by remember(stateId) { mutableStateOf(playbackState.playState) }
 
     fun refreshTime() {
         val dur = playbackState.totalDuration.takeIf { it > 0 } ?: audioDurationCache[audioUrl] ?: 0L
-        durationText = "${formatDurationMs(playbackState.currentPosition)}/${formatDurationMs(dur)}"
+        durationText = "${formatDurationMs(playbackState.currentPosition, digits)}/${formatDurationMs(dur, digits)}"
     }
 
     LaunchedEffect(stateId) {
@@ -301,78 +310,81 @@ private fun AudioAttachmentCard(
         refreshTime()
     }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(style.cardCornerRadius))
-            .background(cardColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-                onLongClick = onLongClick
-            )
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // 34dp play/pause circle with a 24dp glyph (same as the voice-note bubble's
-        // button) — outgoing: white on the tinted bubble; incoming: primary.
-        Box(
+    // Media player row: left-to-right in every language and kit direction (ENG-41258).
+    CometChatMediaLtr {
+        Row(
             modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(style.playButtonBackgroundColor)
-                .then(if (!isDownloading && !isInitializing) Modifier.clickable(onClick = ::onPlayTap) else Modifier),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(style.cardCornerRadius))
+                .background(cardColor)
+                .combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                    onLongClick = onLongClick
+                )
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            when {
-                isDownloading || isInitializing ->
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp, color = style.playIconTint)
-                playState == PlayState.PLAYING ->
-                    Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = stringResource(R.string.cometchat_a11y_pause), tint = style.playIconTint, modifier = Modifier.size(24.dp))
-                else ->
-                    Icon(painter = painterResource(id = R.drawable.cometchat_play_icon), contentDescription = stringResource(R.string.cometchat_a11y_play), tint = style.playIconTint, modifier = Modifier.size(24.dp))
-            }
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = fileName,
-                style = style.titleTextStyle,
-                color = style.titleTextColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            FlatSeekBar(
-                progress = progress,
-                playedColor = style.seekFillColor,
-                trackColor = style.seekTrackColor,
-                knobColor = style.seekKnobColor,
-                knobBorderColor = style.seekKnobBorderColor,
-                onSeek = if (isDownloaded) ::onSeek else null
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = if (isDownloading) "Downloading…" else durationText,
-                color = style.durationTextColor,
-                style = style.durationTextStyle,
-                maxLines = 1
-            )
-        }
-
-        if (showDownloadIcon && audioUrl.isNotEmpty()) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                painter = painterResource(id = R.drawable.cometchat_download_icon),
-                contentDescription = stringResource(R.string.cometchat_a11y_download_audio),
+            // 34dp play/pause circle with a 24dp glyph (same as the voice-note bubble's
+            // button) — outgoing: white on the tinted bubble; incoming: primary.
+            Box(
                 modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onDownloadClick() },
-                tint = style.downloadIconTint
-            )
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(style.playButtonBackgroundColor)
+                    .then(if (!isDownloading && !isInitializing) Modifier.clickable(onClick = ::onPlayTap) else Modifier),
+                contentAlignment = Alignment.Center
+            ) {
+                when {
+                    isDownloading || isInitializing ->
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp, color = style.playIconTint)
+                    playState == PlayState.PLAYING ->
+                        Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = stringResource(R.string.cometchat_a11y_pause), tint = style.playIconTint, modifier = Modifier.size(24.dp))
+                    else ->
+                        Icon(painter = painterResource(id = R.drawable.cometchat_play_icon), contentDescription = stringResource(R.string.cometchat_a11y_play), tint = style.playIconTint, modifier = Modifier.size(24.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = fileName,
+                    style = style.titleTextStyle,
+                    color = style.titleTextColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                FlatSeekBar(
+                    progress = progress,
+                    playedColor = style.seekFillColor,
+                    trackColor = style.seekTrackColor,
+                    knobColor = style.seekKnobColor,
+                    knobBorderColor = style.seekKnobBorderColor,
+                    onSeek = if (isDownloaded) ::onSeek else null
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = if (isDownloading) "Downloading…" else durationText,
+                    color = style.durationTextColor,
+                    style = style.durationTextStyle,
+                    maxLines = 1
+                )
+            }
+
+            if (showDownloadIcon && audioUrl.isNotEmpty()) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(id = R.drawable.cometchat_download_icon),
+                    contentDescription = stringResource(R.string.cometchat_a11y_download_audio),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { onDownloadClick() },
+                    tint = style.downloadIconTint
+                )
+            }
         }
     }
 }
@@ -395,58 +407,61 @@ private fun BrokenAttachmentCard(
     onLongClick: (() -> Unit)?
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(style.cardCornerRadius))
-            .background(cardColor)
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {
-                    context.startActivity(
-                        CometChatImageViewerActivity.createIntent(
-                            context = context,
-                            // Offline on (D-324): the local copy first, so the page's Download needs no network.
+    // Media player row: left-to-right in every language and kit direction (ENG-41258).
+    CometChatMediaLtr {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(style.cardCornerRadius))
+                .background(cardColor)
+                .combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {
+                        context.startActivity(
+                            CometChatImageViewerActivity.createIntent(
+                                context = context,
+                                // Offline on (D-324): the local copy first, so the page's Download needs no network.
                             imageUrl = com.cometchat.uikit.core.utils.MediaViewerSource.of(attachment),
-                            fileName = attachment.fileName.orEmpty(),
-                            mimeType = attachment.fileMimeType.orEmpty()
+                                fileName = attachment.fileName.orEmpty(),
+                                mimeType = attachment.fileMimeType.orEmpty()
+                            )
                         )
-                    )
-                },
-                onLongClick = onLongClick
+                    },
+                    onLongClick = onLongClick
+                )
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // File-card-like row: just the unsupported glyph + name (no track, no meta line).
+            Image(
+                painter = painterResource(id = R.drawable.cometchat_unsupported_file_icon),
+                contentDescription = attachment.fileName ?: stringResource(R.string.cometchat_a11y_unsupported_attachment),
+                modifier = Modifier.size(width = 26.dp, height = 32.dp)
             )
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // File-card-like row: just the unsupported glyph + name (no track, no meta line).
-        Image(
-            painter = painterResource(id = R.drawable.cometchat_unsupported_file_icon),
-            contentDescription = attachment.fileName ?: stringResource(R.string.cometchat_a11y_unsupported_attachment),
-            modifier = Modifier.size(width = 26.dp, height = 32.dp)
-        )
 
-        Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-        Text(
-            text = attachment.fileName ?: "",
-            style = style.titleTextStyle,
-            color = style.titleTextColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (showDownloadIcon && !attachment.fileUrl.isNullOrEmpty()) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Icon(
-                painter = painterResource(id = R.drawable.cometchat_download_icon),
-                contentDescription = stringResource(R.string.cometchat_a11y_download_attachment),
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onDownloadClick() },
-                tint = style.downloadIconTint
+            Text(
+                text = attachment.fileName ?: "",
+                style = style.titleTextStyle,
+                color = style.titleTextColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+
+            if (showDownloadIcon && !attachment.fileUrl.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(id = R.drawable.cometchat_download_icon),
+                    contentDescription = stringResource(R.string.cometchat_a11y_download_attachment),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { onDownloadClick() },
+                    tint = style.downloadIconTint
+                )
+            }
         }
     }
 }
@@ -521,7 +536,7 @@ private fun AudioExpandToggle(
     onToggle: () -> Unit
 ) {
     val label = if (expanded) stringResource(R.string.cometchat_show_less)
-    else stringResource(R.string.cometchat_show_n_more, hiddenCount)
+    else localizedStringResource(R.string.cometchat_show_n_more, hiddenCount)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -572,4 +587,33 @@ private suspend fun downloadAudioFile(url: String, targetFile: File): String? = 
         tempFile.delete()
         null
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAudiosBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatAudiosBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudiosBubbleStyle.outgoing() else -> CometChatAudiosBubbleStyle.incoming() },
+    caption: String? = message.caption,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    showDownloadIcon: Boolean = true,
+    onDownloadClick: ((Int) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatAudiosBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        textFormatters = textFormatters,
+        showDownloadIcon = showDownloadIcon,
+        onDownloadClick = onDownloadClick,
+        onLongClick = onLongClick
+    )
 }

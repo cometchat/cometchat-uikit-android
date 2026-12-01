@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.theme.CometChatTheme
 
 /**
@@ -43,7 +45,7 @@ public data class CometChatErrorStateStyle(
             titleTextStyle: TextStyle = CometChatTheme.typography.heading3Bold,
             subtitleTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
             subtitleTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
-            retryButtonText: String = "Retry",
+            retryButtonText: String = stringResource(R.string.cometchat_retry),
             retryButtonBackgroundColor: Color = CometChatTheme.colorScheme.primaryButtonBackgroundColor,
             retryButtonTextColor: Color = CometChatTheme.colorScheme.textColorWhite,
             retryButtonTextStyle: TextStyle = CometChatTheme.typography.buttonMedium

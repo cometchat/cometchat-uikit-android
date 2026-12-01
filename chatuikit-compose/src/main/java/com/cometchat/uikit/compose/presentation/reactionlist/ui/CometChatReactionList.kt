@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.reactionlist.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  *
  * @param baseMessage The message to display reactions for
  * @param modifier Modifier applied to the container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel Optional ViewModel (creates default if not provided)
  * @param reactionsRequestBuilder Optional custom request builder for fetching reactions
  * @param selectedReaction The emoji to pre-select when the list opens. Pass `null` or
@@ -111,115 +114,117 @@ public fun CometChatReactionList(
     // Callbacks
     onItemClick: ((Reaction, BaseMessage) -> Unit)? = null,
     onEmpty: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onError: ((CometChatException) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
 
-    // Create default ViewModel if none provided
-    val reactionListViewModel = viewModel ?: viewModel(
-        factory = CometChatReactionListViewModelFactory()
-    )
-
-    // Collect state from ViewModel
-    val uiState by reactionListViewModel.uiState.collectAsState()
-    val connectToLoad by reactionListViewModel.connectToLoad.collectAsState()
-    val reactionHeaders by reactionListViewModel.reactionHeaders.collectAsState()
-    val reactedUsers by reactionListViewModel.reactedUsers.collectAsState()
-    val activeTabIndex by reactionListViewModel.activeTabIndex.collectAsState()
-
-    // Get logged-in user for identifying current user's reactions
-    val loggedInUserId = remember {
-        try {
-            CometChatUIKit.getLoggedInUser()?.uid
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    // Initialize ViewModel with base message, request builder, and optional pre-selected reaction
-    LaunchedEffect(baseMessage) {
-        reactionListViewModel.setBaseMessage(baseMessage)
-        reactionsRequestBuilder?.let {
-            reactionListViewModel.setReactionsRequestBuilder(it)
-        }
-        // Pre-select the reaction tab if specified, otherwise default to "All"
-        val initialReaction = if (!selectedReaction.isNullOrEmpty() && selectedReaction != ALL_TAB_IDENTIFIER) {
-            reactionListViewModel.setSelectedReaction(selectedReaction)
-            selectedReaction
-        } else {
-            ALL_TAB_IDENTIFIER
-        }
-        reactionListViewModel.fetchReactedUsers(initialReaction, reactionsRequestBuilder)
-    }
-
-    // Handle state callbacks
-    LaunchedEffect(uiState) {
-        when (val state = uiState) {
-            is ReactionListUIState.Empty -> onEmpty?.invoke()
-            is ReactionListUIState.Error -> onError?.invoke(state.exception)
-            else -> { /* No callback for Loading or Content */ }
-        }
-    }
-
-    // D84 rule 5: offline on, a load that fails online while cached rows stay reports to onError.
-    val currentOnError by rememberUpdatedState(onError)
-    LaunchedEffect(reactionListViewModel) {
-        reactionListViewModel.loadErrorWithRows.collect { currentOnError?.invoke(it) }
-    }
-
-    // D83: a dismissed list never reads on reconnect (the ViewModel outlives the sheet).
-    DisposableEffect(reactionListViewModel) {
-        onDispose { reactionListViewModel.cancelReconnectRefill() }
-    }
-
-    // Main container
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clip(
-                RoundedCornerShape(
-                    topStart = style.cornerRadius,
-                    topEnd = style.cornerRadius,
-                    bottomStart = 0.dp,
-                    bottomEnd = 0.dp
-                )
-            )
-            .background(style.backgroundColor)
-    ) {
-        // Reaction Header Tabs
-        if (reactionHeaders.isNotEmpty()) {
-            ReactionHeaderTabs(
-                reactionCounts = reactionHeaders.drop(1), // Drop the "All" tab from headers, it's created internally
-                activeTabIndex = activeTabIndex,
-                onTabSelected = { index, reaction ->
-                    reactionListViewModel.setSelectedReaction(reaction)
-                    reactionListViewModel.fetchReactedUsers(reaction, reactionsRequestBuilder)
-                },
-                style = style,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        // Header Separator between tabs and list - always visible
-        // hideSeparator only affects item separators, not the header separator
-        HorizontalDivider(
-            color = style.separatorColor,
-            thickness = style.separatorHeight,
-            modifier = Modifier.fillMaxWidth()
+        // Create default ViewModel if none provided
+        val reactionListViewModel = viewModel ?: viewModel(
+            factory = CometChatReactionListViewModelFactory()
         )
 
-        // Content area
-        Box(
-            modifier = Modifier
+        // Collect state from ViewModel
+        val uiState by reactionListViewModel.uiState.collectAsState()
+        val connectToLoad by reactionListViewModel.connectToLoad.collectAsState()
+        val reactionHeaders by reactionListViewModel.reactionHeaders.collectAsState()
+        val reactedUsers by reactionListViewModel.reactedUsers.collectAsState()
+        val activeTabIndex by reactionListViewModel.activeTabIndex.collectAsState()
+
+        // Get logged-in user for identifying current user's reactions
+        val loggedInUserId = remember {
+            try {
+                CometChatUIKit.getLoggedInUser()?.uid
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        // Initialize ViewModel with base message, request builder, and optional pre-selected reaction
+        LaunchedEffect(baseMessage) {
+            reactionListViewModel.setBaseMessage(baseMessage)
+            reactionsRequestBuilder?.let {
+                reactionListViewModel.setReactionsRequestBuilder(it)
+            }
+            // Pre-select the reaction tab if specified, otherwise default to "All"
+            val initialReaction = if (!selectedReaction.isNullOrEmpty() && selectedReaction != ALL_TAB_IDENTIFIER) {
+                reactionListViewModel.setSelectedReaction(selectedReaction)
+                selectedReaction
+            } else {
+                ALL_TAB_IDENTIFIER
+            }
+            reactionListViewModel.fetchReactedUsers(initialReaction, reactionsRequestBuilder)
+        }
+
+        // Handle state callbacks
+        LaunchedEffect(uiState) {
+            when (val state = uiState) {
+                is ReactionListUIState.Empty -> onEmpty?.invoke()
+                is ReactionListUIState.Error -> onError?.invoke(state.exception)
+                else -> { /* No callback for Loading or Content */ }
+            }
+        }
+
+        // D84 rule 5: offline on, a load that fails online while cached rows stay reports to onError.
+        val currentOnError by rememberUpdatedState(onError)
+        LaunchedEffect(reactionListViewModel) {
+            reactionListViewModel.loadErrorWithRows.collect { currentOnError?.invoke(it) }
+        }
+
+        // D83: a dismissed list never reads on reconnect (the ViewModel outlives the sheet).
+        DisposableEffect(reactionListViewModel) {
+            onDispose { reactionListViewModel.cancelReconnectRefill() }
+        }
+
+        // Main container
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .clip(
+                    RoundedCornerShape(
+                        topStart = style.cornerRadius,
+                        topEnd = style.cornerRadius,
+                        bottomStart = 0.dp,
+                        bottomEnd = 0.dp
+                    )
+                )
+                .background(style.backgroundColor)
         ) {
-            when (uiState) {
-                is ReactionListUIState.Loading -> {
-                    if (!hideLoadingState) {
-                        loadingView?.invoke() ?: ReactionListAnimatedShimmer(style = style)
+            // Reaction Header Tabs
+            if (reactionHeaders.isNotEmpty()) {
+                ReactionHeaderTabs(
+                    reactionCounts = reactionHeaders.drop(1), // Drop the "All" tab from headers, it's created internally
+                    activeTabIndex = activeTabIndex,
+                    onTabSelected = { index, reaction ->
+                        reactionListViewModel.setSelectedReaction(reaction)
+                        reactionListViewModel.fetchReactedUsers(reaction, reactionsRequestBuilder)
+                    },
+                    style = style,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            // Header Separator between tabs and list - always visible
+            // hideSeparator only affects item separators, not the header separator
+            HorizontalDivider(
+                color = style.separatorColor,
+                thickness = style.separatorHeight,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Content area
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is ReactionListUIState.Loading -> {
+                        if (!hideLoadingState) {
+                            loadingView?.invoke() ?: ReactionListAnimatedShimmer(style = style)
+                        }
                     }
-                }
 
                 is ReactionListUIState.Error -> {
                     if (!hideErrorState) {
@@ -235,43 +240,44 @@ public fun CometChatReactionList(
                     }
                 }
 
-                is ReactionListUIState.Empty -> {
-                    // Empty state - list is empty, onEmpty callback already invoked
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.cometchat_no_reactions),
-                            style = style.errorTextStyle,
-                            color = style.errorTextColor
+                    is ReactionListUIState.Empty -> {
+                        // Empty state - list is empty, onEmpty callback already invoked
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.cometchat_no_reactions),
+                                style = style.errorTextStyle,
+                                color = style.errorTextColor
+                            )
+                        }
+                    }
+
+                    is ReactionListUIState.Content -> {
+                        ReactionUsersList(
+                            reactedUsers = reactedUsers,
+                            baseMessage = baseMessage,
+                            loggedInUserId = loggedInUserId,
+                            style = style,
+                            itemView = itemView,
+                            leadingView = leadingView,
+                            titleView = titleView,
+                            subtitleView = subtitleView,
+                            trailingView = trailingView,
+                            hideSeparator = hideSeparator,
+                            onItemClick = { reaction ->
+                                // If it's the logged-in user's reaction, remove it
+                                if (reaction.uid == loggedInUserId) {
+                                    reactionListViewModel.removeReaction(baseMessage, reaction.reaction)
+                                }
+                                onItemClick?.invoke(reaction, baseMessage)
+                            },
+                            onLoadMore = {
+                                reactionListViewModel.fetchReactedUsers(null, reactionsRequestBuilder)
+                            }
                         )
                     }
-                }
-
-                is ReactionListUIState.Content -> {
-                    ReactionUsersList(
-                        reactedUsers = reactedUsers,
-                        baseMessage = baseMessage,
-                        loggedInUserId = loggedInUserId,
-                        style = style,
-                        itemView = itemView,
-                        leadingView = leadingView,
-                        titleView = titleView,
-                        subtitleView = subtitleView,
-                        trailingView = trailingView,
-                        hideSeparator = hideSeparator,
-                        onItemClick = { reaction ->
-                            // If it's the logged-in user's reaction, remove it
-                            if (reaction.uid == loggedInUserId) {
-                                reactionListViewModel.removeReaction(baseMessage, reaction.reaction)
-                            }
-                            onItemClick?.invoke(reaction, baseMessage)
-                        },
-                        onLoadMore = {
-                            reactionListViewModel.fetchReactedUsers(null, reactionsRequestBuilder)
-                        }
-                    )
                 }
             }
         }
@@ -399,4 +405,53 @@ private fun ReactionListErrorState(
             color = style.errorTextColor
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatReactionList(
+    baseMessage: BaseMessage,
+    modifier: Modifier = Modifier,
+    viewModel: CometChatReactionListViewModel? = null,
+    reactionsRequestBuilder: ReactionsRequest.ReactionsRequestBuilder? = null,
+    selectedReaction: String? = null,
+    style: CometChatReactionListStyle = CometChatReactionListStyle.default(),
+    hideSeparator: Boolean = true,
+    hideLoadingState: Boolean = false,
+    hideErrorState: Boolean = false,
+    loadingView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable () -> Unit)? = null,
+    itemView: (@Composable (Reaction) -> Unit)? = null,
+    leadingView: (@Composable (Reaction) -> Unit)? = null,
+    titleView: (@Composable (Reaction) -> Unit)? = null,
+    subtitleView: (@Composable (Reaction) -> Unit)? = null,
+    trailingView: (@Composable (Reaction) -> Unit)? = null,
+    onItemClick: ((Reaction, BaseMessage) -> Unit)? = null,
+    onEmpty: (() -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null
+) {
+    CometChatReactionList(
+        baseMessage = baseMessage,
+        modifier = modifier,
+        viewModel = viewModel,
+        reactionsRequestBuilder = reactionsRequestBuilder,
+        selectedReaction = selectedReaction,
+        style = style,
+        hideSeparator = hideSeparator,
+        hideLoadingState = hideLoadingState,
+        hideErrorState = hideErrorState,
+        loadingView = loadingView,
+        errorView = errorView,
+        itemView = itemView,
+        leadingView = leadingView,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        trailingView = trailingView,
+        onItemClick = onItemClick,
+        onEmpty = onEmpty,
+        onError = onError
+    )
 }

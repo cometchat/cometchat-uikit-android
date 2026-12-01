@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.compose.presentation.shared.utils.toPlusCount
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -603,7 +606,12 @@ internal object InternalContentRenderer {
      * @param index The index of the attachment to download
      */
     @androidx.annotation.VisibleForTesting
-    internal fun downloadFileAttachment(context: android.content.Context, mediaMessage: MediaMessage, index: Int) {
+    internal fun downloadFileAttachment(
+        context: android.content.Context,
+        mediaMessage: MediaMessage,
+        index: Int,
+        direction: androidx.compose.ui.unit.LayoutDirection? = null
+    ) {
         val attachments = getAttachmentsList(mediaMessage)
         val attachment = attachments.getOrNull(index) ?: return
         val fileUrl = attachment.fileUrl ?: return
@@ -612,7 +620,7 @@ internal object InternalContentRenderer {
             ?: "file_${System.currentTimeMillis()}"
         // Offline on (D-324): the local copy is saved with no network call; else today's download.
         if (com.cometchat.uikit.compose.presentation.imageviewer.ui.ViewerLocalMedia
-                .downloadAttachment(context, attachment, baseName)
+                .downloadAttachment(context, attachment, baseName, direction = direction)
         ) return
         // Resolve against on-disk files so the tap always downloads, even if a same-named file
         // already exists (a fresh copy is saved with a (1)/(2)… suffix rather than being skipped).
@@ -625,7 +633,11 @@ internal object InternalContentRenderer {
      * @param context The Android context
      * @param mediaMessage The media message containing file attachment(s)
      */
-    private fun downloadAllFileAttachments(context: android.content.Context, mediaMessage: MediaMessage) {
+    private fun downloadAllFileAttachments(
+        context: android.content.Context,
+        mediaMessage: MediaMessage,
+        direction: androidx.compose.ui.unit.LayoutDirection? = null
+    ) {
         val attachments = getAttachmentsList(mediaMessage)
         // Shared across the batch: queued downloads have not been written to disk yet, so a plain
         // File.exists() check can't see them. Without this every unnamed file would fall back to the
@@ -639,7 +651,7 @@ internal object InternalContentRenderer {
             if (fileUrl.isEmpty()) return@forEachIndexed
             val baseName = attachment.fileName?.takeIf { it.isNotEmpty() }
                 ?: "file_${System.currentTimeMillis()}_$index"
-            // Offline on (D-324): each file's local copy is saved with no network call (one toast
+            // Offline on (D-324): each file's local copy is saved with no network call (one message
             // for the batch); the rest take today's download.
             if (com.cometchat.uikit.compose.presentation.imageviewer.ui.ViewerLocalMedia
                     .downloadAttachment(context, attachment, baseName, showToast = false)
@@ -650,7 +662,7 @@ internal object InternalContentRenderer {
             enqueueDownload(context, fileUrl, resolveUniqueFileName(context, baseName, reservedNames))
         }
         if (savedLocal) {
-            android.widget.Toast.makeText(context, R.string.cometchat_downloading, android.widget.Toast.LENGTH_SHORT).show()
+            context.showKitSnackbar(context.getString(R.string.cometchat_downloading), direction)
         }
     }
 
@@ -968,6 +980,7 @@ internal object InternalContentRenderer {
                         )
                     } else {
                         val context = LocalContext.current
+                        val kitDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
                         val shouldShowDownload = remember(mediaMessage.id) { shouldShowDownloadIcon(mediaMessage) }
                         val effectiveStyle = styles.audiosBubbleStyle ?: getDefaultAudiosBubbleStyle(alignment, messageBubbleStyle)
                         CometChatAudiosBubble(
@@ -976,7 +989,7 @@ internal object InternalContentRenderer {
                             style = effectiveStyle,
                             textFormatters = textFormatters,
                             showDownloadIcon = shouldShowDownload,
-                            onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index) },
+                            onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index, kitDirection) },
                             onLongClick = onLongClick
                         )
                     }
@@ -998,6 +1011,7 @@ internal object InternalContentRenderer {
                     return false
                 }
                 val context = LocalContext.current
+                val kitDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
                 val shouldShowDownload = remember(mediaMessage.id) {
                     shouldShowDownloadIcon(mediaMessage)
                 }
@@ -1012,7 +1026,7 @@ internal object InternalContentRenderer {
                         textFormatters = textFormatters,
                         showDownloadIcon = shouldShowDownload,
                         onFileClick = { _ -> openFileAttachment(context, mediaMessage) },
-                        onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index) },
+                        onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index, kitDirection) },
                         onLongClick = onLongClick
                     )
                 } else {
@@ -1023,8 +1037,8 @@ internal object InternalContentRenderer {
                         style = effectiveStyle,
                         showDownloadIcon = shouldShowDownload,
                         onFileClick = { _ -> openFileAttachment(context, mediaMessage) },
-                        onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index) },
-                        onDownloadAllClick = { downloadAllFileAttachments(context, mediaMessage) },
+                        onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index, kitDirection) },
+                        onDownloadAllClick = { downloadAllFileAttachments(context, mediaMessage, kitDirection) },
                         onLongClick = onLongClick
                     )
                 }
@@ -2020,11 +2034,10 @@ internal object InternalContentRenderer {
     ) {
         if (message.replyCount <= 0 || message.deletedAt != 0L) return
 
-        val replyText = if (message.replyCount == 1) {
-            "${message.replyCount} Reply"
-        } else {
-            "${message.replyCount} Replies"
-        }
+        val context = LocalContext.current
+        val replyText = "${message.replyCount.toLocalizedString()} " + context.getString(
+            if (message.replyCount == 1) R.string.cometchat_reply else R.string.cometchat_replies
+        )
 
         Row(
             modifier = Modifier
@@ -2391,7 +2404,7 @@ internal object InternalContentRenderer {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "$emoji $count",
+                        text = "$emoji ${count.toLocalizedString()}",
                         style = CometChatTheme.typography.caption1Medium,
                         color = CometChatTheme.colorScheme.textColorPrimary
                     )
@@ -2427,7 +2440,7 @@ internal object InternalContentRenderer {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "+$overflowCount",
+                        text = overflowCount.toPlusCount(),
                         style = CometChatTheme.typography.caption1Medium,
                         color = CometChatTheme.colorScheme.textColorPrimary
                     )

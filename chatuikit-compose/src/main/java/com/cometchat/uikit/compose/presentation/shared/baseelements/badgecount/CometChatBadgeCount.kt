@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.baseelements.badgecount
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.theme.CometChatTheme
 
 
@@ -68,43 +72,45 @@ public fun CometChatBadgeCount(
     count: Int = 0,
     style: BadgeCountStyle = BadgeCountStyle.default()
 ) {
-    val typography = style.typography ?: CometChatTheme.typography
+    CometChatBaseDirection {
+        val typography = style.typography ?: CometChatTheme.typography
     
-    // Use style values directly - defaults are now in BadgeCountStyle.default()
-    val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.primary
-    val txtColor = style.textColor ?: CometChatTheme.colorScheme.primaryButtonIconTint
-    val txtStyle = style.textStyle ?: typography.caption1Regular
+        // Use style values directly - defaults are now in BadgeCountStyle.default()
+        val bgColor = style.backgroundColor ?: CometChatTheme.colorScheme.primary
+        val txtColor = style.textColor ?: CometChatTheme.colorScheme.primaryButtonIconTint
+        val txtStyle = style.textStyle ?: typography.caption1Regular
     
-    // Format count display - show "+99" only when count is 1000 or above
-    val countText = when {
-        count < 1000 -> count.toString()
-        else -> "999+"
-    }
+        // Format count display - show "+99" only when count is 1000 or above
+        val countText = when {
+            count < 1000 -> count.toLocalizedString()
+            else -> stringResource(R.string.cometchat_unread_message_count_max)
+        }
     
-    // Determine shape
-    val shape = RoundedCornerShape(style.cornerRadius)
+        // Determine shape
+        val shape = RoundedCornerShape(style.cornerRadius)
     
-    Box(
-        modifier = modifier
-            .heightIn(min = style.size)
-            .widthIn(min = style.size)
-            .clip(shape)
-            .background(bgColor)
-            .then(
-                if (style.borderWidth > 0.dp && style.borderColor != null) {
-                    Modifier.border(style.borderWidth, style.borderColor, shape)
-                } else {
-                    Modifier
-                }
+        Box(
+            modifier = modifier
+                .heightIn(min = style.size)
+                .widthIn(min = style.size)
+                .clip(shape)
+                .background(bgColor)
+                .then(
+                    if (style.borderWidth > 0.dp && style.borderColor != null) {
+                        Modifier.border(style.borderWidth, style.borderColor, shape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = countText,
+                color = txtColor,
+                style = txtStyle,
+                textAlign = TextAlign.Center
             )
-            .padding(horizontal = 4.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = countText,
-            color = txtColor,
-            style = txtStyle,
-            textAlign = TextAlign.Center
-        )
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.defaultstates
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -60,31 +61,33 @@ public fun CometChatLoadingState(
     modifier: Modifier = Modifier,
     style: CometChatLoadingStateStyle = CometChatLoadingStateStyle.default()
 ) {
-    // Provide shared animation state for all shimmer items
-    // This ensures all placeholders animate in sync
-    ProvideShimmerAnimation(config = style.shimmerConfig) {
-        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_please_wait)
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(style.backgroundColor)
-                .padding(horizontal = 16.dp)
-                .semantics {
-                    contentDescription = cdHoist1
-                    liveRegion = LiveRegionMode.Polite
-                }
-        ) {
-            // Show shimmer items based on itemCount
-            repeat(style.itemCount.coerceAtLeast(1)) {
-                CometChatListItemShimmer(
-                    style = CometChatListItemShimmerStyle.default(
-                        avatarSize = style.avatarSize,
-                        avatarShape = style.avatarShape,
-                        placeholderCornerRadius = style.placeholderCornerRadius,
-                        shimmerConfig = style.shimmerConfig
+    CometChatBaseDirection {
+        // Provide shared animation state for all shimmer items
+        // This ensures all placeholders animate in sync
+        ProvideShimmerAnimation(config = style.shimmerConfig) {
+            val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_please_wait)
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(style.backgroundColor)
+                    .padding(horizontal = 16.dp)
+                    .semantics {
+                        contentDescription = cdHoist1
+                        liveRegion = LiveRegionMode.Polite
+                    }
+            ) {
+                // Show shimmer items based on itemCount
+                repeat(style.itemCount.coerceAtLeast(1)) {
+                    CometChatListItemShimmer(
+                        style = CometChatListItemShimmerStyle.default(
+                            avatarSize = style.avatarSize,
+                            avatarShape = style.avatarShape,
+                            placeholderCornerRadius = style.placeholderCornerRadius,
+                            shimmerConfig = style.shimmerConfig
+                        )
                     )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
     }

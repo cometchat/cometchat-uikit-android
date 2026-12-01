@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +46,7 @@ import com.cometchat.uikit.core.constants.UIKitConstants
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 
 /**
  * Enum representing the type of meeting call.
@@ -75,6 +80,7 @@ public enum class MeetCallType {
  * @param message The [CustomMessage] containing meeting call data
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (includes wrapper properties inherited from parent)
  * @param onJoinClick Callback when the "Join" button is clicked with the session ID
  */
@@ -88,28 +94,32 @@ public fun CometChatMeetCallBubble(
         else -> CometChatMeetCallBubbleStyle.incoming()
     },
     onJoinClick: ((String) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val meetCallData = remember(message.id) {
-        extractMeetCallData(message)
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val meetCallData = remember(message.id) {
+            extractMeetCallData(context, message)
+        }
+
+        // Read outside the remember above: pin/save flip without the id changing, so caching them
+        // with the extracted call data would freeze the indicators at their first-composition state.
+        val notDeleted = message.deletedAt == 0L
+
+        CometChatMeetCallBubble(
+            title = meetCallData.title,
+            subtitle = meetCallData.subtitle,
+            callType = meetCallData.callType,
+            sessionId = meetCallData.sessionId,
+            modifier = modifier,
+            style = style,
+            onJoinClick = onJoinClick,
+            onLongClick = onLongClick,
+            isPinned = message.isPinned && notDeleted,
+            isSaved = message.isSaved && notDeleted
+        )
     }
-
-    // Read outside the remember above: pin/save flip without the id changing, so caching them
-    // with the extracted call data would freeze the indicators at their first-composition state.
-    val notDeleted = message.deletedAt == 0L
-
-    CometChatMeetCallBubble(
-        title = meetCallData.title,
-        subtitle = meetCallData.subtitle,
-        callType = meetCallData.callType,
-        sessionId = meetCallData.sessionId,
-        modifier = modifier,
-        style = style,
-        onJoinClick = onJoinClick,
-        onLongClick = onLongClick,
-        isPinned = message.isPinned && notDeleted,
-        isSaved = message.isSaved && notDeleted
-    )
 }
 
 /**
@@ -120,6 +130,7 @@ public fun CometChatMeetCallBubble(
  * @param callType The type of call (voice/video, incoming/outgoing)
  * @param sessionId The session ID for joining the call
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (includes wrapper properties inherited from parent)
  * @param onJoinClick Callback when the "Join" button is clicked with the session ID
  */
@@ -134,20 +145,23 @@ public fun CometChatMeetCallBubble(
     onJoinClick: ((String) -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     isPinned: Boolean = false,
-    isSaved: Boolean = false
+    isSaved: Boolean = false,
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    MeetCallBubbleContent(
-        title = title,
-        subtitle = subtitle,
-        callType = callType,
-        sessionId = sessionId,
-        modifier = modifier,
-        style = style,
-        onJoinClick = onJoinClick,
-        onLongClick = onLongClick,
-        isPinned = isPinned,
-        isSaved = isSaved
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        MeetCallBubbleContent(
+            title = title,
+            subtitle = subtitle,
+            callType = callType,
+            sessionId = sessionId,
+            modifier = modifier,
+            style = style,
+            onJoinClick = onJoinClick,
+            onLongClick = onLongClick,
+            isPinned = isPinned,
+            isSaved = isSaved
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -314,7 +328,7 @@ private data class MeetCallData(
  * @param message The CustomMessage containing meeting call data
  * @return [MeetCallData] with extracted values
  */
-private fun extractMeetCallData(message: CustomMessage): MeetCallData {
+private fun extractMeetCallData(context: Context, message: CustomMessage): MeetCallData {
     return try {
         val customData = message.customData
         
@@ -341,11 +355,12 @@ private fun extractMeetCallData(message: CustomMessage): MeetCallData {
             ?: customData?.optString("sessionId", "") ?: ""
         
         // Extract or generate title
-        val title = customData?.optString("title", null) 
-            ?: if (isVideo) "Video Call" else "Voice Call"
+        // Translated like the Views kit; a title sent in customData still wins
+        val title = customData?.optString("title", "")?.takeIf { it.isNotEmpty() }
+            ?: context.getString(if (isVideo) R.string.cometchat_video_call else R.string.cometchat_audio_call)
         
         // Format subtitle from sentAt timestamp
-        val subtitle = formatTimestamp(message.sentAt)
+        val subtitle = formatTimestamp(message.sentAt, context.digitsLocale())
 
         MeetCallData(
             title = title,
@@ -355,7 +370,7 @@ private fun extractMeetCallData(message: CustomMessage): MeetCallData {
         )
     } catch (e: Exception) {
         MeetCallData(
-            title = "Voice Call",
+            title = context.getString(R.string.cometchat_audio_call),
             subtitle = "",
             callType = MeetCallType.VOICE_OUTGOING,
             sessionId = ""
@@ -367,13 +382,14 @@ private fun extractMeetCallData(message: CustomMessage): MeetCallData {
  * Formats a timestamp (in seconds) to a human-readable date string.
  *
  * @param seconds The timestamp in seconds since epoch
+ * @param locale The app language's locale, with its digits
  * @return Formatted date string (e.g., "15 Jan, 10:30 AM")
  */
-private fun formatTimestamp(seconds: Long): String {
+private fun formatTimestamp(seconds: Long, locale: Locale): String {
     return try {
         val milliseconds = seconds * 1000
         val date = Date(milliseconds)
-        val formatter = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
+        val formatter = SimpleDateFormat(localizedDatePattern("dd MMM, hh:mm a", locale), locale)
         formatter.format(date)
     } catch (e: Exception) {
         ""
@@ -413,4 +429,58 @@ public fun isVideoMeetCall(callType: MeetCallType): Boolean {
  */
 public fun isIncomingMeetCall(callType: MeetCallType): Boolean {
     return callType == MeetCallType.VOICE_INCOMING || callType == MeetCallType.VIDEO_INCOMING
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatMeetCallBubble(
+    message: CustomMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatMeetCallBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatMeetCallBubbleStyle.outgoing() else -> CometChatMeetCallBubbleStyle.incoming() },
+    onJoinClick: ((String) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatMeetCallBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onJoinClick = onJoinClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatMeetCallBubble(
+    title: String,
+    subtitle: String,
+    callType: MeetCallType,
+    sessionId: String,
+    modifier: Modifier = Modifier,
+    style: CometChatMeetCallBubbleStyle = CometChatMeetCallBubbleStyle.default(),
+    onJoinClick: ((String) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    isPinned: Boolean = false,
+    isSaved: Boolean = false
+) {
+    CometChatMeetCallBubble(
+        title = title,
+        subtitle = subtitle,
+        callType = callType,
+        sessionId = sessionId,
+        modifier = modifier,
+        style = style,
+        onJoinClick = onJoinClick,
+        onLongClick = onLongClick,
+        isPinned = isPinned,
+        isSaved = isSaved
+    )
 }

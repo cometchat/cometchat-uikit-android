@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.users.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -61,6 +64,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * real-time updates, selection modes, custom views, and full styling customization.
  *
  * @param modifier Modifier applied to the parent container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param usersViewModel The ViewModel managing users state (optional, creates default if not provided)
  * @param usersRequestBuilder Custom request builder for fetching users (optional)
  * @param searchRequestBuilder Custom request builder for search operations (optional)
@@ -146,43 +150,45 @@ public fun CometChatUsers(
     onEmpty: (() -> Unit)? = null,
     onBackPress: (() -> Unit)? = null,
     onSelection: ((List<User>) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onSelectionChange: ((List<User>) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
     
-    // Use localized strings with fallback to provided values
-    val localizedTitle = title ?: context.getString(R.string.cometchat_users)
-    val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
+        // Use localized strings with fallback to provided values
+        val localizedTitle = title ?: context.getString(R.string.cometchat_users)
+        val localizedSearchPlaceholder = searchPlaceholderText ?: context.getString(R.string.cometchat_search)
     
-    // Create a new ViewModel instance each time the composable is mounted
-    // This ensures fresh state when navigating back to this screen (e.g., tab switch)
-    // Matches Java v5 behavior: ViewModelProvider.NewInstanceFactory().create()
-    val viewModel = usersViewModel ?: remember {
-        CometChatUsersViewModelFactory().create(CometChatUsersViewModel::class.java)
-    }
-    
-    // Apply users request builder when it changes, and trigger the initial fetch.
-    // The ViewModel no longer fetches in its `init` (that caused a race with
-    // callers who set a custom builder shortly after construction — e.g. the AI
-    // sample filtering by agent role — producing mixed results). This effect is
-    // now responsible for kicking off the first fetch for all cases:
-    //   - builder == null → just call fetchUsers() (unfiltered, default behaviour)
-    //   - builder != null → apply builder and refreshList() (filtered)
-    LaunchedEffect(usersRequestBuilder) {
-        if (usersRequestBuilder != null) {
-            viewModel.setUsersRequestBuilder(usersRequestBuilder)
-            viewModel.refreshList()
-        } else {
-            viewModel.fetchUsers()
+        // Create a new ViewModel instance each time the composable is mounted
+        // This ensures fresh state when navigating back to this screen (e.g., tab switch)
+        // Matches Java v5 behavior: ViewModelProvider.NewInstanceFactory().create()
+        val viewModel = usersViewModel ?: remember {
+            CometChatUsersViewModelFactory().create(CometChatUsersViewModel::class.java)
         }
-    }
     
-    // Apply search request builder when it changes
-    LaunchedEffect(searchRequestBuilder) {
-        searchRequestBuilder?.let { builder ->
-            viewModel.setSearchRequestBuilder(builder)
+        // Apply users request builder when it changes, and trigger the initial fetch.
+        // The ViewModel no longer fetches in its `init` (that caused a race with
+        // callers who set a custom builder shortly after construction — e.g. the AI
+        // sample filtering by agent role — producing mixed results). This effect is
+        // now responsible for kicking off the first fetch for all cases:
+        //   - builder == null → just call fetchUsers() (unfiltered, default behaviour)
+        //   - builder != null → apply builder and refreshList() (filtered)
+        LaunchedEffect(usersRequestBuilder) {
+            if (usersRequestBuilder != null) {
+                viewModel.setUsersRequestBuilder(usersRequestBuilder)
+                viewModel.refreshList()
+            } else {
+                viewModel.fetchUsers()
+            }
         }
-    }
+    
+        // Apply search request builder when it changes
+        LaunchedEffect(searchRequestBuilder) {
+            searchRequestBuilder?.let { builder ->
+                viewModel.setSearchRequestBuilder(builder)
+            }
+        }
     
     // Collect state from ViewModel
     val uiState by viewModel.uiState.collectAsState()
@@ -192,20 +198,20 @@ public fun CometChatUsers(
     val connectToSearch by viewModel.connectToSearch.collectAsState()
     val connectToLoad by viewModel.connectToLoad.collectAsState()
     
-    // Search state
-    var searchQuery by remember { mutableStateOf(searchKeyword ?: "") }
+        // Search state
+        var searchQuery by remember { mutableStateOf(searchKeyword ?: "") }
     
-    // Handle programmatic search keyword changes
-    LaunchedEffect(searchKeyword) {
-        if (searchKeyword != null) {
-            searchQuery = searchKeyword
-            viewModel.searchUsers(searchKeyword.ifEmpty { null })
+        // Handle programmatic search keyword changes
+        LaunchedEffect(searchKeyword) {
+            if (searchKeyword != null) {
+                searchQuery = searchKeyword
+                viewModel.searchUsers(searchKeyword.ifEmpty { null })
+            }
         }
-    }
     
-    // Popup menu state
-    var showPopupMenu by remember { mutableStateOf(false) }
-    var popupMenuUser by remember { mutableStateOf<User?>(null) }
+        // Popup menu state
+        var showPopupMenu by remember { mutableStateOf(false) }
+        var popupMenuUser by remember { mutableStateOf<User?>(null) }
     
     // Handle state callbacks
     LaunchedEffect(uiState) {
@@ -223,70 +229,73 @@ public fun CometChatUsers(
         viewModel.rowsKeptError.collect { currentOnError?.invoke(it) }
     }
     
-    // Create search box style from users style
-    val searchBoxStyle = CometChatSearchBoxStyle.default(
-        backgroundColor = style.searchBackgroundColor,
-        textColor = style.searchTextColor,
-        textStyle = style.searchTextStyle,
-        placeholderColor = style.searchPlaceholderColor,
-        placeholderTextStyle = style.searchPlaceholderTextStyle,
-        startIcon = style.searchStartIcon,
-        startIconTint = style.searchStartIconTint,
-        endIcon = style.searchEndIcon,
-        endIconTint = style.searchEndIconTint,
-        cornerRadius = style.searchCornerRadius,
-        strokeWidth = style.searchStrokeWidth,
-        strokeColor = style.searchStrokeColor
-    )
+        // Create search box style from users style
+        val searchBoxStyle = CometChatSearchBoxStyle.default(
+            backgroundColor = style.searchBackgroundColor,
+            textColor = style.searchTextColor,
+            textStyle = style.searchTextStyle,
+            placeholderColor = style.searchPlaceholderColor,
+            placeholderTextStyle = style.searchPlaceholderTextStyle,
+            startIcon = style.searchStartIcon,
+            startIconTint = style.searchStartIconTint,
+            endIcon = style.searchEndIcon,
+            endIconTint = style.searchEndIconTint,
+            cornerRadius = style.searchCornerRadius,
+            strokeWidth = style.searchStrokeWidth,
+            strokeColor = style.searchStrokeColor
+        )
     
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-    ) {
-        // Toolbar
-        if (!hideToolbar) {
-            UsersToolbar(
-                title = localizedTitle,
-                style = style,
-                hideBackIcon = hideBackIcon,
-                selectionMode = selectionMode,
-                selectedCount = selectedUsers.size,
-                overflowMenu = overflowMenu,
-                onBackPress = onBackPress,
-                onDiscardSelection = { viewModel.clearSelection() },
-                onSubmitSelection = { onSelection?.invoke(viewModel.getSelectedUsers()) }
-            )
-        }
-        
-        // Search Box
-        if (!hideSearchBox) {
-            CometChatSearchBox(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                style = searchBoxStyle,
-                placeholderText = localizedSearchPlaceholder,
-                text = searchQuery,
-                onTextChange = { query ->
-                    searchQuery = query
-                    viewModel.searchUsers(query.ifEmpty { null })
-                }
-            )
-        }
-        
-        // Content area
-        Box(
-            modifier = Modifier
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .background(style.backgroundColor)
         ) {
-            when (uiState) {
-                is UsersUIState.Loading -> {
-                    if (!hideLoadingState) {
-                        loadingView?.invoke() ?: CometChatLoadingState(style = style.loadingStateStyle)
+            // Toolbar
+            if (!hideToolbar) {
+                UsersToolbar(
+                    title = localizedTitle,
+                    style = style,
+                    hideBackIcon = hideBackIcon,
+                    selectionMode = selectionMode,
+                    selectedCount = selectedUsers.size,
+                    overflowMenu = overflowMenu,
+                    onBackPress = onBackPress,
+                    onDiscardSelection = { viewModel.clearSelection() },
+                    // Draw the submit (✓) only when tapping it can do something
+                    onSubmitSelection = onSelection?.let { callback ->
+                        { callback(viewModel.getSelectedUsers()) }
                     }
-                }
+                )
+            }
+        
+            // Search Box
+            if (!hideSearchBox) {
+                CometChatSearchBox(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = searchBoxStyle,
+                    placeholderText = localizedSearchPlaceholder,
+                    text = searchQuery,
+                    onTextChange = { query ->
+                        searchQuery = query
+                        viewModel.searchUsers(query.ifEmpty { null })
+                    }
+                )
+            }
+        
+            // Content area
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is UsersUIState.Loading -> {
+                        if (!hideLoadingState) {
+                            loadingView?.invoke() ?: CometChatLoadingState(style = style.loadingStateStyle)
+                        }
+                    }
                 
                 is UsersUIState.Empty -> {
                     if (!hideEmptyState) {
@@ -328,69 +337,70 @@ public fun CometChatUsers(
                     }
                 }
                 
-                is UsersUIState.Content -> {
-                    UsersListContent(
-                        users = users,
-                        selectedUsers = selectedUsers,
-                        selectionMode = selectionMode,
-                        style = style,
-                        hideStatusIndicator = hideStatusIndicator,
-                        hideStickyHeader = hideStickyHeader,
-                        hideSeparator = hideSeparator,
-                        itemView = itemView,
-                        leadingView = leadingView,
-                        titleView = titleView,
-                        subtitleView = subtitleView,
-                        trailingView = trailingView,
-                        onItemClick = { user ->
-                            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-                                viewModel.selectUser(user, selectionMode)
-                                // Fires on every toggle, unlike onSelection which fires on submit.
-                                onSelectionChange?.invoke(viewModel.getSelectedUsers())
-                            } else {
-                                onItemClick?.invoke(user)
-                            }
-                        },
-                        onItemLongClick = { user ->
-                            if (options != null || addOptions != null) {
-                                popupMenuUser = user
-                                showPopupMenu = true
-                            }
-                            onItemLongClick?.invoke(user)
-                        },
-                        onLoadMore = { viewModel.fetchUsers() },
-                        scrollToTopEvent = viewModel.scrollToTopEvent
-                    )
+                    is UsersUIState.Content -> {
+                        UsersListContent(
+                            users = users,
+                            selectedUsers = selectedUsers,
+                            selectionMode = selectionMode,
+                            style = style,
+                            hideStatusIndicator = hideStatusIndicator,
+                            hideStickyHeader = hideStickyHeader,
+                            hideSeparator = hideSeparator,
+                            itemView = itemView,
+                            leadingView = leadingView,
+                            titleView = titleView,
+                            subtitleView = subtitleView,
+                            trailingView = trailingView,
+                            onItemClick = { user ->
+                                if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                                    viewModel.selectUser(user, selectionMode)
+                                    // Fires on every toggle, unlike onSelection which fires on submit.
+                                    onSelectionChange?.invoke(viewModel.getSelectedUsers())
+                                } else {
+                                    onItemClick?.invoke(user)
+                                }
+                            },
+                            onItemLongClick = { user ->
+                                if (options != null || addOptions != null) {
+                                    popupMenuUser = user
+                                    showPopupMenu = true
+                                }
+                                onItemLongClick?.invoke(user)
+                            },
+                            onLoadMore = { viewModel.fetchUsers() },
+                            scrollToTopEvent = viewModel.scrollToTopEvent
+                        )
+                    }
                 }
             }
         }
-    }
     
-    // Popup menu
-    if (showPopupMenu && popupMenuUser != null) {
-        val menuItems = buildMenuItems(
-            context = context,
-            user = popupMenuUser!!,
-            style = style,
-            options = options,
-            addOptions = addOptions
-        )
-        
-        if (menuItems.isNotEmpty()) {
-            CometChatPopupMenu(
-                expanded = showPopupMenu,
-                onDismissRequest = {
-                    showPopupMenu = false
-                    popupMenuUser = null
-                },
-                menuItems = menuItems,
-                style = style.popupMenuStyle,
-                onMenuItemClick = { _, _ ->
-                    showPopupMenu = false
-                    popupMenuUser = null
-                },
-                content = { /* Anchor content - empty since we're showing as overlay */ }
+        // Popup menu
+        if (showPopupMenu && popupMenuUser != null) {
+            val menuItems = buildMenuItems(
+                context = context,
+                user = popupMenuUser!!,
+                style = style,
+                options = options,
+                addOptions = addOptions
             )
+        
+            if (menuItems.isNotEmpty()) {
+                CometChatPopupMenu(
+                    expanded = showPopupMenu,
+                    onDismissRequest = {
+                        showPopupMenu = false
+                        popupMenuUser = null
+                    },
+                    menuItems = menuItems,
+                    style = style.popupMenuStyle,
+                    onMenuItemClick = { _, _ ->
+                        showPopupMenu = false
+                        popupMenuUser = null
+                    },
+                    content = { /* Anchor content - empty since we're showing as overlay */ }
+                )
+            }
         }
     }
 }
@@ -410,7 +420,7 @@ private fun UsersToolbar(
     overflowMenu: (@Composable () -> Unit)?,
     onBackPress: (() -> Unit)?,
     onDiscardSelection: () -> Unit,
-    onSubmitSelection: () -> Unit
+    onSubmitSelection: (() -> Unit)?
 ) {
     val isInSelectionMode = selectionMode != UIKitConstants.SelectionMode.NONE && selectedCount > 0
     
@@ -428,7 +438,7 @@ private fun UsersToolbar(
     if (isInSelectionMode) {
         // Selection mode toolbar - show just the count number (matches Java implementation)
         CometChatToolbar(
-            title = selectedCount.toString(),
+            title = selectedCount.toLocalizedString(),
             style = toolbarStyle.copy(
                 titleTextColor = style.selectionCountTextColor,
                 titleTextStyle = style.selectionCountTextStyle
@@ -439,13 +449,14 @@ private fun UsersToolbar(
             onNavigationClick = onDiscardSelection,
             actions = {
                 // Submit selection button
-                style.submitSelectionIcon?.let { icon ->
+                val submitIcon = if (onSubmitSelection != null) style.submitSelectionIcon else null
+                submitIcon?.let { icon ->
                     val cdHoist1 = stringResource(R.string.cometchat_a11y_submit_selection_of_users, selectedCount)
                     Box(
                         modifier = Modifier
                             .size(48.dp)
                             .focusable()
-                            .clickable { onSubmitSelection() }
+                            .clickable { onSubmitSelection?.invoke() }
                             .semantics { 
                                 contentDescription = cdHoist1
                                 role = Role.Button
@@ -632,4 +643,89 @@ private fun buildMenuItems(
     }
     
     return menuItems
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatUsers(
+    modifier: Modifier = Modifier,
+    usersViewModel: CometChatUsersViewModel? = null,
+    usersRequestBuilder: UsersRequest.UsersRequestBuilder? = null,
+    searchRequestBuilder: UsersRequest.UsersRequestBuilder? = null,
+    searchKeyword: String? = null,
+    style: CometChatUsersStyle = CometChatUsersStyle.default(),
+    title: String? = null,
+    hideToolbar: Boolean = false,
+    hideBackIcon: Boolean = true,
+    overflowMenu: (@Composable () -> Unit)? = null,
+    hideSearchBox: Boolean = false,
+    searchPlaceholderText: String? = null,
+    selectionMode: UIKitConstants.SelectionMode = UIKitConstants.SelectionMode.NONE,
+    hideStatusIndicator: Boolean = false,
+    hideStickyHeader: Boolean = false,
+    hideSeparator: Boolean = false,
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    loadingView: (@Composable () -> Unit)? = null,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
+    itemView: (@Composable (User) -> Unit)? = null,
+    leadingView: (@Composable (User) -> Unit)? = null,
+    titleView: (@Composable (User) -> Unit)? = null,
+    subtitleView: (@Composable (User) -> Unit)? = null,
+    trailingView: (@Composable (User) -> Unit)? = null,
+    options: ((Context, User) -> List<MenuItem>)? = null,
+    addOptions: ((Context, User) -> List<MenuItem>)? = null,
+    onItemClick: ((User) -> Unit)? = null,
+    onItemLongClick: ((User) -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onLoad: ((List<User>) -> Unit)? = null,
+    onEmpty: (() -> Unit)? = null,
+    onBackPress: (() -> Unit)? = null,
+    onSelection: ((List<User>) -> Unit)? = null,
+    onSelectionChange: ((List<User>) -> Unit)? = null
+) {
+    CometChatUsers(
+        modifier = modifier,
+        usersViewModel = usersViewModel,
+        usersRequestBuilder = usersRequestBuilder,
+        searchRequestBuilder = searchRequestBuilder,
+        searchKeyword = searchKeyword,
+        style = style,
+        title = title,
+        hideToolbar = hideToolbar,
+        hideBackIcon = hideBackIcon,
+        overflowMenu = overflowMenu,
+        hideSearchBox = hideSearchBox,
+        searchPlaceholderText = searchPlaceholderText,
+        selectionMode = selectionMode,
+        hideStatusIndicator = hideStatusIndicator,
+        hideStickyHeader = hideStickyHeader,
+        hideSeparator = hideSeparator,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        loadingView = loadingView,
+        emptyView = emptyView,
+        errorView = errorView,
+        itemView = itemView,
+        leadingView = leadingView,
+        titleView = titleView,
+        subtitleView = subtitleView,
+        trailingView = trailingView,
+        options = options,
+        addOptions = addOptions,
+        onItemClick = onItemClick,
+        onItemLongClick = onItemLongClick,
+        onError = onError,
+        onLoad = onLoad,
+        onEmpty = onEmpty,
+        onBackPress = onBackPress,
+        onSelection = onSelection,
+        onSelectionChange = onSelectionChange
+    )
 }

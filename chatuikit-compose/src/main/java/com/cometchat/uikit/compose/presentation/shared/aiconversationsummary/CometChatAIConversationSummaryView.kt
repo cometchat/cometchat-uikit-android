@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.aiconversationsummary
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -69,6 +73,7 @@ import com.cometchat.uikit.core.state.ConversationSummaryUIState
  * ```
  *
  * @param modifier Modifier to be applied to the component
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param uiState The current UI state (Idle, Loading, Loaded, or Error)
  * @param style Style configuration for the component
  * @param title Title text to display in the header
@@ -88,86 +93,89 @@ public fun CometChatAIConversationSummaryView(
     loadingView: (@Composable () -> Unit)? = null,
     errorView: (@Composable () -> Unit)? = null,
     summaryView: (@Composable (summary: String) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onCloseClick: (() -> Unit)? = null
 ) {
-    val cdHoist4 = stringResource(R.string.cometchat_a11y_ai_conversation_summary)
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist4 = stringResource(R.string.cometchat_a11y_ai_conversation_summary)
+        val context = LocalContext.current
     
-    // Don't render anything in Idle state
-    if (uiState is ConversationSummaryUIState.Idle) {
-        return
-    }
+        // Don't render anything in Idle state
+        if (uiState is ConversationSummaryUIState.Idle) {
+            return@CometChatDirectionRoot
+        }
     
-    val displayTitle = title ?: context.getString(R.string.cometchat_conversation_summary)
+        val displayTitle = title ?: context.getString(R.string.cometchat_conversation_summary)
     
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (style.maxHeight > 0.dp) {
-                    Modifier.heightIn(max = style.maxHeight)
-                } else Modifier
-            )
-            .clip(RoundedCornerShape(style.cornerRadius))
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(
-                        width = style.strokeWidth,
-                        color = style.strokeColor,
-                        shape = RoundedCornerShape(style.cornerRadius)
-                    )
-                } else Modifier
-            )
-            .semantics { contentDescription = cdHoist4 }
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(
+                    if (style.maxHeight > 0.dp) {
+                        Modifier.heightIn(max = style.maxHeight)
+                    } else Modifier
+                )
+                .clip(RoundedCornerShape(style.cornerRadius))
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
+                )
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(
+                            width = style.strokeWidth,
+                            color = style.strokeColor,
+                            shape = RoundedCornerShape(style.cornerRadius)
+                        )
+                    } else Modifier
+                )
+                .semantics { contentDescription = cdHoist4 }
         ) {
-            // Header with title and close icon
-            ConversationSummaryHeader(
-                title = displayTitle,
-                style = style,
-                onCloseClick = onCloseClick
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Header with title and close icon
+                ConversationSummaryHeader(
+                    title = displayTitle,
+                    style = style,
+                    onCloseClick = onCloseClick
+                )
             
-            // Content based on state
-            when (uiState) {
-                is ConversationSummaryUIState.Loading -> {
-                    if (loadingView != null) {
-                        loadingView()
-                    } else {
-                        ConversationSummaryShimmer(style = style)
+                // Content based on state
+                when (uiState) {
+                    is ConversationSummaryUIState.Loading -> {
+                        if (loadingView != null) {
+                            loadingView()
+                        } else {
+                            ConversationSummaryShimmer(style = style)
+                        }
                     }
-                }
                 
-                is ConversationSummaryUIState.Error -> {
-                    if (errorView != null) {
-                        errorView()
-                    } else {
-                        ConversationSummaryErrorView(
-                            errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
-                            style = style
-                        )
+                    is ConversationSummaryUIState.Error -> {
+                        if (errorView != null) {
+                            errorView()
+                        } else {
+                            ConversationSummaryErrorView(
+                                errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
+                                style = style
+                            )
+                        }
                     }
-                }
                 
-                is ConversationSummaryUIState.Loaded -> {
-                    if (summaryView != null) {
-                        summaryView(uiState.summary)
-                    } else {
-                        ConversationSummaryContent(
-                            summary = uiState.summary,
-                            style = style
-                        )
+                    is ConversationSummaryUIState.Loaded -> {
+                        if (summaryView != null) {
+                            summaryView(uiState.summary)
+                        } else {
+                            ConversationSummaryContent(
+                                summary = uiState.summary,
+                                style = style
+                            )
+                        }
                     }
-                }
                 
-                is ConversationSummaryUIState.Idle -> {
-                    // Already handled above, but needed for exhaustive when
+                    is ConversationSummaryUIState.Idle -> {
+                        // Already handled above, but needed for exhaustive when
+                    }
                 }
             }
         }
@@ -195,6 +203,8 @@ private fun ConversationSummaryHeader(
             text = title,
             color = style.titleTextColor,
             style = style.titleTextStyle,
+            // Option A (ENG-57197): the title sits at the panel's start whatever its language
+            textAlign = layoutStartTextAlign(title, LocalLayoutDirection.current),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -382,4 +392,33 @@ private fun ConversationSummaryShimmer(
             )
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAIConversationSummaryView(
+    modifier: Modifier = Modifier,
+    uiState: ConversationSummaryUIState = ConversationSummaryUIState.Idle,
+    style: CometChatAIConversationSummaryStyle = CometChatAIConversationSummaryStyle.default(),
+    title: String? = null,
+    errorText: String? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable () -> Unit)? = null,
+    summaryView: (@Composable (summary: String) -> Unit)? = null,
+    onCloseClick: (() -> Unit)? = null
+) {
+    CometChatAIConversationSummaryView(
+        modifier = modifier,
+        uiState = uiState,
+        style = style,
+        title = title,
+        errorText = errorText,
+        loadingView = loadingView,
+        errorView = errorView,
+        summaryView = summaryView,
+        onCloseClick = onCloseClick
+    )
 }

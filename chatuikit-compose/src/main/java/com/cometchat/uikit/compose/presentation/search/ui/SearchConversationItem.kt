@@ -1,6 +1,7 @@
 package com.cometchat.uikit.compose.presentation.search.ui
 
 import androidx.compose.foundation.background
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import com.cometchat.chat.models.Conversation
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.R
+import com.cometchat.uikit.compose.presentation.conversations.utils.ConversationUtils
 import com.cometchat.uikit.compose.presentation.search.style.SearchConversationItemStyle
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.compose.presentation.shared.baseelements.badgecount.CometChatBadgeCount
@@ -51,6 +53,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 private const val AVATAR_SIZE = 48
 private const val STATUS_INDICATOR_SIZE = 14
@@ -89,8 +92,9 @@ public fun SearchConversationItem(
     subtitleView: (@Composable (Conversation) -> Unit)? = null,
     trailingView: (@Composable (Conversation) -> Unit)? = null
 ) {
+    val context = LocalContext.current
     val conversationName = getConversationTitle(conversation)
-    val accessibilityDescription = buildAccessibilityDescription(conversation, conversationName)
+    val accessibilityDescription = buildAccessibilityDescription(context, conversation, conversationName)
 
     Row(
         modifier = modifier
@@ -232,7 +236,7 @@ private fun DefaultSubtitleView(
             formatted
         }
     } else {
-        AnnotatedString(getLastMessagePreview(conversation))
+        AnnotatedString(getLastMessagePreview(context, conversation))
     }
 
     Row(
@@ -273,7 +277,7 @@ private fun DefaultTrailingView(
         val timestamp = conversation.updatedAt
         if (timestamp > 0) {
             Text(
-                text = formatTimestamp(timestamp, yesterdayText, dateTimeFormatter),
+                text = formatTimestamp(timestamp, yesterdayText, currentDigitsLocale(), dateTimeFormatter),
                 color = style.timestampTextColor,
                 style = style.timestampTextStyle,
                 maxLines = 1
@@ -350,100 +354,16 @@ internal fun searchConversationStatusIndicator(conversation: Conversation, hideO
     }
 }
 
-private fun getLastMessagePreview(conversation: Conversation): String {
+/**
+ * The last message as the conversation list shows it: the kit's translated preview text
+ * ([ConversationUtils.getLastMessageText]), with the "You: " / "SenderName: " prefix in groups.
+ * Action messages already name the actor, so they get no prefix.
+ */
+private fun getLastMessagePreview(context: android.content.Context, conversation: Conversation): String {
     val lastMessage = conversation.lastMessage ?: return ""
-
-    // Handle deleted messages
-    if (lastMessage.deletedAt > 0) {
-        return "This message was deleted"
-    }
-
-    val messageText = when (lastMessage) {
-        is com.cometchat.chat.models.TextMessage -> {
-            val text = lastMessage.text
-            if (!text.isNullOrEmpty()) text else "This message was deleted"
-        }
-        is com.cometchat.chat.models.MediaMessage -> {
-            when (lastMessage.type) {
-                CometChatConstants.MESSAGE_TYPE_IMAGE -> {
-                    val attachment = lastMessage.attachment
-                    if (attachment?.toString()?.contains(".gif") == true) "GIF" else "Photo"
-                }
-                CometChatConstants.MESSAGE_TYPE_VIDEO -> "Video"
-                CometChatConstants.MESSAGE_TYPE_AUDIO -> "Audio"
-                CometChatConstants.MESSAGE_TYPE_FILE -> "Document"
-                else -> "Document"
-            }
-        }
-        is com.cometchat.chat.models.CustomMessage -> {
-            val conversationText = lastMessage.conversationText
-            if (!conversationText.isNullOrEmpty()) {
-                conversationText
-            } else {
-                when (lastMessage.type) {
-                    "extension_poll" -> "Poll"
-                    "extension_sticker" -> "Sticker"
-                    "location" -> "Location"
-                    "extension_document" -> "Collaborative Document"
-                    "extension_whiteboard" -> "Collaborative Whiteboard"
-                    else -> {
-                        lastMessage.metadata?.optString("pushNotification")?.takeIf { it.isNotEmpty() }
-                            ?: lastMessage.type ?: ""
-                    }
-                }
-            }
-        }
-        is com.cometchat.chat.core.Call -> {
-            getCallStatusText(lastMessage)
-        }
-        is com.cometchat.chat.models.Action -> {
-            getActionMessageText(lastMessage)
-        }
-        is com.cometchat.chat.models.InteractiveMessage -> {
-            "This message type is not supported"
-        }
-        else -> ""
-    }
-
-    // Add sender prefix for group conversations (matching reference)
-    if (conversation.conversationType == CometChatConstants.CONVERSATION_TYPE_GROUP && messageText.isNotEmpty()) {
-        // Don't add prefix for Action messages — they already contain the actor name
-        if (lastMessage is com.cometchat.chat.models.Action) return messageText
-
-        val sender = lastMessage.sender
-        if (sender != null) {
-            val currentUser = try {
-                CometChatUIKit.getLoggedInUser()
-            } catch (e: Exception) {
-                null
-            }
-            val senderName = if (currentUser != null && sender.uid == currentUser.uid) {
-                "You"
-            } else {
-                sender.name ?: ""
-            }
-            return if (senderName.isNotEmpty()) "$senderName: $messageText" else messageText
-        }
-    }
-
-    return messageText
-}
-
-private fun getCallStatusText(call: com.cometchat.chat.core.Call): String {
-    val callType = if (call.type == CometChatConstants.CALL_TYPE_VIDEO) "Video" else "Voice"
-    return when (call.callStatus) {
-        "unanswered", "cancelled" -> "Missed $callType Call"
-        "rejected" -> "Rejected $callType Call"
-        "busy" -> "Busy"
-        "ended" -> "$callType Call"
-        "ongoing" -> "$callType Call"
-        "initiated" -> "$callType Call"
-        else -> "$callType Call"
-    }
-}
-
-private fun getActionMessageText(action: com.cometchat.chat.models.Action): String {
-    return action.message ?: action.action ?: ""
+    val messageText = ConversationUtils.getLastMessageText(context, lastMessage)
+    if (messageText.isEmpty() || lastMessage is com.cometchat.chat.models.Action) return messageText
+    return getSenderPrefix(conversation, lastMessage, context) + messageText
 }
 
 /**
@@ -455,7 +375,7 @@ private fun getSenderPrefix(conversation: Conversation, message: com.cometchat.c
     val sender = message.sender ?: return ""
     val currentUser = try { CometChatUIKit.getLoggedInUser() } catch (e: Exception) { null }
     val senderName = if (currentUser != null && sender.uid == currentUser.uid) {
-        "You"
+        context.getString(R.string.cometchat_you)
     } else {
         sender.name ?: ""
     }
@@ -478,6 +398,7 @@ private fun getSenderPrefix(conversation: Conversation, message: com.cometchat.c
 private fun formatTimestamp(
     timestamp: Long,
     yesterdayText: String,
+    locale: Locale,
     dateTimeFormatter: DateTimeFormatterCallback? = null
 ): String {
     val timeInMillis = timestamp * 1000
@@ -492,7 +413,7 @@ private fun formatTimestamp(
         now.get(Calendar.DAY_OF_YEAR) == timeToCheck.get(Calendar.DAY_OF_YEAR) &&
         now.get(Calendar.YEAR) == timeToCheck.get(Calendar.YEAR) -> {
             dateTimeFormatter?.time(timeInMillis)
-                ?: SimpleDateFormat("h:mm a", Locale.getDefault()).format(date)
+                ?: SimpleDateFormat("h:mm a", locale).format(date)
         }
         // Yesterday - show localized "Yesterday"
         (now.get(Calendar.DAY_OF_YEAR) - 1) == timeToCheck.get(Calendar.DAY_OF_YEAR) &&
@@ -503,30 +424,31 @@ private fun formatTimestamp(
         (now.get(Calendar.DAY_OF_YEAR) - 7) <= timeToCheck.get(Calendar.DAY_OF_YEAR) &&
         now.get(Calendar.YEAR) == timeToCheck.get(Calendar.YEAR) -> {
             dateTimeFormatter?.lastWeek(timeInMillis)
-                ?: SimpleDateFormat("EEE", Locale.getDefault()).format(date)
+                ?: SimpleDateFormat("EEE", locale).format(date)
         }
         // Older - show date
         else -> {
             dateTimeFormatter?.otherDays(timeInMillis)
-                ?: SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(date)
+                ?: SimpleDateFormat("dd MMM yyyy", locale).format(date)
         }
     }
 }
 
 private fun buildAccessibilityDescription(
+    context: android.content.Context,
     conversation: Conversation,
     conversationName: String
 ): String {
     return buildString {
         append(conversationName)
-        val lastMessage = getLastMessagePreview(conversation)
+        val lastMessage = getLastMessagePreview(context, conversation)
         if (lastMessage.isNotEmpty()) {
             append(", ")
             append(lastMessage)
         }
         if (conversation.unreadMessageCount > 0) {
             append(", ")
-            append("${conversation.unreadMessageCount} unread messages")
+            append(context.localizedString(R.string.cometchat_unread_messages, conversation.unreadMessageCount))
         }
     }
 }

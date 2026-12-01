@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.suggestionlist
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -141,103 +142,105 @@ public fun CometChatSuggestionList(
     onItemClick: ((SuggestionItem) -> Unit)? = null,
     onScrollToBottom: (() -> Unit)? = null
 ) {
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_suggestion_list)
-    val listState = rememberLazyListState()
+    CometChatBaseDirection {
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_suggestion_list)
+        val listState = rememberLazyListState()
     
-    // Detect scroll to bottom for pagination
-    val isAtBottom by remember {
-        derivedStateOf {
-            val layoutInfo = listState.layoutInfo
-            val totalItems = layoutInfo.totalItemsCount
-            val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            // Only treat as "at bottom" when the list is actually scrollable (content
-            // overflows the viewport). For short lists where every item is already
-            // visible, this stays false so pagination does NOT auto-fire on first
-            // render — which otherwise triggered a redundant fetch and duplicated items.
-            totalItems > 0 &&
-                lastVisibleItem >= totalItems - 1 &&
-                layoutInfo.visibleItemsInfo.size < totalItems
+        // Detect scroll to bottom for pagination
+        val isAtBottom by remember {
+            derivedStateOf {
+                val layoutInfo = listState.layoutInfo
+                val totalItems = layoutInfo.totalItemsCount
+                val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                // Only treat as "at bottom" when the list is actually scrollable (content
+                // overflows the viewport). For short lists where every item is already
+                // visible, this stays false so pagination does NOT auto-fire on first
+                // render — which otherwise triggered a redundant fetch and duplicated items.
+                totalItems > 0 &&
+                    lastVisibleItem >= totalItems - 1 &&
+                    layoutInfo.visibleItemsInfo.size < totalItems
+            }
         }
-    }
     
-    LaunchedEffect(isAtBottom) {
-        if (isAtBottom && !isLoading && suggestions.isNotEmpty()) {
-            onScrollToBottom?.invoke()
+        LaunchedEffect(isAtBottom) {
+            if (isAtBottom && !isLoading && suggestions.isNotEmpty()) {
+                onScrollToBottom?.invoke()
+            }
         }
-    }
     
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(max = style.maxHeight)
-            .clip(RoundedCornerShape(style.cornerRadius))
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(
-                        width = style.strokeWidth,
-                        color = style.strokeColor,
-                        shape = RoundedCornerShape(style.cornerRadius)
-                    )
-                } else Modifier
-            )
-            .semantics { contentDescription = cdHoist2 }
-    ) {
-        if (isLoading && suggestions.isEmpty()) {
-            // Show shimmer loading state
-            SuggestionListShimmer(
-                style = style,
-                itemCount = 3
-            )
-        } else if (suggestions.isNotEmpty()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                itemsIndexed(
-                    items = suggestions,
-                    key = { index, item -> "${item.id}_$index" }
-                ) { index, suggestion ->
-                    if (itemView != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onItemClick?.invoke(suggestion) }
-                        ) {
-                            itemView(suggestion)
-                        }
-                    } else {
-                        CometChatSuggestionListItem(
-                            suggestion = suggestion,
-                            style = style,
-                            showAvatar = showAvatar,
-                            onClick = { onItemClick?.invoke(suggestion) }
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(max = style.maxHeight)
+                .clip(RoundedCornerShape(style.cornerRadius))
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
+                )
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(
+                            width = style.strokeWidth,
+                            color = style.strokeColor,
+                            shape = RoundedCornerShape(style.cornerRadius)
                         )
-                    }
-                    
-                    // Separator between items (except last)
-                    if (index < suggestions.lastIndex) {
-                        Divider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = style.separatorColor,
-                            thickness = style.separatorHeight
-                        )
-                    }
-                }
-                
-                // Show shimmer at bottom if loading more
-                if (isLoading && suggestions.isNotEmpty()) {
-                    item {
-                        ProvideShimmerAnimation(
-                            config = CometChatShimmerConfig.default(
-                                baseColor = style.shimmerBaseColor,
-                                highlightColor = style.shimmerHighlightColor
+                    } else Modifier
+                )
+                .semantics { contentDescription = cdHoist2 }
+        ) {
+            if (isLoading && suggestions.isEmpty()) {
+                // Show shimmer loading state
+                SuggestionListShimmer(
+                    style = style,
+                    itemCount = 3
+                )
+            } else if (suggestions.isNotEmpty()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    itemsIndexed(
+                        items = suggestions,
+                        key = { index, item -> "${item.id}_$index" }
+                    ) { index, suggestion ->
+                        if (itemView != null) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onItemClick?.invoke(suggestion) }
+                            ) {
+                                itemView(suggestion)
+                            }
+                        } else {
+                            CometChatSuggestionListItem(
+                                suggestion = suggestion,
+                                style = style,
+                                showAvatar = showAvatar,
+                                onClick = { onItemClick?.invoke(suggestion) }
                             )
-                        ) {
-                            SuggestionItemShimmer()
+                        }
+                    
+                        // Separator between items (except last)
+                        if (index < suggestions.lastIndex) {
+                            Divider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = style.separatorColor,
+                                thickness = style.separatorHeight
+                            )
+                        }
+                    }
+                
+                    // Show shimmer at bottom if loading more
+                    if (isLoading && suggestions.isNotEmpty()) {
+                        item {
+                            ProvideShimmerAnimation(
+                                config = CometChatShimmerConfig.default(
+                                    baseColor = style.shimmerBaseColor,
+                                    highlightColor = style.shimmerHighlightColor
+                                )
+                            ) {
+                                SuggestionItemShimmer()
+                            }
                         }
                     }
                 }

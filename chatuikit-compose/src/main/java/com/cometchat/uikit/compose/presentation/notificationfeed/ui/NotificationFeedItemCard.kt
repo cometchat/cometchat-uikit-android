@@ -128,7 +128,7 @@ public fun NotificationFeedItemCard(
                 )
             } else {
                 Text(
-                    text = "Unable to display notification",
+                    text = stringResource(R.string.cometchat_notification_unavailable),
                     style = CometChatTheme.typography.bodyRegular,
                     color = CometChatTheme.colorScheme.textColorSecondary
                 )

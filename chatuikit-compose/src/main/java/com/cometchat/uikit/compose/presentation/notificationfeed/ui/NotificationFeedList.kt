@@ -37,6 +37,7 @@ import com.cometchat.uikit.compose.presentation.notificationfeed.style.CometChat
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.offline.OfflineUi
 import com.cometchat.uikit.core.state.TimestampGroup
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * Scrollable feed list with timestamp group headers, infinite scroll,
@@ -151,7 +152,7 @@ public fun NotificationFeedList(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Loading...",
+                            text = stringResource(R.string.cometchat_loading),
                             style = CometChatTheme.typography.bodyRegular,
                             color = CometChatTheme.colorScheme.textColorSecondary
                         )
@@ -183,13 +184,13 @@ public fun NotificationFeedList(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Couldn't load more",
+                            text = stringResource(R.string.cometchat_load_more_failed),
                             style = CometChatTheme.typography.bodyRegular,
                             color = CometChatTheme.colorScheme.textColorSecondary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Tap to retry",
+                            text = stringResource(R.string.cometchat_tap_to_retry),
                             style = CometChatTheme.typography.bodyRegular,
                             color = CometChatTheme.colorScheme.primary,
                             modifier = Modifier.testTag("notification-feed-pagination-retry")
@@ -249,14 +250,14 @@ private fun ItemCategoryTimestampRow(
 
         // Relative timestamp (right)
         Text(
-            text = getRelativeTime(item.sentAt),
+            text = getRelativeTime(item.sentAt, currentDigitsLocale()),
             color = style.timestampTextColor,
             style = CometChatTheme.typography.caption1Regular
         )
     }
 }
 
-private fun getRelativeTime(sentAtSeconds: Long): String {
+private fun getRelativeTime(sentAtSeconds: Long, locale: java.util.Locale): String {
     val timestampMs = sentAtSeconds * 1000
     val date = java.util.Date(timestampMs)
     val calendar = java.util.Calendar.getInstance()
@@ -269,10 +270,12 @@ private fun getRelativeTime(sentAtSeconds: Long): String {
     val isToday = calendar.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) &&
             calendar.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR)
 
+    // Arabic, Persian and Urdu write the date-time comma as "،".
+    val comma = if (locale.language in setOf("ar", "fa", "ur")) "،" else ","
     val format = when {
-        isToday -> java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
-        inputYear == currentYear -> java.text.SimpleDateFormat("d MMMM, h:mm a", java.util.Locale.getDefault())
-        else -> java.text.SimpleDateFormat("d MMMM yyyy, h:mm a", java.util.Locale.getDefault())
+        isToday -> java.text.SimpleDateFormat("h:mm a", locale)
+        inputYear == currentYear -> java.text.SimpleDateFormat("d MMMM'$comma' h:mm a", locale)
+        else -> java.text.SimpleDateFormat("d MMMM yyyy'$comma' h:mm a", locale)
     }
 
     return format.format(date)

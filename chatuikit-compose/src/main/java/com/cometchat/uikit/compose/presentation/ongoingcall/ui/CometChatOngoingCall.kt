@@ -1,6 +1,8 @@
 package com.cometchat.uikit.compose.presentation.ongoingcall.ui
 
 import android.widget.RelativeLayout
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatOngoingCallViewModel
  * @param style Style configuration for the component appearance
  * @param onCallEnded Callback when the call ends
  * @param onError Callback for error events from the ViewModel
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  *
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
@@ -74,136 +77,168 @@ public fun CometChatOngoingCall(
     callSettingsBuilder: CometChatCalls.SessionSettingsBuilder? = null,
     style: CometChatOngoingCallStyle = CometChatOngoingCallStyle.default(),
     onCallEnded: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onError: ((CometChatException) -> Unit)? = null
 ) {
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_ongoing_call)
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_ongoing_call)
+        val context = LocalContext.current
 
-    // Track if call has been started to prevent multiple starts
-    var callStarted by remember { mutableStateOf(false) }
+        // Track if call has been started to prevent multiple starts
+        var callStarted by remember { mutableStateOf(false) }
 
-    // Track the RelativeLayout container for the call UI
-    var callViewContainer by remember { mutableStateOf<RelativeLayout?>(null) }
+        // Track the RelativeLayout container for the call UI
+        var callViewContainer by remember { mutableStateOf<RelativeLayout?>(null) }
 
-    // Observe ViewModel states using collectAsState() (Requirement 15.4)
-    val uiState by viewModel.uiState.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
+        // Observe ViewModel states using collectAsState() (Requirement 15.4)
+        val uiState by viewModel.uiState.collectAsState()
+        val isLoading by viewModel.isLoading.collectAsState()
 
-    // Configure ViewModel with session parameters
-    LaunchedEffect(sessionId, callType, callWorkFlow, callSettingsBuilder) {
-        viewModel.setSessionId(sessionId)
-        viewModel.setCallType(callType)
-        viewModel.setCallWorkFlow(callWorkFlow)
-        viewModel.setSessionSettingsBuilder(callSettingsBuilder)
-    }
-
-    // Get lifecycle owner for v5 listener registration
-    val composeLifecycleOwner = LocalLifecycleOwner.current
-
-    // Lifecycle management with DisposableEffect (Requirement 15.5)
-    DisposableEffect(Unit) {
-        // Add listeners on composition with lifecycle owner
-        viewModel.addListeners(composeLifecycleOwner)
-
-        onDispose {
-            // Remove listeners on disposal
-            viewModel.removeListeners()
+        // Configure ViewModel with session parameters
+        LaunchedEffect(sessionId, callType, callWorkFlow, callSettingsBuilder) {
+            viewModel.setSessionId(sessionId)
+            viewModel.setCallType(callType)
+            viewModel.setCallWorkFlow(callWorkFlow)
+            viewModel.setSessionSettingsBuilder(callSettingsBuilder)
         }
-    }
 
-    // Observe events and handle callbacks
-    LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is OngoingCallEvent.CallEnded -> {
-                    onCallEnded?.invoke()
-                }
-                is OngoingCallEvent.SessionTimeout -> {
-                    onCallEnded?.invoke()
-                }
-                is OngoingCallEvent.Error -> {
-                    onError?.invoke(event.exception)
-                }
-                is OngoingCallEvent.UserJoined -> {
-                    // Handle user joined if needed
-                }
-                is OngoingCallEvent.UserLeft -> {
-                    // Handle user left if needed
+        // Get lifecycle owner for v5 listener registration
+        val composeLifecycleOwner = LocalLifecycleOwner.current
+
+        // Lifecycle management with DisposableEffect (Requirement 15.5)
+        DisposableEffect(Unit) {
+            // Add listeners on composition with lifecycle owner
+            viewModel.addListeners(composeLifecycleOwner)
+
+            onDispose {
+                // Remove listeners on disposal
+                viewModel.removeListeners()
+            }
+        }
+
+        // Observe events and handle callbacks
+        LaunchedEffect(Unit) {
+            viewModel.events.collect { event ->
+                when (event) {
+                    is OngoingCallEvent.CallEnded -> {
+                        onCallEnded?.invoke()
+                    }
+                    is OngoingCallEvent.SessionTimeout -> {
+                        onCallEnded?.invoke()
+                    }
+                    is OngoingCallEvent.Error -> {
+                        onError?.invoke(event.exception)
+                    }
+                    is OngoingCallEvent.UserJoined -> {
+                        // Handle user joined if needed
+                    }
+                    is OngoingCallEvent.UserLeft -> {
+                        // Handle user left if needed
+                    }
                 }
             }
         }
-    }
 
-    // Start call when container is ready (Requirement 15.5)
-    LaunchedEffect(callViewContainer) {
-        callViewContainer?.let { container ->
-            if (!callStarted) {
-                callStarted = true
-                viewModel.startCall(container)
+        // Start call when container is ready (Requirement 15.5)
+        LaunchedEffect(callViewContainer) {
+            callViewContainer?.let { container ->
+                if (!callStarted) {
+                    callStarted = true
+                    viewModel.startCall(container)
+                }
             }
         }
-    }
 
-    Card(
-        modifier = modifier
-            .fillMaxSize()
-            .semantics {
-                contentDescription = cdHoist2
-            },
-        shape = RoundedCornerShape(style.cornerRadius),
-        colors = CardDefaults.cardColors(
-            containerColor = style.backgroundColor
-        ),
-        border = if (style.strokeWidth > 0.dp) {
-            BorderStroke(style.strokeWidth, style.strokeColor)
-        } else null
-    ) {
-        Box(
-            modifier = Modifier
+        Card(
+            modifier = modifier
                 .fillMaxSize()
-                .background(style.backgroundColor),
-            contentAlignment = Alignment.Center
+                .semantics {
+                    contentDescription = cdHoist2
+                },
+            shape = RoundedCornerShape(style.cornerRadius),
+            colors = CardDefaults.cardColors(
+                containerColor = style.backgroundColor
+            ),
+            border = if (style.strokeWidth > 0.dp) {
+                BorderStroke(style.strokeWidth, style.strokeColor)
+            } else null
         ) {
-            // Show CircularProgressIndicator for Loading state (Requirement 15.3)
-            if (isLoading) {
-                val cdHoist1 = stringResource(R.string.cometchat_a11y_connecting_to_call)
-                CircularProgressIndicator(
-                    color = style.progressIndicatorColor,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics {
-                            contentDescription = cdHoist1
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(style.backgroundColor),
+                contentAlignment = Alignment.Center
+            ) {
+                // Show CircularProgressIndicator for Loading state (Requirement 15.3)
+                if (isLoading) {
+                    val cdHoist1 = stringResource(R.string.cometchat_a11y_connecting_to_call)
+                    CircularProgressIndicator(
+                        color = style.progressIndicatorColor,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = cdHoist1
+                            }
+                    )
+                }
+
+                // Use AndroidView to host RelativeLayout container (Requirement 15.3)
+                AndroidView(
+                    factory = { ctx ->
+                        RelativeLayout(ctx).apply {
+                            layoutParams = RelativeLayout.LayoutParams(
+                                RelativeLayout.LayoutParams.MATCH_PARENT,
+                                RelativeLayout.LayoutParams.MATCH_PARENT
+                            )
+                            keepScreenOn = true
+                            minimumWidth = (450 * ctx.resources.displayMetrics.density).toInt()
                         }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    update = { view ->
+                        // Store reference to container for call start
+                        if (callViewContainer == null) {
+                            callViewContainer = view
+                        }
+                        // Control visibility based on loading state. INVISIBLE, not GONE: the
+                        // container stays laid out at full size while it joins (ENG-40740).
+                        view.visibility = if (isLoading) {
+                            android.view.View.INVISIBLE
+                        } else {
+                            android.view.View.VISIBLE
+                        }
+                    }
                 )
             }
-
-            // Use AndroidView to host RelativeLayout container (Requirement 15.3)
-            AndroidView(
-                factory = { ctx ->
-                    RelativeLayout(ctx).apply {
-                        layoutParams = RelativeLayout.LayoutParams(
-                            RelativeLayout.LayoutParams.MATCH_PARENT,
-                            RelativeLayout.LayoutParams.MATCH_PARENT
-                        )
-                        keepScreenOn = true
-                        minimumWidth = (450 * ctx.resources.displayMetrics.density).toInt()
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-                update = { view ->
-                    // Store reference to container for call start
-                    if (callViewContainer == null) {
-                        callViewContainer = view
-                    }
-                    // Control visibility based on loading state. INVISIBLE, not GONE: the
-                    // container stays laid out at full size while it joins (ENG-40740).
-                    view.visibility = if (isLoading) {
-                        android.view.View.INVISIBLE
-                    } else {
-                        android.view.View.VISIBLE
-                    }
-                }
-            )
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatOngoingCall(
+    sessionId: String,
+    callType: String,
+    modifier: Modifier = Modifier,
+    viewModel: CometChatOngoingCallViewModel = viewModel(),
+    callWorkFlow: CallWorkFlow = CallWorkFlow.DEFAULT,
+    callSettingsBuilder: CometChatCalls.SessionSettingsBuilder? = null,
+    style: CometChatOngoingCallStyle = CometChatOngoingCallStyle.default(),
+    onCallEnded: (() -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null
+) {
+    CometChatOngoingCall(
+        sessionId = sessionId,
+        callType = callType,
+        modifier = modifier,
+        viewModel = viewModel,
+        callWorkFlow = callWorkFlow,
+        callSettingsBuilder = callSettingsBuilder,
+        style = style,
+        onCallEnded = onCallEnded,
+        onError = onError
+    )
 }

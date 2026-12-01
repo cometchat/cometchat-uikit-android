@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.shimmer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -70,54 +71,56 @@ public fun CometChatReactionListShimmer(
     modifier: Modifier = Modifier,
     style: CometChatReactionListShimmerStyle = CometChatReactionListShimmerStyle.default()
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_reaction)
-    // Use shared shimmer brush for synchronized animation across all elements
-    val brush = useShimmerBrush(style.shimmerConfig)
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_reaction)
+        // Use shared shimmer brush for synchronized animation across all elements
+        val brush = useShimmerBrush(style.shimmerConfig)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = style.horizontalPadding,
-                vertical = style.verticalPadding
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = style.horizontalPadding,
+                    vertical = style.verticalPadding
+                )
+                .semantics {
+                    contentDescription = cdHoist1
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Avatar placeholder (40dp circle)
+            Box(
+                modifier = Modifier
+                    .size(style.avatarSize)
+                    .graphicsLayer {
+                        // Enable hardware acceleration for smooth animation
+                    }
+                    .clip(CircleShape)
+                    .background(brush)
             )
-            .semantics {
-                contentDescription = cdHoist1
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Avatar placeholder (40dp circle)
-        Box(
-            modifier = Modifier
-                .size(style.avatarSize)
-                .graphicsLayer {
-                    // Enable hardware acceleration for smooth animation
-                }
-                .clip(CircleShape)
-                .background(brush)
-        )
 
-        Spacer(modifier = Modifier.width(style.contentSpacing))
+            Spacer(modifier = Modifier.width(style.contentSpacing))
 
-        // Name placeholder (flexible width)
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(style.nameHeight)
-                .graphicsLayer { }
-                .clip(RoundedCornerShape(style.placeholderCornerRadius))
-                .background(brush)
-        )
+            // Name placeholder (flexible width)
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(style.nameHeight)
+                    .graphicsLayer { }
+                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                    .background(brush)
+            )
 
-        Spacer(modifier = Modifier.width(style.contentSpacing))
+            Spacer(modifier = Modifier.width(style.contentSpacing))
 
-        // Action icon placeholder (24dp circle) on trailing side
-        Box(
-            modifier = Modifier
-                .size(style.actionIconSize)
-                .graphicsLayer { }
-                .clip(CircleShape)
-                .background(brush)
-        )
+            // Action icon placeholder (24dp circle) on trailing side
+            Box(
+                modifier = Modifier
+                    .size(style.actionIconSize)
+                    .graphicsLayer { }
+                    .clip(CircleShape)
+                    .background(brush)
+            )
+        }
     }
 }

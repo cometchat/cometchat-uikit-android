@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.searchbox
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,128 +65,130 @@ public fun CometChatSearchBox(
     onSearch: ((String) -> Unit)? = null,
     onClear: (() -> Unit)? = null
 ) {
-    var internalText by remember { mutableStateOf(text) }
-    val focusRequester = remember { FocusRequester() }
-    val interactionSource = remember { MutableInteractionSource() }
+    CometChatBaseDirection {
+        var internalText by remember { mutableStateOf(text) }
+        val focusRequester = remember { FocusRequester() }
+        val interactionSource = remember { MutableInteractionSource() }
     
-    val shape = RoundedCornerShape(style.cornerRadius)
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_search_conversations)
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_search_conversations_tap_to_open_search)
+        val shape = RoundedCornerShape(style.cornerRadius)
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_search_conversations)
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_search_conversations_tap_to_open_search)
     
-    val containerModifier = modifier
-        .fillMaxWidth()
-        .clip(shape)
-        .background(style.backgroundColor, shape)
-        .then(
-            if (style.strokeWidth > 0.dp) {
-                Modifier.border(style.strokeWidth, style.strokeColor, shape)
-            } else {
-                Modifier
-            }
-        )
-        .then(
-            if (!enabled && onClick != null) {
-                Modifier
-                    .focusable()
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onClick
-                    )
-                    .semantics { 
-                        contentDescription = cdHoist2
-                        role = Role.Button
+        val containerModifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(style.backgroundColor, shape)
+            .then(
+                if (style.strokeWidth > 0.dp) {
+                    Modifier.border(style.strokeWidth, style.strokeColor, shape)
+                } else {
+                    Modifier
+                }
+            )
+            .then(
+                if (!enabled && onClick != null) {
+                    Modifier
+                        .focusable()
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = onClick
+                        )
+                        .semantics { 
+                            contentDescription = cdHoist2
+                            role = Role.Button
+                        }
+                } else {
+                    Modifier.semantics { 
+                        contentDescription = cdHoist1 
                     }
-            } else {
-                Modifier.semantics { 
-                    contentDescription = cdHoist1 
+                }
+            )
+            .padding(style.contentPadding)
+    
+        Row(
+            modifier = containerModifier,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Start icon (search icon)
+            style.startIcon?.let { icon ->
+                Icon(
+                    painter = icon,
+                    contentDescription = stringResource(R.string.cometchat_a11y_search),
+                    tint = style.startIconTint,
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .size(24.dp)
+                )
+            }
+        
+            // Text field
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (enabled) {
+                    BasicTextField(
+                        value = internalText,
+                        onValueChange = { newText ->
+                            internalText = newText
+                            onTextChange?.invoke(newText)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester),
+                        textStyle = style.textStyle.copy(color = style.textColor),
+                        singleLine = true,
+                        cursorBrush = SolidColor(style.textColor),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Search
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                onSearch?.invoke(internalText)
+                            }
+                        ),
+                        decorationBox = { innerTextField ->
+                            Box {
+                                if (internalText.isEmpty()) {
+                                    Text(
+                                        text = placeholderText,
+                                        style = style.placeholderTextStyle,
+                                        color = style.placeholderColor
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        }
+                    )
+                } else {
+                    // Non-editable mode - just show placeholder
+                    Text(
+                        text = if (internalText.isEmpty()) placeholderText else internalText,
+                        style = if (internalText.isEmpty()) style.placeholderTextStyle else style.textStyle,
+                        color = if (internalText.isEmpty()) style.placeholderColor else style.textColor
+                    )
                 }
             }
-        )
-        .padding(style.contentPadding)
-    
-    Row(
-        modifier = containerModifier,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Start icon (search icon)
-        style.startIcon?.let { icon ->
-            Icon(
-                painter = icon,
-                contentDescription = stringResource(R.string.cometchat_a11y_search),
-                tint = style.startIconTint,
-                modifier = Modifier
-                    .padding(end = 4.dp)
-                    .size(24.dp)
-            )
-        }
         
-        // Text field
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            if (enabled) {
-                BasicTextField(
-                    value = internalText,
-                    onValueChange = { newText ->
-                        internalText = newText
-                        onTextChange?.invoke(newText)
-                    },
+            // End icon (clear icon) - only show when there's text
+            if (internalText.isNotEmpty() && style.endIcon != null) {
+                Icon(
+                    painter = style.endIcon,
+                    contentDescription = stringResource(R.string.cometchat_a11y_clear_search),
+                    tint = style.endIconTint,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                    textStyle = style.textStyle.copy(color = style.textColor),
-                    singleLine = true,
-                    cursorBrush = SolidColor(style.textColor),
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Search
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            onSearch?.invoke(internalText)
+                        .padding(start = 4.dp)
+                        .size(24.dp)
+                        .focusable()
+                        .clickable {
+                            internalText = ""
+                            onTextChange?.invoke("")
+                            onClear?.invoke()
                         }
-                    ),
-                    decorationBox = { innerTextField ->
-                        Box {
-                            if (internalText.isEmpty()) {
-                                Text(
-                                    text = placeholderText,
-                                    style = style.placeholderTextStyle,
-                                    color = style.placeholderColor
-                                )
-                            }
-                            innerTextField()
-                        }
-                    }
-                )
-            } else {
-                // Non-editable mode - just show placeholder
-                Text(
-                    text = if (internalText.isEmpty()) placeholderText else internalText,
-                    style = if (internalText.isEmpty()) style.placeholderTextStyle else style.textStyle,
-                    color = if (internalText.isEmpty()) style.placeholderColor else style.textColor
+                        .semantics { role = Role.Button }
                 )
             }
-        }
-        
-        // End icon (clear icon) - only show when there's text
-        if (internalText.isNotEmpty() && style.endIcon != null) {
-            Icon(
-                painter = style.endIcon,
-                contentDescription = stringResource(R.string.cometchat_a11y_clear_search),
-                tint = style.endIconTint,
-                modifier = Modifier
-                    .padding(start = 4.dp)
-                    .size(24.dp)
-                    .focusable()
-                    .clickable {
-                        internalText = ""
-                        onTextChange?.invoke("")
-                        onClear?.invoke()
-                    }
-                    .semantics { role = Role.Button }
-            )
         }
     }
 }

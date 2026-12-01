@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.mediarecorder.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,88 +55,90 @@ public fun CometChatAudioVisualizer(
     isAnimating: Boolean = true,
     progress: Float = 0f
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_audio_visualizer_showing_recording_amplitude)
-    // Clamp amplitude to valid range [0.0, 1.0]
-    val clampedAmplitude = amplitude.coerceIn(0f, 1f)
-    val clampedProgress = progress.coerceIn(0f, 1f)
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_audio_visualizer_showing_recording_amplitude)
+        // Clamp amplitude to valid range [0.0, 1.0]
+        val clampedAmplitude = amplitude.coerceIn(0f, 1f)
+        val clampedProgress = progress.coerceIn(0f, 1f)
     
-    // Create and remember amplitude history for soft transitions
-    val amplitudeHistory = remember { AmplitudeHistory(style.chunkCount) }
+        // Create and remember amplitude history for soft transitions
+        val amplitudeHistory = remember { AmplitudeHistory(style.chunkCount) }
     
-    // Update amplitude history when animating
-    if (isAnimating) {
-        amplitudeHistory.add(clampedAmplitude)
-    }
+        // Update amplitude history when animating
+        if (isAnimating) {
+            amplitudeHistory.add(clampedAmplitude)
+        }
     
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(style.chunkMaxHeight)
-            .semantics {
-                contentDescription = cdHoist1
+        Canvas(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(style.chunkMaxHeight)
+                .semantics {
+                    contentDescription = cdHoist1
+                }
+        ) {
+            val canvasWidth = size.width
+            val canvasHeight = size.height
+            val centerY = canvasHeight / 2
+        
+            val chunkWidthPx = style.chunkWidth.toPx()
+            val chunkSpacingPx = style.chunkSpacing.toPx()
+            val chunkMinHeightPx = style.chunkMinHeight.toPx()
+            val chunkMaxHeightPx = style.chunkMaxHeight.toPx()
+            val chunkCornerRadiusPx = style.chunkCornerRadius.toPx()
+        
+            // Calculate total width needed for all bars
+            val totalBarsWidth = style.chunkCount * chunkWidthPx + (style.chunkCount - 1) * chunkSpacingPx
+        
+            // Start position to center the bars horizontally
+            val startX = (canvasWidth - totalBarsWidth) / 2
+        
+            // Calculate which bar index corresponds to the current progress
+            val progressBarIndex = (clampedProgress * style.chunkCount).toInt()
+        
+            for (i in 0 until style.chunkCount) {
+                // Get smoothed amplitude for this bar from history
+                val barAmplitude = if (isAnimating) {
+                    amplitudeHistory.getSmoothedAmplitude(i)
+                } else {
+                    // When not animating, show static bars with predefined pattern
+                    getStaticBarAmplitude(i, style.chunkCount)
+                }
+            
+                // Calculate bar height using the formula:
+                // barHeight = minHeight + (amplitude × (maxHeight - minHeight))
+                // **Validates: Requirements 2.1, 2.3**
+                val barHeight = calculateBarHeight(
+                    amplitude = barAmplitude,
+                    minHeight = chunkMinHeightPx,
+                    maxHeight = chunkMaxHeightPx
+                )
+            
+                // Calculate bar position (centered vertically)
+                // topY = centerY - (barHeight / 2)
+                // **Validates: Requirements 2.3**
+                val x = startX + i * (chunkWidthPx + chunkSpacingPx)
+                val halfHeight = barHeight / 2
+                val topY = centerY - halfHeight
+            
+                // Determine bar color based on progress (active vs inactive)
+                // Bars before progress position are active (full color)
+                // Bars after progress position are inactive (dimmed)
+                val barColor = if (clampedProgress > 0f && i <= progressBarIndex) {
+                    style.activeBarColor
+                } else {
+                    style.barColor
+                }
+            
+                // Draw the bar with rounded corners
+                // **Validates: Requirements 2.5**
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = Offset(x, topY),
+                    size = Size(chunkWidthPx, barHeight),
+                    cornerRadius = CornerRadius(chunkCornerRadiusPx, chunkCornerRadiusPx)
+                )
             }
-    ) {
-        val canvasWidth = size.width
-        val canvasHeight = size.height
-        val centerY = canvasHeight / 2
-        
-        val chunkWidthPx = style.chunkWidth.toPx()
-        val chunkSpacingPx = style.chunkSpacing.toPx()
-        val chunkMinHeightPx = style.chunkMinHeight.toPx()
-        val chunkMaxHeightPx = style.chunkMaxHeight.toPx()
-        val chunkCornerRadiusPx = style.chunkCornerRadius.toPx()
-        
-        // Calculate total width needed for all bars
-        val totalBarsWidth = style.chunkCount * chunkWidthPx + (style.chunkCount - 1) * chunkSpacingPx
-        
-        // Start position to center the bars horizontally
-        val startX = (canvasWidth - totalBarsWidth) / 2
-        
-        // Calculate which bar index corresponds to the current progress
-        val progressBarIndex = (clampedProgress * style.chunkCount).toInt()
-        
-        for (i in 0 until style.chunkCount) {
-            // Get smoothed amplitude for this bar from history
-            val barAmplitude = if (isAnimating) {
-                amplitudeHistory.getSmoothedAmplitude(i)
-            } else {
-                // When not animating, show static bars with predefined pattern
-                getStaticBarAmplitude(i, style.chunkCount)
-            }
-            
-            // Calculate bar height using the formula:
-            // barHeight = minHeight + (amplitude × (maxHeight - minHeight))
-            // **Validates: Requirements 2.1, 2.3**
-            val barHeight = calculateBarHeight(
-                amplitude = barAmplitude,
-                minHeight = chunkMinHeightPx,
-                maxHeight = chunkMaxHeightPx
-            )
-            
-            // Calculate bar position (centered vertically)
-            // topY = centerY - (barHeight / 2)
-            // **Validates: Requirements 2.3**
-            val x = startX + i * (chunkWidthPx + chunkSpacingPx)
-            val halfHeight = barHeight / 2
-            val topY = centerY - halfHeight
-            
-            // Determine bar color based on progress (active vs inactive)
-            // Bars before progress position are active (full color)
-            // Bars after progress position are inactive (dimmed)
-            val barColor = if (clampedProgress > 0f && i <= progressBarIndex) {
-                style.activeBarColor
-            } else {
-                style.barColor
-            }
-            
-            // Draw the bar with rounded corners
-            // **Validates: Requirements 2.5**
-            drawRoundRect(
-                color = barColor,
-                topLeft = Offset(x, topY),
-                size = Size(chunkWidthPx, barHeight),
-                cornerRadius = CornerRadius(chunkCornerRadiusPx, chunkCornerRadiusPx)
-            )
         }
     }
 }

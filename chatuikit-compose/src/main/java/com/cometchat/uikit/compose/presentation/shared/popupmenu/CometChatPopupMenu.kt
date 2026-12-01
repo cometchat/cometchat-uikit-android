@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.popupmenu
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -143,119 +145,127 @@ public fun CometChatPopupMenu(
     offset: DpOffset = DpOffset(0.dp, 0.dp),
     content: @Composable () -> Unit
 ) {
-    val shape = RoundedCornerShape(style.cornerRadius)
-    val density = LocalDensity.current
+    CometChatBaseDirection {
+        val shape = RoundedCornerShape(style.cornerRadius)
+        val density = LocalDensity.current
 
-    // Track anchor bounds in window coordinates for ABOVE positioning
-    var anchorBoundsInWindow by remember { mutableStateOf(IntRect.Zero) }
+        // Track anchor bounds in window coordinates for ABOVE positioning
+        var anchorBoundsInWindow by remember { mutableStateOf(IntRect.Zero) }
 
-    Box(
-        modifier = modifier.onGloballyPositioned { coordinates ->
-            val bounds = coordinates.boundsInWindow()
-            anchorBoundsInWindow = IntRect(
-                left = bounds.left.toInt(),
-                top = bounds.top.toInt(),
-                right = bounds.right.toInt(),
-                bottom = bounds.bottom.toInt()
-            )
-        }
-    ) {
-        content()
+        Box(
+            modifier = modifier.onGloballyPositioned { coordinates ->
+                val bounds = coordinates.boundsInWindow()
+                anchorBoundsInWindow = IntRect(
+                    left = bounds.left.toInt(),
+                    top = bounds.top.toInt(),
+                    right = bounds.right.toInt(),
+                    bottom = bounds.bottom.toInt()
+                )
+            }
+        ) {
+            content()
 
-        when (position) {
-            PopupPosition.ABOVE -> {
-                // Use custom Popup with AboveAnchorPositionProvider for accurate ABOVE positioning
-                // DropdownMenu's internal positioning clamps negative offsets, so we bypass it
-                if (expanded) {
-                    Popup(
-                        popupPositionProvider = AboveAnchorPositionProvider(
-                            anchorBoundsInWindow = anchorBoundsInWindow,
-                            offsetX = offset.x,
-                            offsetY = offset.y,
-                            density = density.density
-                        ),
-                        onDismissRequest = onDismissRequest,
-                        properties = PopupProperties(
-                            focusable = true, // Focusable to prevent click-through to attachment button when dismissing
-                            dismissOnBackPress = true,
-                            dismissOnClickOutside = true
-                        )
-                    ) {
-                        // Use Surface for Material 3 elevation/shadow effect
-                        Surface(
-                            modifier = Modifier
-                                .testTag("cometchat_popup_menu")
-                                .widthIn(min = style.minWidth, max = style.minWidth + 80.dp)
-                                .border(
-                                    width = style.strokeWidth,
-                                    color = style.strokeColor,
-                                    shape = shape
-                                ),
-                            shape = shape,
-                            color = style.backgroundColor,
-                            shadowElevation = style.elevation,
-                            tonalElevation = 0.dp
+            when (position) {
+                PopupPosition.ABOVE -> {
+                    // Use custom Popup with AboveAnchorPositionProvider for accurate ABOVE positioning
+                    // DropdownMenu's internal positioning clamps negative offsets, so we bypass it
+                    if (expanded) {
+                        Popup(
+                            popupPositionProvider = AboveAnchorPositionProvider(
+                                anchorBoundsInWindow = anchorBoundsInWindow,
+                                offsetX = offset.x,
+                                offsetY = offset.y,
+                                density = density.density
+                            ),
+                            onDismissRequest = onDismissRequest,
+                            properties = PopupProperties(
+                                focusable = true, // Focusable to prevent click-through to attachment button when dismissing
+                                dismissOnBackPress = true,
+                                dismissOnClickOutside = true
+                            )
                         ) {
-                            // Add 8dp vertical padding to match DropdownMenu's internal padding
-                            Column(
-                                modifier = Modifier
-                                    .width(IntrinsicSize.Max)
-                                    .padding(vertical = 8.dp)
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                menuItems.forEach { item ->
-                                    PopupMenuItem(
-                                        item = item,
-                                        style = style,
-                                        onClick = {
-                                            item.onClick?.invoke()
-                                            onMenuItemClick?.invoke(item.id, item.name)
-                                            onDismissRequest()
+                            CometChatOverlayDirection {
+                                // Use Surface for Material 3 elevation/shadow effect
+                                Surface(
+                                    modifier = Modifier
+                                        .testTag("cometchat_popup_menu")
+                                        .widthIn(min = style.minWidth, max = style.minWidth + 80.dp)
+                                        .border(
+                                            width = style.strokeWidth,
+                                            color = style.strokeColor,
+                                            shape = shape
+                                        ),
+                                    shape = shape,
+                                    color = style.backgroundColor,
+                                    shadowElevation = style.elevation,
+                                    tonalElevation = 0.dp
+                                ) {
+                                    // Add 8dp vertical padding to match DropdownMenu's internal padding
+                                    Column(
+                                        modifier = Modifier
+                                            .width(IntrinsicSize.Max)
+                                            .padding(vertical = 8.dp)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        menuItems.forEach { item ->
+                                            PopupMenuItem(
+                                                item = item,
+                                                style = style,
+                                                onClick = {
+                                                    item.onClick?.invoke()
+                                                    onMenuItemClick?.invoke(item.id, item.name)
+                                                    onDismissRequest()
+                                                }
+                                            )
                                         }
-                                    )
+                                    }
                                 }
+                        
                             }
                         }
                     }
                 }
-            }
-            PopupPosition.BELOW, PopupPosition.AUTO -> {
-                // Use DropdownMenu for BELOW and AUTO (works correctly with nice UX)
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = onDismissRequest,
-                    offset = offset,
-                    modifier = Modifier
-                        .testTag("cometchat_popup_menu")
-                        .shadow(
-                            elevation = style.elevation,
-                            shape = shape,
-                            clip = false
-                        )
-                        .clip(shape)
-                        .border(
-                            width = style.strokeWidth,
-                            color = style.strokeColor,
-                            shape = shape
-                        )
-                        .background(style.backgroundColor, shape)
-                        .widthIn(min = style.minWidth, max = style.minWidth + 80.dp),
-                    shape = shape,
-                    containerColor = Color.Transparent,
-                    shadowElevation = 0.dp,
-                    tonalElevation = 0.dp,
-                    scrollState = rememberScrollState()
-                ) {
-                    menuItems.forEach { item ->
-                        PopupMenuItem(
-                            item = item,
-                            style = style,
-                            onClick = {
-                                item.onClick?.invoke()
-                                onMenuItemClick?.invoke(item.id, item.name)
-                                onDismissRequest()
+                PopupPosition.BELOW, PopupPosition.AUTO -> {
+                    // Use DropdownMenu for BELOW and AUTO (works correctly with nice UX)
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = onDismissRequest,
+                        offset = offset,
+                        modifier = Modifier
+                            .testTag("cometchat_popup_menu")
+                            .shadow(
+                                elevation = style.elevation,
+                                shape = shape,
+                                clip = false
+                            )
+                            .clip(shape)
+                            .border(
+                                width = style.strokeWidth,
+                                color = style.strokeColor,
+                                shape = shape
+                            )
+                            .background(style.backgroundColor, shape)
+                            .widthIn(min = style.minWidth, max = style.minWidth + 80.dp),
+                        shape = shape,
+                        containerColor = Color.Transparent,
+                        shadowElevation = 0.dp,
+                        tonalElevation = 0.dp,
+                        scrollState = rememberScrollState()
+                    ) {
+                        CometChatOverlayDirection {
+                            menuItems.forEach { item ->
+                                PopupMenuItem(
+                                    item = item,
+                                    style = style,
+                                    onClick = {
+                                        item.onClick?.invoke()
+                                        onMenuItemClick?.invoke(item.id, item.name)
+                                        onDismissRequest()
+                                    }
+                                )
                             }
-                        )
+                    
+                        }
                     }
                 }
             }

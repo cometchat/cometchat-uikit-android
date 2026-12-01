@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.statusindicator
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -42,55 +43,57 @@ public fun CometChatStatusIndicator(
     modifier: Modifier = Modifier,
     style: CometChatStatusIndicatorStyle = CometChatStatusIndicatorStyle.default()
 ) {
-    // Don't render for OFFLINE or PUBLIC_GROUP
-    if (status == StatusIndicator.OFFLINE || status == StatusIndicator.PUBLIC_GROUP) {
-        return
-    }
+    CometChatBaseDirection {
+        // Don't render for OFFLINE or PUBLIC_GROUP
+        if (status == StatusIndicator.OFFLINE || status == StatusIndicator.PUBLIC_GROUP) {
+            return@CometChatBaseDirection
+        }
 
-    // Get the appropriate icon based on status
-    val icon = when (status) {
-        StatusIndicator.ONLINE -> style.onlineIcon
-        StatusIndicator.PRIVATE_GROUP -> style.privateGroupIcon
-        StatusIndicator.PROTECTED_GROUP -> style.protectedGroupIcon
-        else -> null
-    }
+        // Get the appropriate icon based on status
+        val icon = when (status) {
+            StatusIndicator.ONLINE -> style.onlineIcon
+            StatusIndicator.PRIVATE_GROUP -> style.privateGroupIcon
+            StatusIndicator.PROTECTED_GROUP -> style.protectedGroupIcon
+            else -> null
+        }
 
-    // Don't render if no icon is available
-    if (icon == null) {
-        return
-    }
+        // Don't render if no icon is available
+        if (icon == null) {
+            return@CometChatBaseDirection
+        }
 
-    val shape = RoundedCornerShape(style.cornerRadius)
+        val shape = RoundedCornerShape(style.cornerRadius)
 
-    Card(
-        modifier = modifier
-            .size(style.size)
-            .border(
-                width = style.strokeWidth,
-                color = style.strokeColor,
-                shape = shape
+        Card(
+            modifier = modifier
+                .size(style.size)
+                .border(
+                    width = style.strokeWidth,
+                    color = style.strokeColor,
+                    shape = shape
+                ),
+            shape = shape,
+            colors = CardDefaults.cardColors(
+                containerColor = style.backgroundColor
             ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = style.backgroundColor
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
-            Image(
-                painter = icon,
-                contentDescription = when (status) {
-                    StatusIndicator.ONLINE -> stringResource(R.string.cometchat_online)
-                    StatusIndicator.PRIVATE_GROUP -> stringResource(R.string.cometchat_a11y_private_group)
-                    StatusIndicator.PROTECTED_GROUP -> stringResource(R.string.cometchat_a11y_protected_group)
-                    else -> ""
-                },
+            Box(
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit
-            )
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = icon,
+                    contentDescription = when (status) {
+                        StatusIndicator.ONLINE -> stringResource(R.string.cometchat_online)
+                        StatusIndicator.PRIVATE_GROUP -> stringResource(R.string.cometchat_a11y_private_group)
+                        StatusIndicator.PROTECTED_GROUP -> stringResource(R.string.cometchat_a11y_protected_group)
+                        else -> ""
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
+                )
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.inlineaudiorecorder.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -105,6 +107,7 @@ private enum class DismissDirection {
  * **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15, 2.1, 2.2, 2.3, 2.4, 2.5**
  *
  * @param modifier Modifier for the recorder container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel ViewModel for managing recording state (shared with chatuikit-kotlin)
  * @param style Style configuration for the recorder
  * @param onSubmit Callback invoked when the submit button is clicked with the recorded file
@@ -124,436 +127,439 @@ public fun CometChatInlineAudioRecorder(
     onError: ((String) -> Unit)? = null,
     // Custom views
     waveformView: (@Composable (amplitudes: List<Float>, progress: Float, isRecording: Boolean) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     controlsView: (@Composable (status: InlineAudioRecorderStatus) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
     
-    // Collect state from ViewModel
-    val state by viewModel.state.collectAsState()
-    val status = state.status
-    val duration = state.duration
-    val currentPosition = state.currentPosition
-    val amplitudes = state.amplitudes
-    val filePath = state.filePath
-    val errorMessage = state.errorMessage
+        // Collect state from ViewModel
+        val state by viewModel.state.collectAsState()
+        val status = state.status
+        val duration = state.duration
+        val currentPosition = state.currentPosition
+        val amplitudes = state.amplitudes
+        val filePath = state.filePath
+        val errorMessage = state.errorMessage
     
-    // Share ONE recording engine across every recorder bound to this (shared) ViewModel. If the
-    // host composes the recording UI more than once under the same ViewModel, all instances reuse
-    // this manager, so only one microphone capture runs and the duplicates' auto-start is a no-op.
-    // See InlineAudioRecorderManagerRegistry (ENG-39525).
-    val recorderManager = remember(viewModel) {
-        InlineAudioRecorderManagerRegistry.acquire(viewModel) {
-            InlineAudioRecorderManager(context.applicationContext)
+        // Share ONE recording engine across every recorder bound to this (shared) ViewModel. If the
+        // host composes the recording UI more than once under the same ViewModel, all instances reuse
+        // this manager, so only one microphone capture runs and the duplicates' auto-start is a no-op.
+        // See InlineAudioRecorderManagerRegistry (ENG-39525).
+        val recorderManager = remember(viewModel) {
+            InlineAudioRecorderManagerRegistry.acquire(viewModel) {
+                InlineAudioRecorderManager(context.applicationContext)
+            }
         }
-    }
     
-    // Set up InlineAudioRecorderManager callback
-    LaunchedEffect(recorderManager) {
-        recorderManager.setCallback(object : InlineAudioRecorderCallback {
-            override fun onDurationUpdate(durationMs: Long) {
-                viewModel.updateDuration(durationMs)
-            }
-            
-            override fun onAmplitudeUpdate(amplitude: Float) {
-                viewModel.addAmplitude(amplitude)
-            }
-            
-            override fun onStatusChange(newStatus: InlineAudioRecorderStatus) {
-                // The manager is the source of truth for status. Mirror its own transitions
-                // — playback completion, a playback error, or the audio-focus-loss auto-pause —
-                // into the ViewModel so the controls always match what the engine is actually
-                // doing. Without this the button can show Pause while playback has already
-                // stopped, so the next tap appears to "do nothing".
-                //
-                // IDLE is intentionally excluded: the dismiss (send/delete) flow drives the
-                // ViewModel to IDLE itself after its slide-out animation, and mirroring IDLE here
-                // would collapse the recorder instantly, skipping that animation.
-                if (newStatus != InlineAudioRecorderStatus.IDLE &&
-                    viewModel.status != newStatus
-                ) {
-                    viewModel.setState(viewModel.state.value.copy(status = newStatus))
+        // Set up InlineAudioRecorderManager callback
+        LaunchedEffect(recorderManager) {
+            recorderManager.setCallback(object : InlineAudioRecorderCallback {
+                override fun onDurationUpdate(durationMs: Long) {
+                    viewModel.updateDuration(durationMs)
                 }
-            }
             
-            override fun onRecordingComplete(file: File, durationMs: Long, amplitudeList: List<Float>) {
-                viewModel.setFilePath(file.absolutePath)
-                viewModel.updateDuration(durationMs)
-            }
+                override fun onAmplitudeUpdate(amplitude: Float) {
+                    viewModel.addAmplitude(amplitude)
+                }
             
-            override fun onPlaybackPositionUpdate(positionMs: Long) {
-                viewModel.updatePosition(positionMs)
-            }
-            
-            override fun onPlaybackComplete() {
-                viewModel.onPlaybackComplete()
-            }
-            
-            override fun onError(message: String) {
-                viewModel.handleError(message)
-                onError?.invoke(message)
-            }
-        })
-    }
-    
-    // Handle error state
-    LaunchedEffect(errorMessage) {
-        errorMessage?.let { onError?.invoke(it) }
-    }
-    
-    // Permission handling using CometChatPermissionHandler
-    val permissions = remember { getPermissionsForType(PermissionType.MICROPHONE) }
-    var pendingRecordingStart by remember { mutableStateOf(false) }
-
-    // True from the moment send/delete is tapped until the slide-out animation completes.
-    // Both actions drive the ViewModel back to IDLE, which would otherwise re-trigger the
-    // auto-start effect below and begin a brand new recording as the recorder slides away.
-    var isDismissing by remember { mutableStateOf(false) }
-
-    // Use rememberUpdatedState to ensure the callback always has the latest values
-    val currentRecorderManager by rememberUpdatedState(recorderManager)
-    val currentViewModel by rememberUpdatedState(viewModel)
-    val currentOnError by rememberUpdatedState(onError)
-    val currentPendingRecordingStart by rememberUpdatedState(pendingRecordingStart)
-    val currentIsDismissing by rememberUpdatedState(isDismissing)
-    
-    val permissionState = rememberMultiplePermissionsState(
-        permissions = permissions,
-        onPermissionsResult = { grantedPermissions, deniedPermissions ->
-            val allGranted = deniedPermissions.isEmpty()
-            if (allGranted) {
-                // Always try to start recording when permission is granted
-                // The pendingRecordingStart flag may not be reliable due to recomposition
-                pendingRecordingStart = false
-                // Only start if we're still in IDLE state (not already recording) and the user
-                // hasn't already dismissed the recorder while the permission dialog was up.
-                if (currentViewModel.status == InlineAudioRecorderStatus.IDLE && !currentIsDismissing) {
-                    val started = currentRecorderManager.startRecording()
-                    if (started) {
-                        currentViewModel.startRecording()
+                override fun onStatusChange(newStatus: InlineAudioRecorderStatus) {
+                    // The manager is the source of truth for status. Mirror its own transitions
+                    // — playback completion, a playback error, or the audio-focus-loss auto-pause —
+                    // into the ViewModel so the controls always match what the engine is actually
+                    // doing. Without this the button can show Pause while playback has already
+                    // stopped, so the next tap appears to "do nothing".
+                    //
+                    // IDLE is intentionally excluded: the dismiss (send/delete) flow drives the
+                    // ViewModel to IDLE itself after its slide-out animation, and mirroring IDLE here
+                    // would collapse the recorder instantly, skipping that animation.
+                    if (newStatus != InlineAudioRecorderStatus.IDLE &&
+                        viewModel.status != newStatus
+                    ) {
+                        viewModel.setState(viewModel.state.value.copy(status = newStatus))
                     }
                 }
-            } else if (currentPendingRecordingStart) {
-                pendingRecordingStart = false
-                currentOnError?.invoke("RECORD_AUDIO permission denied")
-            }
-        }
-    )
-    
-    // Function to start recording with permission check
-    val startRecordingWithPermissionCheck: () -> Unit = {
-        if (permissionState.allPermissionsGranted) {
-            val started = recorderManager.startRecording()
-            if (started) {
-                viewModel.startRecording()
-            }
-        } else {
-            pendingRecordingStart = true
-            permissionState.launchPermissionsRequest()
-        }
-    }
-    
-    // Auto-start recording when the component is first shown, and again after a recovery from
-    // ERROR (both leave the ViewModel in IDLE). Never while dismissing — see [isDismissing].
-    LaunchedEffect(status, isDismissing) {
-        if (status == InlineAudioRecorderStatus.IDLE && !isDismissing) {
-            startRecordingWithPermissionCheck()
-        }
-    }
-    
-    // Cleanup on disposal
-    // **Validates: Requirements 13.1, 13.2, 13.3, 13.4, 13.5, 13.6**
-    DisposableEffect(Unit) {
-        onDispose {
-            // Drop this instance's reference. The registry releases the shared manager only when
-            // the last recorder using it leaves composition; release the shared ViewModel then too.
-            if (InlineAudioRecorderManagerRegistry.release(viewModel)) {
-                viewModel.release()
-            }
-        }
-    }
-    
-    // Calculate progress for playback visualization
-    val progress = if (duration > 0) {
-        (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-    
-    // Determine display time based on status
-    val displayTime = when (status) {
-        InlineAudioRecorderStatus.PLAYING -> viewModel.formattedPosition
-        else -> viewModel.formattedDuration
-    }
-    
-    // State for directional slide animation
-    var dismissDirection by remember { mutableStateOf(DismissDirection.NONE) }
-    val offsetX = remember { Animatable(0f) }
-    val animatedAlpha = remember { Animatable(1f) }
-    val coroutineScope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    
-    // Function to handle dismiss with slide animation
-    val dismissWithSlide: (DismissDirection, () -> Unit) -> Unit = { direction, onComplete ->
-        dismissDirection = direction
-        isDismissing = true
-        coroutineScope.launch {
-            // Calculate target offset based on direction (slide by screen width)
-            val targetOffset = when (direction) {
-                DismissDirection.LEFT -> -500f  // Slide left
-                DismissDirection.RIGHT -> 500f  // Slide right
-                DismissDirection.NONE -> 0f
-            }
             
-            // Animate offset and alpha simultaneously
-            launch {
-                offsetX.animateTo(
-                    targetValue = targetOffset,
-                    animationSpec = tween(durationMillis = 250)
-                )
-            }
-            launch {
-                animatedAlpha.animateTo(
-                    targetValue = 0f,
-                    animationSpec = tween(durationMillis = 250)
-                )
-            }.join()
-            
-            // Execute completion callback after animation
-            onComplete()
-            
-            // Reset animation state
-            offsetX.snapTo(0f)
-            animatedAlpha.snapTo(1f)
-            dismissDirection = DismissDirection.NONE
-        }
-    }
-    
-    // Main container - animated visibility when showing/hiding
-    // Container styling matches MessageComposer compose box
-    AnimatedVisibility(
-        visible = status != InlineAudioRecorderStatus.IDLE,
-        enter = expandVertically(
-            animationSpec = tween(durationMillis = 250),
-            expandFrom = Alignment.Top
-        ) + fadeIn(animationSpec = tween(durationMillis = 250)),
-        exit = shrinkVertically(
-            animationSpec = tween(durationMillis = 200),
-            shrinkTowards = Alignment.Top
-        ) + fadeOut(animationSpec = tween(durationMillis = 200))
-    ) {
-        val inlineRecorderCd = when (status) {
-            InlineAudioRecorderStatus.RECORDING -> stringResource(R.string.cometchat_a11y_recording_in_progress_elapsed, displayTime)
-            InlineAudioRecorderStatus.PAUSED -> stringResource(R.string.cometchat_a11y_recording_paused_at, displayTime)
-            InlineAudioRecorderStatus.COMPLETED -> stringResource(R.string.cometchat_a11y_recording_complete_duration, displayTime)
-            InlineAudioRecorderStatus.PLAYING -> stringResource(R.string.cometchat_a11y_playing_recording_time, displayTime)
-            InlineAudioRecorderStatus.ERROR -> stringResource(R.string.cometchat_a11y_recording_error_msg, errorMessage ?: "")
-            else -> stringResource(R.string.cometchat_a11y_audio_recorder)
-        }
-        val containerModifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                translationX = offsetX.value
-                alpha = animatedAlpha.value
-            }
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.borderRadius)
-            )
-            .then(
-                if (style.border != null) {
-                    Modifier.border(style.border, RoundedCornerShape(style.borderRadius))
-                } else {
-                    Modifier
+                override fun onRecordingComplete(file: File, durationMs: Long, amplitudeList: List<Float>) {
+                    viewModel.setFilePath(file.absolutePath)
+                    viewModel.updateDuration(durationMs)
                 }
-            )
-            .padding(12.dp)  // Figma: 12dp padding inside compose box (same as MessageComposer)
-            .semantics {
-                contentDescription = inlineRecorderCd
-            }
-        
-        when (status) {
-            InlineAudioRecorderStatus.ERROR -> {
-                // ERROR State UI
-                // **Validates: Requirements 1.15**
-                ErrorStateContent(
-                    errorMessage = errorMessage ?: "Unknown error",
-                    style = style,
-                    onRecover = {
-                        viewModel.recover()
-                        recorderManager.deleteRecording()
-                    },
-                    modifier = containerModifier
-                )
-            }
-            else -> {
-                // Use custom controls view if provided
-                if (controlsView != null) {
-                    controlsView(status)
-                } else {
-                    // Standard layout matching XML: [Delete] [8dp] [Record/Play] [8dp] [Waveform (weight=1)] [8dp] [Duration (48dp)] [8dp] [Pause/Mic] [8dp] [Send]
-                    Row(
-                        modifier = containerModifier,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val cdHoist11 = stringResource(R.string.cometchat_a11y_duration, displayTime)
-                        // Delete button (always visible)
-                        // **Validates: Requirements 9.1, 9.2**
-                        DeleteButton(
-                            style = style,
-                            onClick = {
-                                // Release the mic and discard the file immediately — waiting for the
-                                // slide animation to finish would keep recording for another 250ms.
-                                recorderManager.deleteRecording()
+            
+                override fun onPlaybackPositionUpdate(positionMs: Long) {
+                    viewModel.updatePosition(positionMs)
+                }
+            
+                override fun onPlaybackComplete() {
+                    viewModel.onPlaybackComplete()
+                }
+            
+                override fun onError(message: String) {
+                    viewModel.handleError(message)
+                    onError?.invoke(message)
+                }
+            })
+        }
+    
+        // Handle error state
+        LaunchedEffect(errorMessage) {
+            errorMessage?.let { onError?.invoke(it) }
+        }
+    
+        // Permission handling using CometChatPermissionHandler
+        val permissions = remember { getPermissionsForType(PermissionType.MICROPHONE) }
+        var pendingRecordingStart by remember { mutableStateOf(false) }
 
-                                // Slide left animation when delete is clicked. The ViewModel stays
-                                // non-IDLE until the animation completes so the row remains visible.
-                                dismissWithSlide(DismissDirection.LEFT) {
-                                    viewModel.deleteRecording()
-                                    onCancel?.invoke()
+        // True from the moment send/delete is tapped until the slide-out animation completes.
+        // Both actions drive the ViewModel back to IDLE, which would otherwise re-trigger the
+        // auto-start effect below and begin a brand new recording as the recorder slides away.
+        var isDismissing by remember { mutableStateOf(false) }
+
+        // Use rememberUpdatedState to ensure the callback always has the latest values
+        val currentRecorderManager by rememberUpdatedState(recorderManager)
+        val currentViewModel by rememberUpdatedState(viewModel)
+        val currentOnError by rememberUpdatedState(onError)
+        val currentPendingRecordingStart by rememberUpdatedState(pendingRecordingStart)
+        val currentIsDismissing by rememberUpdatedState(isDismissing)
+    
+        val permissionState = rememberMultiplePermissionsState(
+            permissions = permissions,
+            onPermissionsResult = { grantedPermissions, deniedPermissions ->
+                val allGranted = deniedPermissions.isEmpty()
+                if (allGranted) {
+                    // Always try to start recording when permission is granted
+                    // The pendingRecordingStart flag may not be reliable due to recomposition
+                    pendingRecordingStart = false
+                    // Only start if we're still in IDLE state (not already recording) and the user
+                    // hasn't already dismissed the recorder while the permission dialog was up.
+                    if (currentViewModel.status == InlineAudioRecorderStatus.IDLE && !currentIsDismissing) {
+                        val started = currentRecorderManager.startRecording()
+                        if (started) {
+                            currentViewModel.startRecording()
+                        }
+                    }
+                } else if (currentPendingRecordingStart) {
+                    pendingRecordingStart = false
+                    currentOnError?.invoke("RECORD_AUDIO permission denied")
+                }
+            }
+        )
+    
+        // Function to start recording with permission check
+        val startRecordingWithPermissionCheck: () -> Unit = {
+            if (permissionState.allPermissionsGranted) {
+                val started = recorderManager.startRecording()
+                if (started) {
+                    viewModel.startRecording()
+                }
+            } else {
+                pendingRecordingStart = true
+                permissionState.launchPermissionsRequest()
+            }
+        }
+    
+        // Auto-start recording when the component is first shown, and again after a recovery from
+        // ERROR (both leave the ViewModel in IDLE). Never while dismissing — see [isDismissing].
+        LaunchedEffect(status, isDismissing) {
+            if (status == InlineAudioRecorderStatus.IDLE && !isDismissing) {
+                startRecordingWithPermissionCheck()
+            }
+        }
+    
+        // Cleanup on disposal
+        // **Validates: Requirements 13.1, 13.2, 13.3, 13.4, 13.5, 13.6**
+        DisposableEffect(Unit) {
+            onDispose {
+                // Drop this instance's reference. The registry releases the shared manager only when
+                // the last recorder using it leaves composition; release the shared ViewModel then too.
+                if (InlineAudioRecorderManagerRegistry.release(viewModel)) {
+                    viewModel.release()
+                }
+            }
+        }
+    
+        // Calculate progress for playback visualization
+        val progress = if (duration > 0) {
+            (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+    
+        // Determine display time based on status
+        val displayTime = when (status) {
+            InlineAudioRecorderStatus.PLAYING -> viewModel.formattedPosition
+            else -> viewModel.formattedDuration
+        }
+    
+        // State for directional slide animation
+        var dismissDirection by remember { mutableStateOf(DismissDirection.NONE) }
+        val offsetX = remember { Animatable(0f) }
+        val animatedAlpha = remember { Animatable(1f) }
+        val coroutineScope = rememberCoroutineScope()
+        val density = LocalDensity.current
+    
+        // Function to handle dismiss with slide animation
+        val dismissWithSlide: (DismissDirection, () -> Unit) -> Unit = { direction, onComplete ->
+            dismissDirection = direction
+            isDismissing = true
+            coroutineScope.launch {
+                // Calculate target offset based on direction (slide by screen width)
+                val targetOffset = when (direction) {
+                    DismissDirection.LEFT -> -500f  // Slide left
+                    DismissDirection.RIGHT -> 500f  // Slide right
+                    DismissDirection.NONE -> 0f
+                }
+            
+                // Animate offset and alpha simultaneously
+                launch {
+                    offsetX.animateTo(
+                        targetValue = targetOffset,
+                        animationSpec = tween(durationMillis = 250)
+                    )
+                }
+                launch {
+                    animatedAlpha.animateTo(
+                        targetValue = 0f,
+                        animationSpec = tween(durationMillis = 250)
+                    )
+                }.join()
+            
+                // Execute completion callback after animation
+                onComplete()
+            
+                // Reset animation state
+                offsetX.snapTo(0f)
+                animatedAlpha.snapTo(1f)
+                dismissDirection = DismissDirection.NONE
+            }
+        }
+    
+        // Main container - animated visibility when showing/hiding
+        // Container styling matches MessageComposer compose box
+        AnimatedVisibility(
+            visible = status != InlineAudioRecorderStatus.IDLE,
+            enter = expandVertically(
+                animationSpec = tween(durationMillis = 250),
+                expandFrom = Alignment.Top
+            ) + fadeIn(animationSpec = tween(durationMillis = 250)),
+            exit = shrinkVertically(
+                animationSpec = tween(durationMillis = 200),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut(animationSpec = tween(durationMillis = 200))
+        ) {
+            val inlineRecorderCd = when (status) {
+                InlineAudioRecorderStatus.RECORDING -> stringResource(R.string.cometchat_a11y_recording_in_progress_elapsed, displayTime)
+                InlineAudioRecorderStatus.PAUSED -> stringResource(R.string.cometchat_a11y_recording_paused_at, displayTime)
+                InlineAudioRecorderStatus.COMPLETED -> stringResource(R.string.cometchat_a11y_recording_complete_duration, displayTime)
+                InlineAudioRecorderStatus.PLAYING -> stringResource(R.string.cometchat_a11y_playing_recording_time, displayTime)
+                InlineAudioRecorderStatus.ERROR -> stringResource(R.string.cometchat_a11y_recording_error_msg, errorMessage ?: "")
+                else -> stringResource(R.string.cometchat_a11y_audio_recorder)
+            }
+            val containerModifier = modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    translationX = offsetX.value
+                    alpha = animatedAlpha.value
+                }
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.borderRadius)
+                )
+                .then(
+                    if (style.border != null) {
+                        Modifier.border(style.border, RoundedCornerShape(style.borderRadius))
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(12.dp)  // Figma: 12dp padding inside compose box (same as MessageComposer)
+                .semantics {
+                    contentDescription = inlineRecorderCd
+                }
+        
+            when (status) {
+                InlineAudioRecorderStatus.ERROR -> {
+                    // ERROR State UI
+                    // **Validates: Requirements 1.15**
+                    ErrorStateContent(
+                        errorMessage = errorMessage ?: "Unknown error",
+                        style = style,
+                        onRecover = {
+                            viewModel.recover()
+                            recorderManager.deleteRecording()
+                        },
+                        modifier = containerModifier
+                    )
+                }
+                else -> {
+                    // Use custom controls view if provided
+                    if (controlsView != null) {
+                        controlsView(status)
+                    } else {
+                        // Standard layout matching XML: [Delete] [8dp] [Record/Play] [8dp] [Waveform (weight=1)] [8dp] [Duration (48dp)] [8dp] [Pause/Mic] [8dp] [Send]
+                        Row(
+                            modifier = containerModifier,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val cdHoist11 = stringResource(R.string.cometchat_a11y_duration, displayTime)
+                            // Delete button (always visible)
+                            // **Validates: Requirements 9.1, 9.2**
+                            DeleteButton(
+                                style = style,
+                                onClick = {
+                                    // Release the mic and discard the file immediately — waiting for the
+                                    // slide animation to finish would keep recording for another 250ms.
+                                    recorderManager.deleteRecording()
+
+                                    // Slide left animation when delete is clicked. The ViewModel stays
+                                    // non-IDLE until the animation completes so the row remains visible.
+                                    dismissWithSlide(DismissDirection.LEFT) {
+                                        viewModel.deleteRecording()
+                                        onCancel?.invoke()
+                                    }
                                 }
-                            }
-                        )
+                            )
                         
-                        Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                         
-                        // Record/Play button area
-                        // **Validates: Requirements 9.4, 9.5, 9.6**
-                        RecordPlayButton(
-                            status = status,
-                            style = style,
-                            onRecordClick = {
-                                // This shouldn't happen in non-IDLE states
-                            },
-                            onPlayClick = {
-                                if (status == InlineAudioRecorderStatus.PAUSED) {
-                                    // Stop recording first to finalize the file, then start playback.
-                                    // stopRecording() suspends while the file flushes, so run it in a
-                                    // coroutine to keep the flush-wait off the main thread.
-                                    coroutineScope.launch {
-                                        recorderManager.stopRecording()
-                                        viewModel.stopRecording()
-                                        // Start playback after stopping
+                            // Record/Play button area
+                            // **Validates: Requirements 9.4, 9.5, 9.6**
+                            RecordPlayButton(
+                                status = status,
+                                style = style,
+                                onRecordClick = {
+                                    // This shouldn't happen in non-IDLE states
+                                },
+                                onPlayClick = {
+                                    if (status == InlineAudioRecorderStatus.PAUSED) {
+                                        // Stop recording first to finalize the file, then start playback.
+                                        // stopRecording() suspends while the file flushes, so run it in a
+                                        // coroutine to keep the flush-wait off the main thread.
+                                        coroutineScope.launch {
+                                            recorderManager.stopRecording()
+                                            viewModel.stopRecording()
+                                            // Start playback after stopping
+                                            recorderManager.startPlayback()
+                                            viewModel.startPlayback()
+                                        }
+                                    } else if (status == InlineAudioRecorderStatus.COMPLETED) {
                                         recorderManager.startPlayback()
                                         viewModel.startPlayback()
+                                    } else if (status == InlineAudioRecorderStatus.PLAYING) {
+                                        recorderManager.pausePlayback()
+                                        viewModel.pausePlayback()
                                     }
-                                } else if (status == InlineAudioRecorderStatus.COMPLETED) {
-                                    recorderManager.startPlayback()
-                                    viewModel.startPlayback()
-                                } else if (status == InlineAudioRecorderStatus.PLAYING) {
-                                    recorderManager.pausePlayback()
-                                    viewModel.pausePlayback()
                                 }
-                            }
-                        )
+                            )
                         
-                        Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                         
-                        // Waveform visualization - takes all remaining space
-                        // **Validates: Requirements 3.1, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4**
-                        if (waveformView != null) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(24.dp)
-                            ) {
-                                waveformView(
-                                    amplitudes,
-                                    progress,
-                                    status == InlineAudioRecorderStatus.RECORDING
+                            // Waveform visualization - takes all remaining space
+                            // **Validates: Requirements 3.1, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4**
+                            if (waveformView != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(24.dp)
+                                ) {
+                                    waveformView(
+                                        amplitudes,
+                                        progress,
+                                        status == InlineAudioRecorderStatus.RECORDING
+                                    )
+                                }
+                            } else {
+                                CometChatInlineAudioWaveform(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(24.dp),
+                                    amplitudes = amplitudes,
+                                    progress = progress,
+                                    isRecording = status == InlineAudioRecorderStatus.RECORDING,
+                                    isPlaying = status == InlineAudioRecorderStatus.PLAYING,
+                                    style = style.waveformStyle,
+                                    onSeek = if (status == InlineAudioRecorderStatus.COMPLETED || 
+                                                 status == InlineAudioRecorderStatus.PLAYING) {
+                                        { seekProgress ->
+                                            val seekPositionMs = (seekProgress * duration).toLong()
+                                            recorderManager.seekTo(seekPositionMs)
+                                            viewModel.seekTo(seekPositionMs)
+                                        }
+                                    } else null
                                 )
                             }
-                        } else {
-                            CometChatInlineAudioWaveform(
+                        
+                            Spacer(modifier = Modifier.width(8.dp))
+                        
+                            // Duration text with fixed width (48dp matching XML)
+                            // **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.6, 7.7**
+                            Text(
+                                text = displayTime,
+                                color = style.durationTextColor,
+                                style = style.durationTextStyle,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .height(24.dp),
-                                amplitudes = amplitudes,
-                                progress = progress,
-                                isRecording = status == InlineAudioRecorderStatus.RECORDING,
-                                isPlaying = status == InlineAudioRecorderStatus.PLAYING,
-                                style = style.waveformStyle,
-                                onSeek = if (status == InlineAudioRecorderStatus.COMPLETED || 
-                                             status == InlineAudioRecorderStatus.PLAYING) {
-                                    { seekProgress ->
-                                        val seekPositionMs = (seekProgress * duration).toLong()
-                                        recorderManager.seekTo(seekPositionMs)
-                                        viewModel.seekTo(seekPositionMs)
+                                    .width(48.dp)
+                                    .semantics {
+                                        contentDescription = cdHoist11
                                     }
-                                } else null
+                            )
+                        
+                            Spacer(modifier = Modifier.width(8.dp))
+                        
+                            // Pause/Mic button
+                            // **Validates: Requirements 9.7, 9.8, 9.9, 9.10**
+                            PauseMicButton(
+                                status = status,
+                                style = style,
+                                isPauseResumeSupported = recorderManager.isPauseResumeSupported(),
+                                onPauseClick = {
+                                    recorderManager.pauseRecording()
+                                    viewModel.pauseRecording()
+                                },
+                                onResumeClick = {
+                                    recorderManager.resumeRecording()
+                                    viewModel.resumeRecording()
+                                }
+                            )
+                        
+                            Spacer(modifier = Modifier.width(8.dp))
+                        
+                            // Send button
+                            // **Validates: Requirements 9.11**
+                            SendButton(
+                                style = style,
+                                onClick = {
+                                    // Stop recording BEFORE the animation so the file is finalized and
+                                    // flushed to disk by the time we hand it to the caller. stopRecording()
+                                    // suspends while the muxer flushes, so run it in a coroutine to keep
+                                    // the flush-wait off the main thread.
+                                    coroutineScope.launch {
+                                        val recordedFile = if (status == InlineAudioRecorderStatus.RECORDING ||
+                                            status == InlineAudioRecorderStatus.PAUSED
+                                        ) {
+                                            recorderManager.stopRecording().also { viewModel.stopRecording() }
+                                        } else {
+                                            recorderManager.getRecordedFile()
+                                        }
+
+                                        if (recordedFile == null || !recordedFile.exists() || recordedFile.length() == 0L) {
+                                            onError?.invoke("Failed to save recording")
+                                            return@launch
+                                        }
+
+                                        // The submitted file outlives this composable — the caller uploads it
+                                        // asynchronously. Hand ownership over before onDispose runs release(),
+                                        // which would otherwise delete the file mid-upload.
+                                        recorderManager.markAsSubmitted()
+
+                                        // Slide right animation when send is clicked
+                                        dismissWithSlide(DismissDirection.RIGHT) {
+                                            onSubmit?.invoke(recordedFile)
+                                        }
+                                    }
+                                }
                             )
                         }
-                        
-                        Spacer(modifier = Modifier.width(8.dp))
-                        
-                        // Duration text with fixed width (48dp matching XML)
-                        // **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.6, 7.7**
-                        Text(
-                            text = displayTime,
-                            color = style.durationTextColor,
-                            style = style.durationTextStyle,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier
-                                .width(48.dp)
-                                .semantics {
-                                    contentDescription = cdHoist11
-                                }
-                        )
-                        
-                        Spacer(modifier = Modifier.width(8.dp))
-                        
-                        // Pause/Mic button
-                        // **Validates: Requirements 9.7, 9.8, 9.9, 9.10**
-                        PauseMicButton(
-                            status = status,
-                            style = style,
-                            isPauseResumeSupported = recorderManager.isPauseResumeSupported(),
-                            onPauseClick = {
-                                recorderManager.pauseRecording()
-                                viewModel.pauseRecording()
-                            },
-                            onResumeClick = {
-                                recorderManager.resumeRecording()
-                                viewModel.resumeRecording()
-                            }
-                        )
-                        
-                        Spacer(modifier = Modifier.width(8.dp))
-                        
-                        // Send button
-                        // **Validates: Requirements 9.11**
-                        SendButton(
-                            style = style,
-                            onClick = {
-                                // Stop recording BEFORE the animation so the file is finalized and
-                                // flushed to disk by the time we hand it to the caller. stopRecording()
-                                // suspends while the muxer flushes, so run it in a coroutine to keep
-                                // the flush-wait off the main thread.
-                                coroutineScope.launch {
-                                    val recordedFile = if (status == InlineAudioRecorderStatus.RECORDING ||
-                                        status == InlineAudioRecorderStatus.PAUSED
-                                    ) {
-                                        recorderManager.stopRecording().also { viewModel.stopRecording() }
-                                    } else {
-                                        recorderManager.getRecordedFile()
-                                    }
-
-                                    if (recordedFile == null || !recordedFile.exists() || recordedFile.length() == 0L) {
-                                        onError?.invoke("Failed to save recording")
-                                        return@launch
-                                    }
-
-                                    // The submitted file outlives this composable — the caller uploads it
-                                    // asynchronously. Hand ownership over before onDispose runs release(),
-                                    // which would otherwise delete the file mid-upload.
-                                    recorderManager.markAsSubmitted()
-
-                                    // Slide right animation when send is clicked
-                                    dismissWithSlide(DismissDirection.RIGHT) {
-                                        onSubmit?.invoke(recordedFile)
-                                    }
-                                }
-                            }
-                        )
                     }
                 }
             }
@@ -932,7 +938,7 @@ private fun ErrorStateContent(
                 }
         ) {
             Text(
-                text = "Retry",
+                text = stringResource(R.string.cometchat_retry),
                 color = CometChatTheme.colorScheme.colorWhite,
                 style = CometChatTheme.typography.buttonMedium
             )
@@ -962,4 +968,31 @@ public fun startInlineRecording(
         viewModel.startRecording()
     }
     return started
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatInlineAudioRecorder(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatInlineAudioRecorderViewModel = viewModel(),
+    style: CometChatInlineAudioRecorderStyle = CometChatInlineAudioRecorderStyle.default(),
+    onSubmit: ((File) -> Unit)? = null,
+    onCancel: (() -> Unit)? = null,
+    onError: ((String) -> Unit)? = null,
+    waveformView: (@Composable (amplitudes: List<Float>, progress: Float, isRecording: Boolean) -> Unit)? = null,
+    controlsView: (@Composable (status: InlineAudioRecorderStatus) -> Unit)? = null
+) {
+    CometChatInlineAudioRecorder(
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        onSubmit = onSubmit,
+        onCancel = onCancel,
+        onError = onError,
+        waveformView = waveformView,
+        controlsView = controlsView
+    )
 }

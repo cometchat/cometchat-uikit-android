@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.mediarecorder
 
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -12,7 +13,6 @@ import android.os.Looper
 import com.cometchat.uikit.core.utils.CometChatLogger
 import com.cometchat.uikit.core.viewmodel.MediaRecorderState
 import java.io.File
-import java.util.Locale
 
 /**
  * Callback interface for media recorder events.
@@ -131,7 +131,7 @@ public class MediaRecorderManager(private val context: Context) {
                 val seconds = (elapsedTime / 1000).toInt()
                 val minutes = seconds / 60
                 val secs = seconds % 60
-                val formattedTime = String.format(Locale.US, "%02d:%02d", minutes, secs)
+                val formattedTime = String.format(context.digitsLocale(), "%02d:%02d", minutes, secs)
                 callback?.onTimeUpdate(elapsedTime, formattedTime)
                 timerHandler.postDelayed(this, TIMER_UPDATE_INTERVAL)
             }
@@ -508,7 +508,7 @@ public class MediaRecorderManager(private val context: Context) {
         
         currentState = MediaRecorderState.IDLE
         callback?.onStateChange(MediaRecorderState.IDLE)
-        callback?.onTimeUpdate(0, "00:00")
+        callback?.onTimeUpdate(0, String.format(context.digitsLocale(), "%02d:%02d", 0, 0))
         callback?.onAmplitudeUpdate(0f)
         callback?.onPlaybackProgress(0f)
         

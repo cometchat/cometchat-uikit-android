@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.defaultstates
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,70 +46,72 @@ public fun CometChatErrorState(
     title: String = "Something went wrong",
     subtitle: String = "Unable to load data. Please try again."
 ) {
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_error_2, title, subtitle)
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-            .padding(32.dp)
-            .semantics {
-                contentDescription = cdHoist2
-                liveRegion = LiveRegionMode.Assertive
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading, style.retryButtonText)
-        // Icon
-        style.icon?.let { icon ->
-            Icon(
-                painter = icon,
-                contentDescription = null,
-                modifier = Modifier.size(style.iconSize),
-                tint = style.iconTint
+    CometChatBaseDirection {
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_error_2, title, subtitle)
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(style.backgroundColor)
+                .padding(32.dp)
+                .semantics {
+                    contentDescription = cdHoist2
+                    liveRegion = LiveRegionMode.Assertive
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            val cdHoist1 = stringResource(R.string.cometchat_a11y_loading, style.retryButtonText)
+            // Icon
+            style.icon?.let { icon ->
+                Icon(
+                    painter = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(style.iconSize),
+                    tint = style.iconTint
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            // Title
+            Text(
+                text = title,
+                style = style.titleTextStyle,
+                color = style.titleTextColor,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Subtitle
+            Text(
+                text = subtitle,
+                style = style.subtitleTextStyle,
+                color = style.subtitleTextColor,
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-        }
 
-        // Title
-        Text(
-            text = title,
-            style = style.titleTextStyle,
-            color = style.titleTextColor,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Subtitle
-        Text(
-            text = subtitle,
-            style = style.subtitleTextStyle,
-            color = style.subtitleTextColor,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Retry button
-        Button(
-            onClick = onRetry,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = style.retryButtonBackgroundColor
-            ),
-            modifier = Modifier
-                .focusable()
-                .semantics {
-                    contentDescription = cdHoist1
-                    role = Role.Button
-                }
-        ) {
-            Text(
-                text = style.retryButtonText,
-                style = style.retryButtonTextStyle,
-                color = style.retryButtonTextColor
-            )
+            // Retry button
+            Button(
+                onClick = onRetry,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = style.retryButtonBackgroundColor
+                ),
+                modifier = Modifier
+                    .focusable()
+                    .semantics {
+                        contentDescription = cdHoist1
+                        role = Role.Button
+                    }
+            ) {
+                Text(
+                    text = style.retryButtonText,
+                    style = style.retryButtonTextStyle,
+                    color = style.retryButtonTextColor
+                )
+            }
         }
     }
 }

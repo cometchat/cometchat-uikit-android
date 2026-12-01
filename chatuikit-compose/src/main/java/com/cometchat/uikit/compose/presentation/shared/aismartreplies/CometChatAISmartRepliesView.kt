@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.aismartreplies
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -72,6 +76,7 @@ import com.cometchat.uikit.core.state.SmartRepliesUIState
  * ```
  *
  * @param modifier Modifier to be applied to the component
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param uiState The current UI state (Idle, Loading, Loaded, or Error)
  * @param style Style configuration for the component
  * @param title Optional title text to display above the replies
@@ -93,82 +98,85 @@ public fun CometChatAISmartRepliesView(
     errorView: (@Composable () -> Unit)? = null,
     itemView: (@Composable (reply: String, position: Int) -> Unit)? = null,
     onClick: ((reply: String, position: Int) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onCloseClick: (() -> Unit)? = null
 ) {
-    val cdHoist4 = stringResource(R.string.cometchat_a11y_ai_smart_replies)
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist4 = stringResource(R.string.cometchat_a11y_ai_smart_replies)
+        val context = LocalContext.current
     
-    // Don't render anything in Idle state
-    if (uiState is SmartRepliesUIState.Idle) {
-        return
-    }
+        // Don't render anything in Idle state
+        if (uiState is SmartRepliesUIState.Idle) {
+            return@CometChatDirectionRoot
+        }
 
     
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (style.maxHeight > 0.dp) {
-                    Modifier.heightIn(max = style.maxHeight)
-                } else Modifier
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(
+                    if (style.maxHeight > 0.dp) {
+                        Modifier.heightIn(max = style.maxHeight)
+                    } else Modifier
+                )
+                .clip(RoundedCornerShape(style.cornerRadius))
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
+                )
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(
+                            width = style.strokeWidth,
+                            color = style.strokeColor,
+                            shape = RoundedCornerShape(style.cornerRadius)
+                        )
+                    } else Modifier
+                )
+                .semantics { contentDescription = cdHoist4 }
+        ) {
+            // Header with title and close icon
+            SmartRepliesHeader(
+                title = title ?: context.getString(R.string.cometchat_smart_replies),
+                style = style,
+                onCloseClick = onCloseClick
             )
-            .clip(RoundedCornerShape(style.cornerRadius))
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(
-                        width = style.strokeWidth,
-                        color = style.strokeColor,
-                        shape = RoundedCornerShape(style.cornerRadius)
-                    )
-                } else Modifier
-            )
-            .semantics { contentDescription = cdHoist4 }
-    ) {
-        // Header with title and close icon
-        SmartRepliesHeader(
-            title = title ?: context.getString(R.string.cometchat_smart_replies),
-            style = style,
-            onCloseClick = onCloseClick
-        )
         
-        // Content based on state
-        when (uiState) {
-            is SmartRepliesUIState.Loading -> {
-                if (loadingView != null) {
-                    loadingView()
-                } else {
-                    SmartRepliesShimmer(style = style)
+            // Content based on state
+            when (uiState) {
+                is SmartRepliesUIState.Loading -> {
+                    if (loadingView != null) {
+                        loadingView()
+                    } else {
+                        SmartRepliesShimmer(style = style)
+                    }
                 }
-            }
             
-            is SmartRepliesUIState.Error -> {
-                if (errorView != null) {
-                    errorView()
-                } else {
-                    SmartRepliesErrorView(
-                        errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
-                        style = style
-                    )
+                is SmartRepliesUIState.Error -> {
+                    if (errorView != null) {
+                        errorView()
+                    } else {
+                        SmartRepliesErrorView(
+                            errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
+                            style = style
+                        )
+                    }
                 }
-            }
             
-            is SmartRepliesUIState.Loaded -> {
-                if (uiState.replies.isNotEmpty()) {
-                    SmartRepliesList(
-                        replies = uiState.replies,
-                        style = style,
-                        itemView = itemView,
-                        onClick = onClick
-                    )
+                is SmartRepliesUIState.Loaded -> {
+                    if (uiState.replies.isNotEmpty()) {
+                        SmartRepliesList(
+                            replies = uiState.replies,
+                            style = style,
+                            itemView = itemView,
+                            onClick = onClick
+                        )
+                    }
                 }
-            }
             
-            is SmartRepliesUIState.Idle -> {
-                // Already handled above, but needed for exhaustive when
+                is SmartRepliesUIState.Idle -> {
+                    // Already handled above, but needed for exhaustive when
+                }
             }
         }
     }
@@ -195,6 +203,8 @@ private fun SmartRepliesHeader(
             text = title,
             color = style.titleTextColor,
             style = style.titleTextStyle,
+            // Option A (ENG-57197): the title sits at the panel's start whatever its language
+            textAlign = layoutStartTextAlign(title, LocalLayoutDirection.current),
             modifier = Modifier.weight(1f)
         )
         
@@ -404,4 +414,35 @@ private fun SmartReplyItemShimmer(
                 .background(shimmerBrush)
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAISmartRepliesView(
+    modifier: Modifier = Modifier,
+    uiState: SmartRepliesUIState = SmartRepliesUIState.Idle,
+    style: CometChatAISmartRepliesStyle = CometChatAISmartRepliesStyle.default(),
+    title: String? = null,
+    errorText: String? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable () -> Unit)? = null,
+    itemView: (@Composable (reply: String, position: Int) -> Unit)? = null,
+    onClick: ((reply: String, position: Int) -> Unit)? = null,
+    onCloseClick: (() -> Unit)? = null
+) {
+    CometChatAISmartRepliesView(
+        modifier = modifier,
+        uiState = uiState,
+        style = style,
+        title = title,
+        errorText = errorText,
+        loadingView = loadingView,
+        errorView = errorView,
+        itemView = itemView,
+        onClick = onClick,
+        onCloseClick = onCloseClick
+    )
 }

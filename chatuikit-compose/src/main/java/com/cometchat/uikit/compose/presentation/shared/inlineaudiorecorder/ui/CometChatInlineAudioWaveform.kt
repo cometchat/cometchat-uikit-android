@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.inlineaudiorecorder.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -54,124 +55,126 @@ public fun CometChatInlineAudioWaveform(
     style: CometChatInlineAudioWaveformStyle = CometChatInlineAudioWaveformStyle.default(),
     onSeek: ((Float) -> Unit)? = null
 ) {
-    val clampedProgress = progress.coerceIn(0f, 1f)
+    CometChatBaseDirection {
+        val clampedProgress = progress.coerceIn(0f, 1f)
     
-    // Prepare amplitudes for display
-    // During recording: show most recent amplitudes (new bars on right)
-    // During playback: show stored amplitudes
-    val inlineWaveformCd = when {
-        isRecording -> stringResource(R.string.cometchat_a11y_waveform_recording_amplitude)
-        isPlaying -> stringResource(R.string.cometchat_a11y_waveform_playback_progress)
-        else -> stringResource(R.string.cometchat_a11y_audio_waveform)
-    }
-    val displayAmplitudes = remember(amplitudes, style.barCount) {
-        prepareAmplitudesForDisplay(amplitudes, style.barCount)
-    }
+        // Prepare amplitudes for display
+        // During recording: show most recent amplitudes (new bars on right)
+        // During playback: show stored amplitudes
+        val inlineWaveformCd = when {
+            isRecording -> stringResource(R.string.cometchat_a11y_waveform_recording_amplitude)
+            isPlaying -> stringResource(R.string.cometchat_a11y_waveform_playback_progress)
+            else -> stringResource(R.string.cometchat_a11y_audio_waveform)
+        }
+        val displayAmplitudes = remember(amplitudes, style.barCount) {
+            prepareAmplitudesForDisplay(amplitudes, style.barCount)
+        }
     
-    // Determine if seeking is enabled (only in COMPLETED or PLAYING states)
-    val seekingEnabled = onSeek != null && !isRecording
+        // Determine if seeking is enabled (only in COMPLETED or PLAYING states)
+        val seekingEnabled = onSeek != null && !isRecording
     
-    Canvas(
-        modifier = modifier
-            .fillMaxSize()
-            .clipToBounds()
-            .then(
-                if (seekingEnabled) {
-                    Modifier
-                        .pointerInput(Unit) {
-                            detectTapGestures { offset ->
-                                // Calculate seek position from tap
-                                // **Validates: Requirements 5.1, 5.2, 5.5**
-                                val seekProgress = (offset.x / size.width).coerceIn(0f, 1f)
-                                onSeek?.invoke(seekProgress)
+        Canvas(
+            modifier = modifier
+                .fillMaxSize()
+                .clipToBounds()
+                .then(
+                    if (seekingEnabled) {
+                        Modifier
+                            .pointerInput(Unit) {
+                                detectTapGestures { offset ->
+                                    // Calculate seek position from tap
+                                    // **Validates: Requirements 5.1, 5.2, 5.5**
+                                    val seekProgress = (offset.x / size.width).coerceIn(0f, 1f)
+                                    onSeek?.invoke(seekProgress)
+                                }
                             }
-                        }
-                        .pointerInput(Unit) {
-                            detectDragGestures { change, _ ->
-                                // Calculate seek position from drag
-                                // **Validates: Requirements 5.3, 5.4, 5.5**
-                                change.consume()
-                                val seekProgress = (change.position.x / size.width).coerceIn(0f, 1f)
-                                onSeek?.invoke(seekProgress)
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, _ ->
+                                    // Calculate seek position from drag
+                                    // **Validates: Requirements 5.3, 5.4, 5.5**
+                                    change.consume()
+                                    val seekProgress = (change.position.x / size.width).coerceIn(0f, 1f)
+                                    onSeek?.invoke(seekProgress)
+                                }
                             }
-                        }
-                } else {
-                    Modifier
-                }
-            )
-            .semantics {
-                contentDescription = inlineWaveformCd
-            }
-    ) {
-        val canvasWidth = size.width
-        val canvasHeight = size.height
-        val centerY = canvasHeight / 2
-        
-        val barWidthPx = style.barWidth.toPx()
-        val barSpacingPx = style.barSpacing.toPx()
-        val barMinHeightPx = style.barMinHeight.toPx()
-        val barMaxHeightPx = style.barMaxHeight.toPx()
-        val barCornerRadiusPx = style.barCornerRadius.toPx()
-        
-        // Calculate total width needed for all bars
-        val totalBarsWidth = style.barCount * barWidthPx + (style.barCount - 1) * barSpacingPx
-        
-        // Start position to center the bars horizontally
-        val startX = (canvasWidth - totalBarsWidth) / 2
-        
-        // Calculate which bar index corresponds to the current progress
-        // **Validates: Requirements 4.2, 4.3**
-        val progressBarIndex = (clampedProgress * style.barCount).toInt()
-        
-        for (i in 0 until style.barCount) {
-            // Get amplitude for this bar
-            val barAmplitude = displayAmplitudes.getOrElse(i) { 0f }.coerceIn(0f, 1f)
-            
-            // Calculate bar height using the formula:
-            // barHeight = minHeight + (amplitude × (maxHeight - minHeight))
-            // **Validates: Requirements 3.4, 3.6, 3.7**
-            val barHeight = calculateBarHeight(
-                amplitude = barAmplitude,
-                minHeight = barMinHeightPx,
-                maxHeight = barMaxHeightPx
-            )
-            
-            // Calculate bar position (centered vertically)
-            // topY = centerY - (barHeight / 2)
-            // **Validates: Requirements 3.4**
-            val x = startX + i * (barWidthPx + barSpacingPx)
-            val halfHeight = barHeight / 2
-            val topY = centerY - halfHeight
-            
-            // Determine bar color based on state
-            // **Validates: Requirements 3.5, 4.2, 4.3, 4.4**
-            val barColor = when {
-                isRecording -> {
-                    // During recording: all bars use recording color (purple)
-                    style.recordingBarColor
-                }
-                isPlaying || clampedProgress > 0f -> {
-                    // During playback: bars before progress are playing color (purple)
-                    // bars after progress are default color (grey)
-                    if (i <= progressBarIndex) {
-                        style.playingBarColor
                     } else {
+                        Modifier
+                    }
+                )
+                .semantics {
+                    contentDescription = inlineWaveformCd
+                }
+        ) {
+            val canvasWidth = size.width
+            val canvasHeight = size.height
+            val centerY = canvasHeight / 2
+        
+            val barWidthPx = style.barWidth.toPx()
+            val barSpacingPx = style.barSpacing.toPx()
+            val barMinHeightPx = style.barMinHeight.toPx()
+            val barMaxHeightPx = style.barMaxHeight.toPx()
+            val barCornerRadiusPx = style.barCornerRadius.toPx()
+        
+            // Calculate total width needed for all bars
+            val totalBarsWidth = style.barCount * barWidthPx + (style.barCount - 1) * barSpacingPx
+        
+            // Start position to center the bars horizontally
+            val startX = (canvasWidth - totalBarsWidth) / 2
+        
+            // Calculate which bar index corresponds to the current progress
+            // **Validates: Requirements 4.2, 4.3**
+            val progressBarIndex = (clampedProgress * style.barCount).toInt()
+        
+            for (i in 0 until style.barCount) {
+                // Get amplitude for this bar
+                val barAmplitude = displayAmplitudes.getOrElse(i) { 0f }.coerceIn(0f, 1f)
+            
+                // Calculate bar height using the formula:
+                // barHeight = minHeight + (amplitude × (maxHeight - minHeight))
+                // **Validates: Requirements 3.4, 3.6, 3.7**
+                val barHeight = calculateBarHeight(
+                    amplitude = barAmplitude,
+                    minHeight = barMinHeightPx,
+                    maxHeight = barMaxHeightPx
+                )
+            
+                // Calculate bar position (centered vertically)
+                // topY = centerY - (barHeight / 2)
+                // **Validates: Requirements 3.4**
+                val x = startX + i * (barWidthPx + barSpacingPx)
+                val halfHeight = barHeight / 2
+                val topY = centerY - halfHeight
+            
+                // Determine bar color based on state
+                // **Validates: Requirements 3.5, 4.2, 4.3, 4.4**
+                val barColor = when {
+                    isRecording -> {
+                        // During recording: all bars use recording color (purple)
+                        style.recordingBarColor
+                    }
+                    isPlaying || clampedProgress > 0f -> {
+                        // During playback: bars before progress are playing color (purple)
+                        // bars after progress are default color (grey)
+                        if (i <= progressBarIndex) {
+                            style.playingBarColor
+                        } else {
+                            style.barColor
+                        }
+                    }
+                    else -> {
+                        // Static state (COMPLETED, not playing): all bars grey
                         style.barColor
                     }
                 }
-                else -> {
-                    // Static state (COMPLETED, not playing): all bars grey
-                    style.barColor
-                }
-            }
             
-            // Draw the bar with rounded corners
-            drawRoundRect(
-                color = barColor,
-                topLeft = Offset(x, topY),
-                size = Size(barWidthPx, barHeight),
-                cornerRadius = CornerRadius(barCornerRadiusPx, barCornerRadiusPx)
-            )
+                // Draw the bar with rounded corners
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = Offset(x, topY),
+                    size = Size(barWidthPx, barHeight),
+                    cornerRadius = CornerRadius(barCornerRadiusPx, barCornerRadiusPx)
+                )
+            }
         }
     }
 }

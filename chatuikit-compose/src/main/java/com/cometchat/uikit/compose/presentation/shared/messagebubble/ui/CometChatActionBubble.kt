@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -21,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.cometchat.chat.models.Action
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatActionBubbleStyle
+import com.cometchat.uikit.core.utils.GroupActionText
 
 /**
  * A composable that displays an action message bubble.
@@ -41,8 +46,10 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
  * )
  * ```
  *
- * @param message The [Action] message to display
+ * @param message The [Action] message to display; a group-member action shows the translated
+ *   sentence from [GroupActionText], any other action its server text
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle,
  *              so all wrapper properties like backgroundColor, cornerRadius are directly accessible)
  */
@@ -50,17 +57,22 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
 public fun CometChatActionBubble(
     message: Action,
     modifier: Modifier = Modifier,
-    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    val actionText = remember(message.id) {
-        message.message ?: ""
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val configuration = LocalConfiguration.current
+        val actionText = remember(message.id, configuration) {
+            GroupActionText.build(context, message)
+        }
 
-    CometChatActionBubble(
-        text = actionText,
-        modifier = modifier,
-        style = style
-    )
+        CometChatActionBubble(
+            text = actionText,
+            modifier = modifier,
+            style = style
+        )
+    }
 }
 
 /**
@@ -68,6 +80,7 @@ public fun CometChatActionBubble(
  *
  * @param text The action text to display
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle,
  *              so all wrapper properties like backgroundColor, cornerRadius are directly accessible)
  */
@@ -75,13 +88,16 @@ public fun CometChatActionBubble(
 public fun CometChatActionBubble(
     text: String,
     modifier: Modifier = Modifier,
-    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    ActionBubbleContent(
-        text = text,
-        modifier = modifier,
-        style = style
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        ActionBubbleContent(
+            text = text,
+            modifier = modifier,
+            style = style
+        )
+    }
 }
 
 /**
@@ -90,6 +106,7 @@ public fun CometChatActionBubble(
  *
  * @param text The annotated action text to display
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle,
  *              so all wrapper properties like backgroundColor, cornerRadius are directly accessible)
  */
@@ -97,13 +114,16 @@ public fun CometChatActionBubble(
 public fun CometChatActionBubble(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
-    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    ActionBubbleAnnotatedContent(
-        text = text,
-        modifier = modifier,
-        style = style
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        ActionBubbleAnnotatedContent(
+            text = text,
+            modifier = modifier,
+            style = style
+        )
+    }
 }
 
 @Composable
@@ -186,4 +206,55 @@ private fun ActionBubbleAnnotatedContent(
             )
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatActionBubble(
+    message: Action,
+    modifier: Modifier = Modifier,
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+) {
+    CometChatActionBubble(
+        message = message,
+        modifier = modifier,
+        style = style
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatActionBubble(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+) {
+    CometChatActionBubble(
+        text = text,
+        modifier = modifier,
+        style = style
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatActionBubble(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: CometChatActionBubbleStyle = CometChatActionBubbleStyle.default()
+) {
+    CometChatActionBubble(
+        text = text,
+        modifier = modifier,
+        style = style
+    )
 }

@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.shared.erroralert
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,39 +50,43 @@ public fun CometChatErrorAlert(
     style: CometChatErrorAlertStyle = CometChatErrorAlertStyle.default(),
     displayDurationMillis: Long = 4000L
 ) {
-    if (message.isNullOrBlank()) return
-    // Auto-dismiss after the timeout. The caller owns visibility (it only composes this while there
-    // is a message), so presence drives show/hide instead of an inner AnimatedVisibility — nesting
-    // an exit animation inside a self-sizing Popup left the alert flashing on appear and stuck on ✕.
-    LaunchedEffect(message) {
-        delay(displayDurationMillis)
-        onDismiss()
-    }
+    CometChatBaseDirection {
+        if (message.isNullOrBlank()) return@CometChatBaseDirection
+        // Auto-dismiss after the timeout. The caller owns visibility (it only composes this while there
+        // is a message), so presence drives show/hide instead of an inner AnimatedVisibility — nesting
+        // an exit animation inside a self-sizing Popup left the alert flashing on appear and stuck on ✕.
+        LaunchedEffect(message) {
+            delay(displayDurationMillis)
+            onDismiss()
+        }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(style.cornerRadius))
-            .background(style.backgroundColor)
-            .padding(horizontal = 12.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = message,
-            style = style.textStyle,
-            color = style.contentColor,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Icon(
-            painter = painterResource(R.drawable.cometchat_ic_close),
-            contentDescription = stringResource(R.string.cometchat_close),
-            tint = style.closeIconTint,
-            modifier = Modifier
-                .size(20.dp)
-                .clickable { onDismiss() }
-        )
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(style.cornerRadius))
+                .background(style.backgroundColor)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = message,
+                style = style.textStyle,
+                color = style.contentColor,
+                // Option A (ENG-57197): the message sits at the alert's start whatever its language
+                textAlign = layoutStartTextAlign(message, LocalLayoutDirection.current),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                painter = painterResource(R.drawable.cometchat_ic_close),
+                contentDescription = stringResource(R.string.cometchat_close),
+                tint = style.closeIconTint,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable { onDismiss() }
+            )
+        }
     }
 }

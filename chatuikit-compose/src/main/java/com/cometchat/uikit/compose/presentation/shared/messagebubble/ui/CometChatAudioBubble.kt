@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatMediaLtr
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,6 +61,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 private const val TAG = "AudioBubble"
 private const val BAR_COUNT = 28
@@ -71,22 +76,25 @@ public fun CometChatAudioBubble(
         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing()
         else -> CometChatAudioBubbleStyle.incoming()
     },
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val audioUrl = message.attachment?.fileUrl ?: ""
-    val messageId = message.id.toInt()
-    val fileName = message.attachment?.fileName ?: "audio_${messageId}.m4a"
-    val fileSize = message.attachment?.fileSize ?: 0
-    // Offline (G9): local path → URL → placeholder. Null when offline is off: today's path.
-    // Re-resolve when the connection comes back (G9).
-    val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
-    val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
-        MediaSourceResolver.resolve(message.attachment)
+    CometChatDirectionRoot(layoutDirection) {
+        val audioUrl = message.attachment?.fileUrl ?: ""
+        val messageId = message.id.toInt()
+        val fileName = message.attachment?.fileName ?: "audio_${messageId}.m4a"
+        val fileSize = message.attachment?.fileSize ?: 0
+        // Offline (G9): local path → URL → placeholder. Null when offline is off: today's path.
+        // Re-resolve when the connection comes back (G9).
+        val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
+        val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
+            MediaSourceResolver.resolve(message.attachment)
+        }
+        CometChatAudioBubbleContent(
+            audioUrl, messageId, fileName, fileSize, style, alignment, onLongClick, modifier,
+            offlineSource = offlineSource, offlineAttachment = message.attachment
+        )
     }
-    CometChatAudioBubbleContent(
-        audioUrl, messageId, fileName, fileSize, style, alignment, onLongClick, modifier,
-        offlineSource = offlineSource, offlineAttachment = message.attachment
-    )
 }
 
 @Composable
@@ -98,9 +106,12 @@ public fun CometChatAudioBubble(
         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing()
         else -> CometChatAudioBubbleStyle.incoming()
     },
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    CometChatAudioBubbleContent(audioUrl, audioUrl.hashCode(), "audio_${audioUrl.hashCode()}.m4a", fileSize, style, alignment, onLongClick, modifier)
+    CometChatDirectionRoot(layoutDirection) {
+        CometChatAudioBubbleContent(audioUrl, audioUrl.hashCode(), "audio_${audioUrl.hashCode()}.m4a", fileSize, style, alignment, onLongClick, modifier)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -115,6 +126,7 @@ private fun CometChatAudioBubbleContent(
 ) {
     val cdHoist1 = stringResource(R.string.cometchat_a11y_audio_message)
     val context = LocalContext.current
+    val digits = currentDigitsLocale()
     val scope = rememberCoroutineScope()
     val playedColor = style.playedBarColor
     val unplayedColor = style.unplayedBarColor
@@ -129,8 +141,8 @@ private fun CometChatAudioBubbleContent(
     val offlinePlaceholder = offlineSource as? MediaSource.Placeholder
     val initialDisplayText = when {
         offlinePlaceholder != null -> offlineMediaCaption(context, offlinePlaceholder).replace("\n", " · ")
-        fileSize > 0 -> formatFileSize(fileSize)
-        else -> "00:00 / 00:00"
+        fileSize > 0 -> formatFileSize(fileSize, digits)
+        else -> "${formatDurationMs(0, digits)} / ${formatDurationMs(0, digits)}"
     }
     var durationText by remember { mutableStateOf(initialDisplayText) }
 
@@ -154,14 +166,14 @@ private fun CometChatAudioBubbleContent(
                 isDownloaded = false
                 durationText = initialDisplayText
             }) {
-                durationText = "00:00 / ${formatDurationMs(playbackState.totalDuration)}"
+                durationText = "${formatDurationMs(0, digits)} / ${formatDurationMs(playbackState.totalDuration, digits)}"
             }
         } else if (audioUrl.isNotEmpty()) {
             waveformData = WaveformUtils.generateDeterministicWaveform(audioUrl, BAR_COUNT)
         }
         playState = playbackState.playState
         if (playbackState.totalDuration > 0) {
-            durationText = "${formatDurationMs(playbackState.currentPosition)} / ${formatDurationMs(playbackState.totalDuration)}"
+            durationText = "${formatDurationMs(playbackState.currentPosition, digits)} / ${formatDurationMs(playbackState.totalDuration, digits)}"
             progress = playbackState.progress
         }
     }
@@ -171,13 +183,13 @@ private fun CometChatAudioBubbleContent(
             playbackState.updatePosition()
             progress = playbackState.progress
             val pos = playbackState.currentPosition; val dur = playbackState.totalDuration
-            durationText = "${formatDurationMs(pos)} / ${formatDurationMs(dur)}"
+            durationText = "${formatDurationMs(pos, digits)} / ${formatDurationMs(dur, digits)}"
             playState = playbackState.playState
             delay(POLL_INTERVAL_MS)
         }
         if (playState == PlayState.STOPPED || playState == PlayState.PAUSED) {
             val dur = playbackState.totalDuration; val pos = playbackState.currentPosition
-            if (dur > 0) { durationText = "${formatDurationMs(pos)} / ${formatDurationMs(dur)}"; progress = playbackState.progress }
+            if (dur > 0) { durationText = "${formatDurationMs(pos, digits)} / ${formatDurationMs(dur, digits)}"; progress = playbackState.progress }
         }
     }
 
@@ -206,7 +218,7 @@ private fun CometChatAudioBubbleContent(
                         durationText = initialDisplayText
                     }) {
                         isInitializing = false
-                        durationText = "00:00 / ${formatDurationMs(playbackState.totalDuration)}"
+                        durationText = "${formatDurationMs(0, digits)} / ${formatDurationMs(playbackState.totalDuration, digits)}"
                         playbackState.play(); playState = PlayState.PLAYING
                     }
                 }
@@ -222,22 +234,25 @@ private fun CometChatAudioBubbleContent(
     fun onSeek(seekProgress: Float) {
         playbackState.seekToProgress(seekProgress); progress = seekProgress
         val dur = playbackState.totalDuration; val pos = (dur * seekProgress).toLong()
-        durationText = "${formatDurationMs(pos)} / ${formatDurationMs(dur)}"
+        durationText = "${formatDurationMs(pos, digits)} / ${formatDurationMs(dur, digits)}"
     }
 
-    Row(
-        modifier = modifier.width(240.dp)
-            .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}, onLongClick = onLongClick)
-            .padding(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 4.dp)
-            .semantics { contentDescription = cdHoist1 },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AudioBubblePlayPauseButton(playState, isDownloading, downloadProgress, isInitializing, ::onPlayTap, style.playIconTint, style.buttonBackgroundColor)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            SeekableWaveform(waveformData, progress, playedColor, unplayedColor, if (isDownloaded) ::onSeek else null, isDownloaded, height = 32.dp)
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(text = durationText, color = durationColor, style = style.durationTextStyle, fontSize = 12.sp, maxLines = 1)
+    // Media player row: left-to-right in every language and kit direction (ENG-41258).
+    CometChatMediaLtr {
+        Row(
+            modifier = modifier.width(240.dp)
+                .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}, onLongClick = onLongClick)
+                .padding(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 4.dp)
+                .semantics { contentDescription = cdHoist1 },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AudioBubblePlayPauseButton(playState, isDownloading, downloadProgress, isInitializing, ::onPlayTap, style.playIconTint, style.buttonBackgroundColor)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                SeekableWaveform(waveformData, progress, playedColor, unplayedColor, if (isDownloaded) ::onSeek else null, isDownloaded, height = 32.dp)
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(text = durationText, color = durationColor, style = style.durationTextStyle, fontSize = 12.sp, maxLines = 1)
+            }
         }
     }
 }
@@ -292,17 +307,64 @@ private suspend fun downloadFile(url: String, targetFile: File, onProgress: (Flo
     } catch (e: Exception) { CometChatLogger.e(TAG, "Download failed: ${e.message}"); tempFile.delete(); null }
 }
 
-public fun formatDurationMs(ms: Long): String {
-    if (ms <= 0) return "00:00"
+public fun formatDurationMs(ms: Long): String = formatDurationMs(ms, digitsLocale(Locale.getDefault()))
+
+/** [formatDurationMs] in [locale]'s digits (Arabic-Indic in Arabic), including the zero clock. */
+internal fun formatDurationMs(ms: Long, locale: Locale): String {
+    if (ms <= 0) return String.format(locale, "%02d:%02d", 0, 0)
     val totalSeconds = ms / 1000; val minutes = (totalSeconds / 60).toInt(); val seconds = (totalSeconds % 60).toInt()
-    return String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    return String.format(locale, "%02d:%02d", minutes, seconds)
 }
 
-private fun formatFileSize(bytes: Int): String {
+private fun formatFileSize(bytes: Int, locale: Locale): String {
     return when {
-        bytes <= 0 -> "0 KB"
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> "${bytes / 1024} KB"
-        else -> String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+        bytes <= 0 -> String.format(locale, "%d KB", 0)
+        bytes < 1024 -> String.format(locale, "%d B", bytes)
+        bytes < 1024 * 1024 -> String.format(locale, "%d KB", bytes / 1024)
+        else -> String.format(locale, "%.1f MB", bytes / (1024.0 * 1024.0))
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAudioBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatAudioBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing() else -> CometChatAudioBubbleStyle.incoming() },
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatAudioBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAudioBubble(
+    audioUrl: String,
+    fileSize: Int,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatAudioBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing() else -> CometChatAudioBubbleStyle.incoming() },
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatAudioBubble(
+        audioUrl = audioUrl,
+        fileSize = fileSize,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onLongClick = onLongClick
+    )
 }

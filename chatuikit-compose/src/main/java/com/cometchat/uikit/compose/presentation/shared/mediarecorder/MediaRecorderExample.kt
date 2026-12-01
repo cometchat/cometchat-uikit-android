@@ -1,6 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.mediarecorder
 
-import android.widget.Toast
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +19,7 @@ public fun MediaRecorderExample(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val kitSnackbar = kitSnackbarHost()
     
     Column(
         modifier = modifier
@@ -37,13 +38,13 @@ public fun MediaRecorderExample(
         CometChatMediaRecorder(
             modifier = Modifier.fillMaxWidth(),
             onClose = {
-                Toast.makeText(context, "Recording cancelled", Toast.LENGTH_SHORT).show()
+                kitSnackbar.show("Recording cancelled")
             },
             onSubmit = { file, ctx ->
                 if (file != null) {
-                    Toast.makeText(ctx, "Recording submitted: ${file.name}", Toast.LENGTH_SHORT).show()
+                    kitSnackbar.show("Recording submitted: ${file.name}")
                 } else {
-                    Toast.makeText(ctx, "No recording to submit", Toast.LENGTH_SHORT).show()
+                    kitSnackbar.show("No recording to submit")
                 }
             }
         )
@@ -69,6 +70,7 @@ public fun CustomMediaRecorderExample(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val kitSnackbar = kitSnackbarHost()
     
     CometChatMediaRecorder(
         modifier = modifier,
@@ -83,13 +85,13 @@ public fun CustomMediaRecorderExample(
         ),
         onClose = {
             // Handle close action
-            Toast.makeText(context, "Recording cancelled", Toast.LENGTH_SHORT).show()
+            kitSnackbar.show("Recording cancelled")
         },
         onSubmit = { file, ctx ->
             // Handle submit action
             file?.let {
                 // Process the recorded file
-                Toast.makeText(ctx, "Processing audio file: ${it.absolutePath}", Toast.LENGTH_LONG).show()
+                kitSnackbar.show("Processing audio file: ${it.absolutePath}", long = true)
             }
         }
     )

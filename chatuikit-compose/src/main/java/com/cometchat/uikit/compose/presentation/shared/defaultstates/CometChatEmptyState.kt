@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.defaultstates
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,47 +39,49 @@ public fun CometChatEmptyState(
     title: String = "No Items",
     subtitle: String = "There are no items to display"
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_text, title, subtitle)
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(style.backgroundColor)
-            .padding(32.dp)
-            .semantics {
-                contentDescription = cdHoist1
-                liveRegion = LiveRegionMode.Polite
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        // Icon
-        style.icon?.let { icon ->
-            Icon(
-                painter = icon,
-                contentDescription = null,
-                modifier = Modifier.size(style.iconSize),
-                tint = style.iconTint
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_text, title, subtitle)
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(style.backgroundColor)
+                .padding(32.dp)
+                .semantics {
+                    contentDescription = cdHoist1
+                    liveRegion = LiveRegionMode.Polite
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Icon
+            style.icon?.let { icon ->
+                Icon(
+                    painter = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(style.iconSize),
+                    tint = style.iconTint
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            // Title
+            Text(
+                text = title,
+                style = style.titleTextStyle,
+                color = style.titleTextColor,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Subtitle
+            Text(
+                text = subtitle,
+                style = style.subtitleTextStyle,
+                color = style.subtitleTextColor,
+                textAlign = TextAlign.Center
+            )
         }
-
-        // Title
-        Text(
-            text = title,
-            style = style.titleTextStyle,
-            color = style.titleTextColor,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Subtitle
-        Text(
-            text = subtitle,
-            style = style.subtitleTextStyle,
-            color = style.subtitleTextColor,
-            textAlign = TextAlign.Center
-        )
     }
 }

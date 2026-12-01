@@ -1,9 +1,12 @@
 package com.cometchat.uikit.compose.presentation.pinnedmessages.ui
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -23,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +79,7 @@ import com.cometchat.uikit.core.utils.PinSaveUtils
 import com.cometchat.uikit.core.viewmodel.CometChatPinnedMessagesViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * Full-screen list of a conversation's pinned messages, rendered as the real message bubbles
@@ -92,175 +96,179 @@ public fun CometChatPinnedMessages(
     viewModel: CometChatPinnedMessagesViewModel? = null,
     textFormatters: List<CometChatTextFormatter>? = null,
     onBackClick: () -> Unit = {},
+    layoutDirection: CometChatLayoutDirection? = null,
     onMessageClick: (BaseMessage) -> Unit = {}
 ) {
-    val vm = viewModel ?: remember {
-        CometChatPinnedMessagesViewModelFactory().create(CometChatPinnedMessagesViewModel::class.java)
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        val vm = viewModel ?: remember {
+            CometChatPinnedMessagesViewModelFactory().create(CometChatPinnedMessagesViewModel::class.java)
+        }
 
-    LaunchedEffect(user?.uid, group?.guid) {
-        vm.configure(user?.uid, group?.guid)
-    }
+        LaunchedEffect(user?.uid, group?.guid) {
+            vm.configure(user?.uid, group?.guid)
+        }
 
-    // Live upkeep: reflect pins/unpins made elsewhere while this screen is open.
-    LaunchedEffect(Unit) {
-        CometChatEvents.messageEvents.collect { event ->
-            when (event) {
-                is CometChatMessageEvent.MessagePinned -> vm.onMessagePinnedExternally(event.message)
-                is CometChatMessageEvent.MessageUnpinned -> vm.onMessageUnpinnedExternally(event.message)
-                else -> {}
+        // Live upkeep: reflect pins/unpins made elsewhere while this screen is open.
+        LaunchedEffect(Unit) {
+            CometChatEvents.messageEvents.collect { event ->
+                when (event) {
+                    is CometChatMessageEvent.MessagePinned -> vm.onMessagePinnedExternally(event.message)
+                    is CometChatMessageEvent.MessageUnpinned -> vm.onMessageUnpinnedExternally(event.message)
+                    else -> {}
+                }
             }
         }
-    }
 
-    val messages by vm.messages.collectAsState()
-    val uiState by vm.uiState.collectAsState()
-    val connectToLoad by vm.connectToLoad.collectAsState()
+        val messages by vm.messages.collectAsState()
+        val uiState by vm.uiState.collectAsState()
+        val connectToLoad by vm.connectToLoad.collectAsState()
 
-    // Same default text formatters as the message list (mentions), so @mentions/links render the
-    // same way here — the pinned bubble is rendered exactly like the list except for alignment.
-    val context = LocalContext.current
-    val effectiveTextFormatters = textFormatters ?: remember(context) {
-        listOf<CometChatTextFormatter>(CometChatMentionsFormatter(context))
-    }
-
-    // Own rows render LEFT-aligned but with the outgoing (purple) bubble, and the formatter picks the
-    // mention style by alignment — LEFT yields the incoming look (primary purple), which is
-    // illegible on purple. This variant remaps LEFT to the outgoing (white) mention style. Note the
-    // setter is alignment-swapped: the "incoming" setter feeds the styles LEFT-aligned bubbles read.
-    // A caller-supplied list is used for own and other rows alike, so this remap applies only to the
-    // built-in default — a caller styling mentions themselves owns both looks.
-    val ownMentionStyle = CometChatMentionStyle.outgoing()
-    val ownTextFormatters = textFormatters ?: remember(context, ownMentionStyle) {
-        listOf<CometChatTextFormatter>(
-            CometChatMentionsFormatter(context).apply { setIncomingBubbleMentionStyle(ownMentionStyle) }
-        )
-    }
-
-    var popupTarget by remember { mutableStateOf<BaseMessage?>(null) }
-    var deleteTarget by remember { mutableStateOf<BaseMessage?>(null) }
-    var unpinTarget by remember { mutableStateOf<BaseMessage?>(null) }
-    var infoTarget by remember { mutableStateOf<BaseMessage?>(null) }
-
-    // Routes a chosen option to its action. Shared by every row's menu.
-    val onPinnedOptionSelected: (String, BaseMessage) -> Unit = { optionId, message ->
-        when (optionId) {
-            UIKitConstants.MessageOption.MESSAGE_INFORMATION -> infoTarget = message
-            UIKitConstants.MessageOption.COPY -> copyMessageToClipboard(context, message)
-            UIKitConstants.MessageOption.TRANSLATE -> vm.translate(message)
-            UIKitConstants.MessageOption.PIN -> vm.pin(message)
-            UIKitConstants.MessageOption.UNPIN -> unpinTarget = message
-            UIKitConstants.MessageOption.DELETE -> deleteTarget = message
+        // Same default text formatters as the message list (mentions), so @mentions/links render the
+        // same way here — the pinned bubble is rendered exactly like the list except for alignment.
+        val context = LocalContext.current
+        val kitSnackbar = kitSnackbarHost()
+        val effectiveTextFormatters = textFormatters ?: remember(context) {
+            listOf<CometChatTextFormatter>(CometChatMentionsFormatter(context))
         }
-    }
 
-    // Surface action outcomes (failures) as toasts.
-    LaunchedEffect(Unit) {
-        vm.actionResult.collect { result ->
-            val text: String? = when (result) {
-                CometChatPinnedMessagesViewModel.PinnedActionResult.DELETE_FAILED,
-                CometChatPinnedMessagesViewModel.PinnedActionResult.PIN_FAILED,
-                CometChatPinnedMessagesViewModel.PinnedActionResult.TRANSLATE_FAILED ->
-                    context.getString(R.string.cometchat_something_went_wrong)
-                // The cap was hit: name it (from app settings) rather than a generic failure.
-                CometChatPinnedMessagesViewModel.PinnedActionResult.PIN_LIMIT_REACHED ->
-                    PinSaveUtils.pinnedMessagesLimit()
-                        ?.let { context.getString(R.string.cometchat_pin_limit_reached, it) }
-                        ?: context.getString(R.string.cometchat_pin_limit_reached_unknown)
-                // Pin/unpin is offered to every member; the server enforces RBAC — a denial
-                // surfaces as the shared permission toast.
-                CometChatPinnedMessagesViewModel.PinnedActionResult.PERMISSION_DENIED ->
-                    context.getString(R.string.cometchat_action_permission_denied)
-                // Successful pin/delete update the list directly — no toast needed.
-                CometChatPinnedMessagesViewModel.PinnedActionResult.DELETED,
-                CometChatPinnedMessagesViewModel.PinnedActionResult.PINNED -> null
+        // Own rows render LEFT-aligned but with the outgoing (purple) bubble, and the formatter picks the
+        // mention style by alignment — LEFT yields the incoming look (primary purple), which is
+        // illegible on purple. This variant remaps LEFT to the outgoing (white) mention style. Note the
+        // setter is alignment-swapped: the "incoming" setter feeds the styles LEFT-aligned bubbles read.
+        // A caller-supplied list is used for own and other rows alike, so this remap applies only to the
+        // built-in default — a caller styling mentions themselves owns both looks.
+        val ownMentionStyle = CometChatMentionStyle.outgoing()
+        val ownTextFormatters = textFormatters ?: remember(context, ownMentionStyle) {
+            listOf<CometChatTextFormatter>(
+                CometChatMentionsFormatter(context).apply { setIncomingBubbleMentionStyle(ownMentionStyle) }
+            )
+        }
+
+        var popupTarget by remember { mutableStateOf<BaseMessage?>(null) }
+        var deleteTarget by remember { mutableStateOf<BaseMessage?>(null) }
+        var unpinTarget by remember { mutableStateOf<BaseMessage?>(null) }
+        var infoTarget by remember { mutableStateOf<BaseMessage?>(null) }
+
+        // Routes a chosen option to its action. Shared by every row's menu.
+        val onPinnedOptionSelected: (String, BaseMessage) -> Unit = { optionId, message ->
+            when (optionId) {
+                UIKitConstants.MessageOption.MESSAGE_INFORMATION -> infoTarget = message
+                UIKitConstants.MessageOption.COPY -> copyMessageToClipboard(context, message)
+                UIKitConstants.MessageOption.TRANSLATE -> vm.translate(message)
+                UIKitConstants.MessageOption.PIN -> vm.pin(message)
+                UIKitConstants.MessageOption.UNPIN -> unpinTarget = message
+                UIKitConstants.MessageOption.DELETE -> deleteTarget = message
             }
-            text?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
         }
-    }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(CometChatTheme.colorScheme.backgroundColor1)
-    ) {
-        CometChatToolbar(
-            title = stringResource(R.string.cometchat_pinned_messages),
-            hideBackIcon = false,
-            navigationContentDescription = "Back",
-            onNavigationClick = onBackClick
-        )
+        // Surface action outcomes (failures) as toasts.
+        LaunchedEffect(Unit) {
+            vm.actionResult.collect { result ->
+                val text: String? = when (result) {
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.DELETE_FAILED,
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.PIN_FAILED,
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.TRANSLATE_FAILED ->
+                        context.getString(R.string.cometchat_something_went_wrong)
+                    // The cap was hit: name it (from app settings) rather than a generic failure.
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.PIN_LIMIT_REACHED ->
+                        PinSaveUtils.pinnedMessagesLimit()
+                            ?.let { context.localizedString(R.string.cometchat_pin_limit_reached, it) }
+                            ?: context.getString(R.string.cometchat_pin_limit_reached_unknown)
+                    // Pin/unpin is offered to every member; the server enforces RBAC — a denial
+                    // surfaces as the shared permission toast.
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.PERMISSION_DENIED ->
+                        context.getString(R.string.cometchat_action_permission_denied)
+                    // Successful pin/delete update the list directly — no toast needed.
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.DELETED,
+                    CometChatPinnedMessagesViewModel.PinnedActionResult.PINNED -> null
+                }
+                text?.let { kitSnackbar.show(it) }
+            }
+        }
 
-        Box(
-            modifier = Modifier
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .background(CometChatTheme.colorScheme.backgroundColor1)
         ) {
-            when (uiState) {
-                is PinnedSavedListUIState.Empty -> {
-                    CometChatEmptyState(
-                        style = CometChatEmptyStateStyle.default(
-                            icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_pin_empty),
-                            iconTint = Color.Unspecified,
-                            iconSize = 120.dp
-                        ),
-                        title = stringResource(R.string.cometchat_no_pinned_messages),
-                        subtitle = stringResource(R.string.cometchat_no_pinned_messages_subtitle)
-                    )
-                }
+            CometChatToolbar(
+                title = stringResource(R.string.cometchat_pinned_messages),
+                hideBackIcon = false,
+                navigationContentDescription = "Back",
+                onNavigationClick = onBackClick
+            )
 
-                // Load failure (e.g. RBAC 403 on listPinnedMessages): same "Oops!" error copy the
-                // conversations/message-list components show — but no retry button here (per
-                // design). Action failures never land here — the ViewModel reserves Error for
-                // load failures.
-                is PinnedSavedListUIState.Error -> {
-                    CometChatEmptyState(
-                        style = CometChatEmptyStateStyle.default(
-                            icon = painterResource(R.drawable.cometchat_ic_error),
-                            iconTint = Color.Unspecified,
-                            iconSize = 120.dp
-                        ),
-                        // D84 rule 3: offline with nothing shown is the offline state, no subtitle.
-                        title = if (connectToLoad) {
-                            stringResource(com.cometchat.uikit.core.R.string.cometchat_connect_to_load_messages)
-                        } else {
-                            stringResource(R.string.cometchat_error_conversations_title)
-                        },
-                        subtitle = if (connectToLoad) "" else stringResource(R.string.cometchat_something_went_wrong_please_try_again)
-                    )
-                }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is PinnedSavedListUIState.Empty -> {
+                        CometChatEmptyState(
+                            style = CometChatEmptyStateStyle.default(
+                                icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_pin_empty),
+                                iconTint = Color.Unspecified,
+                                iconSize = 120.dp
+                            ),
+                            title = stringResource(R.string.cometchat_no_pinned_messages),
+                            subtitle = stringResource(R.string.cometchat_no_pinned_messages_subtitle)
+                        )
+                    }
 
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(items = messages, key = { it.id }) { message ->
-                            // Long press shows the option list — no scrim and no lifted copy of the
-                            // bubble, matching the kotlin kit's pinned list.
-                            val isMenuOpen = popupTarget?.id == message.id
-                            Box(modifier = Modifier.fillMaxWidth()) {
-                                PinnedMessageRow(
-                                    message = message,
-                                    textFormatters = effectiveTextFormatters,
-                                    ownTextFormatters = ownTextFormatters,
-                                    onClick = onMessageClick,
-                                    onLongClick = { popupTarget = it }
-                                )
-                                // The menu hangs off an empty anchor at the row's end, so it opens
-                                // on the right like the kotlin kit's. Anchoring it to the row itself
-                                // would start-align it and strand it at the far left.
-                                Box(modifier = Modifier.align(Alignment.BottomEnd)) {
-                                    CometChatPopupMenu(
-                                        expanded = isMenuOpen,
-                                        onDismissRequest = { popupTarget = null },
-                                        menuItems = if (isMenuOpen) {
-                                            pinnedMenuItems(context, message, user, group)
-                                        } else {
-                                            emptyList()
-                                        },
-                                        onMenuItemClick = { id, _ ->
-                                            popupTarget = null
-                                            onPinnedOptionSelected(id, message)
-                                        }
-                                    ) {}
+                    // Load failure (e.g. RBAC 403 on listPinnedMessages): same "Oops!" error copy the
+                    // conversations/message-list components show — but no retry button here (per
+                    // design). Action failures never land here — the ViewModel reserves Error for
+                    // load failures.
+                    is PinnedSavedListUIState.Error -> {
+                        CometChatEmptyState(
+                            style = CometChatEmptyStateStyle.default(
+                                icon = painterResource(R.drawable.cometchat_ic_error),
+                                iconTint = Color.Unspecified,
+                                iconSize = 120.dp
+                            ),
+                            // D84 rule 3: offline with nothing shown is the offline state, no subtitle.
+                            title = if (connectToLoad) {
+                                stringResource(com.cometchat.uikit.core.R.string.cometchat_connect_to_load_messages)
+                            } else {
+                                stringResource(R.string.cometchat_error_conversations_title)
+                            },
+                            subtitle = if (connectToLoad) "" else stringResource(R.string.cometchat_something_went_wrong_please_try_again)
+                        )
+                    }
+
+                    else -> {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(items = messages, key = { it.id }) { message ->
+                                // Long press shows the option list — no scrim and no lifted copy of the
+                                // bubble, matching the kotlin kit's pinned list.
+                                val isMenuOpen = popupTarget?.id == message.id
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    PinnedMessageRow(
+                                        message = message,
+                                        textFormatters = effectiveTextFormatters,
+                                        ownTextFormatters = ownTextFormatters,
+                                        onClick = onMessageClick,
+                                        onLongClick = { popupTarget = it }
+                                    )
+                                    // The menu hangs off an empty anchor at the row's end, so it opens
+                                    // on the right like the kotlin kit's. Anchoring it to the row itself
+                                    // would start-align it and strand it at the far left.
+                                    Box(modifier = Modifier.align(Alignment.BottomEnd)) {
+                                        CometChatPopupMenu(
+                                            expanded = isMenuOpen,
+                                            onDismissRequest = { popupTarget = null },
+                                            menuItems = if (isMenuOpen) {
+                                                pinnedMenuItems(context, message, user, group)
+                                            } else {
+                                                emptyList()
+                                            },
+                                            onMenuItemClick = { id, _ ->
+                                                popupTarget = null
+                                                onPinnedOptionSelected(id, message)
+                                            }
+                                        ) {}
+                                    }
                                 }
                             }
                         }
@@ -268,56 +276,56 @@ public fun CometChatPinnedMessages(
                 }
             }
         }
-    }
 
-    // Delete confirmation.
-    deleteTarget?.let { message ->
-        CometChatConfirmDialog(
-            title = stringResource(R.string.cometchat_delete_message_title),
-            subtitle = stringResource(R.string.cometchat_delete_message_subtitle),
-            positiveButtonText = stringResource(R.string.cometchat_delete),
-            negativeButtonText = stringResource(R.string.cometchat_cancel),
-            icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_delete),
-            style = CometChatConfirmDialogStyle.default(
-                positiveButtonBackgroundColor = CometChatTheme.colorScheme.errorColor
-            ),
-            onPositiveClick = {
-                vm.delete(message)
-                deleteTarget = null
-            },
-            onNegativeClick = { deleteTarget = null },
-            onDismiss = { deleteTarget = null }
-        )
-    }
+        // Delete confirmation.
+        deleteTarget?.let { message ->
+            CometChatConfirmDialog(
+                title = stringResource(R.string.cometchat_delete_message_title),
+                subtitle = stringResource(R.string.cometchat_delete_message_subtitle),
+                positiveButtonText = stringResource(R.string.cometchat_delete),
+                negativeButtonText = stringResource(R.string.cometchat_cancel),
+                icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_delete),
+                style = CometChatConfirmDialogStyle.default(
+                    positiveButtonBackgroundColor = CometChatTheme.colorScheme.errorColor
+                ),
+                onPositiveClick = {
+                    vm.delete(message)
+                    deleteTarget = null
+                },
+                onNegativeClick = { deleteTarget = null },
+                onDismiss = { deleteTarget = null }
+            )
+        }
 
-    // Unpin confirmation — only unpin confirms (pin is immediate elsewhere).
-    unpinTarget?.let { message ->
-        CometChatConfirmDialog(
-            title = stringResource(R.string.cometchat_unpin_message_confirm_title),
-            subtitle = stringResource(R.string.cometchat_unpin_message_confirm_body),
-            positiveButtonText = stringResource(R.string.cometchat_unpin),
-            negativeButtonText = stringResource(R.string.cometchat_cancel),
-            hideIcon = true,
-            // Non-destructive: primary (purple) positive button, not the default red.
-            style = CometChatConfirmDialogStyle.default(
-                positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
-            ),
-            onPositiveClick = {
-                vm.unpin(message)
-                unpinTarget = null
-            },
-            onNegativeClick = { unpinTarget = null },
-            onDismiss = { unpinTarget = null }
-        )
-    }
+        // Unpin confirmation — only unpin confirms (pin is immediate elsewhere).
+        unpinTarget?.let { message ->
+            CometChatConfirmDialog(
+                title = stringResource(R.string.cometchat_unpin_message_confirm_title),
+                subtitle = stringResource(R.string.cometchat_unpin_message_confirm_body),
+                positiveButtonText = stringResource(R.string.cometchat_unpin),
+                negativeButtonText = stringResource(R.string.cometchat_cancel),
+                hideIcon = true,
+                // Non-destructive: primary (purple) positive button, not the default red.
+                style = CometChatConfirmDialogStyle.default(
+                    positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
+                ),
+                onPositiveClick = {
+                    vm.unpin(message)
+                    unpinTarget = null
+                },
+                onNegativeClick = { unpinTarget = null },
+                onDismiss = { unpinTarget = null }
+            )
+        }
 
-    // Message information overlay.
-    infoTarget?.let { message ->
-        CometChatMessageInformation(
-            message = message,
-            textFormatters = effectiveTextFormatters,
-            onDismiss = { infoTarget = null }
-        )
+        // Message information overlay.
+        infoTarget?.let { message ->
+            CometChatMessageInformation(
+                message = message,
+                textFormatters = effectiveTextFormatters,
+                onDismiss = { infoTarget = null }
+            )
+        }
     }
 }
 
@@ -484,9 +492,11 @@ private fun PinnedMessageBubble(
         )
 }
 
-private val pinnedHeaderDateFormat = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
-
-/** The bubble header for a pinned row: "name • date" (name +2sp, highlight colour). */
+/**
+ * The bubble header for a pinned row: "name • date" (name +2sp, highlight colour). Each part
+ * reads in its own direction. A long name is cut at its end and the date keeps its width, as in
+ * the Views kit.
+ */
 @Composable
 private fun PinnedBubbleHeader(name: String, timestamp: Long) {
     val nameStyle = CometChatTheme.typography.caption1Medium
@@ -497,7 +507,10 @@ private fun PinnedBubbleHeader(name: String, timestamp: Long) {
         Text(
             text = name,
             color = CometChatTheme.colorScheme.textColorHighlight,
-            style = nameStyle.copy(fontSize = (nameStyle.fontSize.value + 2f).sp)
+            style = nameStyle.copy(fontSize = (nameStyle.fontSize.value + 2f).sp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
         Text(
             text = " ${stringResource(R.string.cometchat_middot)} ",
@@ -505,9 +518,37 @@ private fun PinnedBubbleHeader(name: String, timestamp: Long) {
             style = CometChatTheme.typography.caption1Regular
         )
         Text(
-            text = if (timestamp > 0) pinnedHeaderDateFormat.format(Date(timestamp * 1000)) else "",
+            // The app language's locale on each use, as the Views kit does (a file-level formatter
+            // kept the first locale it saw).
+            text = if (timestamp > 0) SimpleDateFormat("dd/MM/yy", currentDigitsLocale()).format(Date(timestamp * 1000)) else "",
             color = CometChatTheme.colorScheme.textColorSecondary,
             style = CometChatTheme.typography.caption1Regular
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatPinnedMessages(
+    modifier: Modifier = Modifier,
+    user: User? = null,
+    group: Group? = null,
+    viewModel: CometChatPinnedMessagesViewModel? = null,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    onBackClick: () -> Unit = {},
+    onMessageClick: (BaseMessage) -> Unit = {}
+) {
+    CometChatPinnedMessages(
+        modifier = modifier,
+        user = user,
+        group = group,
+        viewModel = viewModel,
+        textFormatters = textFormatters,
+        onBackClick = onBackClick,
+        onMessageClick = onMessageClick
+    )
 }

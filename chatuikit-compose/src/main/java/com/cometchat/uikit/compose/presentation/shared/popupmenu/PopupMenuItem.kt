@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.shared.views.popupmenu
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -66,11 +68,13 @@ internal fun PopupMenuItem(
             Spacer(modifier = Modifier.width(8.dp))
         }
 
-        // Menu item text
+        // Menu item text. Option A (ENG-57196): sits at the menu's start, next to its icon,
+        // whatever its language.
         Text(
             text = item.name,
             color = textColor,
             style = textStyle,
+            textAlign = layoutStartTextAlign(item.name, LocalLayoutDirection.current),
             modifier = Modifier.weight(1f)
         )
 

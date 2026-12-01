@@ -52,7 +52,7 @@ public fun NotificationFeedLoadingState(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Loading...",
+            text = stringResource(R.string.cometchat_loading),
             style = CometChatTheme.typography.bodyRegular,
             color = CometChatTheme.colorScheme.textColorSecondary
         )
@@ -72,8 +72,8 @@ public fun NotificationFeedEmptyState(
 ) {
     CometChatEmptyState(
         modifier = modifier.testTag("notification-feed-empty-state"),
-        title = "Nothing here yet",
-        subtitle = "New activity will appear here when available.",
+        title = stringResource(R.string.cometchat_notification_feed_empty_title),
+        subtitle = stringResource(R.string.cometchat_notification_feed_empty_subtitle),
         style = CometChatEmptyStateStyle.default(
             backgroundColor = CometChatTheme.colorScheme.backgroundColor2,
             icon = painterResource(R.drawable.cometchat_ic_empty_box),
@@ -124,8 +124,8 @@ public fun NotificationFeedErrorState(
     CometChatErrorState(
         onRetry = onRetry,
         modifier = modifier.testTag("notification-feed-error-state"),
-        title = "Oops!",
-        subtitle = "Looks like something went wrong.\nPlease try again.",
+        title = stringResource(R.string.cometchat_error_conversations_title),
+        subtitle = stringResource(R.string.cometchat_error_conversations_subtitle),
         style = CometChatErrorStateStyle.default(
             backgroundColor = CometChatTheme.colorScheme.backgroundColor2,
             icon = painterResource(R.drawable.cometchat_ic_error),

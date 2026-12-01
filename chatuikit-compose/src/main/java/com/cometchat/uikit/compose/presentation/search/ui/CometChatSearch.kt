@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.search.ui
 
+import androidx.compose.ui.res.stringResource
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,83 +127,85 @@ public fun CometChatSearch(
     onError: ((CometChatException) -> Unit)? = null,
     onLoadConversations: ((List<Conversation>) -> Unit)? = null,
     onLoadMessages: ((List<BaseMessage>) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onEmpty: (() -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
 
-    // Initialize default text formatters if none provided (matching reference Java behavior)
-    val effectiveTextFormatters = remember(textFormatters, mentionAllLabelId, mentionAllLabel) {
-        if (textFormatters.isEmpty()) {
-            try {
-                val richTextFormatter = CometChatRichTextFormatter()
-                val mentionsFormatter = CometChatMentionsFormatter(context).apply {
-                    if (!mentionAllLabelId.isNullOrEmpty() && !mentionAllLabel.isNullOrEmpty()) {
-                        setMentionAllLabel(mentionAllLabelId, mentionAllLabel)
+        // Initialize default text formatters if none provided (matching reference Java behavior)
+        val effectiveTextFormatters = remember(textFormatters, mentionAllLabelId, mentionAllLabel) {
+            if (textFormatters.isEmpty()) {
+                try {
+                    val richTextFormatter = CometChatRichTextFormatter()
+                    val mentionsFormatter = CometChatMentionsFormatter(context).apply {
+                        if (!mentionAllLabelId.isNullOrEmpty() && !mentionAllLabel.isNullOrEmpty()) {
+                            setMentionAllLabel(mentionAllLabelId, mentionAllLabel)
+                        }
                     }
+                    listOf<CometChatTextFormatter>(richTextFormatter, mentionsFormatter)
+                } catch (e: Exception) {
+                    emptyList()
                 }
-                listOf<CometChatTextFormatter>(richTextFormatter, mentionsFormatter)
-            } catch (e: Exception) {
-                emptyList()
+            } else {
+                textFormatters
             }
-        } else {
-            textFormatters
         }
-    }
 
-    val searchViewModel = viewModel ?: androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = CometChatSearchViewModelFactory()
-    )
+        val searchViewModel = viewModel ?: androidx.lifecycle.viewmodel.compose.viewModel(
+            factory = CometChatSearchViewModelFactory()
+        )
 
-    var searchText by rememberSaveable { mutableStateOf("") }
+        var searchText by rememberSaveable { mutableStateOf("") }
 
-    val uiState by searchViewModel.uiState.collectAsStateWithLifecycle()
-    val conversations by searchViewModel.conversations.collectAsStateWithLifecycle()
-    val messages by searchViewModel.messages.collectAsStateWithLifecycle()
-    val hasMoreConversations by searchViewModel.hasMoreConversations.collectAsStateWithLifecycle()
-    val hasMoreMessages by searchViewModel.hasMoreMessages.collectAsStateWithLifecycle()
-    val selectedFilters by searchViewModel.selectedFilters.collectAsStateWithLifecycle()
-    val visibleFilters by searchViewModel.visibleFilters.collectAsStateWithLifecycle()
-    val showConnectToSearch by searchViewModel.showConnectToSearch.collectAsStateWithLifecycle()
+        val uiState by searchViewModel.uiState.collectAsStateWithLifecycle()
+        val conversations by searchViewModel.conversations.collectAsStateWithLifecycle()
+        val messages by searchViewModel.messages.collectAsStateWithLifecycle()
+        val hasMoreConversations by searchViewModel.hasMoreConversations.collectAsStateWithLifecycle()
+        val hasMoreMessages by searchViewModel.hasMoreMessages.collectAsStateWithLifecycle()
+        val selectedFilters by searchViewModel.selectedFilters.collectAsStateWithLifecycle()
+        val visibleFilters by searchViewModel.visibleFilters.collectAsStateWithLifecycle()
+        val showConnectToSearch by searchViewModel.showConnectToSearch.collectAsStateWithLifecycle()
 
-    LaunchedEffect(searchScopes) {
-        searchViewModel.setSearchScopes(searchScopes)
-    }
-
-    LaunchedEffect(uid) {
-        searchViewModel.setUid(uid)
-    }
-
-    LaunchedEffect(guid) {
-        searchViewModel.setGuid(guid)
-    }
-
-    // Select the initial filter once, on first composition.
-    LaunchedEffect(searchViewModel, initialSearchFilter) {
-        initialSearchFilter?.let { searchViewModel.toggleFilter(it) }
-    }
-
-    LaunchedEffect(conversationsRequestBuilder) {
-        conversationsRequestBuilder?.let { searchViewModel.setConversationsRequestBuilder(it) }
-    }
-
-    LaunchedEffect(messagesRequestBuilder) {
-        messagesRequestBuilder?.let { searchViewModel.setMessagesRequestBuilder(it) }
-    }
-
-    LaunchedEffect(uiState, conversations, messages) {
-        when (uiState) {
-            is SearchUIState.Content -> {
-                onLoadConversations?.invoke(conversations)
-                onLoadMessages?.invoke(messages)
-            }
-            is SearchUIState.Empty -> onEmpty?.invoke()
-            is SearchUIState.Error -> {
-                val error = (uiState as SearchUIState.Error).exception
-                onError?.invoke(error)
-            }
-            else -> { }
+        LaunchedEffect(searchScopes) {
+            searchViewModel.setSearchScopes(searchScopes)
         }
-    }
+
+        LaunchedEffect(uid) {
+            searchViewModel.setUid(uid)
+        }
+
+        LaunchedEffect(guid) {
+            searchViewModel.setGuid(guid)
+        }
+
+        // Select the initial filter once, on first composition.
+        LaunchedEffect(searchViewModel, initialSearchFilter) {
+            initialSearchFilter?.let { searchViewModel.toggleFilter(it) }
+        }
+
+        LaunchedEffect(conversationsRequestBuilder) {
+            conversationsRequestBuilder?.let { searchViewModel.setConversationsRequestBuilder(it) }
+        }
+
+        LaunchedEffect(messagesRequestBuilder) {
+            messagesRequestBuilder?.let { searchViewModel.setMessagesRequestBuilder(it) }
+        }
+
+        LaunchedEffect(uiState, conversations, messages) {
+            when (uiState) {
+                is SearchUIState.Content -> {
+                    onLoadConversations?.invoke(conversations)
+                    onLoadMessages?.invoke(messages)
+                }
+                is SearchUIState.Empty -> onEmpty?.invoke()
+                is SearchUIState.Error -> {
+                    val error = (uiState as SearchUIState.Error).exception
+                    onError?.invoke(error)
+                }
+                else -> { }
+            }
+        }
 
     // D84 rule 5: a search request failed online while results stay on screen; onError still fires.
     val currentOnError by rememberUpdatedState(onError)
@@ -233,122 +238,123 @@ public fun CometChatSearch(
             )
         }
 
-        if (!hideFilterChips && searchFilters.isNotEmpty()) {
-            // Filter the user-specified searchFilters list by what's visible,
-            // preserving the user-specified order (not enum declaration order)
-            val orderedVisibleFilters = searchFilters.filter { it in visibleFilters }
-            SearchFilterChips(
-                filters = orderedVisibleFilters,
-                selectedFilters = selectedFilters,
-                onFilterToggle = { filter ->
-                    searchViewModel.toggleFilter(filter)
-                },
-                style = style
-            )
-        }
+            if (!hideFilterChips && searchFilters.isNotEmpty()) {
+                // Filter the user-specified searchFilters list by what's visible,
+                // preserving the user-specified order (not enum declaration order)
+                val orderedVisibleFilters = searchFilters.filter { it in visibleFilters }
+                SearchFilterChips(
+                    filters = orderedVisibleFilters,
+                    selectedFilters = selectedFilters,
+                    onFilterToggle = { filter ->
+                        searchViewModel.toggleFilter(filter)
+                    },
+                    style = style
+                )
+            }
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            when (uiState) {
-                is SearchUIState.Initial -> {
-                    if (!hideInitialState) {
-                        initialView?.invoke() ?: CometChatEmptyState(
-                            style = style.initialStateStyle,
-                            title = context.getString(R.string.cometchat_search_initial_title),
-                            subtitle = context.getString(R.string.cometchat_search_initial_subtitle)
-                        )
-                    }
-                }
-
-                is SearchUIState.Loading -> {
-                    if (!hideLoadingState) {
-                        loadingView?.invoke() ?: CometChatLoadingState(
-                            style = style.loadingStateStyle
-                        )
-                    }
-                }
-
-                is SearchUIState.Empty -> {
-                    if (!hideEmptyState) {
-                        // D84 rule 7: an offline search with no saved match: "Connect to search", not
-                        // an error. Never true with offline messaging off.
-                        emptyView?.invoke() ?: if (showConnectToSearch) {
-                            CometChatEmptyState(
-                                style = style.emptyStateStyle,
-                                title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_messages),
-                                subtitle = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_messages_subtitle)
-                            )
-                        } else {
-                            CometChatEmptyState(
-                                style = style.emptyStateStyle,
-                                title = context.getString(R.string.cometchat_search_empty_title),
-                                subtitle = context.getString(R.string.cometchat_search_empty_subtitle)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is SearchUIState.Initial -> {
+                        if (!hideInitialState) {
+                            initialView?.invoke() ?: CometChatEmptyState(
+                                style = style.initialStateStyle,
+                                title = context.getString(R.string.cometchat_search_initial_title),
+                                subtitle = context.getString(R.string.cometchat_search_initial_subtitle)
                             )
                         }
                     }
-                }
 
-                is SearchUIState.Error -> {
-                    if (!hideErrorState) {
-                        errorView?.invoke {
-                            searchViewModel.searchConversationsAndMessages(searchText, selectedFilters)
-                        } ?: CometChatErrorState(
-                            style = style.errorStateStyle,
-                            title = context.getString(R.string.cometchat_error_conversations_title),
-                            subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
-                            onRetry = {
-                                searchViewModel.searchConversationsAndMessages(searchText, selectedFilters)
+                    is SearchUIState.Loading -> {
+                        if (!hideLoadingState) {
+                            loadingView?.invoke() ?: CometChatLoadingState(
+                                style = style.loadingStateStyle
+                            )
+                        }
+                    }
+
+                    is SearchUIState.Empty -> {
+                        if (!hideEmptyState) {
+                            // D84 rule 7: an offline search with no saved match: "Connect to search", not
+                            // an error. Never true with offline messaging off.
+                            emptyView?.invoke() ?: if (showConnectToSearch) {
+                                CometChatEmptyState(
+                                    style = style.emptyStateStyle,
+                                    title = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_messages),
+                                    subtitle = context.getString(com.cometchat.uikit.core.R.string.cometchat_connect_to_search_messages_subtitle)
+                                )
+                            } else {
+                                CometChatEmptyState(
+                                    style = style.emptyStateStyle,
+                                    title = context.getString(R.string.cometchat_search_empty_title),
+                                    subtitle = context.getString(R.string.cometchat_search_empty_subtitle)
+                                )
                             }
+                        }
+                    }
+
+                    is SearchUIState.Error -> {
+                        if (!hideErrorState) {
+                            errorView?.invoke {
+                                searchViewModel.searchConversationsAndMessages(searchText, selectedFilters)
+                            } ?: CometChatErrorState(
+                                style = style.errorStateStyle,
+                                title = context.getString(R.string.cometchat_error_conversations_title),
+                                subtitle = context.getString(R.string.cometchat_something_went_wrong_please_try_again),
+                                onRetry = {
+                                    searchViewModel.searchConversationsAndMessages(searchText, selectedFilters)
+                                }
+                            )
+                        }
+                    }
+
+                    is SearchUIState.Content -> {
+                        // Match reference: hide section headers when only filter chips are active (no search text)
+                        val hasFilterChipsOnly = selectedFilters.isNotEmpty() && searchText.isEmpty()
+
+                        SearchListContent(
+                            dateTimeFormatter = dateTimeFormatter,
+                            hideUserStatus = hideUserStatus,
+                            hideGroupType = hideGroupType,
+                            conversations = conversations,
+                            messages = messages,
+                            hasMoreConversations = hasMoreConversations,
+                            hasMoreMessages = hasMoreMessages,
+                            onConversationClick = { conversation ->
+                                onConversationClick?.invoke(conversation)
+                            },
+                            onMessageClick = { message ->
+                                onMessageClick?.invoke(message)
+                            },
+                            onLoadMoreConversations = {
+                                searchViewModel.fetchMoreConversations()
+                            },
+                            onLoadMoreMessages = {
+                                searchViewModel.fetchMoreMessages()
+                            },
+                            style = style,
+                            showSectionHeaders = !hasFilterChipsOnly,
+                            // Match Java reference: show See More when search text is not empty AND no active filters
+                            showSeeMore = searchText.isNotEmpty() && selectedFilters.isEmpty(),
+                            conversationItemView = conversationItemView,
+                            conversationLeadingView = conversationLeadingView,
+                            conversationTitleView = conversationTitleView,
+                            conversationSubtitleView = conversationSubtitleView,
+                            conversationTrailingView = conversationTrailingView,
+                            textFormatters = effectiveTextFormatters,
+                            uid = uid,
+                            guid = guid,
+                            textMessageItemView = textMessageItemView,
+                            imageMessageItemView = imageMessageItemView,
+                            videoMessageItemView = videoMessageItemView,
+                            audioMessageItemView = audioMessageItemView,
+                            documentMessageItemView = documentMessageItemView,
+                            linkMessageItemView = linkMessageItemView
                         )
                     }
-                }
-
-                is SearchUIState.Content -> {
-                    // Match reference: hide section headers when only filter chips are active (no search text)
-                    val hasFilterChipsOnly = selectedFilters.isNotEmpty() && searchText.isEmpty()
-
-                    SearchListContent(
-                        dateTimeFormatter = dateTimeFormatter,
-                        hideUserStatus = hideUserStatus,
-                        hideGroupType = hideGroupType,
-                        conversations = conversations,
-                        messages = messages,
-                        hasMoreConversations = hasMoreConversations,
-                        hasMoreMessages = hasMoreMessages,
-                        onConversationClick = { conversation ->
-                            onConversationClick?.invoke(conversation)
-                        },
-                        onMessageClick = { message ->
-                            onMessageClick?.invoke(message)
-                        },
-                        onLoadMoreConversations = {
-                            searchViewModel.fetchMoreConversations()
-                        },
-                        onLoadMoreMessages = {
-                            searchViewModel.fetchMoreMessages()
-                        },
-                        style = style,
-                        showSectionHeaders = !hasFilterChipsOnly,
-                        // Match Java reference: show See More when search text is not empty AND no active filters
-                        showSeeMore = searchText.isNotEmpty() && selectedFilters.isEmpty(),
-                        conversationItemView = conversationItemView,
-                        conversationLeadingView = conversationLeadingView,
-                        conversationTitleView = conversationTitleView,
-                        conversationSubtitleView = conversationSubtitleView,
-                        conversationTrailingView = conversationTrailingView,
-                        textFormatters = effectiveTextFormatters,
-                        uid = uid,
-                        guid = guid,
-                        textMessageItemView = textMessageItemView,
-                        imageMessageItemView = imageMessageItemView,
-                        videoMessageItemView = videoMessageItemView,
-                        audioMessageItemView = audioMessageItemView,
-                        documentMessageItemView = documentMessageItemView,
-                        linkMessageItemView = linkMessageItemView
-                    )
                 }
             }
         }
@@ -384,7 +390,7 @@ private fun CometChatSearchContent(
                 value = searchText,
                 onValueChange = onSearchTextChange,
                 style = style,
-                placeholder = "Search",
+                placeholder = stringResource(R.string.cometchat_search),
                 onBackPress = onBackPress,
                 onSearch = {},
                 onClear = { onSearchTextChange("") }
@@ -409,8 +415,8 @@ private fun CometChatSearchContent(
                 is SearchUIState.Initial -> {
                     CometChatEmptyState(
                         style = style.initialStateStyle,
-                        title = "Start Your Search",
-                        subtitle = "Search for conversations or messages by typing a keyword above."
+                        title = stringResource(R.string.cometchat_start_your_search),
+                        subtitle = stringResource(R.string.cometchat_search_for_conversations_or_messages)
                     )
                 }
                 is SearchUIState.Loading -> {
@@ -419,15 +425,15 @@ private fun CometChatSearchContent(
                 is SearchUIState.Empty -> {
                     CometChatEmptyState(
                         style = style.emptyStateStyle,
-                        title = "No Results Found",
-                        subtitle = "Try searching with different keywords."
+                        title = stringResource(R.string.cometchat_no_results),
+                        subtitle = stringResource(R.string.cometchat_no_matches_found)
                     )
                 }
                 is SearchUIState.Error -> {
                     CometChatErrorState(
                         style = style.errorStateStyle,
-                        title = "Something went wrong",
-                        subtitle = "Please try again.",
+                        title = stringResource(R.string.cometchat_user_list_error_state_title),
+                        subtitle = stringResource(R.string.cometchat_error_conversations_subtitle),
                         onRetry = {}
                     )
                 }
@@ -479,4 +485,105 @@ private fun CometChatSearchWithFiltersPreview() {
             uiState = SearchUIState.Initial
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatSearch(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatSearchViewModel? = null,
+    style: CometChatSearchStyle = CometChatSearchStyle.default(),
+    searchScopes: List<SearchScope> = listOf(SearchScope.MESSAGES, SearchScope.CONVERSATIONS),
+    uid: String? = null,
+    guid: String? = null,
+    searchFilters: List<SearchFilter> = defaultSearchFilters,
+    conversationsRequestBuilder: ConversationsRequest.ConversationsRequestBuilder? = null,
+    messagesRequestBuilder: MessagesRequest.MessagesRequestBuilder? = null,
+    hintText: String? = null,
+    hideUserStatus: Boolean = false,
+    hideGroupType: Boolean = false,
+    dateTimeFormatter: DateTimeFormatterCallback? = null,
+    initialSearchFilter: SearchFilter? = null,
+    mentionAllLabelId: String? = null,
+    mentionAllLabel: String? = null,
+    hideSearchBar: Boolean = false,
+    hideFilterChips: Boolean = false,
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    hideInitialState: Boolean = false,
+    loadingView: (@Composable () -> Unit)? = null,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
+    initialView: (@Composable () -> Unit)? = null,
+    conversationItemView: (@Composable (Conversation) -> Unit)? = null,
+    conversationLeadingView: (@Composable (Conversation) -> Unit)? = null,
+    conversationTitleView: (@Composable (Conversation) -> Unit)? = null,
+    conversationSubtitleView: (@Composable (Conversation) -> Unit)? = null,
+    conversationTrailingView: (@Composable (Conversation) -> Unit)? = null,
+    textMessageItemView: (@Composable (TextMessage) -> Unit)? = null,
+    imageMessageItemView: (@Composable (MediaMessage) -> Unit)? = null,
+    videoMessageItemView: (@Composable (MediaMessage) -> Unit)? = null,
+    audioMessageItemView: (@Composable (MediaMessage) -> Unit)? = null,
+    documentMessageItemView: (@Composable (MediaMessage) -> Unit)? = null,
+    linkMessageItemView: (@Composable (TextMessage) -> Unit)? = null,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    onBackPress: (() -> Unit)? = null,
+    onConversationClick: ((Conversation) -> Unit)? = null,
+    onMessageClick: ((BaseMessage) -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onLoadConversations: ((List<Conversation>) -> Unit)? = null,
+    onLoadMessages: ((List<BaseMessage>) -> Unit)? = null,
+    onEmpty: (() -> Unit)? = null
+) {
+    CometChatSearch(
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        searchScopes = searchScopes,
+        uid = uid,
+        guid = guid,
+        searchFilters = searchFilters,
+        conversationsRequestBuilder = conversationsRequestBuilder,
+        messagesRequestBuilder = messagesRequestBuilder,
+        hintText = hintText,
+        hideUserStatus = hideUserStatus,
+        hideGroupType = hideGroupType,
+        dateTimeFormatter = dateTimeFormatter,
+        initialSearchFilter = initialSearchFilter,
+        mentionAllLabelId = mentionAllLabelId,
+        mentionAllLabel = mentionAllLabel,
+        hideSearchBar = hideSearchBar,
+        hideFilterChips = hideFilterChips,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        hideInitialState = hideInitialState,
+        loadingView = loadingView,
+        emptyView = emptyView,
+        errorView = errorView,
+        initialView = initialView,
+        conversationItemView = conversationItemView,
+        conversationLeadingView = conversationLeadingView,
+        conversationTitleView = conversationTitleView,
+        conversationSubtitleView = conversationSubtitleView,
+        conversationTrailingView = conversationTrailingView,
+        textMessageItemView = textMessageItemView,
+        imageMessageItemView = imageMessageItemView,
+        videoMessageItemView = videoMessageItemView,
+        audioMessageItemView = audioMessageItemView,
+        documentMessageItemView = documentMessageItemView,
+        linkMessageItemView = linkMessageItemView,
+        textFormatters = textFormatters,
+        onBackPress = onBackPress,
+        onConversationClick = onConversationClick,
+        onMessageClick = onMessageClick,
+        onError = onError,
+        onLoadConversations = onLoadConversations,
+        onLoadMessages = onLoadMessages,
+        onEmpty = onEmpty
+    )
 }

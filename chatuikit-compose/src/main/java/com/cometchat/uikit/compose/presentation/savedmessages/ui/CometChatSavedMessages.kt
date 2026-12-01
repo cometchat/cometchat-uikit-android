@@ -1,17 +1,21 @@
 package com.cometchat.uikit.compose.presentation.savedmessages.ui
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -80,92 +84,91 @@ public fun CometChatSavedMessages(
     viewModel: CometChatSavedMessagesViewModel? = null,
     textFormatters: List<CometChatTextFormatter>? = null,
     onBackClick: () -> Unit = {},
+    layoutDirection: CometChatLayoutDirection? = null,
     onMessageClick: (BaseMessage) -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val vm = viewModel ?: remember {
-        CometChatSavedMessagesViewModelFactory().create(CometChatSavedMessagesViewModel::class.java)
-    }
-
-    LaunchedEffect(Unit) {
-        vm.reload()
-    }
-
-    // Toast when an unsave succeeds (matches the message-list save/unsave toasts).
-    LaunchedEffect(Unit) {
-        vm.unsaveSuccess.collect {
-            Toast.makeText(
-                context,
-                context.getString(R.string.cometchat_message_unsaved),
-                Toast.LENGTH_SHORT
-            ).show()
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val kitSnackbar = kitSnackbarHost()
+        val vm = viewModel ?: remember {
+            CometChatSavedMessagesViewModelFactory().create(CometChatSavedMessagesViewModel::class.java)
         }
-    }
 
-    // Live upkeep: reflect saves/unsaves made elsewhere while this screen is open.
-    LaunchedEffect(Unit) {
-        CometChatEvents.messageEvents.collect { event ->
-            when (event) {
-                is CometChatMessageEvent.MessageSaved -> vm.onMessageSavedExternally(event.message)
-                is CometChatMessageEvent.MessageUnsaved -> vm.onMessageUnsavedExternally(event.message)
-                else -> {}
+        LaunchedEffect(Unit) {
+            vm.reload()
+        }
+
+        // Toast when an unsave succeeds (matches the message-list save/unsave toasts).
+        LaunchedEffect(Unit) {
+            vm.unsaveSuccess.collect {
+                kitSnackbar.show(context.getString(R.string.cometchat_message_unsaved))
             }
         }
-    }
 
-    val messages by vm.messages.collectAsState()
-    val uiState by vm.uiState.collectAsState()
+        // Live upkeep: reflect saves/unsaves made elsewhere while this screen is open.
+        LaunchedEffect(Unit) {
+            CometChatEvents.messageEvents.collect { event ->
+                when (event) {
+                    is CometChatMessageEvent.MessageSaved -> vm.onMessageSavedExternally(event.message)
+                    is CometChatMessageEvent.MessageUnsaved -> vm.onMessageUnsavedExternally(event.message)
+                    else -> {}
+                }
+            }
+        }
+
+        val messages by vm.messages.collectAsState()
+        val uiState by vm.uiState.collectAsState()
     val connectToLoad by vm.connectToLoad.collectAsState()
 
-    // Caller-supplied formatters win; otherwise a default mentions formatter so subtitle previews
-    // style mentions exactly like the Conversations list item (same pipeline, same formatter).
-    val effectiveTextFormatters: List<CometChatTextFormatter> =
-        textFormatters ?: remember(context) { listOf(CometChatMentionsFormatter(context)) }
+        // Caller-supplied formatters win; otherwise a default mentions formatter so subtitle previews
+        // style mentions exactly like the Conversations list item (same pipeline, same formatter).
+        val effectiveTextFormatters: List<CometChatTextFormatter> =
+            textFormatters ?: remember(context) { listOf(CometChatMentionsFormatter(context)) }
 
-    // The row whose long-press options menu is open, and the row awaiting unsave confirmation.
-    var menuTarget by remember { mutableStateOf<BaseMessage?>(null) }
-    var unsaveTarget by remember { mutableStateOf<BaseMessage?>(null) }
+        // The row whose long-press options menu is open, and the row awaiting unsave confirmation.
+        var menuTarget by remember { mutableStateOf<BaseMessage?>(null) }
+        var unsaveTarget by remember { mutableStateOf<BaseMessage?>(null) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(CometChatTheme.colorScheme.backgroundColor1)
-    ) {
-        CometChatToolbar(
-            title = stringResource(R.string.cometchat_saved_messages),
-            hideBackIcon = false,
-            navigationContentDescription = "Back",
-            onNavigationClick = onBackClick
-        )
-
-        Box(
-            modifier = Modifier
+        Column(
+            modifier = modifier
                 .fillMaxSize()
-                .weight(1f)
+                .background(CometChatTheme.colorScheme.backgroundColor1)
         ) {
-            when (uiState) {
-                is PinnedSavedListUIState.Empty -> {
-                    CometChatEmptyState(
-                        style = CometChatEmptyStateStyle.default(
-                            icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_bookmark_empty),
-                            iconTint = Color.Unspecified,
-                            iconSize = 120.dp
-                        ),
-                        title = stringResource(R.string.cometchat_no_saved_messages),
-                        subtitle = stringResource(R.string.cometchat_no_saved_messages_subtitle)
-                    )
-                }
+            CometChatToolbar(
+                title = stringResource(R.string.cometchat_saved_messages),
+                hideBackIcon = false,
+                navigationContentDescription = "Back",
+                onNavigationClick = onBackClick
+            )
 
-                // Load failure: same "Oops!" error copy the conversations component shows — but no
-                // retry button (matches the pinned list, per design). Action failures never land
-                // here — the ViewModel reserves Error for loads.
-                is PinnedSavedListUIState.Error -> {
-                    CometChatEmptyState(
-                        style = CometChatEmptyStateStyle.default(
-                            icon = painterResource(R.drawable.cometchat_ic_error),
-                            iconTint = Color.Unspecified,
-                            iconSize = 120.dp
-                        ),
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                when (uiState) {
+                    is PinnedSavedListUIState.Empty -> {
+                        CometChatEmptyState(
+                            style = CometChatEmptyStateStyle.default(
+                                icon = painterResource(com.cometchat.uikit.core.R.drawable.cometchat_ic_bookmark_empty),
+                                iconTint = Color.Unspecified,
+                                iconSize = 120.dp
+                            ),
+                            title = stringResource(R.string.cometchat_no_saved_messages),
+                            subtitle = stringResource(R.string.cometchat_no_saved_messages_subtitle)
+                        )
+                    }
+
+                    // Load failure: same "Oops!" error copy the conversations component shows — but no
+                    // retry button (matches the pinned list, per design). Action failures never land
+                    // here — the ViewModel reserves Error for loads.
+                    is PinnedSavedListUIState.Error -> {
+                        CometChatEmptyState(
+                            style = CometChatEmptyStateStyle.default(
+                                icon = painterResource(R.drawable.cometchat_ic_error),
+                                iconTint = Color.Unspecified,
+                                iconSize = 120.dp
+                            ),
                         // D84 rule 3: offline with nothing shown is the offline state, no subtitle.
                         title = if (connectToLoad) {
                             stringResource(com.cometchat.uikit.core.R.string.cometchat_connect_to_load_messages)
@@ -173,51 +176,52 @@ public fun CometChatSavedMessages(
                             stringResource(R.string.cometchat_error_conversations_title)
                         },
                         subtitle = if (connectToLoad) "" else stringResource(R.string.cometchat_something_went_wrong_please_try_again)
-                    )
-                }
+                        )
+                    }
 
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(items = messages, key = { it.id }) { message ->
-                            SavedMessageRow(
-                                message = message,
-                                textFormatters = effectiveTextFormatters,
-                                onClick = onMessageClick,
-                                // Long-press opens the one-item options menu; picking "Unsave"
-                                // then raises the confirm dialog (same flow as the View kit).
-                                onLongClick = { menuTarget = it },
-                                showMenu = menuTarget?.id == message.id,
-                                onDismissMenu = { menuTarget = null },
-                                onUnsaveSelected = {
-                                    menuTarget = null
-                                    unsaveTarget = message
-                                }
-                            )
+                    else -> {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(items = messages, key = { it.id }) { message ->
+                                SavedMessageRow(
+                                    message = message,
+                                    textFormatters = effectiveTextFormatters,
+                                    onClick = onMessageClick,
+                                    // Long-press opens the one-item options menu; picking "Unsave"
+                                    // then raises the confirm dialog (same flow as the View kit).
+                                    onLongClick = { menuTarget = it },
+                                    showMenu = menuTarget?.id == message.id,
+                                    onDismissMenu = { menuTarget = null },
+                                    onUnsaveSelected = {
+                                        menuTarget = null
+                                        unsaveTarget = message
+                                    }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
-    }
 
-    unsaveTarget?.let { message ->
-        CometChatConfirmDialog(
-            title = stringResource(R.string.cometchat_unsave_message_confirm_title),
-            subtitle = stringResource(R.string.cometchat_unsave_message_confirm_body),
-            positiveButtonText = stringResource(R.string.cometchat_unsave),
-            negativeButtonText = stringResource(R.string.cometchat_cancel),
-            hideIcon = true,
-            // Non-destructive: primary (purple) positive button, not the default red.
-            style = CometChatConfirmDialogStyle.default(
-                positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
-            ),
-            onPositiveClick = {
-                vm.unsave(message)
-                unsaveTarget = null
-            },
-            onNegativeClick = { unsaveTarget = null },
-            onDismiss = { unsaveTarget = null }
-        )
+        unsaveTarget?.let { message ->
+            CometChatConfirmDialog(
+                title = stringResource(R.string.cometchat_unsave_message_confirm_title),
+                subtitle = stringResource(R.string.cometchat_unsave_message_confirm_body),
+                positiveButtonText = stringResource(R.string.cometchat_unsave),
+                negativeButtonText = stringResource(R.string.cometchat_cancel),
+                hideIcon = true,
+                // Non-destructive: primary (purple) positive button, not the default red.
+                style = CometChatConfirmDialogStyle.default(
+                    positiveButtonBackgroundColor = CometChatTheme.colorScheme.primary
+                ),
+                onPositiveClick = {
+                    vm.unsave(message)
+                    unsaveTarget = null
+                },
+                onNegativeClick = { unsaveTarget = null },
+                onDismiss = { unsaveTarget = null }
+            )
+        }
     }
 }
 
@@ -293,13 +297,16 @@ private fun SavedMessageRow(
                 // Sender prefix (bold), same order as the Conversations item: [Prefix] [Icon] [Message].
                 val prefix = getSavedMessagePrefix(context, message)
                 if (prefix.isNotEmpty()) {
+                    // Spacer instead of the prefix's trailing space, so the gap stays between
+                    // "Name:" and the message in an RTL row too.
                     Text(
-                        text = prefix,
+                        text = prefix.trimEnd(),
                         style = CometChatTheme.typography.bodyRegular.copy(fontWeight = FontWeight.Bold),
                         color = CometChatTheme.colorScheme.textColorSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(modifier = Modifier.width(4.dp))
                 }
                 ConversationUtils.getLastMessageIcon(message)?.let { iconRes ->
                     Icon(
@@ -399,4 +406,26 @@ private fun getSavedMessagePrefix(context: Context, message: BaseMessage): Strin
     } else {
         ""
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatSavedMessages(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatSavedMessagesViewModel? = null,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    onBackClick: () -> Unit = {},
+    onMessageClick: (BaseMessage) -> Unit = {}
+) {
+    CometChatSavedMessages(
+        modifier = modifier,
+        viewModel = viewModel,
+        textFormatters = textFormatters,
+        onBackClick = onBackClick,
+        onMessageClick = onMessageClick
+    )
 }

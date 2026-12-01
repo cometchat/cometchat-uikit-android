@@ -1,5 +1,12 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.fileSubtitle
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +83,7 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.utils.getFi
  * @param message The [MediaMessage] containing file attachment(s)
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since [CometChatFileBubbleStyle]
  *              extends [CometChatMessageBubbleStyle], all wrapper properties (backgroundColor,
  *              cornerRadius, etc.) are directly accessible on the style object.
@@ -99,55 +107,64 @@ public fun CometChatFileBubble(
     onFileClick: ((Int) -> Unit)? = null,
     onDownloadClick: ((Int) -> Unit)? = null,
     onDownloadAllClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Extract attachments from message
-    val attachments = remember(message.id) {
-        extractFileAttachments(message)
-    }
-
-    // Offline (G9): a single file never downloaded and unreachable shows "available when online",
-    // and a tap asks the SDK to download. Null when offline is off: today's path.
-    // Re-resolve when the connection comes back (G9).
-    val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
-    val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
-        if (attachments.size == 1) MediaSourceResolver.resolve(message.attachment) else null
-    }
-    if (offlineSource is MediaSource.Placeholder) {
-        val attachment = attachments[0]
-        val context = LocalContext.current
-        val download = { message.attachment?.let { MediaSourceResolver.download(it) { } }; Unit }
-        Column(modifier = modifier.width(240.dp)) {
-            SingleFileItem(
-                fileName = attachment.fileName ?: "Unknown file",
-                fileSize = attachment.fileSize.toLong(),
-                mimeType = attachment.fileMimeType,
-                fileUrl = attachment.fileUrl,
-                style = style,
-                showDownloadIcon = showDownloadIcon,
-                cornerRadius = RoundedCornerShape(style.cornerRadius),
-                onClick = download,
-                onDownloadClick = download,
-                onLongClick = onLongClick,
-                subtitleOverride = offlineMediaCaption(context, offlineSource).replace("\n", " · ")
-            )
+    CometChatDirectionRoot(layoutDirection) {
+        // Extract attachments from message
+        val attachments = remember(message.id) {
+            extractFileAttachments(message)
         }
-        return
-    }
 
-    CometChatFileBubble(
-        attachments = attachments,
-        alignment = alignment,
-        modifier = modifier,
-        style = style,
-        showDownloadIcon = showDownloadIcon,
-        showDownloadAllButton = attachments.size > 1,
-        onFileClick = onFileClick,
-        onDownloadClick = onDownloadClick,
-        onDownloadAllClick = onDownloadAllClick,
-        onLongClick = onLongClick
-    )
+        // Offline (G9): a single file never downloaded and unreachable shows "available when online",
+        // and a tap asks the SDK to download. Null when offline is off: today's path.
+        // Re-resolve when the connection comes back (G9).
+        val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
+        val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
+            if (attachments.size == 1) MediaSourceResolver.resolve(message.attachment) else null
+        }
+        if (offlineSource is MediaSource.Placeholder) {
+            val attachment = attachments[0]
+            val context = LocalContext.current
+            val download = { message.attachment?.let { MediaSourceResolver.download(it) { } }; Unit }
+            Column(modifier = modifier.width(240.dp)) {
+                SingleFileItem(
+                    fileName = attachment.fileName ?: "Unknown file",
+                    fileSize = attachment.fileSize.toLong(),
+                    mimeType = attachment.fileMimeType,
+                    fileUrl = attachment.fileUrl,
+                    style = style,
+                    showDownloadIcon = showDownloadIcon,
+                    cornerRadius = RoundedCornerShape(style.cornerRadius),
+                    onClick = download,
+                    onDownloadClick = download,
+                    onLongClick = onLongClick,
+                    subtitleOverride = offlineMediaCaption(context, offlineSource).replace("\n", " · ")
+                )
+            }
+        } else {
+        // The subtitle shows the sent date (storybook), which the attachments-only overload
+        // doesn't have; hand it down without a new public parameter.
+        CompositionLocalProvider(LocalFileBubbleSentAt provides message.sentAt) {
+        CometChatFileBubble(
+            attachments = attachments,
+            alignment = alignment,
+            modifier = modifier,
+            style = style,
+            showDownloadIcon = showDownloadIcon,
+            showDownloadAllButton = attachments.size > 1,
+            onFileClick = onFileClick,
+            onDownloadClick = onDownloadClick,
+            onDownloadAllClick = onDownloadAllClick,
+            onLongClick = onLongClick
+        )
+        }
+        }
+    }
 }
+
+/** The message's sent time (seconds) for the file subtitle; 0 when the bubble has no message. */
+private val LocalFileBubbleSentAt = staticCompositionLocalOf { 0L }
 
 /**
  * Overload for displaying file bubble with a list of attachments directly.
@@ -168,98 +185,101 @@ public fun CometChatFileBubble(
     onFileClick: ((Int) -> Unit)? = null,
     onDownloadClick: ((Int) -> Unit)? = null,
     onDownloadAllClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_file_message_with_file_s, attachments.size)
-    // ENG-39093: the style factories leave cornerRadius as an unset sentinel (Dp.Unspecified)
-    // for the message-list style merge to fill. When the composable is called directly with
-    // its default style there is no merge, and RoundedCornerShape throws on an unspecified
-    // Dp at draw time. Degrade to the message-bubble default radius instead.
-    val outerCornerRadius = style.cornerRadius.takeOrElse { DefaultFileBubbleCornerRadius }
-    Column(
-        modifier = modifier
-            .width(240.dp)
-            .semantics {
-                contentDescription = cdHoist1
-            }
-    ) {
-        when {
-            attachments.isEmpty() -> {
-                // No attachments - show placeholder
-                SingleFileItem(
-                    fileName = "Unknown file",
-                    fileSize = 0,
-                    mimeType = null,
-                    style = style,
-                    showDownloadIcon = false,
-                    cornerRadius = RoundedCornerShape(outerCornerRadius),
-                    onClick = { },
-                    onDownloadClick = { },
-                    onLongClick = onLongClick
-                )
-            }
-            attachments.size == 1 -> {
-                // Single file
-                val attachment = attachments[0]
-                SingleFileItem(
-                    fileName = attachment.fileName ?: "Unknown file",
-                    fileSize = attachment.fileSize.toLong(),
-                    mimeType = attachment.fileMimeType,
-                    fileUrl = attachment.fileUrl,
-                    style = style,
-                    showDownloadIcon = showDownloadIcon,
-                    cornerRadius = RoundedCornerShape(outerCornerRadius),
-                    onClick = { onFileClick?.invoke(0) },
-                    onDownloadClick = { onDownloadClick?.invoke(0) },
-                    onLongClick = onLongClick
-                )
-            }
-            else -> {
-                // Multiple files - vertical stack
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
-                ) {
-                    attachments.forEachIndexed { index, attachment ->
-                        val itemCornerRadius = getItemCornerRadius(
-                            index = index,
-                            totalCount = attachments.size,
-                            outerRadius = outerCornerRadius,
-                            innerRadius = style.innerCornerRadius
-                        )
-                        
-                        SingleFileItem(
-                            fileName = attachment.fileName ?: "Unknown file",
-                            fileSize = attachment.fileSize.toLong(),
-                            mimeType = attachment.fileMimeType,
-                            fileUrl = attachment.fileUrl,
-                            style = style,
-                            showDownloadIcon = showDownloadIcon,
-                            cornerRadius = itemCornerRadius,
-                            onClick = { onFileClick?.invoke(index) },
-                            onDownloadClick = { onDownloadClick?.invoke(index) },
-                            onLongClick = onLongClick
-                        )
-                    }
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_file_message_with_file_s, attachments.size)
+        // ENG-39093: the style factories leave cornerRadius as an unset sentinel (Dp.Unspecified)
+        // for the message-list style merge to fill. When the composable is called directly with
+        // its default style there is no merge, and RoundedCornerShape throws on an unspecified
+        // Dp at draw time. Degrade to the message-bubble default radius instead.
+        val outerCornerRadius = style.cornerRadius.takeOrElse { DefaultFileBubbleCornerRadius }
+        Column(
+            modifier = modifier
+                .width(240.dp)
+                .semantics {
+                    contentDescription = cdHoist1
                 }
-
-                // Download All button
-                if (showDownloadAllButton) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Button(
-                        onClick = { onDownloadAllClick?.invoke() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(style.downloadAllButtonHeight),
-                        shape = RoundedCornerShape(style.downloadAllButtonCornerRadius),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = style.downloadAllButtonBackgroundColor
-                        )
+        ) {
+            when {
+                attachments.isEmpty() -> {
+                    // No attachments - show placeholder
+                    SingleFileItem(
+                        fileName = "Unknown file",
+                        fileSize = 0,
+                        mimeType = null,
+                        style = style,
+                        showDownloadIcon = false,
+                        cornerRadius = RoundedCornerShape(outerCornerRadius),
+                        onClick = { },
+                        onDownloadClick = { },
+                        onLongClick = onLongClick
+                    )
+                }
+                attachments.size == 1 -> {
+                    // Single file
+                    val attachment = attachments[0]
+                    SingleFileItem(
+                        fileName = attachment.fileName ?: "Unknown file",
+                        fileSize = attachment.fileSize.toLong(),
+                        mimeType = attachment.fileMimeType,
+                        fileUrl = attachment.fileUrl,
+                        style = style,
+                        showDownloadIcon = showDownloadIcon,
+                        cornerRadius = RoundedCornerShape(outerCornerRadius),
+                        onClick = { onFileClick?.invoke(0) },
+                        onDownloadClick = { onDownloadClick?.invoke(0) },
+                        onLongClick = onLongClick
+                    )
+                }
+                else -> {
+                    // Multiple files - vertical stack
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
                     ) {
-                        Text(
-                            text = downloadAllButtonText,
-                            style = style.downloadAllButtonTextStyle,
-                            color = style.downloadAllButtonTextColor
-                        )
+                        attachments.forEachIndexed { index, attachment ->
+                            val itemCornerRadius = getItemCornerRadius(
+                                index = index,
+                                totalCount = attachments.size,
+                                outerRadius = outerCornerRadius,
+                                innerRadius = style.innerCornerRadius
+                            )
+                        
+                            SingleFileItem(
+                                fileName = attachment.fileName ?: "Unknown file",
+                                fileSize = attachment.fileSize.toLong(),
+                                mimeType = attachment.fileMimeType,
+                                fileUrl = attachment.fileUrl,
+                                style = style,
+                                showDownloadIcon = showDownloadIcon,
+                                cornerRadius = itemCornerRadius,
+                                onClick = { onFileClick?.invoke(index) },
+                                onDownloadClick = { onDownloadClick?.invoke(index) },
+                                onLongClick = onLongClick
+                            )
+                        }
+                    }
+
+                    // Download All button
+                    if (showDownloadAllButton) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Button(
+                            onClick = { onDownloadAllClick?.invoke() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(style.downloadAllButtonHeight),
+                            shape = RoundedCornerShape(style.downloadAllButtonCornerRadius),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = style.downloadAllButtonBackgroundColor
+                            )
+                        ) {
+                            Text(
+                                text = downloadAllButtonText,
+                                style = style.downloadAllButtonTextStyle,
+                                color = style.downloadAllButtonTextColor
+                            )
+                        }
                     }
                 }
             }
@@ -288,8 +308,11 @@ private fun SingleFileItem(
     val fileIcon = remember(fileType) {
         getFileTypeIcon(fileType)
     }
-    val subtitle = remember(fileSize, fileName, subtitleOverride) {
-        subtitleOverride ?: formatFileSubtitle(fileSize, fileName)
+    // As in the storybook: sent date • size. Offline (G9) swaps in its own caption.
+    val context = LocalContext.current
+    val sentAt = LocalFileBubbleSentAt.current
+    val subtitle = remember(fileSize, sentAt, LocalConfiguration.current, subtitleOverride) {
+        subtitleOverride ?: fileSubtitle(context, sentAt, fileSize)
     }
 
     Row(
@@ -434,4 +457,58 @@ private fun extractAttachmentsFromMetadata(message: MediaMessage): List<Attachme
     } catch (e: Exception) {
         null
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatFileBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatFileBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatFileBubbleStyle.outgoing() else -> CometChatFileBubbleStyle.incoming() },
+    showDownloadIcon: Boolean = true,
+    onFileClick: ((Int) -> Unit)? = null,
+    onDownloadClick: ((Int) -> Unit)? = null,
+    onDownloadAllClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatFileBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        showDownloadIcon = showDownloadIcon,
+        onFileClick = onFileClick,
+        onDownloadClick = onDownloadClick,
+        onDownloadAllClick = onDownloadAllClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatFileBubble(
+    attachments: List<Attachment>,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatFileBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatFileBubbleStyle.outgoing() else -> CometChatFileBubbleStyle.incoming() },
+    showDownloadIcon: Boolean = true,
+    showDownloadAllButton: Boolean = attachments.size > 1, downloadAllButtonText: String = "Download All", onFileClick: ((Int) -> Unit)? = null, onDownloadClick: ((Int) -> Unit)? = null, onDownloadAllClick: (() -> Unit)? = null, onLongClick: (() -> Unit)? = null
+) {
+    CometChatFileBubble(
+        attachments = attachments,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        showDownloadIcon = showDownloadIcon,
+        showDownloadAllButton = showDownloadAllButton
+    )
 }

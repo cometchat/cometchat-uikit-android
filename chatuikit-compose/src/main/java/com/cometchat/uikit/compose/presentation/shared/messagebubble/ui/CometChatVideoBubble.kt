@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toPlusCount
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,6 +85,7 @@ private const val TAG = "CometChatVideoBubble"
  * @param message The [MediaMessage] containing video attachment(s)
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance
  * @param caption Optional caption text to display below the video(s)
  * @param onVideoClick Callback when a video is clicked (index, attachment)
@@ -105,70 +110,72 @@ public fun CometChatVideoBubble(
     onVideoClick: ((Int, Attachment) -> Unit)? = null,
     onMoreClick: ((List<Attachment>) -> Unit)? = null,
     onPlayClick: ((Attachment) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Extract attachments from message
-    val attachments = remember(message.id) {
-        extractVideoAttachments(message)
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        // Extract attachments from message
+        val attachments = remember(message.id) {
+            extractVideoAttachments(message)
+        }
 
-    // Extract local file path from metadata (for in-progress uploads)
-    val localFilePath = remember(message.id) {
-        getLocalFilePathFromMetadata(message)
-    }
+        // Extract local file path from metadata (for in-progress uploads)
+        val localFilePath = remember(message.id) {
+            getLocalFilePathFromMetadata(message)
+        }
 
-    // Extract thumbnail URL from metadata (for completed uploads)
-    val thumbnailUrl = remember(message.id) {
-        extractThumbnailUrlFromMetadata(message)
-    }
+        // Extract thumbnail URL from metadata (for completed uploads)
+        val thumbnailUrl = remember(message.id) {
+            extractThumbnailUrlFromMetadata(message)
+        }
 
-    // Debug logging
-    CometChatLogger.d(TAG, "=== CometChatVideoBubble Debug ===")
-    CometChatLogger.d(TAG, "Message ID: ${message.id}")
-    CometChatLogger.d(TAG, "Attachments count: ${attachments.size}")
-    CometChatLogger.d(TAG, "Local file path: $localFilePath")
-    CometChatLogger.d(TAG, "Thumbnail URL from metadata: $thumbnailUrl")
-    CometChatLogger.d(TAG, "Attachment URL: ${attachments.firstOrNull()?.fileUrl}")
-    CometChatLogger.d(TAG, "Metadata: ${message.metadata}")
+        // Debug logging
+        CometChatLogger.d(TAG, "=== CometChatVideoBubble Debug ===")
+        CometChatLogger.d(TAG, "Message ID: ${message.id}")
+        CometChatLogger.d(TAG, "Attachments count: ${attachments.size}")
+        CometChatLogger.d(TAG, "Local file path: $localFilePath")
+        CometChatLogger.d(TAG, "Thumbnail URL from metadata: $thumbnailUrl")
+        CometChatLogger.d(TAG, "Attachment URL: ${attachments.firstOrNull()?.fileUrl}")
+        CometChatLogger.d(TAG, "Metadata: ${message.metadata}")
 
-    // Offline (G9): local path → URL → placeholder. Null when offline is off: today's path.
-    // Re-resolve when the connection comes back (G9).
-    val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
-    val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
-        MediaSourceResolver.resolve(message.attachment)
+        // Offline (G9): local path → URL → placeholder. Null when offline is off: today's path.
+        // Re-resolve when the connection comes back (G9).
+        val mediaEpoch by MediaSourceResolver.connectionEpoch.collectAsState()
+        val offlineSource = remember(message, message.attachment?.localPath, mediaEpoch) {
+            MediaSourceResolver.resolve(message.attachment)
+        }
+        // Offline (G9, BEH-MEDIA-13): when the poster URL fails after its file URL fallback, ask the
+        // SDK to download once. Null when offline is off or a local file is shown.
+        val recovery = remember(offlineSource, localFilePath) {
+            if (localFilePath != null) null else MediaLoadRecovery.forSource(offlineSource, message.attachment)
+        }
+        if (offlineSource is MediaSource.Placeholder) {
+            OfflineMediaPlaceholderBox(
+                placeholder = offlineSource,
+                onClick = { message.attachment?.let { MediaSourceResolver.download(it) { } } },
+                onLongClick = onLongClick,
+                modifier = modifier.width(240.dp).padding(start = 4.dp, top = 4.dp, end = 4.dp)
+            )
+        } else {
+            CometChatVideoBubbleContent(
+                attachments = attachments,
+                style = style,
+                caption = caption,
+                localFilePath = (offlineSource as? MediaSource.Local)?.path ?: localFilePath,
+                thumbnailUrl = thumbnailUrl,
+                recovery = recovery,
+                onVideoClick = onVideoClick,
+                onMoreClick = onMoreClick,
+                onPlayClick = onPlayClick,
+                onLongClick = onLongClick,
+                isEdited = message.editedAt > 0,
+                modifier = modifier,
+                captionMessage = message,
+                alignment = alignment,
+                textFormatters = textFormatters
+            )
+        }
     }
-    if (offlineSource is MediaSource.Placeholder) {
-        OfflineMediaPlaceholderBox(
-            placeholder = offlineSource,
-            onClick = { message.attachment?.let { MediaSourceResolver.download(it) { } } },
-            onLongClick = onLongClick,
-            modifier = modifier.width(240.dp).padding(start = 4.dp, top = 4.dp, end = 4.dp)
-        )
-        return
-    }
-    // Offline (G9, BEH-MEDIA-13): when the poster URL fails after its file URL fallback, ask the
-    // SDK to download once. Null when offline is off or a local file is shown.
-    val recovery = remember(offlineSource, localFilePath) {
-        if (localFilePath != null) null else MediaLoadRecovery.forSource(offlineSource, message.attachment)
-    }
-
-    CometChatVideoBubbleContent(
-        attachments = attachments,
-        style = style,
-        caption = caption,
-        localFilePath = (offlineSource as? MediaSource.Local)?.path ?: localFilePath,
-        thumbnailUrl = thumbnailUrl,
-        recovery = recovery,
-        onVideoClick = onVideoClick,
-        onMoreClick = onMoreClick,
-        onPlayClick = onPlayClick,
-        onLongClick = onLongClick,
-        isEdited = message.editedAt > 0,
-        modifier = modifier,
-        captionMessage = message,
-        alignment = alignment,
-        textFormatters = textFormatters
-    )
 }
 
 /**
@@ -177,6 +184,7 @@ public fun CometChatVideoBubble(
  * @param attachments List of video [Attachment]s to display
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance
  * @param caption Optional caption text to display below the video(s)
  * @param onVideoClick Callback when a video is clicked (index, attachment)
@@ -198,18 +206,21 @@ public fun CometChatVideoBubble(
     onVideoClick: ((Int, Attachment) -> Unit)? = null,
     onMoreClick: ((List<Attachment>) -> Unit)? = null,
     onPlayClick: ((Attachment) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    CometChatVideoBubbleContent(
-        attachments = attachments,
-        style = style,
-        caption = caption,
-        onVideoClick = onVideoClick,
-        onMoreClick = onMoreClick,
-        onPlayClick = onPlayClick,
-        onLongClick = onLongClick,
-        modifier = modifier
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        CometChatVideoBubbleContent(
+            attachments = attachments,
+            style = style,
+            caption = caption,
+            onVideoClick = onVideoClick,
+            onMoreClick = onMoreClick,
+            onPlayClick = onPlayClick,
+            onLongClick = onLongClick,
+            modifier = modifier
+        )
+    }
 }
 
 /**
@@ -744,7 +755,7 @@ private fun GridVideoItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "+$moreCount",
+                    text = moreCount.toPlusCount(),
                     style = style.moreOverlayTextStyle,
                     color = style.moreOverlayTextColor
                 )
@@ -831,4 +842,66 @@ public fun calculateVideoGridLayout(attachmentCount: Int): VideoGridConfig {
         attachmentCount == 4 -> VideoGridConfig(columns = 2, rows = 2, showMore = false)
         else -> VideoGridConfig(columns = 2, rows = 2, showMore = true, moreCount = attachmentCount - MAX_VISIBLE_ITEMS)
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatVideoBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatVideoBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatVideoBubbleStyle.outgoing() else -> CometChatVideoBubbleStyle.incoming() },
+    caption: String? = message.caption,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    onVideoClick: ((Int, Attachment) -> Unit)? = null,
+    onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    onPlayClick: ((Attachment) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatVideoBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        textFormatters = textFormatters,
+        onVideoClick = onVideoClick,
+        onMoreClick = onMoreClick,
+        onPlayClick = onPlayClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatVideoBubble(
+    attachments: List<Attachment>,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatVideoBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatVideoBubbleStyle.outgoing() else -> CometChatVideoBubbleStyle.incoming() },
+    caption: String? = null,
+    onVideoClick: ((Int, Attachment) -> Unit)? = null,
+    onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    onPlayClick: ((Attachment) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatVideoBubble(
+        attachments = attachments,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        onVideoClick = onVideoClick,
+        onMoreClick = onMoreClick,
+        onPlayClick = onPlayClick,
+        onLongClick = onLongClick
+    )
 }

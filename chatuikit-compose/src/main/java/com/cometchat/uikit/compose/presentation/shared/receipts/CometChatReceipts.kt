@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.receipts
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -32,33 +33,35 @@ public fun CometChatReceipts(
     modifier: Modifier = Modifier,
     style: CometChatReceiptsStyle = CometChatReceiptsStyle.default()
 ) {
-    // Get the appropriate icon and tint based on receipt status
-    val (icon, tint) = when (receipt) {
-        Receipt.IN_PROGRESS -> style.waitIcon to style.waitIconTint
-        Receipt.SENT -> style.sentIcon to style.sentIconTint
-        Receipt.DELIVERED -> style.deliveredIcon to style.deliveredIconTint
-        Receipt.READ -> style.readIcon to style.readIconTint
-        Receipt.ERROR -> style.errorIcon to style.errorIconTint
-    }
+    CometChatBaseDirection {
+        // Get the appropriate icon and tint based on receipt status
+        val (icon, tint) = when (receipt) {
+            Receipt.IN_PROGRESS -> style.waitIcon to style.waitIconTint
+            Receipt.SENT -> style.sentIcon to style.sentIconTint
+            Receipt.DELIVERED -> style.deliveredIcon to style.deliveredIconTint
+            Receipt.READ -> style.readIcon to style.readIconTint
+            Receipt.ERROR -> style.errorIcon to style.errorIconTint
+        }
 
-    // Don't render if no icon is available
-    if (icon == null) {
-        return
-    }
+        // Don't render if no icon is available
+        if (icon == null) {
+            return@CometChatBaseDirection
+        }
 
-    Image(
-        painter = icon,
-        contentDescription = when (receipt) {
-            Receipt.IN_PROGRESS -> stringResource(R.string.cometchat_a11y_message_in_progress)
-            Receipt.SENT -> stringResource(R.string.cometchat_a11y_message_sent)
-            Receipt.DELIVERED -> stringResource(R.string.cometchat_a11y_message_delivered)
-            Receipt.READ -> stringResource(R.string.cometchat_a11y_message_read)
-            Receipt.ERROR -> stringResource(R.string.cometchat_a11y_message_error)
-        },
-        modifier = modifier.size(style.size),
-        contentScale = ContentScale.Fit,
-        colorFilter = ColorFilter.tint(tint)
-    )
+        Image(
+            painter = icon,
+            contentDescription = when (receipt) {
+                Receipt.IN_PROGRESS -> stringResource(R.string.cometchat_a11y_message_in_progress)
+                Receipt.SENT -> stringResource(R.string.cometchat_a11y_message_sent)
+                Receipt.DELIVERED -> stringResource(R.string.cometchat_a11y_message_delivered)
+                Receipt.READ -> stringResource(R.string.cometchat_a11y_message_read)
+                Receipt.ERROR -> stringResource(R.string.cometchat_a11y_message_error)
+            },
+            modifier = modifier.size(style.size),
+            contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.tint(tint)
+        )
+    }
 }
 
 /**
@@ -88,10 +91,12 @@ public fun CometChatReceipts(
     modifier: Modifier = Modifier,
     style: CometChatReceiptsStyle = CometChatReceiptsStyle.default()
 ) {
-    val receipt = MessageReceiptUtils.getMessageReceipt(message)
-    CometChatReceipts(
-        receipt = receipt,
-        modifier = modifier,
-        style = style
-    )
+    CometChatBaseDirection {
+        val receipt = MessageReceiptUtils.getMessageReceipt(message)
+        CometChatReceipts(
+            receipt = receipt,
+            modifier = modifier,
+            style = style
+        )
+    }
 }

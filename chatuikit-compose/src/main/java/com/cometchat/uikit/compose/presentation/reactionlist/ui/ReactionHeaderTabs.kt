@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.reactionlist.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -104,7 +105,7 @@ internal fun ReactionHeaderTabs(
         // Individual emoji tabs (index 1+)
         itemsIndexed(reactionCounts) { index, reactionCount ->
             val tabIndex = index + 1 // Offset by 1 because "All" is at index 0
-            val tabText = "${reactionCount.reaction} ${reactionCount.count}"
+            val tabText = "${reactionCount.reaction} ${reactionCount.count.toLocalizedString()}"
             
             ReactionTab(
                 text = tabText,

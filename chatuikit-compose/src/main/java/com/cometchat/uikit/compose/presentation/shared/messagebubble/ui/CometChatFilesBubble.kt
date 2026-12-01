@@ -1,5 +1,11 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.fileSubtitle
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedStringResource
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -72,64 +78,68 @@ public fun CometChatFilesBubble(
     showDownloadIcon: Boolean = true,
     onFileClick: ((Int) -> Unit)? = null,
     onDownloadClick: ((Int) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // The renderer routes here for message type "file", so render every attachment as a file card
-    // regardless of its MIME (e.g. an image sent as a "file" message still shows up).
-    val files = remember(message.id) { resolveAttachments(message) }
-    if (files.isEmpty()) return
+    CometChatDirectionRoot(layoutDirection) {
+        // The renderer routes here for message type "file", so render every attachment as a file card
+        // regardless of its MIME (e.g. an image sent as a "file" message still shows up).
+        val files = remember(message.id) { resolveAttachments(message) }
+        if (files.isEmpty()) return@CometChatDirectionRoot
 
-    var expanded by remember(message.id) { mutableStateOf(false) }
-    val canCollapse = files.size > COLLAPSED_FILE_COUNT
-    val visibleCount = if (!canCollapse || expanded) files.size else COLLAPSED_FILE_COUNT
-    val hiddenCount = files.size - visibleCount
+        var expanded by remember(message.id) { mutableStateOf(false) }
+        val canCollapse = files.size > COLLAPSED_FILE_COUNT
+        val visibleCount = if (!canCollapse || expanded) files.size else COLLAPSED_FILE_COUNT
+        val hiddenCount = files.size - visibleCount
 
-    // Cards are a translucent OVERLAY on the message bubble, not an opaque panel (the
-    // incoming/outgoing tint lives in the style factories). A single file needs no card
-    // separation, so it sits directly on the bubble background regardless of the style.
-    val cardColor = if (files.size == 1) Color.Transparent else style.cardBackgroundColor
+        // Cards are a translucent OVERLAY on the message bubble, not an opaque panel (the
+        // incoming/outgoing tint lives in the style factories). A single file needs no card
+        // separation, so it sits directly on the bubble background regardless of the style.
+        val cardColor = if (files.size == 1) Color.Transparent else style.cardBackgroundColor
 
-    Column(
-        modifier = modifier
-            .width(MULTI_ATTACHMENT_BUBBLE_WIDTH)
-            // Match the media bubbles' inset so files/images/videos in one batch align identically.
-            // 0 bottom while the timestamp row below provides the visual gap; pad it when the row
-            // is hidden (non-last batch bubble) so the cards aren't flush with the bubble edge.
-            .padding(
-                start = 5.dp,
-                top = 5.dp,
-                end = 5.dp,
-                bottom = if (LocalTimestampHidden.current) 4.dp else 0.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
-    ) {
-        for (index in 0 until visibleCount) {
-            FileCard(
-                attachment = files[index],
-                style = style,
-                cardColor = cardColor,
-                showDownloadIcon = showDownloadIcon,
-                onClick = { onFileClick?.invoke(index) },
-                onDownloadClick = { onDownloadClick?.invoke(index) },
-                onLongClick = onLongClick
+        Column(
+            modifier = modifier
+                .width(MULTI_ATTACHMENT_BUBBLE_WIDTH)
+                // Match the media bubbles' inset so files/images/videos in one batch align identically.
+                // 0 bottom while the timestamp row below provides the visual gap; pad it when the row
+                // is hidden (non-last batch bubble) so the cards aren't flush with the bubble edge.
+                .padding(
+                    start = 5.dp,
+                    top = 5.dp,
+                    end = 5.dp,
+                    bottom = if (LocalTimestampHidden.current) 4.dp else 0.dp
+                ),
+            verticalArrangement = Arrangement.spacedBy(style.itemSpacing)
+        ) {
+            for (index in 0 until visibleCount) {
+                FileCard(
+                    attachment = files[index],
+                    style = style,
+                    cardColor = cardColor,
+                    showDownloadIcon = showDownloadIcon,
+                    onClick = { onFileClick?.invoke(index) },
+                    onDownloadClick = { onDownloadClick?.invoke(index) },
+                    onLongClick = onLongClick,
+                    sentAt = message.sentAt
+                )
+            }
+
+            if (canCollapse) {
+                FileExpandToggle(
+                    expanded = expanded,
+                    hiddenCount = hiddenCount,
+                    style = style,
+                    cardColor = cardColor,
+                    onToggle = { expanded = !expanded }
+                )
+            }
+
+            MultiAttachmentCaption(
+                caption, style.captionTextColor, style.captionTextStyle,
+                isEdited = message.editedAt > 0,
+                message = message, alignment = alignment, textFormatters = textFormatters
             )
         }
-
-        if (canCollapse) {
-            FileExpandToggle(
-                expanded = expanded,
-                hiddenCount = hiddenCount,
-                style = style,
-                cardColor = cardColor,
-                onToggle = { expanded = !expanded }
-            )
-        }
-
-        MultiAttachmentCaption(
-            caption, style.captionTextColor, style.captionTextStyle,
-            isEdited = message.editedAt > 0,
-            message = message, alignment = alignment, textFormatters = textFormatters
-        )
     }
 }
 
@@ -142,14 +152,17 @@ private fun FileCard(
     showDownloadIcon: Boolean,
     onClick: () -> Unit,
     onDownloadClick: () -> Unit,
-    onLongClick: (() -> Unit)?
+    onLongClick: (() -> Unit)?,
+    sentAt: Long = 0L
 ) {
     val fileType = remember(attachment.fileMimeType, attachment.fileUrl) {
         getFileType(attachment.fileMimeType, attachment.fileUrl)
     }
     val icon = remember(fileType) { getFileTypeIcon(fileType) }
-    val subtitle = remember(attachment.fileSize, attachment.fileName) {
-        formatFileSubtitle(attachment.fileSize.toLong(), attachment.fileName)
+    // As in the storybook: sent date • size
+    val context = LocalContext.current
+    val subtitle = remember(attachment.fileSize, sentAt, LocalConfiguration.current) {
+        fileSubtitle(context, sentAt, attachment.fileSize.toLong())
     }
 
     Row(
@@ -223,7 +236,7 @@ private fun FileExpandToggle(
     onToggle: () -> Unit
 ) {
     val label = if (expanded) stringResource(R.string.cometchat_show_less)
-    else stringResource(R.string.cometchat_show_n_more, hiddenCount)
+    else localizedStringResource(R.string.cometchat_show_n_more, hiddenCount)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -249,4 +262,35 @@ private fun FileExpandToggle(
             color = style.toggleTextColor
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatFilesBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatFilesBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatFilesBubbleStyle.outgoing() else -> CometChatFilesBubbleStyle.incoming() },
+    caption: String? = message.caption,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    showDownloadIcon: Boolean = true,
+    onFileClick: ((Int) -> Unit)? = null,
+    onDownloadClick: ((Int) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatFilesBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        textFormatters = textFormatters,
+        showDownloadIcon = showDownloadIcon,
+        onFileClick = onFileClick,
+        onDownloadClick = onDownloadClick,
+        onLongClick = onLongClick
+    )
 }

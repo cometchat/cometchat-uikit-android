@@ -118,7 +118,7 @@ public fun SearchListContent(
             if (showSectionHeaders) {
                 item(key = "conversations_header") {
                     SectionHeader(
-                        title = "Conversations",
+                        title = stringResource(R.string.cometchat_chats),
                         style = style
                     )
                 }
@@ -162,7 +162,7 @@ public fun SearchListContent(
             if (showSectionHeaders) {
                 item(key = "messages_header") {
                     SectionHeader(
-                        title = "Messages",
+                        title = stringResource(R.string.cometchat_messages),
                         style = style
                     )
                 }
@@ -212,7 +212,7 @@ private fun SeeMoreText(
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "See More",
+            text = stringResource(R.string.cometchat_see_more),
             color = style.seeMoreTextColor,
             style = style.seeMoreTextStyle,
             modifier = Modifier

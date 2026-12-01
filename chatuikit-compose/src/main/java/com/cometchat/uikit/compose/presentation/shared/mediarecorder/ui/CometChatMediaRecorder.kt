@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.shared.mediarecorder.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatMediaLtr
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.Manifest
 import android.os.Build
 import androidx.compose.foundation.background
@@ -77,6 +80,7 @@ import java.io.File
  * **Validates: Requirements 1.2, 1.4, 1.6, 5.2, 5.3, 5.4**
  *
  * @param modifier Modifier for the media recorder container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel ViewModel for managing recording state (shared with chatuikit-kotlin)
  * @param style Style configuration for the media recorder
  * @param onSubmit Callback invoked when the submit button is clicked with the recorded file
@@ -98,191 +102,194 @@ public fun CometChatMediaRecorder(
     // Custom views
     recordingView: (@Composable (recordingTime: String, amplitude: Float) -> Unit)? = null,
     recordedView: (@Composable (duration: String, progress: Float, isPlaying: Boolean) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     controlButtonsView: (@Composable (state: MediaRecorderState) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
     
-    // Collect state from ViewModel
-    val recordingState by viewModel.recordingState.collectAsState()
-    val recordingTime by viewModel.recordingTime.collectAsState()
-    val audioAmplitude by viewModel.audioAmplitude.collectAsState()
-    val playbackProgress by viewModel.playbackProgress.collectAsState()
-    val isPlaying by viewModel.isPlaying.collectAsState()
-    val recordedFile by viewModel.recordedFile.collectAsState()
-    val error by viewModel.error.collectAsState()
+        // Collect state from ViewModel
+        val recordingState by viewModel.recordingState.collectAsState()
+        val recordingTime by viewModel.recordingTime.collectAsState()
+        val audioAmplitude by viewModel.audioAmplitude.collectAsState()
+        val playbackProgress by viewModel.playbackProgress.collectAsState()
+        val isPlaying by viewModel.isPlaying.collectAsState()
+        val recordedFile by viewModel.recordedFile.collectAsState()
+        val error by viewModel.error.collectAsState()
     
-    // Create MediaRecorderManager
-    val mediaRecorderManager = remember { MediaRecorderManager(context) }
+        // Create MediaRecorderManager
+        val mediaRecorderManager = remember { MediaRecorderManager(context) }
     
-    // Set up MediaRecorderManager callback
-    LaunchedEffect(mediaRecorderManager) {
-        mediaRecorderManager.setCallback(object : MediaRecorderCallback {
-            override fun onTimeUpdate(timeMs: Long, formattedTime: String) {
-                viewModel.updateRecordingTime(timeMs)
-            }
-            
-            override fun onAmplitudeUpdate(amplitude: Float) {
-                viewModel.updateAmplitude(amplitude)
-            }
-            
-            override fun onStateChange(state: MediaRecorderState) {
-                when (state) {
-                    MediaRecorderState.IDLE -> viewModel.deleteRecording()
-                    MediaRecorderState.RECORDING -> viewModel.startRecording()
-                    MediaRecorderState.RECORDED -> viewModel.stopRecording()
+        // Set up MediaRecorderManager callback
+        LaunchedEffect(mediaRecorderManager) {
+            mediaRecorderManager.setCallback(object : MediaRecorderCallback {
+                override fun onTimeUpdate(timeMs: Long, formattedTime: String) {
+                    viewModel.updateRecordingTime(timeMs)
                 }
-            }
             
-            override fun onRecordingComplete(file: File, durationMs: Long) {
-                viewModel.setRecordedFile(file)
-                viewModel.updateRecordingTime(durationMs)
-            }
-            
-            override fun onPlaybackProgress(progress: Float) {
-                viewModel.updatePlaybackProgress(progress)
-            }
-            
-            override fun onPlaybackComplete() {
-                viewModel.onPlaybackComplete()
-            }
-            
-            override fun onError(exception: Exception) {
-                viewModel.handleError(exception)
-                onError?.invoke(exception)
-            }
-        })
-    }
-    
-    // Handle error state
-    LaunchedEffect(error) {
-        error?.let { onError?.invoke(it) }
-    }
-    
-    // Permission handling
-    val permissions = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2) {
-        listOf(Manifest.permission.RECORD_AUDIO)
-    } else {
-        listOf(
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        )
-    }
-    val permissionState = rememberMultiplePermissionsState(permissions = permissions)
-    
-    // Cleanup on disposal
-    // **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5**
-    DisposableEffect(Unit) {
-        onDispose {
-            mediaRecorderManager.release()
-            viewModel.release()
-        }
-    }
-    
-    // Main container
-    val mediaRecorderIdleCd = stringResource(R.string.cometchat_a11y_media_recorder_idle)
-    val mediaRecorderRecordingCd = stringResource(R.string.cometchat_a11y_recording_in_progress_elapsed, recordingTime)
-    val mediaRecorderRecordedCd = stringResource(R.string.cometchat_a11y_recording_ready)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .padding(16.dp)
-            .semantics {
-                contentDescription = when (recordingState) {
-                    MediaRecorderState.IDLE -> mediaRecorderIdleCd
-                    MediaRecorderState.RECORDING -> mediaRecorderRecordingCd
-                    MediaRecorderState.RECORDED -> mediaRecorderRecordedCd
+                override fun onAmplitudeUpdate(amplitude: Float) {
+                    viewModel.updateAmplitude(amplitude)
                 }
-            },
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // State-based content
-        when (recordingState) {
-            MediaRecorderState.IDLE -> {
-                // IDLE State UI
-                // **Validates: Requirements 1.2, 5.2**
-                IdleStateContent(
-                    style = style,
-                    onStartRecording = {
-                        if (permissionState.allPermissionsGranted) {
-                            mediaRecorderManager.startRecording()
-                        } else {
-                            permissionState.launchPermissionsRequest()
-                        }
+            
+                override fun onStateChange(state: MediaRecorderState) {
+                    when (state) {
+                        MediaRecorderState.IDLE -> viewModel.deleteRecording()
+                        MediaRecorderState.RECORDING -> viewModel.startRecording()
+                        MediaRecorderState.RECORDED -> viewModel.stopRecording()
                     }
+                }
+            
+                override fun onRecordingComplete(file: File, durationMs: Long) {
+                    viewModel.setRecordedFile(file)
+                    viewModel.updateRecordingTime(durationMs)
+                }
+            
+                override fun onPlaybackProgress(progress: Float) {
+                    viewModel.updatePlaybackProgress(progress)
+                }
+            
+                override fun onPlaybackComplete() {
+                    viewModel.onPlaybackComplete()
+                }
+            
+                override fun onError(exception: Exception) {
+                    viewModel.handleError(exception)
+                    onError?.invoke(exception)
+                }
+            })
+        }
+    
+        // Handle error state
+        LaunchedEffect(error) {
+            error?.let { onError?.invoke(it) }
+        }
+    
+        // Permission handling
+        val permissions = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.S_V2) {
+            listOf(Manifest.permission.RECORD_AUDIO)
+        } else {
+            listOf(
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+        val permissionState = rememberMultiplePermissionsState(permissions = permissions)
+    
+        // Cleanup on disposal
+        // **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5**
+        DisposableEffect(Unit) {
+            onDispose {
+                mediaRecorderManager.release()
+                viewModel.release()
+            }
+        }
+    
+        // Main container
+        val mediaRecorderIdleCd = stringResource(R.string.cometchat_a11y_media_recorder_idle)
+        val mediaRecorderRecordingCd = stringResource(R.string.cometchat_a11y_recording_in_progress_elapsed, recordingTime)
+        val mediaRecorderRecordedCd = stringResource(R.string.cometchat_a11y_recording_ready)
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
                 )
-            }
-            
-            MediaRecorderState.RECORDING -> {
-                // RECORDING State UI
-                // **Validates: Requirements 1.4, 3.1, 5.3, 5.7**
-                if (recordingView != null) {
-                    recordingView(recordingTime, audioAmplitude)
-                } else {
-                    RecordingStateContent(
-                        recordingTime = recordingTime,
-                        amplitude = audioAmplitude,
-                        style = style
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                // Control buttons
-                if (controlButtonsView != null) {
-                    controlButtonsView(recordingState)
-                } else {
-                    RecordingControlButtons(
+                .padding(16.dp)
+                .semantics {
+                    contentDescription = when (recordingState) {
+                        MediaRecorderState.IDLE -> mediaRecorderIdleCd
+                        MediaRecorderState.RECORDING -> mediaRecorderRecordingCd
+                        MediaRecorderState.RECORDED -> mediaRecorderRecordedCd
+                    }
+                },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // State-based content
+            when (recordingState) {
+                MediaRecorderState.IDLE -> {
+                    // IDLE State UI
+                    // **Validates: Requirements 1.2, 5.2**
+                    IdleStateContent(
                         style = style,
-                        onDelete = {
-                            mediaRecorderManager.deleteRecording()
-                            onClose?.invoke()
-                        },
-                        onStop = {
-                            mediaRecorderManager.stopRecording()
-                        }
-                    )
-                }
-            }
-            
-            MediaRecorderState.RECORDED -> {
-                // RECORDED State UI - Single row layout matching Figma:
-                // [Delete] [Play] [Waveform] [Duration] [Send]
-                // **Validates: Requirements 1.6, 4.1, 4.4, 4.8, 5.4**
-                if (recordedView != null) {
-                    recordedView(recordingTime, playbackProgress, isPlaying)
-                } else if (controlButtonsView != null) {
-                    controlButtonsView(recordingState)
-                } else {
-                    RecordedStateRow(
-                        duration = recordingTime,
-                        progress = playbackProgress,
-                        isPlaying = isPlaying,
-                        style = style,
-                        onPlayPauseClick = {
-                            if (isPlaying) {
-                                mediaRecorderManager.pausePlayback()
-                                viewModel.pausePlayback()
+                        onStartRecording = {
+                            if (permissionState.allPermissionsGranted) {
+                                mediaRecorderManager.startRecording()
                             } else {
-                                mediaRecorderManager.startPlayback()
-                                viewModel.startPlayback()
-                            }
-                        },
-                        onDelete = {
-                            mediaRecorderManager.deleteRecording()
-                            onClose?.invoke()
-                        },
-                        onSubmit = {
-                            recordedFile?.let { file ->
-                                mediaRecorderManager.markAsSubmitted()
-                                onSubmit?.invoke(file)
+                                permissionState.launchPermissionsRequest()
                             }
                         }
                     )
+                }
+            
+                MediaRecorderState.RECORDING -> {
+                    // RECORDING State UI
+                    // **Validates: Requirements 1.4, 3.1, 5.3, 5.7**
+                    if (recordingView != null) {
+                        recordingView(recordingTime, audioAmplitude)
+                    } else {
+                        RecordingStateContent(
+                            recordingTime = recordingTime,
+                            amplitude = audioAmplitude,
+                            style = style
+                        )
+                    }
+                
+                    Spacer(modifier = Modifier.height(16.dp))
+                
+                    // Control buttons
+                    if (controlButtonsView != null) {
+                        controlButtonsView(recordingState)
+                    } else {
+                        RecordingControlButtons(
+                            style = style,
+                            onDelete = {
+                                mediaRecorderManager.deleteRecording()
+                                onClose?.invoke()
+                            },
+                            onStop = {
+                                mediaRecorderManager.stopRecording()
+                            }
+                        )
+                    }
+                }
+            
+                MediaRecorderState.RECORDED -> {
+                    // RECORDED State UI - Single row layout matching Figma:
+                    // [Delete] [Play] [Waveform] [Duration] [Send]
+                    // **Validates: Requirements 1.6, 4.1, 4.4, 4.8, 5.4**
+                    if (recordedView != null) {
+                        recordedView(recordingTime, playbackProgress, isPlaying)
+                    } else if (controlButtonsView != null) {
+                        controlButtonsView(recordingState)
+                    } else {
+                        RecordedStateRow(
+                            duration = recordingTime,
+                            progress = playbackProgress,
+                            isPlaying = isPlaying,
+                            style = style,
+                            onPlayPauseClick = {
+                                if (isPlaying) {
+                                    mediaRecorderManager.pausePlayback()
+                                    viewModel.pausePlayback()
+                                } else {
+                                    mediaRecorderManager.startPlayback()
+                                    viewModel.startPlayback()
+                                }
+                            },
+                            onDelete = {
+                                mediaRecorderManager.deleteRecording()
+                                onClose?.invoke()
+                            },
+                            onSubmit = {
+                                recordedFile?.let { file ->
+                                    mediaRecorderManager.markAsSubmitted()
+                                    onSubmit?.invoke(file)
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -423,64 +430,74 @@ private fun RecordedStateRow(
             )
         }
         
-        val playbackPauseCd = stringResource(R.string.cometchat_a11y_pause_playback)
-        val playbackPlayCd = stringResource(R.string.cometchat_a11y_play_recording)
-        // Play/Pause button (24x24 as per Figma)
-        // **Validates: Requirements 4.1, 4.2, 4.3**
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onPlayPauseClick
-                )
-                .semantics {
-                    contentDescription = if (isPlaying) playbackPauseCd else playbackPlayCd
-                    role = Role.Button
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(
-                    id = if (isPlaying) {
-                        R.drawable.cometchat_ic_media_recorder_pause
-                    } else {
-                        R.drawable.cometchat_ic_media_recorder_play
-                    }
-                ),
-                contentDescription = null,
-                tint = if (isPlaying) style.pauseIconTint else style.playIconTint,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        
-        // Audio Waveform Visualization (matches Figma design)
-        // **Validates: Requirements 2.1, 2.3, 2.4, 2.5**
-        CometChatAudioVisualizer(
-            modifier = Modifier
-                .weight(1f)
-                .height(24.dp),
-            amplitude = 0f,
-            style = style.visualizerStyle,
-            isAnimating = isPlaying,
-            progress = progress
-        )
-        
-        // Duration text (Body/Regular 14sp, secondary color as per Figma)
-        // **Validates: Requirements 4.8**
-        Text(
-            text = duration,
-            color = CometChatTheme.colorScheme.textColorSecondary,
-            style = CometChatTheme.typography.bodyRegular,
-            textAlign = TextAlign.End,
-            modifier = Modifier
-                .semantics {
-                    contentDescription = cdHoist5
+        // Player unit (play/pause, waveform, time): left-to-right in every language and kit
+        // direction (ENG-41258). Delete and send stay in the component's direction.
+        CometChatMediaLtr {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                val playbackPauseCd = stringResource(R.string.cometchat_a11y_pause_playback)
+                val playbackPlayCd = stringResource(R.string.cometchat_a11y_play_recording)
+                // Play/Pause button (24x24 as per Figma)
+                // **Validates: Requirements 4.1, 4.2, 4.3**
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onPlayPauseClick
+                        )
+                        .semantics {
+                            contentDescription = if (isPlaying) playbackPauseCd else playbackPlayCd
+                            role = Role.Button
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            id = if (isPlaying) {
+                                R.drawable.cometchat_ic_media_recorder_pause
+                            } else {
+                                R.drawable.cometchat_ic_media_recorder_play
+                            }
+                        ),
+                        contentDescription = null,
+                        tint = if (isPlaying) style.pauseIconTint else style.playIconTint,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
-        )
         
+                // Audio Waveform Visualization (matches Figma design)
+                // **Validates: Requirements 2.1, 2.3, 2.4, 2.5**
+                CometChatAudioVisualizer(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(24.dp),
+                    amplitude = 0f,
+                    style = style.visualizerStyle,
+                    isAnimating = isPlaying,
+                    progress = progress
+                )
+        
+                // Duration text (Body/Regular 14sp, secondary color as per Figma)
+                // **Validates: Requirements 4.8**
+                Text(
+                    text = duration,
+                    color = CometChatTheme.colorScheme.textColorSecondary,
+                    style = CometChatTheme.typography.bodyRegular,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier
+                        .semantics {
+                            contentDescription = cdHoist5
+                        }
+                )
+            }
+        }
+
         // Send button (32x32 purple circular as per Figma)
         // **Validates: Requirements 5.6**
         Box(
@@ -524,74 +541,77 @@ private fun RecordedStateContent(
     onPlayPauseClick: () -> Unit,
     onSeek: (Float) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        val cdHoist3 = stringResource(R.string.cometchat_a11y_recording_duration, duration)
-        val playbackPauseCd = stringResource(R.string.cometchat_a11y_pause_playback)
-        val playbackPlayCd = stringResource(R.string.cometchat_a11y_play_recording)
-        // Play/Pause button (24x24 as per Figma)
-        // **Validates: Requirements 4.1, 4.2, 4.3**
-        Box(
+    // Media player row: left-to-right in every language and kit direction (ENG-41258).
+    CometChatMediaLtr {
+        Row(
             modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onPlayPauseClick
-                )
-                .semantics {
-                    contentDescription = if (isPlaying) playbackPauseCd else playbackPlayCd
-                    role = Role.Button
-                },
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Icon(
-                painter = painterResource(
-                    id = if (isPlaying) {
-                        R.drawable.cometchat_ic_media_recorder_pause
-                    } else {
-                        R.drawable.cometchat_ic_media_recorder_play
-                    }
+            val cdHoist3 = stringResource(R.string.cometchat_a11y_recording_duration, duration)
+            val playbackPauseCd = stringResource(R.string.cometchat_a11y_pause_playback)
+            val playbackPlayCd = stringResource(R.string.cometchat_a11y_play_recording)
+            // Play/Pause button (24x24 as per Figma)
+            // **Validates: Requirements 4.1, 4.2, 4.3**
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onPlayPauseClick
+                    )
+                    .semantics {
+                        contentDescription = if (isPlaying) playbackPauseCd else playbackPlayCd
+                        role = Role.Button
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(
+                        id = if (isPlaying) {
+                            R.drawable.cometchat_ic_media_recorder_pause
+                        } else {
+                            R.drawable.cometchat_ic_media_recorder_play
+                        }
+                    ),
+                    contentDescription = null,
+                    tint = if (isPlaying) style.pauseIconTint else style.playIconTint,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        
+            // Audio Waveform Visualization (matches Figma design)
+            // **Validates: Requirements 2.1, 2.3, 2.4, 2.5**
+            CometChatAudioVisualizer(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(24.dp),
+                amplitude = progress, // Use progress to show playback position
+                style = style.visualizerStyle.copy(
+                    barColor = style.visualizerStyle.barColor.copy(alpha = 0.2f),
+                    activeBarColor = style.visualizerStyle.barColor
                 ),
-                contentDescription = null,
-                tint = if (isPlaying) style.pauseIconTint else style.playIconTint,
-                modifier = Modifier.size(24.dp)
+                isAnimating = isPlaying,
+                progress = progress
+            )
+        
+            // Duration text (Body/Regular 14sp, secondary color as per Figma)
+            // **Validates: Requirements 4.8**
+            Text(
+                text = duration,
+                color = style.timerTextColor,
+                style = style.timerTextStyle,
+                textAlign = TextAlign.End,
+                modifier = Modifier
+                    .semantics {
+                        contentDescription = cdHoist3
+                    }
             )
         }
-        
-        // Audio Waveform Visualization (matches Figma design)
-        // **Validates: Requirements 2.1, 2.3, 2.4, 2.5**
-        CometChatAudioVisualizer(
-            modifier = Modifier
-                .weight(1f)
-                .height(24.dp),
-            amplitude = progress, // Use progress to show playback position
-            style = style.visualizerStyle.copy(
-                barColor = style.visualizerStyle.barColor.copy(alpha = 0.2f),
-                activeBarColor = style.visualizerStyle.barColor
-            ),
-            isAnimating = isPlaying,
-            progress = progress
-        )
-        
-        // Duration text (Body/Regular 14sp, secondary color as per Figma)
-        // **Validates: Requirements 4.8**
-        Text(
-            text = duration,
-            color = style.timerTextColor,
-            style = style.timerTextStyle,
-            textAlign = TextAlign.End,
-            modifier = Modifier
-                .semantics {
-                    contentDescription = cdHoist3
-                }
-        )
     }
 }
 
@@ -745,4 +765,33 @@ private fun ControlButton(
             modifier = Modifier.size(24.dp)
         )
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatMediaRecorder(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatMediaRecorderViewModel = viewModel(),
+    style: CometChatMediaRecorderStyle = CometChatMediaRecorderStyle.default(),
+    onSubmit: ((File) -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
+    onError: ((Exception) -> Unit)? = null,
+    recordingView: (@Composable (recordingTime: String, amplitude: Float) -> Unit)? = null,
+    recordedView: (@Composable (duration: String, progress: Float, isPlaying: Boolean) -> Unit)? = null,
+    controlButtonsView: (@Composable (state: MediaRecorderState) -> Unit)? = null
+) {
+    CometChatMediaRecorder(
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        onSubmit = onSubmit,
+        onClose = onClose,
+        onError = onError,
+        recordingView = recordingView,
+        recordedView = recordedView,
+        controlButtonsView = controlButtonsView
+    )
 }

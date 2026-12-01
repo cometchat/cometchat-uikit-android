@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,18 +36,50 @@ public fun CometChatImagesBubble(
     textFormatters: List<CometChatTextFormatter> = emptyList(),
     onMediaClick: ((Int, Attachment) -> Unit)? = null,
     onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    // Every attachment stays in the grid — a kind-mismatched one (server-sent mixed payload)
-    // renders as a broken tile in MediaTile rather than being dropped.
-    // Keyed on the local paths too: a MediaReady (G9) swaps in attachments that carry one.
+    CometChatDirectionRoot(layoutDirection) {
+        // Every attachment stays in the grid — a kind-mismatched one (server-sent mixed payload)
+        // renders as a broken tile in MediaTile rather than being dropped.
+        // Keyed on the local paths too: a MediaReady (G9) swaps in attachments that carry one.
     val images = remember(message.id, localPathsKey(message)) { resolveAttachments(message) }
-    val thumbnailUrl = remember(message.id) { message.thumbnailUrl() }
-    MediaBubbleContent(
-        images, style.toGridAppearance(), isVideo = false, caption,
-        onMediaClick, onMoreClick, onLongClick,
-        firstTileThumbnailUrl = thumbnailUrl,
-        isEdited = message.editedAt > 0, modifier = modifier,
-        message = message, alignment = alignment, textFormatters = textFormatters
+        val thumbnailUrl = remember(message.id) { message.thumbnailUrl() }
+        MediaBubbleContent(
+            images, style.toGridAppearance(), isVideo = false, caption,
+            onMediaClick, onMoreClick, onLongClick,
+            firstTileThumbnailUrl = thumbnailUrl,
+            isEdited = message.editedAt > 0, modifier = modifier,
+            message = message, alignment = alignment, textFormatters = textFormatters
+        )
+    }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatImagesBubble(
+    message: MediaMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatImagesBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatImagesBubbleStyle.outgoing() else -> CometChatImagesBubbleStyle.incoming() },
+    caption: String? = message.caption,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    onMediaClick: ((Int, Attachment) -> Unit)? = null,
+    onMoreClick: ((List<Attachment>) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatImagesBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        caption = caption,
+        textFormatters = textFormatters,
+        onMediaClick = onMediaClick,
+        onMoreClick = onMoreClick,
+        onLongClick = onLongClick
     )
 }

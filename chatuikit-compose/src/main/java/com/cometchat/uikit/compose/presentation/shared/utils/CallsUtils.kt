@@ -91,46 +91,23 @@ public object CallsUtils {
         val loggedInUser = getLoggedInUserSafe()
         val isInitiatedByMe = loggedInUser != null && initiator?.uid == loggedInUser.uid
 
-        return when (call.callStatus) {
-            UIKitConstants.CallStatusConstants.INITIATED -> {
-                if (isInitiatedByMe) {
-                    "${context.getString(R.string.cometchat_outgoing)} ${context.getString(R.string.cometchat_call)}"
-                } else {
-                    "${context.getString(R.string.cometchat_incoming)} ${context.getString(R.string.cometchat_call)}"
-                }
-            }
-            UIKitConstants.CallStatusConstants.ONGOING -> {
-                "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_accepted)}"
-            }
-            UIKitConstants.CallStatusConstants.ENDED -> {
-                "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_ended)}"
-            }
-            UIKitConstants.CallStatusConstants.UNANSWERED -> {
-                if (isInitiatedByMe) {
-                    "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_unanswered)}"
-                } else {
-                    "${context.getString(R.string.cometchat_missed_call)} ${context.getString(R.string.cometchat_call)}"
-                }
-            }
-            UIKitConstants.CallStatusConstants.CANCELLED -> {
-                if (isInitiatedByMe) {
-                    "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_cancel_call)}"
-                } else {
-                    "${context.getString(R.string.cometchat_missed_call)} ${context.getString(R.string.cometchat_call)}"
-                }
-            }
-            UIKitConstants.CallStatusConstants.REJECTED -> {
-                "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_rejected_call)}"
-            }
-            UIKitConstants.CallStatusConstants.BUSY -> {
-                if (isInitiatedByMe) {
-                    "${context.getString(R.string.cometchat_call)} ${context.getString(R.string.cometchat_busy_call)}"
-                } else {
-                    "${context.getString(R.string.cometchat_missed_call)} ${context.getString(R.string.cometchat_call)}"
-                }
-            }
-            else -> ""
+        // Whole labels, not two words joined in English order: Arabic and other languages put
+        // the words in a different order ("مكالمة فائتة", not "فاتت مكالمة").
+        val label = when (call.callStatus) {
+            UIKitConstants.CallStatusConstants.INITIATED ->
+                if (isInitiatedByMe) R.string.cometchat_call_status_outgoing else R.string.cometchat_call_status_incoming
+            UIKitConstants.CallStatusConstants.ONGOING -> R.string.cometchat_call_status_accepted
+            UIKitConstants.CallStatusConstants.ENDED -> R.string.cometchat_call_status_ended
+            UIKitConstants.CallStatusConstants.UNANSWERED ->
+                if (isInitiatedByMe) R.string.cometchat_call_status_unanswered else R.string.cometchat_call_status_missed
+            UIKitConstants.CallStatusConstants.CANCELLED ->
+                if (isInitiatedByMe) R.string.cometchat_call_status_cancelled else R.string.cometchat_call_status_missed
+            UIKitConstants.CallStatusConstants.REJECTED -> R.string.cometchat_call_status_rejected
+            UIKitConstants.CallStatusConstants.BUSY ->
+                if (isInitiatedByMe) R.string.cometchat_call_status_busy else R.string.cometchat_call_status_missed
+            else -> return ""
         }
+        return context.getString(label)
     }
 
     /**

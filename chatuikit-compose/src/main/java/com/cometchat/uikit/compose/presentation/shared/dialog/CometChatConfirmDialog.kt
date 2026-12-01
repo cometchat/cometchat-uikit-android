@@ -1,5 +1,8 @@
 package com.cometchat.uikit.compose.presentation.shared.dialog
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -108,125 +111,131 @@ public fun CometChatConfirmDialog(
     negativeButtonContentDescription: String = negativeButtonText,
     onPositiveClick: () -> Unit,
     onNegativeClick: () -> Unit,
+    layoutDirection: CometChatLayoutDirection? = null,
     onDismiss: () -> Unit = onNegativeClick
 ) {
-    // Use icon from style if not provided directly
-    val displayIcon = icon ?: style.icon
+    CometChatDirectionRoot(layoutDirection) {
+        // Use icon from style if not provided directly
+        val displayIcon = icon ?: style.icon
     
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = dismissOnBackPress,
-            dismissOnClickOutside = dismissOnClickOutside
-        )
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .semantics { contentDescription = dialogContentDescription },
-            shape = RoundedCornerShape(style.cornerRadius),
-            colors = CardDefaults.cardColors(containerColor = style.backgroundColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = style.elevation),
-            border = if (style.strokeWidth > 0.dp) {
-                BorderStroke(style.strokeWidth, style.strokeColor)
-            } else null
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(
+                dismissOnBackPress = dismissOnBackPress,
+                dismissOnClickOutside = dismissOnClickOutside
+            )
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Icon section with circular background
-                if (!hideIcon && displayIcon != null) {
-                    Surface(
-                        modifier = Modifier.size(style.iconBackgroundSize),
-                        shape = CircleShape,
-                        color = if (hideIconBackground) Color.Transparent
-                                else style.iconBackgroundColor
+            CometChatOverlayDirection {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .semantics { contentDescription = dialogContentDescription },
+                    shape = RoundedCornerShape(style.cornerRadius),
+                    colors = CardDefaults.cardColors(containerColor = style.backgroundColor),
+                    elevation = CardDefaults.cardElevation(defaultElevation = style.elevation),
+                    border = if (style.strokeWidth > 0.dp) {
+                        BorderStroke(style.strokeWidth, style.strokeColor)
+                    } else null
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(
-                            modifier = Modifier.size(style.iconBackgroundSize),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                painter = displayIcon,
-                                contentDescription = null,
-                                modifier = Modifier.size(style.iconSize),
-                                colorFilter = if (style.iconTint != Color.Unspecified) {
-                                    ColorFilter.tint(style.iconTint)
-                                } else null
+                        // Icon section with circular background
+                        if (!hideIcon && displayIcon != null) {
+                            Surface(
+                                modifier = Modifier.size(style.iconBackgroundSize),
+                                shape = CircleShape,
+                                color = if (hideIconBackground) Color.Transparent
+                                        else style.iconBackgroundColor
+                            ) {
+                                Box(
+                                    modifier = Modifier.size(style.iconBackgroundSize),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = displayIcon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(style.iconSize),
+                                        colorFilter = if (style.iconTint != Color.Unspecified) {
+                                            ColorFilter.tint(style.iconTint)
+                                        } else null
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+                
+                        // Title section
+                        if (!hideTitle && title.isNotEmpty()) {
+                            Text(
+                                text = title,
+                                style = style.titleTextStyle,
+                                color = style.titleTextColor,
+                                textAlign = TextAlign.Center
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                
+                        // Subtitle section
+                        if (!hideSubtitle && subtitle.isNotEmpty()) {
+                            Text(
+                                text = subtitle,
+                                style = style.subtitleTextStyle,
+                                color = style.subtitleTextColor,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+                
+                        // Buttons section
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Negative button (Cancel)
+                            if (!hideNegativeButton) {
+                                ConfirmDialogButton(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .semantics { contentDescription = negativeButtonContentDescription },
+                                    text = negativeButtonText,
+                                    textColor = style.negativeButtonTextColor,
+                                    textStyle = style.negativeButtonTextStyle,
+                                    backgroundColor = style.negativeButtonBackgroundColor,
+                                    strokeColor = style.negativeButtonStrokeColor,
+                                    strokeWidth = style.negativeButtonStrokeWidth,
+                                    cornerRadius = style.negativeButtonCornerRadius,
+                                    showProgress = showNegativeButtonProgress,
+                                    onClick = onNegativeClick
+                                )
+                            }
+                    
+                            // Positive button (Confirm/Delete)
+                            if (!hidePositiveButton) {
+                                ConfirmDialogButton(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .semantics { contentDescription = positiveButtonContentDescription },
+                                    text = positiveButtonText,
+                                    textColor = style.positiveButtonTextColor,
+                                    textStyle = style.positiveButtonTextStyle,
+                                    backgroundColor = style.positiveButtonBackgroundColor,
+                                    strokeColor = style.positiveButtonStrokeColor,
+                                    strokeWidth = style.positiveButtonStrokeWidth,
+                                    cornerRadius = style.positiveButtonCornerRadius,
+                                    showProgress = showPositiveButtonProgress,
+                                    onClick = onPositiveClick
+                                )
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
                 }
-                
-                // Title section
-                if (!hideTitle && title.isNotEmpty()) {
-                    Text(
-                        text = title,
-                        style = style.titleTextStyle,
-                        color = style.titleTextColor,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-                
-                // Subtitle section
-                if (!hideSubtitle && subtitle.isNotEmpty()) {
-                    Text(
-                        text = subtitle,
-                        style = style.subtitleTextStyle,
-                        color = style.subtitleTextColor,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-                
-                // Buttons section
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Negative button (Cancel)
-                    if (!hideNegativeButton) {
-                        ConfirmDialogButton(
-                            modifier = Modifier
-                                .weight(1f)
-                                .semantics { contentDescription = negativeButtonContentDescription },
-                            text = negativeButtonText,
-                            textColor = style.negativeButtonTextColor,
-                            textStyle = style.negativeButtonTextStyle,
-                            backgroundColor = style.negativeButtonBackgroundColor,
-                            strokeColor = style.negativeButtonStrokeColor,
-                            strokeWidth = style.negativeButtonStrokeWidth,
-                            cornerRadius = style.negativeButtonCornerRadius,
-                            showProgress = showNegativeButtonProgress,
-                            onClick = onNegativeClick
-                        )
-                    }
-                    
-                    // Positive button (Confirm/Delete)
-                    if (!hidePositiveButton) {
-                        ConfirmDialogButton(
-                            modifier = Modifier
-                                .weight(1f)
-                                .semantics { contentDescription = positiveButtonContentDescription },
-                            text = positiveButtonText,
-                            textColor = style.positiveButtonTextColor,
-                            textStyle = style.positiveButtonTextStyle,
-                            backgroundColor = style.positiveButtonBackgroundColor,
-                            strokeColor = style.positiveButtonStrokeColor,
-                            strokeWidth = style.positiveButtonStrokeWidth,
-                            cornerRadius = style.positiveButtonCornerRadius,
-                            showProgress = showPositiveButtonProgress,
-                            onClick = onPositiveClick
-                        )
-                    }
-                }
+        
             }
         }
     }
@@ -281,4 +290,59 @@ private fun ConfirmDialogButton(
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatConfirmDialog(
+    title: String,
+    subtitle: String,
+    positiveButtonText: String,
+    negativeButtonText: String,
+    icon: Painter? = null,
+    style: CometChatConfirmDialogStyle = CometChatConfirmDialogStyle.default(),
+    hideTitle: Boolean = false,
+    hideSubtitle: Boolean = false,
+    hideIcon: Boolean = false,
+    hideIconBackground: Boolean = false,
+    hidePositiveButton: Boolean = false,
+    hideNegativeButton: Boolean = false,
+    showPositiveButtonProgress: Boolean = false,
+    showNegativeButtonProgress: Boolean = false,
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = false,
+    dialogContentDescription: String = title,
+    positiveButtonContentDescription: String = positiveButtonText,
+    negativeButtonContentDescription: String = negativeButtonText,
+    onPositiveClick: () -> Unit,
+    onNegativeClick: () -> Unit,
+    onDismiss: () -> Unit = onNegativeClick
+) {
+    CometChatConfirmDialog(
+        title = title,
+        subtitle = subtitle,
+        positiveButtonText = positiveButtonText,
+        negativeButtonText = negativeButtonText,
+        icon = icon,
+        style = style,
+        hideTitle = hideTitle,
+        hideSubtitle = hideSubtitle,
+        hideIcon = hideIcon,
+        hideIconBackground = hideIconBackground,
+        hidePositiveButton = hidePositiveButton,
+        hideNegativeButton = hideNegativeButton,
+        showPositiveButtonProgress = showPositiveButtonProgress,
+        showNegativeButtonProgress = showNegativeButtonProgress,
+        dismissOnBackPress = dismissOnBackPress,
+        dismissOnClickOutside = dismissOnClickOutside,
+        dialogContentDescription = dialogContentDescription,
+        positiveButtonContentDescription = positiveButtonContentDescription,
+        negativeButtonContentDescription = negativeButtonContentDescription,
+        onPositiveClick = onPositiveClick,
+        onNegativeClick = onNegativeClick,
+        onDismiss = onDismiss
+    )
 }

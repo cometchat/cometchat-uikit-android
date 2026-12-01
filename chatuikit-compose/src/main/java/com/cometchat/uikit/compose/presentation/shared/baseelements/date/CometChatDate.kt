@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.baseelements.date
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
+import com.cometchat.uikit.compose.R
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +25,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 /**
  * CometChatDate is a composable that displays formatted date/time information.
@@ -126,93 +129,95 @@ public fun CometChatDate(
     style: DateStyle = DateStyle.default(),
     dateTimeFormatterCallback: DateTimeFormatterCallback? = null
 ) {
-    val context = LocalContext.current
-    val typography = style.typography ?: CometChatTheme.typography
+    CometChatBaseDirection {
+        val context = LocalContext.current
+        val typography = style.typography ?: CometChatTheme.typography
     
-    // Create SimpleDateFormat instances with remembered locale
-    val locale = remember { Locale.getDefault() }
-    // An explicitly supplied SimpleDateFormat wins over the pattern string.
-    val simpleDateFormat = remember(datePattern, locale, dateFormat) {
-        dateFormat ?: SimpleDateFormat(datePattern, locale)
-    }
-    val simpleDayFormat = remember(dayPattern, locale, dayFormat) {
-        dayFormat ?: SimpleDateFormat(dayPattern, locale)
-    }
-    val simpleTimeFormat = remember(timePattern, locale, timeFormat) {
-        timeFormat ?: SimpleDateFormat(timePattern, locale)
-    }
-    
-    // Use style values directly - defaults are now in DateStyle.default()
-    val bgColor = if (transparentBackground) {
-        Color.Transparent
-    } else {
-        style.backgroundColor ?: Color.Transparent
-    }
-    val txtColor = style.textColor ?: CometChatTheme.colorScheme.textColorSecondary
-    val txtStyle = style.textStyle ?: typography.caption1Regular
-    
-    // Calculate the date text to display
-    val dateText = remember(
-        timestamp, pattern, customDateString, customDateFormat,
-        simpleDateFormat, simpleDayFormat, simpleTimeFormat
-    ) {
-        when {
-            customDateString != null && customDateString.isNotEmpty() -> customDateString
-            timestamp != 0L && customDateFormat != null -> customDateFormat(timestamp)
-            timestamp != 0L && pattern != null -> {
-                when (pattern) {
-                    Pattern.TIME -> getTime(
-                        timestamp, 
-                        simpleTimeFormat, 
-                        dateTimeFormatterCallback
-                    )
-                    Pattern.DAY_DATE -> getDayDate(
-                        timestamp, 
-                        simpleDateFormat, 
-                        dateTimeFormatterCallback,
-                        context
-                    )
-                    Pattern.DAY_DATE_TIME -> getDayDateTime(
-                        timestamp, 
-                        simpleDateFormat, 
-                        simpleDayFormat, 
-                        simpleTimeFormat, 
-                        dateTimeFormatterCallback,
-                        context
-                    )
-                }
-            }
-            else -> ""
+        // The app language's locale (the composition's), with that language's digits
+        val locale = currentDigitsLocale()
+        // An explicitly supplied SimpleDateFormat wins over the pattern string.
+        val simpleDateFormat = remember(datePattern, locale, dateFormat) {
+            dateFormat ?: SimpleDateFormat(datePattern, locale)
         }
-    }
+        val simpleDayFormat = remember(dayPattern, locale, dayFormat) {
+            dayFormat ?: SimpleDateFormat(dayPattern, locale)
+        }
+        val simpleTimeFormat = remember(timePattern, locale, timeFormat) {
+            timeFormat ?: SimpleDateFormat(timePattern, locale)
+        }
     
-    // Determine shape
-    val shape = RoundedCornerShape(style.cornerRadius)
+        // Use style values directly - defaults are now in DateStyle.default()
+        val bgColor = if (transparentBackground) {
+            Color.Transparent
+        } else {
+            style.backgroundColor ?: Color.Transparent
+        }
+        val txtColor = style.textColor ?: CometChatTheme.colorScheme.textColorSecondary
+        val txtStyle = style.textStyle ?: typography.caption1Regular
     
-    // Determine padding based on transparent background
-    val contentPadding = if (transparentBackground) 0.dp else 6.dp
-    
-    if (dateText.isNotEmpty()) {
-        Box(
-            modifier = modifier
-                .clip(shape)
-                .then(
-                    if (!transparentBackground && style.borderWidth > 0.dp && style.borderColor != null) {
-                        Modifier.border(style.borderWidth, style.borderColor, shape)
-                    } else {
-                        Modifier
-                    }
-                )
-                .background(bgColor)
-                .padding(contentPadding),
-            contentAlignment = Alignment.Center
+        // Calculate the date text to display
+        val dateText = remember(
+            timestamp, pattern, customDateString, customDateFormat,
+            simpleDateFormat, simpleDayFormat, simpleTimeFormat
         ) {
-            Text(
-                text = dateText,
-                style = txtStyle,
-                color = txtColor,
-                textAlign = style.textAlign
-            )
+            when {
+                customDateString != null && customDateString.isNotEmpty() -> customDateString
+                timestamp != 0L && customDateFormat != null -> customDateFormat(timestamp)
+                timestamp != 0L && pattern != null -> {
+                    when (pattern) {
+                        Pattern.TIME -> getTime(
+                            timestamp, 
+                            simpleTimeFormat, 
+                            dateTimeFormatterCallback
+                        )
+                        Pattern.DAY_DATE -> getDayDate(
+                            timestamp, 
+                            simpleDateFormat, 
+                            dateTimeFormatterCallback,
+                            context
+                        )
+                        Pattern.DAY_DATE_TIME -> getDayDateTime(
+                            timestamp, 
+                            simpleDateFormat, 
+                            simpleDayFormat, 
+                            simpleTimeFormat, 
+                            dateTimeFormatterCallback,
+                            context
+                        )
+                    }
+                }
+                else -> ""
+            }
+        }
+    
+        // Determine shape
+        val shape = RoundedCornerShape(style.cornerRadius)
+    
+        // Determine padding based on transparent background
+        val contentPadding = if (transparentBackground) 0.dp else 6.dp
+    
+        if (dateText.isNotEmpty()) {
+            Box(
+                modifier = modifier
+                    .clip(shape)
+                    .then(
+                        if (!transparentBackground && style.borderWidth > 0.dp && style.borderColor != null) {
+                            Modifier.border(style.borderWidth, style.borderColor, shape)
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .background(bgColor)
+                    .padding(contentPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dateText,
+                    style = txtStyle,
+                    color = txtColor,
+                    textAlign = style.textAlign
+                )
+            }
         }
     }
 }
@@ -264,11 +269,11 @@ private fun getDayDate(
     return when {
         now.get(Calendar.DAY_OF_YEAR) == timeToCheck.get(Calendar.DAY_OF_YEAR) &&
         now.get(Calendar.YEAR) == timeToCheck.get(Calendar.YEAR) -> {
-            callback?.today(timeStampInMillis) ?: "Today"
+            callback?.today(timeStampInMillis) ?: context.getString(R.string.cometchat_today)
         }
         (now.get(Calendar.DAY_OF_YEAR) - 1) == timeToCheck.get(Calendar.DAY_OF_YEAR) &&
         now.get(Calendar.YEAR) == timeToCheck.get(Calendar.YEAR) -> {
-            callback?.yesterday(timeStampInMillis) ?: "Yesterday"
+            callback?.yesterday(timeStampInMillis) ?: context.getString(R.string.cometchat_yesterday)
         }
         else -> {
             callback?.otherDays(timeStampInMillis) ?: dateFormat.format(Date(timeStampInMillis))
@@ -313,7 +318,7 @@ private fun getDayDateTime(
         // Yesterday
         (now.get(Calendar.DAY_OF_YEAR) - 1) == timeToCheck.get(Calendar.DAY_OF_YEAR) &&
         now.get(Calendar.YEAR) == timeToCheck.get(Calendar.YEAR) -> {
-            callback?.yesterday(timeInMillis) ?: "Yesterday"
+            callback?.yesterday(timeInMillis) ?: context.getString(R.string.cometchat_yesterday)
         }
         // Last 7 days - show day name
         (now.get(Calendar.DAY_OF_YEAR) - 7) <= timeToCheck.get(Calendar.DAY_OF_YEAR) &&

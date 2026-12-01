@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.permission
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatOverlayDirection
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -231,63 +232,66 @@ public fun PermissionRationaleDialog(
     val warningMessage = getPermissionWarningMessage(permissionType)
     
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = CometChatTheme.colorScheme.backgroundColor1
-            ),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        CometChatOverlayDirection {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = CometChatTheme.colorScheme.backgroundColor1
+                ),
+                shape = RoundedCornerShape(16.dp)
             ) {
-                // Title
-                Text(
-                    text = stringResource(R.string.cometchat_permission_required),
-                    style = CometChatTheme.typography.heading3Bold,
-                    color = CometChatTheme.colorScheme.textColorPrimary,
-                    textAlign = TextAlign.Center
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                // Message
-                Text(
-                    text = warningMessage,
-                    style = CometChatTheme.typography.bodyRegular,
-                    color = CometChatTheme.colorScheme.textColorSecondary,
-                    textAlign = TextAlign.Center
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(
-                            text = stringResource(R.string.cometchat_cancel_button),
-                            style = CometChatTheme.typography.bodyMedium,
-                            color = CometChatTheme.colorScheme.textColorSecondary
-                        )
-                    }
+                    // Title
+                    Text(
+                        text = stringResource(R.string.cometchat_permission_required),
+                        style = CometChatTheme.typography.heading3Bold,
+                        color = CometChatTheme.colorScheme.textColorPrimary,
+                        textAlign = TextAlign.Center
+                    )
+                
+                    Spacer(modifier = Modifier.height(16.dp))
+                
+                    // Message
+                    Text(
+                        text = warningMessage,
+                        style = CometChatTheme.typography.bodyRegular,
+                        color = CometChatTheme.colorScheme.textColorSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                
+                    Spacer(modifier = Modifier.height(24.dp))
+                
+                    // Buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onDismiss) {
+                            Text(
+                                text = stringResource(R.string.cometchat_cancel_button),
+                                style = CometChatTheme.typography.bodyMedium,
+                                color = CometChatTheme.colorScheme.textColorSecondary
+                            )
+                        }
                     
-                    Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                     
-                    TextButton(onClick = onOpenSettings) {
-                        Text(
-                            text = stringResource(R.string.cometchat_settings_button),
-                            style = CometChatTheme.typography.bodyMedium,
-                            color = CometChatTheme.colorScheme.primary
-                        )
+                        TextButton(onClick = onOpenSettings) {
+                            Text(
+                                text = stringResource(R.string.cometchat_settings_button),
+                                style = CometChatTheme.typography.bodyMedium,
+                                color = CometChatTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }
+    
         }
     }
 }

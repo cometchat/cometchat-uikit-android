@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.aiconversationstarter
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -62,6 +64,7 @@ import com.cometchat.uikit.core.state.ConversationStarterUIState
  * ```
  *
  * @param modifier Modifier to be applied to the component
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param uiState The current UI state (Idle, Loading, Loaded, or Error)
  * @param style Style configuration for the component
  * @param errorText Custom error message to display in error state
@@ -79,73 +82,76 @@ public fun CometChatAIConversationStarterView(
     loadingView: (@Composable () -> Unit)? = null,
     errorView: (@Composable () -> Unit)? = null,
     itemView: (@Composable (starter: String, position: Int) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onClick: ((starter: String, position: Int) -> Unit)? = null
 ) {
-    val cdHoist3 = stringResource(R.string.cometchat_a11y_ai_conversation_starters)
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist3 = stringResource(R.string.cometchat_a11y_ai_conversation_starters)
+        val context = LocalContext.current
     
-    // Don't render anything in Idle state
-    if (uiState is ConversationStarterUIState.Idle) {
-        return
-    }
+        // Don't render anything in Idle state
+        if (uiState is ConversationStarterUIState.Idle) {
+            return@CometChatDirectionRoot
+        }
     
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
-                if (style.maxHeight > 0.dp) {
-                    Modifier.heightIn(max = style.maxHeight)
-                } else Modifier
-            )
-            .clip(RoundedCornerShape(style.cornerRadius))
-            .background(
-                color = style.backgroundColor,
-                shape = RoundedCornerShape(style.cornerRadius)
-            )
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(
-                        width = style.strokeWidth,
-                        color = style.strokeColor,
-                        shape = RoundedCornerShape(style.cornerRadius)
-                    )
-                } else Modifier
-            )
-            .semantics { contentDescription = cdHoist3 }
-    ) {
-        when (uiState) {
-            is ConversationStarterUIState.Loading -> {
-                if (loadingView != null) {
-                    loadingView()
-                } else {
-                    ConversationStarterShimmer(style = style)
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(
+                    if (style.maxHeight > 0.dp) {
+                        Modifier.heightIn(max = style.maxHeight)
+                    } else Modifier
+                )
+                .clip(RoundedCornerShape(style.cornerRadius))
+                .background(
+                    color = style.backgroundColor,
+                    shape = RoundedCornerShape(style.cornerRadius)
+                )
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(
+                            width = style.strokeWidth,
+                            color = style.strokeColor,
+                            shape = RoundedCornerShape(style.cornerRadius)
+                        )
+                    } else Modifier
+                )
+                .semantics { contentDescription = cdHoist3 }
+        ) {
+            when (uiState) {
+                is ConversationStarterUIState.Loading -> {
+                    if (loadingView != null) {
+                        loadingView()
+                    } else {
+                        ConversationStarterShimmer(style = style)
+                    }
                 }
-            }
             
-            is ConversationStarterUIState.Error -> {
-                if (errorView != null) {
-                    errorView()
-                } else {
-                    ConversationStarterErrorView(
-                        errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
-                        style = style
-                    )
+                is ConversationStarterUIState.Error -> {
+                    if (errorView != null) {
+                        errorView()
+                    } else {
+                        ConversationStarterErrorView(
+                            errorText = errorText ?: context.getString(R.string.cometchat_something_went_wrong),
+                            style = style
+                        )
+                    }
                 }
-            }
             
-            is ConversationStarterUIState.Loaded -> {
-                if (uiState.starters.isNotEmpty()) {
-                    ConversationStarterList(
-                        starters = uiState.starters,
-                        style = style,
-                        itemView = itemView,
-                        onClick = onClick
-                    )
+                is ConversationStarterUIState.Loaded -> {
+                    if (uiState.starters.isNotEmpty()) {
+                        ConversationStarterList(
+                            starters = uiState.starters,
+                            style = style,
+                            itemView = itemView,
+                            onClick = onClick
+                        )
+                    }
                 }
-            }
             
-            is ConversationStarterUIState.Idle -> {
-                // Already handled above, but needed for exhaustive when
+                is ConversationStarterUIState.Idle -> {
+                    // Already handled above, but needed for exhaustive when
+                }
             }
         }
     }
@@ -360,4 +366,31 @@ private fun ConversationStarterItemShimmer(
             )
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatAIConversationStarterView(
+    modifier: Modifier = Modifier,
+    uiState: ConversationStarterUIState = ConversationStarterUIState.Idle,
+    style: CometChatAIConversationStarterStyle = CometChatAIConversationStarterStyle.default(),
+    errorText: String? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable () -> Unit)? = null,
+    itemView: (@Composable (starter: String, position: Int) -> Unit)? = null,
+    onClick: ((starter: String, position: Int) -> Unit)? = null
+) {
+    CometChatAIConversationStarterView(
+        modifier = modifier,
+        uiState = uiState,
+        style = style,
+        errorText = errorText,
+        loadingView = loadingView,
+        errorView = errorView,
+        itemView = itemView,
+        onClick = onClick
+    )
 }

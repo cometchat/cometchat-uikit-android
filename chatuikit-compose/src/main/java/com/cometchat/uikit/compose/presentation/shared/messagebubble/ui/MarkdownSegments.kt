@@ -10,11 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.shared.mentions.MentionDisplayContext
@@ -75,7 +73,6 @@ internal fun MarkdownSegments(
     }
 
     val segments = remember(sourceText) { mergeBlockquotes(MarkdownRenderer.parse(sourceText)) }
-    val layoutDirection = LocalLayoutDirection.current
     val useMentionText = mentionedUsers.isNotEmpty() && onMentionClick != null
 
     Column(modifier = modifier) {
@@ -90,13 +87,6 @@ internal fun MarkdownSegments(
             when (segment) {
                 is MarkdownRenderer.RenderedSegment.Text -> {
                     if (useMentionText) {
-                        val effectiveTextStyle = remember(textStyle, layoutDirection) {
-                            if (layoutDirection == LayoutDirection.Rtl) {
-                                textStyle.copy(textDirection = TextDirection.Rtl)
-                            } else {
-                                textStyle
-                            }
-                        }
                         MentionText(
                             text = segment.text,
                             mentionedUsers = mentionedUsers,
@@ -106,7 +96,7 @@ internal fun MarkdownSegments(
                                 if (isOutgoing) MentionDisplayContext.OUTGOING_BUBBLE
                                 else MentionDisplayContext.INCOMING_BUBBLE
                             ),
-                            textStyle = effectiveTextStyle
+                            textStyle = textStyle
                         )
                     } else {
                         ClickableLinkText(
@@ -208,7 +198,37 @@ private fun segmentText(
     inlineCodeBgColor: Color,
     inlineCodeTextColor: Color
 ): AnnotatedString = remember(raw, formattedText, textColor, linkColor) {
-    buildSegmentText(raw, formattedText, fullText, textColor, linkColor, inlineCodeBgColor, inlineCodeTextColor)
+    isolateInlineCode(
+        buildSegmentText(raw, formattedText, fullText, textColor, linkColor, inlineCodeBgColor, inlineCodeTextColor)
+    )
+}
+
+/** Tag [buildSegmentText] puts on inline-code runs (`INLINE_CODE_ANNOTATION_TAG` in the text bubble). */
+private const val INLINE_CODE_TAG = "INLINE_CODE"
+internal const val LEFT_TO_RIGHT_ISOLATE: String = "\u2066"
+internal const val POP_DIRECTIONAL_ISOLATE: String = "\u2069"
+
+/**
+ * Wraps every inline-code run of [text] in a left-to-right isolate (LRI … PDI), so code reads left
+ * to right inside an Arabic sentence and doesn't reorder the words around it. The marks sit outside
+ * the code's annotation, so its background and border don't grow; every span and annotation keeps
+ * its place.
+ */
+internal fun isolateInlineCode(text: AnnotatedString): AnnotatedString {
+    val codeRuns = text.getStringAnnotations(INLINE_CODE_TAG, 0, text.length).sortedBy { it.start }
+    if (codeRuns.isEmpty()) return text
+    return buildAnnotatedString {
+        var cursor = 0
+        for (run in codeRuns) {
+            if (run.start < cursor) continue
+            append(text.subSequence(cursor, run.start))
+            append(LEFT_TO_RIGHT_ISOLATE)
+            append(text.subSequence(run.start, run.end))
+            append(POP_DIRECTIONAL_ISOLATE)
+            cursor = run.end
+        }
+        append(text.subSequence(cursor, text.length))
+    }
 }
 
 /** Code blocks and blockquotes render as their own container; the rest are inline-height rows. */

@@ -1,5 +1,10 @@
 package com.cometchat.uikit.compose.presentation.shared.messagepreview
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +59,7 @@ import com.cometchat.uikit.core.formatter.MarkdownRenderer
  *
  * @param message The quoted message to preview
  * @param modifier Compose modifier
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Visual style configuration
  * @param showCloseIcon Whether to show the close/dismiss icon
  * @param textFormatters Text formatters for text message content
@@ -72,121 +78,127 @@ public fun CometChatMessagePreview(
     textFormatters: List<CometChatTextFormatter> = emptyList(),
     alignment: UIKitConstants.MessageBubbleAlignment = UIKitConstants.MessageBubbleAlignment.LEFT,
     onCloseClick: (() -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onClick: (() -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
 
-    // Resolve title: sender name or "You" for logged-in user
-    val title = remember(message.id, message.sender?.uid) {
-        val loggedInUid = try {
-            CometChatUIKit.getLoggedInUser()?.uid
-        } catch (e: Exception) {
-            null
-        }
-        if (message.sender?.uid != loggedInUid) {
-            message.sender?.name ?: ""
-        } else {
-            context.getString(R.string.cometchat_you)
-        }
-    }
-
-    // Resolve subtitle and icon based on message type
-    val (subtitle, iconRes) = remember(message.id, message.type) {
-        resolveMessageContent(context, message, textFormatters, alignment)
-    }
-
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_message_preview, title, subtitle.text)
-
-    val shape = RoundedCornerShape(style.cornerRadius)
-
-    Row(
-        modifier = modifier
-            .then(if (maxWidth != null) Modifier.widthIn(max = maxWidth) else Modifier)
-            .height(IntrinsicSize.Min)
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(style.strokeWidth, style.strokeColor, shape)
-                } else {
-                    Modifier
-                }
-            )
-            .background(color = style.backgroundColor, shape = shape)
-            .clip(shape)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable { onClick() }
-                } else {
-                    Modifier
-                }
-            )
-            .semantics {
-                contentDescription = cdHoist1
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Separator bar: 2dp wide, full height (matches kotlin-uikit)
-        Box(
-            modifier = Modifier
-                .width(2.dp)
-                .fillMaxHeight()
-                .background(color = style.separatorColor)
-        )
-
-        // Content area with padding (matches kotlin-uikit cometchat_padding_2)
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(style.padding)
-        ) {
-            // Title row with close icon
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Title (sender name) - maxLines=2 to match kotlin-uikit
-                Text(
-                    text = title,
-                    color = style.titleTextColor,
-                    style = style.titleTextStyle,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // Close icon - inside title row to match kotlin-uikit layout
-                if (showCloseIcon && onCloseClick != null) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.cometchat_ic_close),
-                        contentDescription = stringResource(R.string.cometchat_a11y_close_preview),
-                        tint = style.closeIconTint,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .clickable { onCloseClick() }
-                    )
-                }
+        // Resolve title: sender name or "You" for logged-in user
+        val title = remember(message.id, message.sender?.uid) {
+            val loggedInUid = try {
+                CometChatUIKit.getLoggedInUser()?.uid
+            } catch (e: Exception) {
+                null
             }
+            if (message.sender?.uid != loggedInUid) {
+                message.sender?.name ?: ""
+            } else {
+                context.getString(R.string.cometchat_you)
+            }
+        }
 
-            // Subtitle row with optional message type icon
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+        // Resolve subtitle and icon based on message type
+        val (subtitle, iconRes) = remember(message.id, message.type) {
+            resolveMessageContent(context, message, textFormatters, alignment)
+        }
+
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_message_preview, title, subtitle.text)
+
+        val shape = RoundedCornerShape(style.cornerRadius)
+
+        Row(
+            modifier = modifier
+                .then(if (maxWidth != null) Modifier.widthIn(max = maxWidth) else Modifier)
+                .height(IntrinsicSize.Min)
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(style.strokeWidth, style.strokeColor, shape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .background(color = style.backgroundColor, shape = shape)
+                .clip(shape)
+                .then(
+                    if (onClick != null) {
+                        Modifier.clickable { onClick() }
+                    } else {
+                        Modifier
+                    }
+                )
+                .semantics {
+                    contentDescription = cdHoist1
+                },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Separator bar: 2dp wide, full height (matches kotlin-uikit)
+            Box(
+                modifier = Modifier
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .background(color = style.separatorColor)
+            )
+
+            // Content area with padding (matches kotlin-uikit cometchat_padding_2)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(style.padding)
             ) {
-                if (iconRes != null && !hideMessageIcon) {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = null,
-                        tint = style.messageIconTint,
-                        modifier = Modifier.size(16.dp)
+                // Title row with close icon
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Title (sender name) - maxLines=2 to match kotlin-uikit
+                    Text(
+                        text = title,
+                        color = style.titleTextColor,
+                        style = style.titleTextStyle,
+                        // Option A (ENG-57196): every line at the strip's start whatever its language
+                        textAlign = layoutStartTextAlign(title, LocalLayoutDirection.current),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Close icon - inside title row to match kotlin-uikit layout
+                    if (showCloseIcon && onCloseClick != null) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.cometchat_ic_close),
+                            contentDescription = stringResource(R.string.cometchat_a11y_close_preview),
+                            tint = style.closeIconTint,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .clickable { onCloseClick() }
+                        )
+                    }
                 }
 
-                Text(
-                    text = subtitle,
-                    color = style.subtitleTextColor,
-                    style = style.subtitleTextStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                // Subtitle row with optional message type icon
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (iconRes != null && !hideMessageIcon) {
+                        Icon(
+                            painter = painterResource(id = iconRes),
+                            contentDescription = null,
+                            tint = style.messageIconTint,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+
+                    Text(
+                        text = subtitle,
+                        color = style.subtitleTextColor,
+                        style = style.subtitleTextStyle,
+                        textAlign = layoutStartTextAlign(subtitle, LocalLayoutDirection.current),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }
@@ -297,10 +309,10 @@ private fun mediaCountLabel(
     messageType: String?,
     count: Int
 ): String = when (messageType?.lowercase()) {
-    UIKitConstants.MessageType.IMAGE -> context.getString(R.string.cometchat_n_images, count)
-    UIKitConstants.MessageType.VIDEO -> context.getString(R.string.cometchat_n_videos, count)
-    UIKitConstants.MessageType.AUDIO -> context.getString(R.string.cometchat_n_audio, count)
-    else -> context.getString(R.string.cometchat_n_files, count)
+    UIKitConstants.MessageType.IMAGE -> context.localizedString(R.string.cometchat_n_images, count)
+    UIKitConstants.MessageType.VIDEO -> context.localizedString(R.string.cometchat_n_videos, count)
+    UIKitConstants.MessageType.AUDIO -> context.localizedString(R.string.cometchat_n_audio, count)
+    else -> context.localizedString(R.string.cometchat_n_files, count)
 }
 
 /**
@@ -357,4 +369,35 @@ internal fun resolveCustomMessageContent(
             AnnotatedString(subtitle) to null
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatMessagePreview(
+    message: BaseMessage,
+    modifier: Modifier = Modifier,
+    style: CometChatMessagePreviewStyle = CometChatMessagePreviewStyle.default(),
+    showCloseIcon: Boolean = true,
+    hideMessageIcon: Boolean = false,
+    maxWidth: Dp? = null,
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    alignment: UIKitConstants.MessageBubbleAlignment = UIKitConstants.MessageBubbleAlignment.LEFT,
+    onCloseClick: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null
+) {
+    CometChatMessagePreview(
+        message = message,
+        modifier = modifier,
+        style = style,
+        showCloseIcon = showCloseIcon,
+        hideMessageIcon = hideMessageIcon,
+        maxWidth = maxWidth,
+        textFormatters = textFormatters,
+        alignment = alignment,
+        onCloseClick = onCloseClick,
+        onClick = onClick
+    )
 }

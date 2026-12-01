@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.textLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -50,6 +54,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -107,6 +112,7 @@ private const val INLINE_CODE_ANNOTATION_TAG = "INLINE_CODE"
  * @param message The [TextMessage] to display
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since [CometChatTextBubbleStyle]
  *              extends [CometChatMessageBubbleStyle], all wrapper properties (backgroundColor,
  *              cornerRadius, etc.) are directly accessible on the style object.
@@ -130,135 +136,138 @@ public fun CometChatTextBubble(
     onLongClick: (() -> Unit)? = null,
     onMentionClick: ((User) -> Unit)? = null,
     onMentionAllClick: (() -> Unit)? = null,
-    mentionTextStyle: MentionTextStyle? = null
+    mentionTextStyle: MentionTextStyle? = null,
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_text_message, message.text)
-    // Extract link preview data if available
-    val linkPreview = remember(message.id) {
-        extractLinkPreview(message)
-    }
-
-    // Extract translated text if available
-    val translatedText = remember(message.id, message.metadata) {
-        extractTranslatedText(message)
-    }
-
-    val isEdited = message.editedAt > 0
-
-    // Text bubble uses wrap_content width by default (no max width constraint)
-    // Only link preview section has a fixed width (240dp) when present
-    val hasLinkPreview = linkPreview != null
-
-    // Apply text formatters FIRST to transform mention patterns (e.g., <@uid:xxx> -> @username)
-    // This must happen before markdown parsing so positions align correctly
-    val context = LocalContext.current
-    // Include mentionedUsers in the key to ensure recomposition when mentions are set
-    // This is critical for IN_PROGRESS messages where mentionedUsers is set before display
-    val formattedText = remember(message.id, message.muid, message.text, message.mentionedUsers, textFormatters) {
-        if (textFormatters.isNotEmpty()) {
-            FormatterUtils.getFormattedText(
-                context = context,
-                baseMessage = message,
-                formattingType = UIKitConstants.FormattingType.MESSAGE_BUBBLE,
-                alignment = alignment,
-                text = message.text,
-                formatters = textFormatters
-            )
-        } else {
-            null
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_text_message, message.text)
+        // Extract link preview data if available
+        val linkPreview = remember(message.id) {
+            extractLinkPreview(message)
         }
-    }
 
-    // Use the formatted text (with mentions transformed) for markdown parsing
-    val textForMarkdown = formattedText?.text ?: message.text
-    
-    // Determine mention display context based on alignment
-    val mentionDisplayContext = remember(alignment) {
-        when (alignment) {
-            UIKitConstants.MessageBubbleAlignment.RIGHT -> MentionDisplayContext.OUTGOING_BUBBLE
-            UIKitConstants.MessageBubbleAlignment.LEFT -> MentionDisplayContext.INCOMING_BUBBLE
-            else -> MentionDisplayContext.DEFAULT
+        // Extract translated text if available
+        val translatedText = remember(message.id, message.metadata) {
+            extractTranslatedText(message)
         }
-    }
-    
-    // Get effective mention style - use provided style or context-based default
-    val effectiveMentionStyle = mentionTextStyle ?: MentionTextStyle.forContext(mentionDisplayContext)
-    
-    // Check if message has mentions for optimized rendering
-    // Use muid as additional key for IN_PROGRESS messages (id=0)
-    val hasMentions = remember(message.id, message.muid, message.mentionedUsers) {
-        message.hasMentions()
-    }
-    
-    // Get layout direction for RTL support
-    val layoutDirection = LocalLayoutDirection.current
 
-    Column(
-        modifier = modifier
-            .then(
-                if (hasLinkPreview) {
-                    // When link preview is present, use fixed width like Java implementation
-                    Modifier.width(240.dp)
-                } else {
-                    // No max width constraint - bubble expands based on content
-                    Modifier
-                }
-            )
-            .semantics {
-                contentDescription = cdHoist1
+        val isEdited = message.editedAt > 0
+
+        // Text bubble uses wrap_content width by default (no max width constraint)
+        // Only link preview section has a fixed width (240dp) when present
+        val hasLinkPreview = linkPreview != null
+
+        // Apply text formatters FIRST to transform mention patterns (e.g., <@uid:xxx> -> @username)
+        // This must happen before markdown parsing so positions align correctly
+        val context = LocalContext.current
+        // Include mentionedUsers in the key to ensure recomposition when mentions are set
+        // This is critical for IN_PROGRESS messages where mentionedUsers is set before display
+        val formattedText = remember(message.id, message.muid, message.text, message.mentionedUsers, textFormatters) {
+            if (textFormatters.isNotEmpty()) {
+                FormatterUtils.getFormattedText(
+                    context = context,
+                    baseMessage = message,
+                    formattingType = UIKitConstants.FormattingType.MESSAGE_BUBBLE,
+                    alignment = alignment,
+                    text = message.text,
+                    formatters = textFormatters
+                )
+            } else {
+                null
             }
-    ) {
-        // Code spans/blocks/blockquotes pick a light-on-dark ("outgoing") vs dark-on-light
-        // ("incoming") palette. Derive it from the resolved TEXT colour rather than alignment alone:
-        // the pinned-messages screen renders the user's own messages with the outgoing (white-text)
-        // style but LEFT alignment, so keying off alignment would put white text on a light code
-        // background (invisible). Light text ⇒ dark bubble ⇒ outgoing palette.
-        val isOutgoing = alignment == UIKitConstants.MessageBubbleAlignment.RIGHT ||
-            style.textColor.isLight()
-
-        // Markdown is parsed from the formatter-transformed text so span offsets align. The block
-        // rendering (code blocks, quotes, lists) is shared with media captions — see MarkdownSegments.
-        MarkdownSegments(
-            sourceText = textForMarkdown,
-            formattedText = formattedText,
-            textStyle = style.textStyle,
-            textColor = style.textColor,
-            linkColor = style.linkColor,
-            isOutgoing = isOutgoing,
-            modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp),
-            mentionedUsers = if (hasMentions) message.mentionedUsers ?: emptyList() else emptyList(),
-            mentionTextStyle = effectiveMentionStyle,
-            onLinkClick = onLinkClick,
-            onLongClick = onLongClick,
-            onMentionClick = onMentionClick,
-            onMentionAllClick = onMentionAllClick
-        )
-
-        // Link preview section
-        if (linkPreview != null) {
-            LinkPreviewSection(
-                linkPreview = linkPreview,
-                style = style,
-                onLinkClick = onLinkClick
-            )
         }
 
-        // Translation section
-        if (translatedText != null) {
-            TranslationSection(
-                translatedText = translatedText,
-                style = style
-            )
+        // Use the formatted text (with mentions transformed) for markdown parsing
+        val textForMarkdown = formattedText?.text ?: message.text
+    
+        // Determine mention display context based on alignment
+        val mentionDisplayContext = remember(alignment) {
+            when (alignment) {
+                UIKitConstants.MessageBubbleAlignment.RIGHT -> MentionDisplayContext.OUTGOING_BUBBLE
+                UIKitConstants.MessageBubbleAlignment.LEFT -> MentionDisplayContext.INCOMING_BUBBLE
+                else -> MentionDisplayContext.DEFAULT
+            }
         }
+    
+        // Get effective mention style - use provided style or context-based default
+        val effectiveMentionStyle = mentionTextStyle ?: MentionTextStyle.forContext(mentionDisplayContext)
+    
+        // Check if message has mentions for optimized rendering
+        // Use muid as additional key for IN_PROGRESS messages (id=0)
+        val hasMentions = remember(message.id, message.muid, message.mentionedUsers) {
+            message.hasMentions()
+        }
+    
+        // Get layout direction for RTL support
+        val layoutDirection = LocalLayoutDirection.current
 
-        // Edited indicator
-        if (isEdited) {
-            Text(
-                text = "Edited",
-                style = style.translatedTextStyle,
-                color = style.translatedTextColor,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+        Column(
+            modifier = modifier
+                .then(
+                    if (hasLinkPreview) {
+                        // When link preview is present, use fixed width like Java implementation
+                        Modifier.width(240.dp)
+                    } else {
+                        // No max width constraint - bubble expands based on content
+                        Modifier
+                    }
+                )
+                .semantics {
+                    contentDescription = cdHoist1
+                }
+        ) {
+            // Code spans/blocks/blockquotes pick a light-on-dark ("outgoing") vs dark-on-light
+            // ("incoming") palette. Derive it from the resolved TEXT colour rather than alignment alone:
+            // the pinned-messages screen renders the user's own messages with the outgoing (white-text)
+            // style but LEFT alignment, so keying off alignment would put white text on a light code
+            // background (invisible). Light text ⇒ dark bubble ⇒ outgoing palette.
+            val isOutgoing = alignment == UIKitConstants.MessageBubbleAlignment.RIGHT ||
+                style.textColor.isLight()
+
+            // Markdown is parsed from the formatter-transformed text so span offsets align. The block
+            // rendering (code blocks, quotes, lists) is shared with media captions — see MarkdownSegments.
+            MarkdownSegments(
+                sourceText = textForMarkdown,
+                formattedText = formattedText,
+                textStyle = style.textStyle,
+                textColor = style.textColor,
+                linkColor = style.linkColor,
+                isOutgoing = isOutgoing,
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp),
+                mentionedUsers = if (hasMentions) message.mentionedUsers ?: emptyList() else emptyList(),
+                mentionTextStyle = effectiveMentionStyle,
+                onLinkClick = onLinkClick,
+                onLongClick = onLongClick,
+                onMentionClick = onMentionClick,
+                onMentionAllClick = onMentionAllClick
             )
+
+            // Link preview section
+            if (linkPreview != null) {
+                LinkPreviewSection(
+                    linkPreview = linkPreview,
+                    style = style,
+                    onLinkClick = onLinkClick
+                )
+            }
+
+            // Translation section
+            if (translatedText != null) {
+                TranslationSection(
+                    translatedText = translatedText,
+                    style = style
+                )
+            }
+
+            // Edited indicator
+            if (isEdited) {
+                Text(
+                    text = stringResource(R.string.cometchat_edited),
+                    style = style.translatedTextStyle,
+                    color = style.translatedTextColor,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+                )
+            }
         }
     }
 }
@@ -370,7 +379,7 @@ private fun TranslationSection(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Translated message",
+            text = stringResource(R.string.cometchat_text_translated),
             style = style.translatedTextStyle,
             color = style.translatedTextColor
         )
@@ -549,11 +558,22 @@ internal fun ClickableLinkText(
         }
     } else Modifier
 
-    // Increase line height when inline code is present so there's visible gap between lines
-    val effectiveStyle = if (inlineCodeAnnotations.isNotEmpty()) {
-        style.copy(lineHeight = (style.fontSize.value * 1.6f).sp)
+    // A paragraph with no letters at all ("123 + 456 = 579 !") reads left to right instead of
+    // taking the RTL layout, which would show it backwards (ENG-58494). Text with a letter still
+    // follows its first letter, and an explicit direction from the style is kept.
+    val directedStyle = if (
+        style.textDirection == TextDirection.Content || style.textDirection == TextDirection.Unspecified
+    ) {
+        style.copy(textDirection = TextDirection.ContentOrLtr)
     } else {
         style
+    }
+
+    // Increase line height when inline code is present so there's visible gap between lines
+    val effectiveStyle = if (inlineCodeAnnotations.isNotEmpty()) {
+        directedStyle.copy(lineHeight = (directedStyle.fontSize.value * 1.6f).sp)
+    } else {
+        directedStyle
     }
 
     BasicText(
@@ -793,6 +813,10 @@ private fun buildStyledText(
  *
  * Receiver (left): BackgroundColor2 bg, StrokeColorDefault border, 16dp corners, 24dp/12dp padding
  * Sender (right): ExtendedPrimaryColor700 bg, appropriate border, 16dp corners, 24dp/12dp padding
+ *
+ * Code always reads left to right and starts at the left edge, in an RTL chat too and when a
+ * line starts with an Arabic string or comment: the label and code fill the block's width and
+ * their text direction is LTR, so start is the left edge.
  */
 @Composable
 internal fun CodeBlockBubble(
@@ -834,10 +858,13 @@ internal fun CodeBlockBubble(
                 text = language,
                 color = languageLabelColor,
                 style = androidx.compose.ui.text.TextStyle(
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp
                 ),
-                modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, top = 8.dp, end = 12.dp)
             )
         }
         Box(
@@ -848,18 +875,22 @@ internal fun CodeBlockBubble(
                 text = code,
                 color = textColor,
                 style = androidx.compose.ui.text.TextStyle(
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp
                 ),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             )
         }
     }
 }
 
 /**
- * Renders a blockquote with a left stripe, background fill, and indentation
- * using Modifier.drawBehind for proper visual rendering.
+ * Renders a blockquote with a start-edge stripe, background fill, and indentation
+ * using Modifier.drawBehind for proper visual rendering. The quote takes its own text's
+ * direction, so the stripe sits where the quoted text starts (the right for Arabic).
  *
  * Receiver (left): StrokeColorHighlight stripe, BackgroundColor3 bg, 8dp corners
  * Sender (right): White stripe, white at 20% opacity bg, 8dp corners
@@ -886,55 +917,58 @@ internal fun BlockquoteBubble(
     }
     val stripeWidthDp = 3.dp
     val cornerRadiusDp = 8.dp
+    val quoteDirection = textLayoutDirection(text) ?: LocalLayoutDirection.current
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawBehind {
-                val cornerRadiusPx = cornerRadiusDp.toPx()
-                val stripeWidthPx = stripeWidthDp.toPx()
+    CompositionLocalProvider(LocalLayoutDirection provides quoteDirection) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val cornerRadiusPx = cornerRadiusDp.toPx()
+                    val stripeWidthPx = stripeWidthDp.toPx()
 
-                // Draw background with rounded corners
-                drawRoundRect(
-                    color = bgColor,
-                    topLeft = Offset.Zero,
-                    size = size,
-                    cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
-                )
-
-                // Draw stripe flush with the left edge of the background,
-                // sharing the background's corner radius. The stripe occupies
-                // the leftmost 3px, clipped to the background's rounded shape.
-                val path = Path().apply {
-                    addRoundRect(
-                        RoundRect(
-                            left = 0f,
-                            top = 0f,
-                            right = size.width,
-                            bottom = size.height,
-                            cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
-                        )
-                    )
-                }
-                clipPath(path) {
-                    // Draw a plain rect for the stripe — clipping handles the corners
-                    drawRect(
-                        color = stripeColor,
+                    // Draw background with rounded corners
+                    drawRoundRect(
+                        color = bgColor,
                         topLeft = Offset.Zero,
-                        size = Size(stripeWidthPx, size.height)
+                        size = size,
+                        cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
                     )
+
+                    // Draw stripe flush with the start edge of the background,
+                    // sharing the background's corner radius. The stripe occupies
+                    // the first 3px from the start, clipped to the background's rounded shape.
+                    val path = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                left = 0f,
+                                top = 0f,
+                                right = size.width,
+                                bottom = size.height,
+                                cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx)
+                            )
+                        )
+                    }
+                    clipPath(path) {
+                        // Draw a plain rect for the stripe — clipping handles the corners
+                        drawRect(
+                            color = stripeColor,
+                            topLeft = if (layoutDirection == LayoutDirection.Rtl) Offset(size.width - stripeWidthPx, 0f) else Offset.Zero,
+                            size = Size(stripeWidthPx, size.height)
+                        )
+                    }
                 }
-            }
-            .padding(start = 16.dp, top = 8.dp, end = 12.dp, bottom = 8.dp)
-    ) {
-        ClickableLinkText(
-            text = text,
-            style = textStyle,
-            onLinkClick = onLinkClick,
-            onLongClick = onLongClick,
-            inlineCodeBorderColor = inlineCodeBorderColor,
-            inlineCodeBgColor = inlineCodeBgColor
-        )
+                .padding(start = 16.dp, top = 8.dp, end = 12.dp, bottom = 8.dp)
+        ) {
+            ClickableLinkText(
+                text = text,
+                style = textStyle,
+                onLinkClick = onLinkClick,
+                onLongClick = onLongClick,
+                inlineCodeBorderColor = inlineCodeBorderColor,
+                inlineCodeBgColor = inlineCodeBgColor
+            )
+        }
     }
 }
 
@@ -946,3 +980,34 @@ internal fun BlockquoteBubble(
  */
 private fun Color.isLight(): Boolean =
     this != Color.Unspecified && alpha > 0f && luminance() > 0.5f
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatTextBubble(
+    message: TextMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatTextBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatTextBubbleStyle.outgoing() else -> CometChatTextBubbleStyle.incoming() },
+    textFormatters: List<CometChatTextFormatter> = emptyList(),
+    onLinkClick: ((String) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    onMentionClick: ((User) -> Unit)? = null,
+    onMentionAllClick: (() -> Unit)? = null,
+    mentionTextStyle: MentionTextStyle? = null
+) {
+    CometChatTextBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        textFormatters = textFormatters,
+        onLinkClick = onLinkClick,
+        onLongClick = onLongClick,
+        onMentionClick = onMentionClick,
+        onMentionAllClick = onMentionAllClick,
+        mentionTextStyle = mentionTextStyle
+    )
+}

@@ -4,6 +4,7 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.Call
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.R
+import com.cometchat.uikit.compose.presentation.shared.utils.CallsUtils
 import com.cometchat.uikit.core.CometChatUIKit
 
 /**
@@ -25,6 +26,11 @@ public enum class CallType {
  * @return The corresponding [CallType] enum value
  */
 public fun getCallType(call: Call): CallType {
+    // A 1:1 call the other person cancelled or that was busy is labelled "Missed Call" too
+    // (CallsUtils.getCallStatus), so draw it as missed, as the Views kit does
+    if (CallsUtils.isMissedCall(call)) {
+        return if (call.type == CometChatConstants.CALL_TYPE_VIDEO) CallType.VIDEO_MISSED else CallType.AUDIO_MISSED
+    }
     val loggedInUserId = CometChatUIKit.getLoggedInUser()?.uid
     val initiatorUid = (call.callInitiator as? User)?.uid
     return getCallType(call.type, call.callStatus, initiatorUid, loggedInUserId)

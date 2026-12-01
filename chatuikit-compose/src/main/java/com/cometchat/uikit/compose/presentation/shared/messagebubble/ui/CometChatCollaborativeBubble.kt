@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -70,6 +72,7 @@ public enum class CollaborativeType {
  * @param message The [CustomMessage] containing collaborative data
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle)
  * @param onJoinClick Callback when the "Join" button is clicked with the document URL
  */
@@ -83,21 +86,24 @@ public fun CometChatCollaborativeBubble(
         else -> CometChatCollaborativeBubbleStyle.incoming()
     },
     onJoinClick: ((String) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val collaborativeData = extractCollaborativeDataWithLocalizedDefaults(message)
+    CometChatDirectionRoot(layoutDirection) {
+        val collaborativeData = extractCollaborativeDataWithLocalizedDefaults(message)
 
-    CometChatCollaborativeBubble(
-        title = collaborativeData.title,
-        subtitle = collaborativeData.subtitle,
-        type = collaborativeData.type,
-        url = collaborativeData.url,
-        buttonText = collaborativeData.buttonText,
-        modifier = modifier,
-        style = style,
-        onJoinClick = onJoinClick,
-        onLongClick = onLongClick
-    )
+        CometChatCollaborativeBubble(
+            title = collaborativeData.title,
+            subtitle = collaborativeData.subtitle,
+            type = collaborativeData.type,
+            url = collaborativeData.url,
+            buttonText = collaborativeData.buttonText,
+            modifier = modifier,
+            style = style,
+            onJoinClick = onJoinClick,
+            onLongClick = onLongClick
+        )
+    }
 }
 
 /**
@@ -109,6 +115,7 @@ public fun CometChatCollaborativeBubble(
  * @param url The document URL
  * @param buttonText The text for the action button (default: "Join")
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle)
  * @param onJoinClick Callback when the "Join" button is clicked with the document URL
  */
@@ -122,19 +129,22 @@ public fun CometChatCollaborativeBubble(
     modifier: Modifier = Modifier,
     style: CometChatCollaborativeBubbleStyle = CometChatCollaborativeBubbleStyle.default(),
     onJoinClick: ((String) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    CollaborativeBubbleContent(
-        title = title,
-        subtitle = subtitle,
-        type = type,
-        url = url,
-        buttonText = buttonText,
-        modifier = modifier,
-        style = style,
-        onJoinClick = onJoinClick,
-        onLongClick = onLongClick
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        CollaborativeBubbleContent(
+            title = title,
+            subtitle = subtitle,
+            type = type,
+            url = url,
+            buttonText = buttonText,
+            modifier = modifier,
+            style = style,
+            onJoinClick = onJoinClick,
+            onLongClick = onLongClick
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -478,4 +488,56 @@ private fun extractExtensionData(metadata: org.json.JSONObject): Pair<String, Co
         // Return null on error
     }
     return null
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatCollaborativeBubble(
+    message: CustomMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatCollaborativeBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatCollaborativeBubbleStyle.outgoing() else -> CometChatCollaborativeBubbleStyle.incoming() },
+    onJoinClick: ((String) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatCollaborativeBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onJoinClick = onJoinClick,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatCollaborativeBubble(
+    title: String,
+    subtitle: String,
+    type: CollaborativeType,
+    url: String,
+    buttonText: String = "Join",
+    modifier: Modifier = Modifier,
+    style: CometChatCollaborativeBubbleStyle = CometChatCollaborativeBubbleStyle.default(),
+    onJoinClick: ((String) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatCollaborativeBubble(
+        title = title,
+        subtitle = subtitle,
+        type = type,
+        url = url,
+        buttonText = buttonText,
+        modifier = modifier,
+        style = style,
+        onJoinClick = onJoinClick,
+        onLongClick = onLongClick
+    )
 }

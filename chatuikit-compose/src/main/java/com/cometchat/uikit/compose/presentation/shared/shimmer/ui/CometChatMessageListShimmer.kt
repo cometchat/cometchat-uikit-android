@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.shimmer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,47 +65,49 @@ public fun CometChatMessageListShimmer(
     modifier: Modifier = Modifier,
     style: CometChatMessageListShimmerStyle = CometChatMessageListShimmerStyle.default()
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_messages)
-    // Use shared shimmer brush for synchronized animation across all bubbles
-    val brush = useShimmerBrush(style.shimmerConfig)
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_messages)
+        // Use shared shimmer brush for synchronized animation across all bubbles
+        val brush = useShimmerBrush(style.shimmerConfig)
 
-    // Pre-calculate bubble widths for consistent rendering
-    // Uses a deterministic pattern based on index to vary widths
-    val bubbleWidths = remember(style.itemCount, style.minBubbleWidth, style.maxBubbleWidth) {
-        List(style.itemCount) { index ->
-            calculateBubbleWidth(index, style.minBubbleWidth, style.maxBubbleWidth)
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = style.horizontalPadding)
-            .semantics {
-                contentDescription = cdHoist1
+        // Pre-calculate bubble widths for consistent rendering
+        // Uses a deterministic pattern based on index to vary widths
+        val bubbleWidths = remember(style.itemCount, style.minBubbleWidth, style.maxBubbleWidth) {
+            List(style.itemCount) { index ->
+                calculateBubbleWidth(index, style.minBubbleWidth, style.maxBubbleWidth)
             }
-    ) {
-        repeat(style.itemCount) { index ->
-            // Alternate alignment: even indices = right (outgoing), odd indices = left (incoming)
-            val isOutgoing = index % 2 == 0
-            val widthFraction = bubbleWidths[index]
+        }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = style.verticalPadding),
-                horizontalArrangement = if (isOutgoing) Arrangement.End else Arrangement.Start
-            ) {
-                Box(
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = style.horizontalPadding)
+                .semantics {
+                    contentDescription = cdHoist1
+                }
+        ) {
+            repeat(style.itemCount) { index ->
+                // Alternate alignment: even indices = right (outgoing), odd indices = left (incoming)
+                val isOutgoing = index % 2 == 0
+                val widthFraction = bubbleWidths[index]
+
+                Row(
                     modifier = Modifier
-                        .fillMaxWidth(widthFraction)
-                        .height(style.bubbleHeight)
-                        .graphicsLayer {
-                            // Enable hardware acceleration for smooth animation
-                        }
-                        .clip(RoundedCornerShape(style.bubbleCornerRadius))
-                        .background(brush)
-                )
+                        .fillMaxWidth()
+                        .padding(vertical = style.verticalPadding),
+                    horizontalArrangement = if (isOutgoing) Arrangement.End else Arrangement.Start
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(widthFraction)
+                            .height(style.bubbleHeight)
+                            .graphicsLayer {
+                                // Enable hardware acceleration for smooth animation
+                            }
+                            .clip(RoundedCornerShape(style.bubbleCornerRadius))
+                            .background(brush)
+                    )
+                }
             }
         }
     }

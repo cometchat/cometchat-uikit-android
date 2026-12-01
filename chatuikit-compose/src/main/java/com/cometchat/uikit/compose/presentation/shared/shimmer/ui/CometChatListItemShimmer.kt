@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.shared.shimmer.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,74 +73,76 @@ public fun CometChatListItemShimmer(
     modifier: Modifier = Modifier,
     style: CometChatListItemShimmerStyle = CometChatListItemShimmerStyle.default()
 ) {
-    val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_list_item)
-    // Use shared shimmer brush for synchronized animation across all elements
-    val brush = useShimmerBrush(style.shimmerConfig)
+    CometChatBaseDirection {
+        val cdHoist1 = stringResource(R.string.cometchat_a11y_loading_list_item)
+        // Use shared shimmer brush for synchronized animation across all elements
+        val brush = useShimmerBrush(style.shimmerConfig)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = style.horizontalPadding,
-                vertical = style.verticalPadding
-            )
-            .semantics {
-                contentDescription = cdHoist1
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Avatar placeholder
-        Box(
-            modifier = Modifier
-                .size(style.avatarSize)
-                .graphicsLayer {
-                    // Enable hardware acceleration for smooth animation
-                }
-                .clip(style.avatarShape)
-                .background(brush)
-        )
-
-        Spacer(modifier = Modifier.width(style.contentSpacing))
-
-        // Content column (title and subtitle)
-        Column(
-            modifier = Modifier.weight(1f)
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = style.horizontalPadding,
+                    vertical = style.verticalPadding
+                )
+                .semantics {
+                    contentDescription = cdHoist1
+                },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Title placeholder
+            // Avatar placeholder
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(style.titleWidth)
-                    .height(style.titleHeight)
-                    .graphicsLayer { }
-                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                    .size(style.avatarSize)
+                    .graphicsLayer {
+                        // Enable hardware acceleration for smooth animation
+                    }
+                    .clip(style.avatarShape)
                     .background(brush)
             )
 
-            Spacer(modifier = Modifier.height(style.titleSubtitleSpacing))
-
-            // Subtitle placeholder
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(style.subtitleWidth)
-                    .height(style.subtitleHeight)
-                    .graphicsLayer { }
-                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
-                    .background(brush)
-            )
-        }
-
-        // Trailing placeholder (optional)
-        if (style.showTrailingPlaceholder) {
             Spacer(modifier = Modifier.width(style.contentSpacing))
 
-            Box(
-                modifier = Modifier
-                    .width(style.trailingWidth)
-                    .height(style.trailingHeight)
-                    .graphicsLayer { }
-                    .clip(RoundedCornerShape(style.placeholderCornerRadius))
-                    .background(brush)
-            )
+            // Content column (title and subtitle)
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                // Title placeholder
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(style.titleWidth)
+                        .height(style.titleHeight)
+                        .graphicsLayer { }
+                        .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                        .background(brush)
+                )
+
+                Spacer(modifier = Modifier.height(style.titleSubtitleSpacing))
+
+                // Subtitle placeholder
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(style.subtitleWidth)
+                        .height(style.subtitleHeight)
+                        .graphicsLayer { }
+                        .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                        .background(brush)
+                )
+            }
+
+            // Trailing placeholder (optional)
+            if (style.showTrailingPlaceholder) {
+                Spacer(modifier = Modifier.width(style.contentSpacing))
+
+                Box(
+                    modifier = Modifier
+                        .width(style.trailingWidth)
+                        .height(style.trailingHeight)
+                        .graphicsLayer { }
+                        .clip(RoundedCornerShape(style.placeholderCornerRadius))
+                        .background(brush)
+                )
+            }
         }
     }
 }

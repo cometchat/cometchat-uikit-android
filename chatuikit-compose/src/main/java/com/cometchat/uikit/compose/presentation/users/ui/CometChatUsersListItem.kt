@@ -1,5 +1,6 @@
 package com.cometchat.uikit.compose.presentation.users.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatBaseDirection
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -265,102 +266,104 @@ public fun CometChatUsersListItem(
     subtitleView: (@Composable (User) -> Unit)? = null,
     trailingView: (@Composable (User) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatBaseDirection {
+        val context = LocalContext.current
     
-    // Build content description for accessibility
-    val userName = user.name ?: ""
-    // Same presence gate as the dot (ENG-41465): never announce "online" the dot does not show.
-    val statusText = if (!rememberHideOnline() && user.status == CometChatConstants.USER_STATUS_ONLINE) {
-        context.getString(R.string.cometchat_online)
-    } else {
-        context.getString(R.string.cometchat_offline)
-    }
-    val accessibilityDescription = buildString {
-        append(userName)
-        if (!hideStatusIndicator) {
-            append(", ")
-            append(statusText)
-        }
-        if (isSelected) {
-            append(", selected")
-        }
-    }
-    
-    // Determine background color based on selection state
-    val backgroundColor = if (isSelected) {
-        style.selectedBackgroundColor
-    } else {
-        style.backgroundColor
-    }
-    
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(backgroundColor)
-            .focusable()
-            .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(),
-                onClick = { onItemClick(user) },
-                onLongClick = onItemLongClick?.let { { it(user) } }
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics {
-                contentDescription = accessibilityDescription
-                role = Role.Button
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Checkbox (when selection mode is active)
-        if (selectionMode != UIKitConstants.SelectionMode.NONE) {
-            SelectionCheckbox(
-                isSelected = isSelected,
-                userName = userName,
-                context = context,
-                style = style
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-        }
-        
-        // Leading view (avatar with status indicator)
-        if (leadingView != null) {
-            leadingView(user)
+        // Build content description for accessibility
+        val userName = user.name ?: ""
+        // Same presence gate as the dot (ENG-41465): never announce "online" the dot does not show.
+        val statusText = if (!rememberHideOnline() && user.status == CometChatConstants.USER_STATUS_ONLINE) {
+            context.getString(R.string.cometchat_online)
         } else {
-            DefaultLeadingView(
-                user = user,
-                hideStatusIndicator = hideStatusIndicator,
-                style = style
-            )
+            context.getString(R.string.cometchat_offline)
         }
-        
-        Spacer(modifier = Modifier.width(12.dp))
-        
-        // Content area (title and subtitle)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+        val accessibilityDescription = buildString {
+            append(userName)
+            if (!hideStatusIndicator) {
+                append(", ")
+                append(statusText)
+            }
+            if (isSelected) {
+                append(", selected")
+            }
+        }
+
+        // Determine background color based on selection state
+        val backgroundColor = if (isSelected) {
+            style.selectedBackgroundColor
+        } else {
+            style.backgroundColor
+        }
+    
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(backgroundColor)
+                .focusable()
+                .combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(),
+                    onClick = { onItemClick(user) },
+                    onLongClick = onItemLongClick?.let { { it(user) } }
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics {
+                    contentDescription = accessibilityDescription
+                    role = Role.Button
+                },
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Title view
-            if (titleView != null) {
-                titleView(user)
+            // Checkbox (when selection mode is active)
+            if (selectionMode != UIKitConstants.SelectionMode.NONE) {
+                SelectionCheckbox(
+                    isSelected = isSelected,
+                    userName = userName,
+                    context = context,
+                    style = style
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+        
+            // Leading view (avatar with status indicator)
+            if (leadingView != null) {
+                leadingView(user)
             } else {
-                DefaultTitleView(
+                DefaultLeadingView(
                     user = user,
+                    hideStatusIndicator = hideStatusIndicator,
                     style = style
                 )
             }
-            
-            // Subtitle view (if provided)
-            if (subtitleView != null) {
-                Spacer(modifier = Modifier.size(2.dp))
-                subtitleView(user)
-            }
-        }
         
-        // Trailing view (if provided)
-        if (trailingView != null) {
-            Spacer(modifier = Modifier.width(16.dp))
-            trailingView(user)
+            Spacer(modifier = Modifier.width(12.dp))
+        
+            // Content area (title and subtitle)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Title view
+                if (titleView != null) {
+                    titleView(user)
+                } else {
+                    DefaultTitleView(
+                        user = user,
+                        style = style
+                    )
+                }
+            
+                // Subtitle view (if provided)
+                if (subtitleView != null) {
+                    Spacer(modifier = Modifier.size(2.dp))
+                    subtitleView(user)
+                }
+            }
+        
+            // Trailing view (if provided)
+            if (trailingView != null) {
+                Spacer(modifier = Modifier.width(16.dp))
+                trailingView(user)
+            }
         }
     }
 }

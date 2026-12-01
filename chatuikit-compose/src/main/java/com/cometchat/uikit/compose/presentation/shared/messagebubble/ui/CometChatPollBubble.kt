@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,11 +42,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -87,6 +95,7 @@ import org.json.JSONObject
  * @param message The [CustomMessage] containing poll data
  * @param alignment The bubble alignment (LEFT, RIGHT, or CENTER)
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since CometChatPollBubbleStyle
  *              extends CometChatMessageBubbleStyle, all wrapper properties (backgroundColor,
  *              cornerRadius, strokeWidth, strokeColor) are directly accessible on the style.
@@ -103,69 +112,72 @@ public fun CometChatPollBubble(
         else -> CometChatPollBubbleStyle.incoming()
     },
     onVote: ((CustomMessage, String, Int) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onLongClick: (() -> Unit)? = null
 ) {
-    val pollData = remember(message.id, message.updatedAt) {
-        extractPollData(message)
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        val pollData = remember(message.id, message.updatedAt) {
+            extractPollData(message)
+        }
     
-    val scope = rememberCoroutineScope()
+        val scope = rememberCoroutineScope()
     
-    // Default vote behavior: submit vote to CometChat
-    val defaultOnVote: (CustomMessage, String, Int) -> Unit = { msg, _, position ->
-        scope.launch {
-            try {
-                // Extract poll ID from customData, fallback to message ID
-                val pollId = msg.customData?.optString("id")?.takeIf { it.isNotEmpty() }
-                    ?: msg.id.toString()
+        // Default vote behavior: submit vote to CometChat
+        val defaultOnVote: (CustomMessage, String, Int) -> Unit = { msg, _, position ->
+            scope.launch {
+                try {
+                    // Extract poll ID from customData, fallback to message ID
+                    val pollId = msg.customData?.optString("id")?.takeIf { it.isNotEmpty() }
+                        ?: msg.id.toString()
                 
-                // Construct vote payload
-                val votePayload = JSONObject().apply {
-                    put("vote", position)
-                    put("id", pollId)
-                }
-                
-                // Submit vote via CometChat extension API
-                CometChat.callExtension(
-                    "polls",
-                    "POST",
-                    "/v2/vote",
-                    votePayload,
-                    object : CometChat.CallbackListener<JSONObject>() {
-                        override fun onSuccess(response: JSONObject?) {
-                            // Vote submitted successfully
-                        }
-                        
-                        override fun onError(e: CometChatException?) {
-                            // Log error but don't crash
-                            CometChatLogger.e("CometChatPollBubble", "Failed to submit vote: ${e?.message}")
-                        }
+                    // Construct vote payload
+                    val votePayload = JSONObject().apply {
+                        put("vote", position)
+                        put("id", pollId)
                     }
-                )
-            } catch (e: Exception) {
-                CometChatLogger.e("CometChatPollBubble", "Error submitting vote: ${e.message}")
+                
+                    // Submit vote via CometChat extension API
+                    CometChat.callExtension(
+                        "polls",
+                        "POST",
+                        "/v2/vote",
+                        votePayload,
+                        object : CometChat.CallbackListener<JSONObject>() {
+                            override fun onSuccess(response: JSONObject?) {
+                                // Vote submitted successfully
+                            }
+                        
+                            override fun onError(e: CometChatException?) {
+                                // Log error but don't crash
+                                CometChatLogger.e("CometChatPollBubble", "Failed to submit vote: ${e?.message}")
+                            }
+                        }
+                    )
+                } catch (e: Exception) {
+                    CometChatLogger.e("CometChatPollBubble", "Error submitting vote: ${e.message}")
+                }
             }
         }
-    }
     
-    // Use provided callback or default
-    val effectiveOnVote = onVote ?: defaultOnVote
+        // Use provided callback or default
+        val effectiveOnVote = onVote ?: defaultOnVote
 
-    if (pollData != null) {
-        CometChatPollBubbleContent(
-            message = message,
-            pollData = pollData,
-            modifier = modifier,
-            style = style,
-            onVote = effectiveOnVote,
-            onLongClick = onLongClick
-        )
-    } else {
-        // Fallback for invalid poll data
-        PollErrorBubble(
-            modifier = modifier,
-            style = style
-        )
+        if (pollData != null) {
+            CometChatPollBubbleContent(
+                message = message,
+                pollData = pollData,
+                modifier = modifier,
+                style = style,
+                onVote = effectiveOnVote,
+                onLongClick = onLongClick
+            )
+        } else {
+            // Fallback for invalid poll data
+            PollErrorBubble(
+                modifier = modifier,
+                style = style
+            )
+        }
     }
 }
 
@@ -174,6 +186,7 @@ public fun CometChatPollBubble(
  *
  * @param pollData The poll data containing question, options, and vote information
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since CometChatPollBubbleStyle
  *              extends CometChatMessageBubbleStyle, all wrapper properties (backgroundColor,
  *              cornerRadius, strokeWidth, strokeColor) are directly accessible on the style.
@@ -184,51 +197,56 @@ public fun CometChatPollBubble(
     pollData: PollData,
     modifier: Modifier = Modifier,
     style: CometChatPollBubbleStyle = CometChatPollBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null,
     onVote: ((Int) -> Unit)? = null
 ) {
-    val cdHoist2 = stringResource(R.string.cometchat_a11y_poll, pollData.question)
-    val shape = RoundedCornerShape(style.cornerRadius)
+    CometChatDirectionRoot(layoutDirection) {
+        val cdHoist2 = stringResource(R.string.cometchat_a11y_poll, pollData.question)
+        val shape = RoundedCornerShape(style.cornerRadius)
     
-    // Determine if user has voted (any option is selected)
-    val hasUserVoted = remember(pollData) {
-        pollData.options.any { it.isSelected }
-    }
+        // Determine if user has voted (any option is selected)
+        val hasUserVoted = remember(pollData) {
+            pollData.options.any { it.isSelected }
+        }
 
-    Column(
-        modifier = modifier
-            .width(240.dp)
-            .padding(start = 12.dp, top = 12.dp, end = 12.dp)
-            .semantics {
-                contentDescription = cdHoist2
-            }
-    ) {
-        // Poll question (title)
-        Text(
-            text = pollData.question,
-            style = style.titleTextStyle,
-            color = style.titleTextColor,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Poll options
-        pollData.options.forEachIndexed { index, option ->
-            PollOptionItem(
-                option = option,
-                totalVotes = pollData.totalVotes,
-                hasUserVoted = hasUserVoted,
-                style = style,
-                onClick = {
-                    // Pass 1-indexed position to match the API expectation
-                    onVote?.invoke(index + 1)
+        Column(
+            modifier = modifier
+                .width(240.dp)
+                .padding(start = 12.dp, top = 12.dp, end = 12.dp)
+                .semantics {
+                    contentDescription = cdHoist2
                 }
+        ) {
+            // Poll question (title)
+            Text(
+                text = pollData.question,
+                style = style.titleTextStyle,
+                color = style.titleTextColor,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                // At the layout's start whatever its language, wrapped lines too (storybook: a label)
+                textAlign = layoutStartTextAlign(pollData.question, LocalLayoutDirection.current),
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start)
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Poll options
+            pollData.options.forEachIndexed { index, option ->
+                PollOptionItem(
+                    option = option,
+                    totalVotes = pollData.totalVotes,
+                    hasUserVoted = hasUserVoted,
+                    style = style,
+                    onClick = {
+                        // Pass 1-indexed position to match the API expectation
+                        onVote?.invoke(index + 1)
+                    }
+                )
             
-            if (index < pollData.options.size - 1) {
-                Spacer(modifier = Modifier.height(20.dp))
+                if (index < pollData.options.size - 1) {
+                    Spacer(modifier = Modifier.height(20.dp))
+                }
             }
         }
     }
@@ -290,7 +308,9 @@ private fun CometChatPollBubbleContent(
             color = style.titleTextColor,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth()
+            // At the layout's start whatever its language, wrapped lines too (storybook: a label)
+            textAlign = layoutStartTextAlign(pollData.question, LocalLayoutDirection.current),
+            modifier = Modifier.fillMaxWidth().wrapContentWidth(Alignment.Start)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -402,11 +422,16 @@ internal fun PollOptionItem(
                 color = style.optionTextColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                // Next to the radio whatever its language: an English option in an RTL
+                // bubble sits on the right, and so does its second line. The text keeps its own
+                // reading order.
+                textAlign = layoutStartTextAlign(option.text, LocalLayoutDirection.current),
+                modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start)
             )
 
-            // Voter avatars and count (shown when there are votes)
+            // Voter avatars and count (shown when there are votes), kept clear of the text
             if (option.voteCount > 0) {
+                Spacer(modifier = Modifier.width(8.dp))
                 VoterAvatarsRow(
                     voters = option.voters,
                     voteCount = option.voteCount,
@@ -435,11 +460,13 @@ internal fun PollOptionItem(
                             size = size,
                             cornerRadius = cornerRadius
                         )
-                        // Draw progress
+                        // Draw progress, growing from the start edge (the right in RTL)
                         if (animatedProgress > 0f) {
+                            val fillWidth = size.width * animatedProgress
                             drawRoundRect(
                                 color = progressColor,
-                                size = Size(size.width * animatedProgress, size.height),
+                                topLeft = if (layoutDirection == LayoutDirection.Rtl) Offset(size.width - fillWidth, 0f) else Offset.Zero,
+                                size = Size(fillWidth, size.height),
                                 cornerRadius = cornerRadius
                             )
                         }
@@ -504,7 +531,7 @@ internal fun VoterAvatarsRow(
         // Vote count text
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            text = voteCount.toString(),
+            text = voteCount.toLocalizedString(),
             style = style.voteCountTextStyle,
             color = style.voteCountTextColor
         )
@@ -599,6 +626,7 @@ private fun PollErrorBubble(
  * @param options List of poll options with their data
  * @param totalVotes The total number of votes in the poll
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance. Since CometChatPollBubbleStyle
  *              extends CometChatMessageBubbleStyle, all wrapper properties (backgroundColor,
  *              cornerRadius, strokeWidth, strokeColor) are directly accessible on the style.
@@ -611,15 +639,83 @@ public fun CometChatPollBubble(
     totalVotes: Int,
     modifier: Modifier = Modifier,
     style: CometChatPollBubbleStyle = CometChatPollBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null,
+    onVote: ((Int) -> Unit)? = null
+) {
+    CometChatDirectionRoot(layoutDirection) {
+        CometChatPollBubble(
+            pollData = PollData(
+                id = "",
+                question = question,
+                options = options,
+                totalVotes = totalVotes
+            ),
+            modifier = modifier,
+            style = style,
+            onVote = onVote
+        )
+    }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatPollBubble(
+    message: CustomMessage,
+    alignment: UIKitConstants.MessageBubbleAlignment,
+    modifier: Modifier = Modifier,
+    style: CometChatPollBubbleStyle = when (alignment) { UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatPollBubbleStyle.outgoing() else -> CometChatPollBubbleStyle.incoming() },
+    onVote: ((CustomMessage, String, Int) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
+) {
+    CometChatPollBubble(
+        message = message,
+        alignment = alignment,
+        modifier = modifier,
+        style = style,
+        onVote = onVote,
+        onLongClick = onLongClick
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatPollBubble(
+    pollData: PollData,
+    modifier: Modifier = Modifier,
+    style: CometChatPollBubbleStyle = CometChatPollBubbleStyle.default(),
     onVote: ((Int) -> Unit)? = null
 ) {
     CometChatPollBubble(
-        pollData = PollData(
-            id = "",
-            question = question,
-            options = options,
-            totalVotes = totalVotes
-        ),
+        pollData = pollData,
+        modifier = modifier,
+        style = style,
+        onVote = onVote
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatPollBubble(
+    question: String,
+    options: List<PollOption>,
+    totalVotes: Int,
+    modifier: Modifier = Modifier,
+    style: CometChatPollBubbleStyle = CometChatPollBubbleStyle.default(),
+    onVote: ((Int) -> Unit)? = null
+) {
+    CometChatPollBubble(
+        question = question,
+        options = options,
+        totalVotes = totalVotes,
         modifier = modifier,
         style = style,
         onVote = onVote

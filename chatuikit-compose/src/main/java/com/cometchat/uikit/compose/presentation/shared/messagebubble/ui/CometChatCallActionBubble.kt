@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,36 +53,40 @@ import com.cometchat.uikit.compose.presentation.shared.utils.CallsUtils
  *
  * @param message The [Call] message containing call data
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle)
  */
 @Composable
 public fun CometChatCallActionBubble(
     message: Call,
     modifier: Modifier = Modifier,
-    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default()
+    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    val callType = remember(message.id) {
-        getCallType(message)
-    }
+    CometChatDirectionRoot(layoutDirection) {
+        val callType = remember(message.id, message.callStatus) {
+            getCallType(message)
+        }
 
-    val isMissed = remember(callType) {
-        isMissedCall(callType)
-    }
+        val isMissed = remember(callType) {
+            isMissedCall(callType)
+        }
 
-    // One label per call status, as in v5 (e.g. "Call Ended", "Call Rejected").
-    // getCallStatus is empty for non-user receivers; keep the type label there.
-    val context = LocalContext.current
-    val callStatusText = remember(message.id, message.callStatus, callType) {
-        CallsUtils.getCallStatus(context, message).ifBlank { getCallStatusText(callType) }
-    }
+        // One label per call status, as in v5 (e.g. "Call Ended", "Call Rejected").
+        // getCallStatus is empty for non-user receivers; keep the type label there.
+        val context = LocalContext.current
+        val callStatusText = remember(message.id, message.callStatus, callType) {
+            CallsUtils.getCallStatus(context, message).ifBlank { getCallStatusText(callType) }
+        }
 
-    CometChatCallActionBubble(
-        callType = callType,
-        isMissed = isMissed,
-        statusText = callStatusText,
-        modifier = modifier,
-        style = style
-    )
+        CometChatCallActionBubble(
+            callType = callType,
+            isMissed = isMissed,
+            statusText = callStatusText,
+            modifier = modifier,
+            style = style
+        )
+    }
 }
 
 /**
@@ -90,6 +96,7 @@ public fun CometChatCallActionBubble(
  * @param isMissed Whether the call was missed
  * @param statusText The status text to display
  * @param modifier Modifier for the bubble container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param style Style configuration for the bubble appearance (extends CometChatMessageBubbleStyle)
  */
 @Composable
@@ -98,15 +105,18 @@ public fun CometChatCallActionBubble(
     isMissed: Boolean,
     statusText: String,
     modifier: Modifier = Modifier,
-    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default()
+    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default(),
+    layoutDirection: CometChatLayoutDirection? = null
 ) {
-    CallActionBubbleContent(
-        callType = callType,
-        isMissed = isMissed,
-        statusText = statusText,
-        modifier = modifier,
-        style = style
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        CallActionBubbleContent(
+            callType = callType,
+            isMissed = isMissed,
+            statusText = statusText,
+            modifier = modifier,
+            style = style
+        )
+    }
 }
 
 @Composable
@@ -198,4 +208,42 @@ private fun getCallStatusText(callType: CallType): String {
         CallType.AUDIO_MISSED -> "Missed voice call"
         CallType.VIDEO_MISSED -> "Missed video call"
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatCallActionBubble(
+    message: Call,
+    modifier: Modifier = Modifier,
+    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default()
+) {
+    CometChatCallActionBubble(
+        message = message,
+        modifier = modifier,
+        style = style
+    )
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatCallActionBubble(
+    callType: CallType,
+    isMissed: Boolean,
+    statusText: String,
+    modifier: Modifier = Modifier,
+    style: CometChatCallActionBubbleStyle = CometChatCallActionBubbleStyle.default()
+) {
+    CometChatCallActionBubble(
+        callType = callType,
+        isMissed = isMissed,
+        statusText = statusText,
+        modifier = modifier,
+        style = style
+    )
 }

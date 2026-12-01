@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.threadheader.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -83,6 +85,7 @@ import java.text.SimpleDateFormat
  * ```
  *
  * @param modifier Modifier applied to the root container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param parentMessage The parent message that started the thread (required)
  * @param user The User for one-on-one conversation threads (provide either user or group)
  * @param group The Group for group conversation threads (provide either user or group)
@@ -150,123 +153,193 @@ public fun CometChatThreadScreen(
     // Custom view slots
     threadHeaderView: (@Composable (BaseMessage) -> Unit)? = null,
     messageListView: (@Composable (Long, User?, Group?) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     messageComposerView: (@Composable (Long, User?, Group?) -> Unit)? = null
 ) {
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
+        val configuration = LocalConfiguration.current
     
-    // Calculate max height for thread header (35% of screen height by default)
-    val screenHeightDp = configuration.screenHeightDp.dp
-    val maxThreadHeaderHeight = remember(screenHeightDp, maxThreadHeaderHeightFraction) {
-        screenHeightDp * maxThreadHeaderHeightFraction
-    }
+        // Calculate max height for thread header (35% of screen height by default)
+        val screenHeightDp = configuration.screenHeightDp.dp
+        val maxThreadHeaderHeight = remember(screenHeightDp, maxThreadHeaderHeightFraction) {
+            screenHeightDp * maxThreadHeaderHeightFraction
+        }
     
-    // Get parent message ID for configuring child components
-    val parentMessageId = parentMessage.id
+        // Get parent message ID for configuring child components
+        val parentMessageId = parentMessage.id
     
-    // Default title
-    val toolbarTitle = title ?: stringResource(R.string.cometchat_reply_uppercase)
+        // Default title
+        val toolbarTitle = title ?: stringResource(R.string.cometchat_reply_uppercase)
     
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(CometChatTheme.colorScheme.backgroundColor1)
-    ) {
-        // Toolbar with back button
-        if (!hideToolbar) {
-            CometChatToolbar(
-                title = toolbarTitle,
-                style = toolbarStyle,
-                onNavigationClick = onBackPress,
-                modifier = Modifier.fillMaxWidth(),
-                // Bell lives in the title bar (Figma / Flutter parity). An integrator slot fully
-                // replaces the default bell; otherwise it renders when not hidden and the gate is on.
-                actions = when {
-                    // The gate wins over the integrator slot: a replacement control must not appear
-                    // on an unsent root, when the caller hid it, or when the feature is off.
-                    hideThreadSubscription ||
-                        !CometChatThreadSubscription.isAvailableForThread(parentMessage) -> null
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(CometChatTheme.colorScheme.backgroundColor1)
+        ) {
+            // Toolbar with back button
+            if (!hideToolbar) {
+                CometChatToolbar(
+                    title = toolbarTitle,
+                    style = toolbarStyle,
+                    onNavigationClick = onBackPress,
+                    modifier = Modifier.fillMaxWidth(),
+                    // Bell lives in the title bar (Figma / Flutter parity). An integrator slot fully
+                    // replaces the default bell; otherwise it renders when not hidden and the gate is on.
+                    actions = when {
+                        // The gate wins over the integrator slot: a replacement control must not appear
+                        // on an unsent root, when the caller hid it, or when the feature is off.
+                        hideThreadSubscription ||
+                            !CometChatThreadSubscription.isAvailableForThread(parentMessage) -> null
 
-                    threadSubscriptionView != null -> {
-                        { threadSubscriptionView() }
-                    }
+                        threadSubscriptionView != null -> {
+                            { threadSubscriptionView() }
+                        }
 
-                    else -> {
-                        {
-                            ThreadSubscriptionBell(
-                                parentMessage = parentMessage,
-                                isSubscribed = isSubscribed,
-                                onSubscriptionToggle = onSubscriptionToggle
-                            )
+                        else -> {
+                            {
+                                ThreadSubscriptionBell(
+                                    parentMessage = parentMessage,
+                                    isSubscribed = isSubscribed,
+                                    onSubscriptionToggle = onSubscriptionToggle
+                                )
+                            }
                         }
                     }
-                }
-            )
-        }
+                )
+            }
         
-        // Thread Header - displays parent message with reply count
-        if (threadHeaderView != null) {
-            threadHeaderView(parentMessage)
-        } else {
-            CometChatThreadHeader(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxThreadHeaderHeight),
-                parentMessage = parentMessage,
-                viewModel = threadHeaderViewModel,
-                style = threadHeaderStyle,
-                hideReactions = hideReactions,
-                hideAvatar = hideAvatar,
-                hideReceipts = hideReceipts,
-                hideReplyCount = hideReplyCount,
-                hideReplyCountBar = hideReplyCountBar,
-                // The thread screen shows the bell in the title bar, so the header's own control is
-                // hidden — but only while that title bar exists. With the toolbar hidden the header
-                // carries the bell instead, so the control is never lost entirely.
-                hideThreadSubscription = !hideToolbar || hideThreadSubscription,
-                isSubscribed = isSubscribed,
-                onSubscriptionToggle = onSubscriptionToggle,
-                threadSubscriptionView = threadSubscriptionView,
-                maxHeight = maxThreadHeaderHeight,
-                alignment = alignment,
-                textFormatters = textFormatters,
-                timeFormat = timeFormat
-            )
-        }
+            // Thread Header - displays parent message with reply count
+            if (threadHeaderView != null) {
+                threadHeaderView(parentMessage)
+            } else {
+                CometChatThreadHeader(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = maxThreadHeaderHeight),
+                    parentMessage = parentMessage,
+                    viewModel = threadHeaderViewModel,
+                    style = threadHeaderStyle,
+                    hideReactions = hideReactions,
+                    hideAvatar = hideAvatar,
+                    hideReceipts = hideReceipts,
+                    hideReplyCount = hideReplyCount,
+                    hideReplyCountBar = hideReplyCountBar,
+                    // The thread screen shows the bell in the title bar, so the header's own control is
+                    // hidden — but only while that title bar exists. With the toolbar hidden the header
+                    // carries the bell instead, so the control is never lost entirely.
+                    hideThreadSubscription = !hideToolbar || hideThreadSubscription,
+                    isSubscribed = isSubscribed,
+                    onSubscriptionToggle = onSubscriptionToggle,
+                    threadSubscriptionView = threadSubscriptionView,
+                    maxHeight = maxThreadHeaderHeight,
+                    alignment = alignment,
+                    textFormatters = textFormatters,
+                    timeFormat = timeFormat
+                )
+            }
         
-        // Message List - displays thread replies
-        if (messageListView != null) {
-            messageListView(parentMessageId, user, group)
-        } else {
-            CometChatMessageList(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                user = user,
-                group = group,
-                // The whole parent, not just its id: the list stamps realtime replies from it,
-                // since a socket-delivered reply carries no threadSubscribed flag.
-                parentMessage = parentMessage,
-                style = messageListStyle,
-                hideAvatar = hideAvatar,
-                hideReceipts = hideReceipts,
-                messageAlignment = alignment,
-                // Hide thread reply option in thread view to avoid nested threads
-                hideReplyInThreadOption = true
-            )
-        }
+            // Message List - displays thread replies
+            if (messageListView != null) {
+                messageListView(parentMessageId, user, group)
+            } else {
+                CometChatMessageList(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    user = user,
+                    group = group,
+                    // The whole parent, not just its id: the list stamps realtime replies from it,
+                    // since a socket-delivered reply carries no threadSubscribed flag.
+                    parentMessage = parentMessage,
+                    style = messageListStyle,
+                    hideAvatar = hideAvatar,
+                    hideReceipts = hideReceipts,
+                    messageAlignment = alignment,
+                    // Hide thread reply option in thread view to avoid nested threads
+                    hideReplyInThreadOption = true
+                )
+            }
         
-        // Message Composer - for composing thread replies
-        if (messageComposerView != null) {
-            messageComposerView(parentMessageId, user, group)
-        } else {
-            CometChatMessageComposer(
-                modifier = Modifier.fillMaxWidth(),
-                user = user,
-                group = group,
-                parentMessageId = parentMessageId,
-                style = messageComposerStyle
-            )
+            // Message Composer - for composing thread replies
+            if (messageComposerView != null) {
+                messageComposerView(parentMessageId, user, group)
+            } else {
+                CometChatMessageComposer(
+                    modifier = Modifier.fillMaxWidth(),
+                    user = user,
+                    group = group,
+                    parentMessageId = parentMessageId,
+                    style = messageComposerStyle
+                )
+            }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatThreadScreen(
+    modifier: Modifier = Modifier,
+    parentMessage: BaseMessage,
+    user: User? = null,
+    group: Group? = null,
+    title: String? = null,
+    hideToolbar: Boolean = false,
+    onBackPress: (() -> Unit)? = null,
+    toolbarStyle: CometChatToolbarStyle = CometChatToolbarStyle.default(),
+    threadHeaderStyle: CometChatThreadHeaderStyle = CometChatThreadHeaderStyle.default(),
+    messageListStyle: CometChatMessageListStyle = CometChatMessageListStyle.default(),
+    messageComposerStyle: CometChatMessageComposerStyle = CometChatMessageComposerStyle.default(),
+    threadHeaderViewModel: ThreadHeaderViewModel = viewModel(),
+    hideReactions: Boolean = false,
+    hideAvatar: Boolean = false,
+    hideReceipts: Boolean = false,
+    hideReplyCount: Boolean = false,
+    hideReplyCountBar: Boolean = false,
+    hideThreadSubscription: Boolean = false,
+    isSubscribed: Boolean? = null,
+    onSubscriptionToggle: ((Boolean) -> Unit)? = null,
+    threadSubscriptionView: (@Composable () -> Unit)? = null,
+    alignment: UIKitConstants.MessageListAlignment = UIKitConstants.MessageListAlignment.STANDARD,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    timeFormat: SimpleDateFormat? = null,
+    maxThreadHeaderHeightFraction: Float = 0.35f,
+    threadHeaderView: (@Composable (BaseMessage) -> Unit)? = null,
+    messageListView: (@Composable (Long, User?, Group?) -> Unit)? = null,
+    messageComposerView: (@Composable (Long, User?, Group?) -> Unit)? = null
+) {
+    CometChatThreadScreen(
+        modifier = modifier,
+        parentMessage = parentMessage,
+        user = user,
+        group = group,
+        title = title,
+        hideToolbar = hideToolbar,
+        onBackPress = onBackPress,
+        toolbarStyle = toolbarStyle,
+        threadHeaderStyle = threadHeaderStyle,
+        messageListStyle = messageListStyle,
+        messageComposerStyle = messageComposerStyle,
+        threadHeaderViewModel = threadHeaderViewModel,
+        hideReactions = hideReactions,
+        hideAvatar = hideAvatar,
+        hideReceipts = hideReceipts,
+        hideReplyCount = hideReplyCount,
+        hideReplyCountBar = hideReplyCountBar,
+        hideThreadSubscription = hideThreadSubscription,
+        isSubscribed = isSubscribed,
+        onSubscriptionToggle = onSubscriptionToggle,
+        threadSubscriptionView = threadSubscriptionView,
+        alignment = alignment,
+        textFormatters = textFormatters,
+        timeFormat = timeFormat,
+        maxThreadHeaderHeightFraction = maxThreadHeaderHeightFraction,
+        threadHeaderView = threadHeaderView,
+        messageListView = messageListView,
+        messageComposerView = messageComposerView
+    )
 }

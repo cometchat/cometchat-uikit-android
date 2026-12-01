@@ -1,5 +1,9 @@
 package com.cometchat.uikit.compose.presentation.threadheader.ui
 
+import com.cometchat.uikit.compose.presentation.shared.snackbar.kitSnackbarHost
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -22,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -112,6 +115,7 @@ import java.text.SimpleDateFormat
  * ```
  *
  * @param modifier Modifier applied to the root container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param parentMessage The parent message to display (the message that started the thread)
  * @param viewModel The ViewModel managing thread header state (optional, creates default if not provided)
  * @param style Style configuration for the component
@@ -171,130 +175,133 @@ public fun CometChatThreadHeader(
     rightBubbleMargin: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp),
     // Custom view slots
     messageBubbleView: (@Composable (BaseMessage) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     replyCountView: (@Composable (Int) -> Unit)? = null
 ) {
-    val context = LocalContext.current
+    CometChatDirectionRoot(layoutDirection) {
+        val context = LocalContext.current
 
-    // Create default text formatters if none provided (same pattern as CometChatMessageList)
-    // This ensures mentions are properly rendered in the parent message bubble
-    val effectiveTextFormatters = textFormatters ?: remember(context) {
-        listOf(CometChatMentionsFormatter(context))
-    }
+        // Create default text formatters if none provided (same pattern as CometChatMessageList)
+        // This ensures mentions are properly rendered in the parent message bubble
+        val effectiveTextFormatters = textFormatters ?: remember(context) {
+            listOf(CometChatMentionsFormatter(context))
+        }
 
-    // Convert bubble factories list to map for efficient lookup
-    val factoryMap = remember(bubbleFactories) {
-        bubbleFactories.toFactoryMap()
-    }
+        // Convert bubble factories list to map for efficient lookup
+        val factoryMap = remember(bubbleFactories) {
+            bubbleFactories.toFactoryMap()
+        }
 
-    // Set parent message on ViewModel when it changes
-    LaunchedEffect(parentMessage) {
-        viewModel.setParentMessage(parentMessage)
-    }
+        // Set parent message on ViewModel when it changes
+        LaunchedEffect(parentMessage) {
+            viewModel.setParentMessage(parentMessage)
+        }
 
-    // Keep the held parent's flag current regardless of whether the bell renders. The bell has its
-    // own collector for its local icon state, but it is absent when the control is hidden or
-    // replaced by an integrator slot — and the parent must still be stamped, since the message list
-    // and the action-sheet option read their state off this same object.
-    LaunchedEffect(parentMessage) {
-        CometChatEvents.threadEvents.collect { event ->
-            if (event is CometChatThreadEvent.SubscriptionChanged &&
-                event.parentMessageId == parentMessage.id
-            ) {
-                parentMessage.setThreadSubscribed(event.subscribed)
+        // Keep the held parent's flag current regardless of whether the bell renders. The bell has its
+        // own collector for its local icon state, but it is absent when the control is hidden or
+        // replaced by an integrator slot — and the parent must still be stamped, since the message list
+        // and the action-sheet option read their state off this same object.
+        LaunchedEffect(parentMessage) {
+            CometChatEvents.threadEvents.collect { event ->
+                if (event is CometChatThreadEvent.SubscriptionChanged &&
+                    event.parentMessageId == parentMessage.id
+                ) {
+                    parentMessage.setThreadSubscribed(event.subscribed)
+                }
             }
         }
-    }
 
-    // Set hideReaction flag on ViewModel
-    LaunchedEffect(hideReactions) {
-        viewModel.hideReaction = hideReactions
-    }
-
-    // Collect state from ViewModel
-    val replyCount by viewModel.replyCountStateFlow.collectAsState()
-    val messageList by viewModel.parentMessageListStateFlow.collectAsState()
-
-    // Manage listener lifecycle
-    DisposableEffect(Unit) {
-        viewModel.addListener()
-        viewModel.addLocalEventListeners()
-        onDispose {
-            viewModel.removeListener()
+        // Set hideReaction flag on ViewModel
+        LaunchedEffect(hideReactions) {
+            viewModel.hideReaction = hideReactions
         }
-    }
 
-    // Apply max height constraint if specified
-    val heightModifier = if (maxHeight != Dp.Unspecified) {
-        Modifier.heightIn(max = maxHeight)
-    } else {
-        Modifier
-    }
+        // Collect state from ViewModel
+        val replyCount by viewModel.replyCountStateFlow.collectAsState()
+        val messageList by viewModel.parentMessageListStateFlow.collectAsState()
 
-    // Container shape
-    val shape = RoundedCornerShape(style.cornerRadius)
+        // Manage listener lifecycle
+        DisposableEffect(Unit) {
+            viewModel.addListener()
+            viewModel.addLocalEventListeners()
+            onDispose {
+                viewModel.removeListener()
+            }
+        }
 
-    // Main container
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(heightModifier)
-            .clip(shape)
-            .background(style.backgroundColor, shape)
-            .then(
-                if (style.strokeWidth > 0.dp) {
-                    Modifier.border(style.strokeWidth, style.strokeColor, shape)
-                } else {
-                    Modifier
-                }
-            )
-    ) {
-        // Parent message bubble section
-        // Weight is used to allow the bubble to take available space while reply count stays at bottom
-        Box(
-            modifier = Modifier
-                .weight(1f, fill = false)
+        // Apply max height constraint if specified
+        val heightModifier = if (maxHeight != Dp.Unspecified) {
+            Modifier.heightIn(max = maxHeight)
+        } else {
+            Modifier
+        }
+
+        // Container shape
+        val shape = RoundedCornerShape(style.cornerRadius)
+
+        // Main container
+        Column(
+            modifier = modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp, bottom = 8.dp)
+                .then(heightModifier)
+                .clip(shape)
+                .background(style.backgroundColor, shape)
+                .then(
+                    if (style.strokeWidth > 0.dp) {
+                        Modifier.border(style.strokeWidth, style.strokeColor, shape)
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
-            // Render message bubble
-            if (messageBubbleView != null) {
-                // Use custom message bubble view
-                messageList.firstOrNull()?.let { message ->
-                    messageBubbleView(message)
-                }
-            } else {
-                // Use default message bubble rendering
-                messageList.firstOrNull()?.let { message ->
-                    DefaultMessageBubbleContent(
-                        message = message,
-                        alignment = alignment,
-                        style = style,
-                        hideReactions = hideReactions,
-                        hideAvatar = hideAvatar,
-                        hideReceipts = hideReceipts,
-                        textFormatters = effectiveTextFormatters,
-                        timeFormat = timeFormat,
-                        bubbleFactories = factoryMap,
-                        leftBubbleMargin = leftBubbleMargin,
-                        rightBubbleMargin = rightBubbleMargin
-                    )
+            // Parent message bubble section
+            // Weight is used to allow the bubble to take available space while reply count stays at bottom
+            Box(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .padding(top = 16.dp, bottom = 8.dp)
+            ) {
+                // Render message bubble
+                if (messageBubbleView != null) {
+                    // Use custom message bubble view
+                    messageList.firstOrNull()?.let { message ->
+                        messageBubbleView(message)
+                    }
+                } else {
+                    // Use default message bubble rendering
+                    messageList.firstOrNull()?.let { message ->
+                        DefaultMessageBubbleContent(
+                            message = message,
+                            alignment = alignment,
+                            style = style,
+                            hideReactions = hideReactions,
+                            hideAvatar = hideAvatar,
+                            hideReceipts = hideReceipts,
+                            textFormatters = effectiveTextFormatters,
+                            timeFormat = timeFormat,
+                            bubbleFactories = factoryMap,
+                            leftBubbleMargin = leftBubbleMargin,
+                            rightBubbleMargin = rightBubbleMargin
+                        )
+                    }
                 }
             }
-        }
 
-        // Reply count bar section
-        if (!hideReplyCountBar) {
-            ReplyCountBar(
-                replyCount = replyCount,
-                hideReplyCount = hideReplyCount,
-                style = style,
-                replyCountView = replyCountView,
-                parentMessage = parentMessage,
-                hideThreadSubscription = hideThreadSubscription,
-                isSubscribed = isSubscribed,
-                onSubscriptionToggle = onSubscriptionToggle,
-                threadSubscriptionView = threadSubscriptionView
-            )
+            // Reply count bar section
+            if (!hideReplyCountBar) {
+                ReplyCountBar(
+                    replyCount = replyCount,
+                    hideReplyCount = hideReplyCount,
+                    style = style,
+                    replyCountView = replyCountView,
+                    parentMessage = parentMessage,
+                    hideThreadSubscription = hideThreadSubscription,
+                    isSubscribed = isSubscribed,
+                    onSubscriptionToggle = onSubscriptionToggle,
+                    threadSubscriptionView = threadSubscriptionView
+                )
+            }
         }
     }
 }
@@ -502,6 +509,7 @@ public fun ThreadSubscriptionBell(
     if (!CometChatThreadSubscription.isAvailableForThread(parentMessage)) return
 
     val context = LocalContext.current
+    val kitSnackbar = kitSnackbarHost()
     val rootId = parentMessage.id
     // Seeds from the caller's [isSubscribed] when provided, else from the parent message's own flag —
     // the authority for its whole thread. Re-seeds when the backing message object changes, so a
@@ -528,23 +536,15 @@ public fun ThreadSubscriptionBell(
             CometChatThreadSubscription.toggle(parentMessage, subscribed) { result ->
                 when (result) {
                     is CometChatThreadSubscription.ToggleResult.Success -> {
-                        Toast.makeText(
-                            context,
-                            context.getString(
+                        kitSnackbar.show(context.getString(
                                 if (result.subscribed) R.string.cometchat_thread_subscribed_toast
                                 else R.string.cometchat_thread_unsubscribed_toast
-                            ),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                            ))
                         onSubscriptionToggle?.invoke(result.subscribed)
                     }
 
                     is CometChatThreadSubscription.ToggleResult.Failure -> {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.cometchat_thread_subscription_failed),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        kitSnackbar.show(context.getString(R.string.cometchat_thread_subscription_failed))
                     }
                 }
             }
@@ -583,7 +583,62 @@ public fun ThreadSubscriptionBell(
 @Composable
 private fun formatReplyCount(count: Int): String {
     return when (count) {
-        1 -> "$count ${stringResource(R.string.cometchat_reply)}"
-        else -> "$count ${stringResource(R.string.cometchat_replies)}"
+        1 -> "${count.toLocalizedString()} ${stringResource(R.string.cometchat_reply)}"
+        else -> "${count.toLocalizedString()} ${stringResource(R.string.cometchat_replies)}"
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@Composable
+public fun CometChatThreadHeader(
+    modifier: Modifier = Modifier,
+    parentMessage: BaseMessage,
+    viewModel: ThreadHeaderViewModel = viewModel(),
+    style: CometChatThreadHeaderStyle = CometChatThreadHeaderStyle.default(),
+    hideReactions: Boolean = false,
+    hideAvatar: Boolean = false,
+    hideReceipts: Boolean = false,
+    hideReplyCount: Boolean = false,
+    hideReplyCountBar: Boolean = false,
+    hideThreadSubscription: Boolean = false,
+    isSubscribed: Boolean? = null,
+    onSubscriptionToggle: ((Boolean) -> Unit)? = null,
+    threadSubscriptionView: (@Composable () -> Unit)? = null,
+    maxHeight: Dp = Dp.Unspecified,
+    alignment: UIKitConstants.MessageListAlignment = UIKitConstants.MessageListAlignment.STANDARD,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    timeFormat: SimpleDateFormat? = null,
+    bubbleFactories: List<BubbleFactory> = emptyList(),
+    leftBubbleMargin: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp),
+    rightBubbleMargin: PaddingValues = PaddingValues(start = 8.dp, end = 8.dp, top = 0.dp, bottom = 0.dp),
+    messageBubbleView: (@Composable (BaseMessage) -> Unit)? = null,
+    replyCountView: (@Composable (Int) -> Unit)? = null
+) {
+    CometChatThreadHeader(
+        modifier = modifier,
+        parentMessage = parentMessage,
+        viewModel = viewModel,
+        style = style,
+        hideReactions = hideReactions,
+        hideAvatar = hideAvatar,
+        hideReceipts = hideReceipts,
+        hideReplyCount = hideReplyCount,
+        hideReplyCountBar = hideReplyCountBar,
+        hideThreadSubscription = hideThreadSubscription,
+        isSubscribed = isSubscribed,
+        onSubscriptionToggle = onSubscriptionToggle,
+        threadSubscriptionView = threadSubscriptionView,
+        maxHeight = maxHeight,
+        alignment = alignment,
+        textFormatters = textFormatters,
+        timeFormat = timeFormat,
+        bubbleFactories = bubbleFactories,
+        leftBubbleMargin = leftBubbleMargin,
+        rightBubbleMargin = rightBubbleMargin,
+        messageBubbleView = messageBubbleView,
+        replyCountView = replyCountView
+    )
 }

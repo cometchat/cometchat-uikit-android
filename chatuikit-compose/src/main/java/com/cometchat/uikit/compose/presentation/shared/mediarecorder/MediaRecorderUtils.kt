@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.MediaRecorder
 import android.os.Handler
 import com.cometchat.uikit.core.utils.CometChatLogger
+import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
+import java.util.Locale
 
 /**
  * Enum representing the various states of audio recording.
@@ -144,7 +146,7 @@ internal fun stopRecording(
         
         onStateChange(RecordingState.STOPPED)
         onRecordingChange(false)
-        onTimeChange("00:00")
+        onTimeChange(String.format(digitsLocale(Locale.getDefault()), "%02d:%02d", 0, 0))
         onRecorderChange(null)
         handler.removeCallbacks(timerRunnable)
         
@@ -154,7 +156,7 @@ internal fun stopRecording(
         // Even if stopping fails, clean up the state
         onStateChange(RecordingState.STOPPED)
         onRecordingChange(false)
-        onTimeChange("00:00")
+        onTimeChange(String.format(digitsLocale(Locale.getDefault()), "%02d:%02d", 0, 0))
         onRecorderChange(null)
         handler.removeCallbacks(timerRunnable)
     }

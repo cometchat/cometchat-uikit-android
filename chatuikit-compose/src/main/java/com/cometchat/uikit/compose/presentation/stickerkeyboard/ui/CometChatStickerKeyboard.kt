@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.stickerkeyboard.ui
 
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -60,6 +62,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatStickerKeyboardViewModel
  * - Style customization
  *
  * @param modifier Modifier applied to the container
+ * @param layoutDirection This component's direction: `null`/AUTO inherits (enclosing kit component, else the global UIKitSettings direction, else the app); LTR/RTL force it
  * @param viewModel Optional ViewModel (creates default if not provided)
  * @param style Style configuration for the component
  * @param hideLoadingState Whether to hide the loading state
@@ -93,73 +96,76 @@ public fun CometChatStickerKeyboard(
     errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
     // Callbacks
     onStickerClick: ((Sticker) -> Unit)? = null,
+    layoutDirection: CometChatLayoutDirection? = null,
     onError: ((CometChatException) -> Unit)? = null
 ) {
-    // Create default ViewModel if none provided
-    val stickerKeyboardViewModel = viewModel ?: viewModel(
-        factory = CometChatStickerKeyboardViewModelFactory()
-    )
+    CometChatDirectionRoot(layoutDirection) {
+        // Create default ViewModel if none provided
+        val stickerKeyboardViewModel = viewModel ?: viewModel(
+            factory = CometChatStickerKeyboardViewModelFactory()
+        )
 
-    // Set up sticker click callback
-    LaunchedEffect(onStickerClick) {
-        stickerKeyboardViewModel.onStickerClick = onStickerClick
-    }
-
-    // Collect state from ViewModel
-    val uiState by stickerKeyboardViewModel.uiState.collectAsState()
-    val stickerSets by stickerKeyboardViewModel.stickerSets.collectAsState()
-    val selectedSetIndex by stickerKeyboardViewModel.selectedSetIndex.collectAsState()
-
-    // Handle error callback
-    LaunchedEffect(uiState) {
-        if (uiState is StickerKeyboardUIState.Error) {
-            onError?.invoke((uiState as StickerKeyboardUIState.Error).exception)
+        // Set up sticker click callback
+        LaunchedEffect(onStickerClick) {
+            stickerKeyboardViewModel.onStickerClick = onStickerClick
         }
-    }
 
-    // Main container
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-            .background(style.backgroundColor)
-    ) {
-        when (uiState) {
-            is StickerKeyboardUIState.Loading -> {
-                if (!hideLoadingState) {
-                    loadingView?.invoke() ?: StickerKeyboardLoadingState(style = style)
-                }
+        // Collect state from ViewModel
+        val uiState by stickerKeyboardViewModel.uiState.collectAsState()
+        val stickerSets by stickerKeyboardViewModel.stickerSets.collectAsState()
+        val selectedSetIndex by stickerKeyboardViewModel.selectedSetIndex.collectAsState()
+
+        // Handle error callback
+        LaunchedEffect(uiState) {
+            if (uiState is StickerKeyboardUIState.Error) {
+                onError?.invoke((uiState as StickerKeyboardUIState.Error).exception)
             }
+        }
 
-            is StickerKeyboardUIState.Empty -> {
-                if (!hideEmptyState) {
-                    emptyView?.invoke() ?: StickerKeyboardEmptyState(
+        // Main container
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                .background(style.backgroundColor)
+        ) {
+            when (uiState) {
+                is StickerKeyboardUIState.Loading -> {
+                    if (!hideLoadingState) {
+                        loadingView?.invoke() ?: StickerKeyboardLoadingState(style = style)
+                    }
+                }
+
+                is StickerKeyboardUIState.Empty -> {
+                    if (!hideEmptyState) {
+                        emptyView?.invoke() ?: StickerKeyboardEmptyState(
+                            style = style,
+                            titleText = emptyStateTitleText,
+                            subtitleText = emptyStateSubtitleText
+                        )
+                    }
+                }
+
+                is StickerKeyboardUIState.Error -> {
+                    if (!hideErrorState) {
+                        errorView?.invoke { stickerKeyboardViewModel.retry() }
+                            ?: StickerKeyboardErrorState(
+                                style = style,
+                                onRetry = { stickerKeyboardViewModel.retry() },
+                                messageText = errorStateText
+                            )
+                    }
+                }
+
+                is StickerKeyboardUIState.Content -> {
+                    StickerKeyboardContent(
+                        stickerSets = stickerSets,
+                        selectedSetIndex = selectedSetIndex,
                         style = style,
-                        titleText = emptyStateTitleText,
-                        subtitleText = emptyStateSubtitleText
+                        onTabSelected = { index -> stickerKeyboardViewModel.selectStickerSet(index) },
+                        onStickerClick = { sticker -> stickerKeyboardViewModel.onStickerClicked(sticker) }
                     )
                 }
-            }
-
-            is StickerKeyboardUIState.Error -> {
-                if (!hideErrorState) {
-                    errorView?.invoke { stickerKeyboardViewModel.retry() }
-                        ?: StickerKeyboardErrorState(
-                            style = style,
-                            onRetry = { stickerKeyboardViewModel.retry() },
-                            messageText = errorStateText
-                        )
-                }
-            }
-
-            is StickerKeyboardUIState.Content -> {
-                StickerKeyboardContent(
-                    stickerSets = stickerSets,
-                    selectedSetIndex = selectedSetIndex,
-                    style = style,
-                    onTabSelected = { index -> stickerKeyboardViewModel.selectStickerSet(index) },
-                    onStickerClick = { sticker -> stickerKeyboardViewModel.onStickerClicked(sticker) }
-                )
             }
         }
     }
@@ -365,4 +371,44 @@ private fun StickerKeyboardErrorState(
             }
         }
     }
+}
+
+/**
+ * The 6.3.0 signature, kept for binary compatibility (6.4.0 added `layoutDirection`).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun CometChatStickerKeyboard(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatStickerKeyboardViewModel? = null,
+    style: CometChatStickerKeyboardStyle = CometChatStickerKeyboardStyle.default(),
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    loadingView: (@Composable () -> Unit)? = null,
+    emptyStateTitleText: String? = null,
+    emptyStateSubtitleText: String? = null,
+    errorStateText: String? = null,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
+    onStickerClick: ((Sticker) -> Unit)? = null,
+    onError: ((CometChatException) -> Unit)? = null
+) {
+    CometChatStickerKeyboard(
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        loadingView = loadingView,
+        emptyStateTitleText = emptyStateTitleText,
+        emptyStateSubtitleText = emptyStateSubtitleText,
+        errorStateText = errorStateText,
+        emptyView = emptyView,
+        errorView = errorView,
+        onStickerClick = onStickerClick,
+        onError = onError
+    )
 }

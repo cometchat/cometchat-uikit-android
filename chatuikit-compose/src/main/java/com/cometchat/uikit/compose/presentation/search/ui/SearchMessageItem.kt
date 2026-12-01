@@ -1,5 +1,10 @@
 package com.cometchat.uikit.compose.presentation.search.ui
 
+import com.cometchat.uikit.compose.presentation.shared.utils.toPlusCount
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedString
+import com.cometchat.uikit.compose.presentation.shared.utils.localizedDatePattern
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.cometchat.uikit.compose.presentation.shared.layoutdirection.layoutStartTextAlign
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -52,11 +57,13 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.buildCap
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.thumbnailUrl
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.rememberVideoFrame
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.resolveAttachments
+import com.cometchat.uikit.compose.presentation.shared.utils.toLocalizedString
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.constants.UIKitConstants
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 
 private const val THUMBNAIL_SIZE = 70
 private const val FILE_ICON_SIZE = 48
@@ -90,7 +97,7 @@ public fun SearchMessageItem(
     linkMessageView: (@Composable (TextMessage) -> Unit)? = null
 ) {
     val senderName = message.sender?.name ?: ""
-    val accessibilityDescription = buildAccessibilityDescription(message, senderName)
+    val accessibilityDescription = buildAccessibilityDescription(LocalContext.current, message, senderName)
 
     Row(
         modifier = modifier
@@ -251,7 +258,7 @@ private fun TextMessageContent(
     val subtitle: androidx.compose.ui.text.AnnotatedString = if (uid == null && guid == null) {
         val currentUser = try { com.cometchat.uikit.core.CometChatUIKit.getLoggedInUser() } catch (e: Exception) { null }
         val senderName = if (currentUser != null && message.sender?.uid == currentUser.uid) {
-            "You"
+            stringResource(R.string.cometchat_you)
         } else {
             message.sender?.name ?: ""
         }
@@ -271,7 +278,7 @@ private fun TextMessageContent(
     // Title: matching reference getConversationTitle logic
     val title = if (uid != null || guid != null) {
         val currentUser = try { com.cometchat.uikit.core.CometChatUIKit.getLoggedInUser() } catch (e: Exception) { null }
-        if (message.sender?.uid == currentUser?.uid) "You" else message.sender?.name ?: ""
+        if (message.sender?.uid == currentUser?.uid) stringResource(R.string.cometchat_you) else message.sender?.name ?: ""
     } else {
         val receiver = message.receiver
         if (receiver is com.cometchat.chat.models.Group) {
@@ -294,6 +301,8 @@ private fun TextMessageContent(
             text = subtitle,
             color = style.subtitleTextColor,
             style = style.subtitleTextStyle,
+            // Option A (ENG-57196): both lines sit at the row's start whatever their language
+            textAlign = layoutStartTextAlign(subtitle, LocalLayoutDirection.current),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -627,10 +636,12 @@ private fun LinkMessageContent(
             overflow = TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.size(2.dp))
+        val linkText = message.text ?: ""
         Text(
-            text = message.text ?: "",
+            text = linkText,
             color = style.linkTextColor,
             style = style.linkTextStyle,
+            textAlign = layoutStartTextAlign(linkText, LocalLayoutDirection.current),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
@@ -653,7 +664,7 @@ private fun DefaultMessageContent(
         )
         Spacer(modifier = Modifier.size(2.dp))
         Text(
-            text = "Message",
+            text = stringResource(R.string.cometchat_message_generic),
             color = style.subtitleTextColor,
             style = style.subtitleTextStyle,
             maxLines = 1
@@ -701,7 +712,7 @@ private fun TrailingSection(
         val timestamp = message.updatedAt
         if (timestamp > 0) {
             Text(
-                text = formatTimestamp(timestamp),
+                text = formatTimestamp(timestamp, currentDigitsLocale()),
                 color = style.timestampTextColor,
                 style = style.timestampTextStyle,
                 maxLines = 1
@@ -744,7 +755,7 @@ private fun MultiAttachmentThumbnail(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "+${count - 1}",
+                    text = (count - 1).toPlusCount(),
                     color = Color.White,
                     style = CometChatTheme.typography.heading4Bold
                 )
@@ -825,10 +836,11 @@ private fun MediaMessageSubtitle(
 }
 
 /** Row title matching the Views UIKit's `BaseSearchMessageViewHolder.getConversationTitle`. */
+@Composable
 private fun conversationTitle(message: BaseMessage, uid: String?, guid: String?): String {
     val currentUser = try { com.cometchat.uikit.core.CometChatUIKit.getLoggedInUser() } catch (e: Exception) { null }
     if (uid != null || guid != null) {
-        return if (message.sender?.uid == currentUser?.uid) "You" else message.sender?.name ?: ""
+        return if (message.sender?.uid == currentUser?.uid) stringResource(R.string.cometchat_you) else message.sender?.name ?: ""
     }
     val receiver = message.receiver
     return if (receiver is com.cometchat.chat.models.Group) {
@@ -839,11 +851,12 @@ private fun conversationTitle(message: BaseMessage, uid: String?, guid: String?)
 }
 
 /** "You" / sender name for the subtitle prefix — global search only, null when uid/guid scoped. */
+@Composable
 private fun senderPrefix(message: BaseMessage, uid: String?, guid: String?): String? {
     if (uid != null || guid != null) return null
     val currentUser = try { com.cometchat.uikit.core.CometChatUIKit.getLoggedInUser() } catch (e: Exception) { null }
     val name = if (currentUser != null && message.sender?.uid == currentUser.uid) {
-        "You"
+        stringResource(R.string.cometchat_you)
     } else {
         message.sender?.name ?: ""
     }
@@ -853,10 +866,10 @@ private fun senderPrefix(message: BaseMessage, uid: String?, guid: String?): Str
 /** Count summary keyed by message type — same strings the reply preview uses. */
 private fun mediaCountLabel(context: Context, messageType: String?, count: Int): String =
     when (messageType?.lowercase()) {
-        UIKitConstants.MessageType.IMAGE -> context.getString(R.string.cometchat_n_images, count)
-        UIKitConstants.MessageType.VIDEO -> context.getString(R.string.cometchat_n_videos, count)
-        UIKitConstants.MessageType.AUDIO -> context.getString(R.string.cometchat_n_audio, count)
-        else -> context.getString(R.string.cometchat_n_files, count)
+        UIKitConstants.MessageType.IMAGE -> context.localizedString(R.string.cometchat_n_images, count)
+        UIKitConstants.MessageType.VIDEO -> context.localizedString(R.string.cometchat_n_videos, count)
+        UIKitConstants.MessageType.AUDIO -> context.localizedString(R.string.cometchat_n_audio, count)
+        else -> context.localizedString(R.string.cometchat_n_files, count)
     }
 
 private fun hasLink(text: String?): Boolean {
@@ -865,10 +878,10 @@ private fun hasLink(text: String?): Boolean {
     return urlPattern.containsMatchIn(text)
 }
 
-private fun formatTimestamp(timestamp: Long): String {
+private fun formatTimestamp(timestamp: Long, locale: Locale): String {
     // Match Java reference: always "dd MMM, yyyy" using updatedAt
     val date = Date(timestamp * 1000)
-    return SimpleDateFormat("dd MMM, yyyy", Locale.getDefault()).format(date)
+    return SimpleDateFormat(localizedDatePattern("dd MMM, yyyy", locale), locale).format(date)
 }
 
 /**
@@ -902,11 +915,12 @@ private fun getDocumentFileIcon(attachment: com.cometchat.chat.models.Attachment
 }
 
 private fun buildAccessibilityDescription(
+    context: Context,
     message: BaseMessage,
     senderName: String
 ): String {
     return buildString {
-        append("Message from $senderName")
+        append(context.getString(R.string.cometchat_a11y_message_from, senderName))
         when (message.type) {
             CometChatConstants.MESSAGE_TYPE_TEXT -> {
                 val text = (message as? TextMessage)?.text
