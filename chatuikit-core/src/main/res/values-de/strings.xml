@@ -39,4 +39,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">Erneut versuchen</string>
     <string name="cometchat_call_no_internet" translatable="true">Keine Internetverbindung. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
+    <string name="cometchat_feed_today" translatable="true">Heute</string>
+    <string name="cometchat_feed_yesterday" translatable="true">Gestern</string>
+    <string name="cometchat_feed_all" translatable="true">Alle</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s ist beigetreten</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s hat die Gruppe verlassen</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s hat %2$s hinzugefügt</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s hat %2$s entfernt</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s hat %2$s gesperrt</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s hat %2$s entsperrt</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s hat %2$s zum Administrator gemacht</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s hat %2$s zum Moderator gemacht</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s hat %2$s zum Teilnehmer gemacht</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">Du bist beigetreten</string>
+    <string name="cometchat_group_action_you_left" translatable="true">Du hast die Gruppe verlassen</string>
+    <string name="cometchat_group_action_you_added" translatable="true">Du hast %1$s hinzugefügt</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">Du hast %1$s entfernt</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">Du hast %1$s gesperrt</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">Du hast %1$s entsperrt</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">Du hast %1$s zum Administrator gemacht</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">Du hast %1$s zum Moderator gemacht</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">Du hast %1$s zum Teilnehmer gemacht</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s hat dich hinzugefügt</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s hat dich entfernt</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s hat dich gesperrt</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s hat dich entsperrt</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s hat dich zum Administrator gemacht</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s hat dich zum Moderator gemacht</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s hat dich zum Teilnehmer gemacht</string>
 </resources>

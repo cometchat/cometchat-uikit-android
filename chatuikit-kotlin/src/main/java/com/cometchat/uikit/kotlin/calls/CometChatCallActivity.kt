@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.calls
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatActivityDirection
 import android.app.PictureInPictureParams
 import android.content.Context
 import android.content.Intent
@@ -173,6 +174,7 @@ public class CometChatCallActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CometChatActivityDirection.apply(this)
         
         // Reset the launching flag now that activity is created
         isLaunching = false

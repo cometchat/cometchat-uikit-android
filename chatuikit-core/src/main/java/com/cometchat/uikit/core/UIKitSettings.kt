@@ -34,8 +34,22 @@ public class UIKitSettings private constructor(
     public val enableCalling: Boolean,
     public val callSettingsBuilder: Any?,
     public val enableThreadSubscription: Boolean,
-    public val offlineConfig: OfflineConfig?
+    public val offlineConfig: OfflineConfig?,
+    /**
+     * Layout direction of the kit's components. [CometChatLayoutDirection.AUTO] (the default)
+     * follows the app; [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force
+     * a direction for every component that does not set its own.
+     */
+    public val layoutDirection: CometChatLayoutDirection
 ) {
+    /**
+     * Whether [UIKitSettingsBuilder.setLayoutDirection] was called. Only then does init
+     * replace the kit-wide direction, so a re-init keeps a [CometChatUIKit.setLayoutDirection]
+     * value set before or after the first init.
+     */
+    internal var isLayoutDirectionSet: Boolean = false
+        private set
+
     public companion object {
         private const val TAG = "UIKitSettings"
     }
@@ -57,6 +71,7 @@ public class UIKitSettings private constructor(
         private var callSettingsBuilder: Any? = null
         private var enableThreadSubscription: Boolean = true
         private var offlineConfig: OfflineConfig? = null
+        private var layoutDirection: CometChatLayoutDirection? = null
 
         /**
          * Sets the CometChat App ID.
@@ -237,6 +252,24 @@ public class UIKitSettings private constructor(
         }
 
         /**
+         * Sets the layout direction of the kit's components.
+         *
+         * [CometChatLayoutDirection.AUTO] (the default) follows the app's direction;
+         * [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force a direction
+         * for every component that does not set its own. The kit never changes the app's
+         * direction, language, digits or dates. Can be changed later at runtime with
+         * [CometChatUIKit.setLayoutDirection]; the change applies to components created
+         * afterwards.
+         *
+         * @param direction The direction to apply
+         * @return This builder instance for chaining
+         */
+        public fun setLayoutDirection(direction: CometChatLayoutDirection): UIKitSettingsBuilder {
+            this.layoutDirection = direction
+            return this
+        }
+
+        /**
          * Builds a new instance of [UIKitSettings] using the provided configuration.
          *
          * @return A new [UIKitSettings] instance
@@ -255,8 +288,9 @@ public class UIKitSettings private constructor(
                 enableCalling = enableCalling,
                 callSettingsBuilder = callSettingsBuilder,
                 enableThreadSubscription = enableThreadSubscription,
-                offlineConfig = offlineConfig
-            )
+                offlineConfig = offlineConfig,
+                layoutDirection = layoutDirection ?: CometChatLayoutDirection.AUTO
+            ).also { it.isLayoutDirectionSet = layoutDirection != null }
         }
     }
 }

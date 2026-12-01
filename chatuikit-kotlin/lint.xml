@@ -13,6 +13,13 @@
     <!-- ENG-38656: hardcoded contentDescription is forbidden; use string resources -->
     <issue id="HardcodedContentDescription" severity="error" />
 
+    <!-- ENG-41259 / F6: left/right layout code; use start/end so the kit mirrors in RTL.
+         Report-only in this module until the 11 remaining physical-side statements are
+         converted (CometChatMessagePopupMenu reaction-chip margins, CometChatToolbar and
+         CometChatNotificationFeed title padding, MessageAdapter row padding, CometChatVideosBubble
+         duration-pill margins); then raise to "error" like chatuikit-core and chatuikit-compose. -->
+    <issue id="RtlPhysicalLayout" severity="warning" />
+
     <!-- ==================== KOTLIN BEST PRACTICES ==================== -->
     
     <!-- Enforce proper null safety -->

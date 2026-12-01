@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.cometchat.uikit.core.resources.localise.CometChatLocalize
 
 /**
  * Shared ViewModel for CometChatInlineAudioRecorder.
@@ -122,7 +123,7 @@ open public class CometChatInlineAudioRecorderViewModel : ViewModel() {
             InlineAudioRecorderStatus.PAUSED -> formattedDuration
             InlineAudioRecorderStatus.COMPLETED -> formattedDuration
             InlineAudioRecorderStatus.PLAYING -> formattedPosition
-            else -> "00:00"
+            else -> String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         }
 
     // ==================== State Transitions ====================
@@ -382,7 +383,7 @@ open public class CometChatInlineAudioRecorderViewModel : ViewModel() {
         val totalSeconds = durationMs / 1000
         val minutes = totalSeconds / 60
         val seconds = totalSeconds % 60
-        return String.format("%02d:%02d", minutes, seconds)
+        return String.format(CometChatLocalize.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
     /**

@@ -37,4 +37,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">再試行</string>
     <string name="cometchat_call_no_internet" translatable="true">インターネットに接続されていません。接続を確認して、もう一度お試しください。</string>
+    <string name="cometchat_feed_today" translatable="true">今日</string>
+    <string name="cometchat_feed_yesterday" translatable="true">昨日</string>
+    <string name="cometchat_feed_all" translatable="true">すべて</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$sが参加しました</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$sが退出しました</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$sが%2$sを追加しました</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$sが%2$sを削除しました</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$sが%2$sを禁止しました</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$sが%2$sの禁止を解除しました</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$sが%2$sを管理者にしました</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$sが%2$sをモデレーターにしました</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$sが%2$sを参加者にしました</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">あなたが参加しました</string>
+    <string name="cometchat_group_action_you_left" translatable="true">あなたが退出しました</string>
+    <string name="cometchat_group_action_you_added" translatable="true">あなたが%1$sを追加しました</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">あなたが%1$sを削除しました</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">あなたが%1$sを禁止しました</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">あなたが%1$sの禁止を解除しました</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">あなたが%1$sを管理者にしました</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">あなたが%1$sをモデレーターにしました</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">あなたが%1$sを参加者にしました</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$sがあなたを追加しました</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$sがあなたを削除しました</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$sがあなたを禁止しました</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$sがあなたの禁止を解除しました</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$sがあなたを管理者にしました</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$sがあなたをモデレーターにしました</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$sがあなたを参加者にしました</string>
 </resources>

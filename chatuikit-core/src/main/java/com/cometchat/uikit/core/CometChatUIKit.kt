@@ -62,6 +62,13 @@ public object CometChatUIKit {
     @Volatile
     private var authenticationSettings: UIKitSettings? = null
 
+    /**
+     * The kit-wide layout direction. Read once by each component when it is created, so a
+     * change here applies to components created afterwards and never re-lays out live ones.
+     */
+    @Volatile
+    private var layoutDirection: CometChatLayoutDirection = CometChatLayoutDirection.AUTO
+
     @Volatile
     private var isCallsSDKInitialized: Boolean = false
 
@@ -108,6 +115,7 @@ public object CometChatUIKit {
         CometChatLogger.initFromContext(context)
         applicationContext = context.applicationContext
         authenticationSettings = authSettings
+        applyLayoutDirection(authSettings)
 
         if (!checkAuthSettings(callbackListener)) return
 
@@ -876,6 +884,38 @@ public object CometChatUIKit {
      * @return The UIKitSettings object, or null if not initialized
      */
     public fun getAuthSettings(): UIKitSettings? = authenticationSettings
+
+    /**
+     * Changes the kit-wide layout direction at runtime.
+     *
+     * Applies to components created afterwards; components already on screen keep the
+     * direction they resolved when created (recreate the activity to re-apply). Does not
+     * change the app's direction, language, digits or dates. The initial value comes from
+     * [UIKitSettings.UIKitSettingsBuilder.setLayoutDirection].
+     *
+     * @param direction [CometChatLayoutDirection.AUTO] to follow the app, or a forced direction
+     */
+    @JvmStatic
+    public fun setLayoutDirection(direction: CometChatLayoutDirection) {
+        layoutDirection = direction
+    }
+
+    /**
+     * Applies the direction set on the [UIKitSettings] builder. Settings built without
+     * [UIKitSettings.UIKitSettingsBuilder.setLayoutDirection] leave the current direction
+     * alone, so a re-init (after logout, or per activity) doesn't undo [setLayoutDirection].
+     */
+    internal fun applyLayoutDirection(settings: UIKitSettings) {
+        if (settings.isLayoutDirectionSet) layoutDirection = settings.layoutDirection
+    }
+
+    /**
+     * The kit-wide layout direction: the last [setLayoutDirection] call, or the value set on
+     * the [UIKitSettings] builder at init, whichever came last. [CometChatLayoutDirection.AUTO]
+     * until either is set.
+     */
+    @JvmStatic
+    public fun getLayoutDirection(): CometChatLayoutDirection = layoutDirection
 
     /**
      * Places error information in the message metadata.

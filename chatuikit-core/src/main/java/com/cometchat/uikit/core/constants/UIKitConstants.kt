@@ -104,21 +104,34 @@ public object UIKitConstants {
      */
     public enum class MessageListAlignment {
         /**
-         * Standard alignment: outgoing messages on right, incoming on left.
+         * Standard alignment: outgoing messages at the end side, incoming at the start side
+         * (right/left in LTR, left/right in RTL).
          */
         STANDARD,
 
         /**
-         * All messages aligned to the left.
+         * All messages aligned to the start side: left in LTR, right in RTL.
          */
         LEFT_ALIGNED
     }
 
     /**
-     * Enum defining message bubble alignments.
+     * Which side of the list a message bubble belongs to.
+     *
+     * The value describes the message, not a screen side: it never changes with the
+     * layout direction, only where it is drawn does. Custom templates can keep testing
+     * `alignment == RIGHT` to mean "sent by me" in both LTR and RTL. Use start/end
+     * (`marginStart`, `paddingStart`) rather than left/right for the inner-side gap.
      */
     public enum class MessageBubbleAlignment {
-        RIGHT, LEFT, CENTER
+        /** An outgoing message. Drawn at the end side: right in LTR, left in RTL. */
+        RIGHT,
+
+        /** An incoming message. Drawn at the start side: left in LTR, right in RTL. */
+        LEFT,
+
+        /** An action or call message. Drawn centred in every direction. */
+        CENTER
     }
 
     /**

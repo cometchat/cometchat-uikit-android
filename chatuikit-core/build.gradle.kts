@@ -40,6 +40,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // ENG-57300: Robolectric tests read the core string resources per locale.
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.useJUnitPlatform()
             // The forked test worker, NOT the Gradle daemon: `org.gradle.jvmargs` in
@@ -96,6 +98,10 @@ dependencies {
     testImplementation(kotlin("reflect"))
     testImplementation("org.objenesis:objenesis:3.3")
     testImplementation(libs.androidx.core.testing)
+    // ENG-57300: Robolectric for locale-qualified resource tests (GroupActionTextTest). The
+    // vintage engine runs those JUnit 4 tests on the JUnit Platform, as in the kits.
+    testImplementation(libs.robolectric)
+    testRuntimeOnly(libs.junit.vintage.engine.v582)
     // Explicitly include SDK for unit test classpath (IDE test runner compatibility)
     testImplementation(libs.chat.sdk.android)
     testImplementation(libs.calls.sdk.android)

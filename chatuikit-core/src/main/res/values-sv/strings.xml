@@ -39,4 +39,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">Försök igen</string>
     <string name="cometchat_call_no_internet" translatable="true">Ingen internetanslutning. Kontrollera anslutningen och försök igen.</string>
+    <string name="cometchat_feed_today" translatable="true">Idag</string>
+    <string name="cometchat_feed_yesterday" translatable="true">Igår</string>
+    <string name="cometchat_feed_all" translatable="true">Alla</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s gick med</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s lämnade gruppen</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s lade till %2$s</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s tog bort %2$s</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s blockerade %2$s</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s avblockerade %2$s</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s gjorde %2$s till admin</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s gjorde %2$s till moderator</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s gjorde %2$s till deltagare</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">Du gick med</string>
+    <string name="cometchat_group_action_you_left" translatable="true">Du lämnade gruppen</string>
+    <string name="cometchat_group_action_you_added" translatable="true">Du lade till %1$s</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">Du tog bort %1$s</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">Du blockerade %1$s</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">Du avblockerade %1$s</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">Du gjorde %1$s till admin</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">Du gjorde %1$s till moderator</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">Du gjorde %1$s till deltagare</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s lade till dig</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s tog bort dig</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s blockerade dig</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s avblockerade dig</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s gjorde dig till admin</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s gjorde dig till moderator</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s gjorde dig till deltagare</string>
 </resources>

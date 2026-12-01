@@ -41,4 +41,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">Riprova</string>
     <string name="cometchat_call_no_internet" translatable="true">Nessuna connessione a Internet. Controlla la connessione e riprova.</string>
+    <string name="cometchat_feed_today" translatable="true">Oggi</string>
+    <string name="cometchat_feed_yesterday" translatable="true">Ieri</string>
+    <string name="cometchat_feed_all" translatable="true">Tutti</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s si è unito al gruppo</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s ha lasciato il gruppo</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s ha aggiunto %2$s</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s ha rimosso %2$s</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s ha bannato %2$s</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s ha annullato il ban di %2$s</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s ha reso %2$s amministratore</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s ha reso %2$s moderatore</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s ha reso %2$s partecipante</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">Ti sei unito al gruppo</string>
+    <string name="cometchat_group_action_you_left" translatable="true">Hai lasciato il gruppo</string>
+    <string name="cometchat_group_action_you_added" translatable="true">Hai aggiunto %1$s</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">Hai rimosso %1$s</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">Hai bannato %1$s</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">Hai annullato il ban di %1$s</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">Hai reso %1$s amministratore</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">Hai reso %1$s moderatore</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">Hai reso %1$s partecipante</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s ti ha aggiunto</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s ti ha rimosso</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s ti ha bannato</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s ha annullato il tuo ban</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s ti ha reso amministratore</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s ti ha reso moderatore</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s ti ha reso partecipante</string>
 </resources>

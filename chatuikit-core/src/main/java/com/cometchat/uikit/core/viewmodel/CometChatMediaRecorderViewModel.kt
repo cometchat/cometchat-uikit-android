@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
+import com.cometchat.uikit.core.resources.localise.CometChatLocalize
 
 /**
  * Shared ViewModel for CometChatMediaRecorder.
@@ -46,7 +47,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
     /**
      * Current recording time formatted as MM:SS.
      */
-    private val _recordingTime = MutableStateFlow("00:00")
+    private val _recordingTime = MutableStateFlow(String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0))
     public val recordingTime: StateFlow<String> = _recordingTime.asStateFlow()
 
     /**
@@ -106,7 +107,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
             return false
         }
         _recordingState.value = MediaRecorderState.RECORDING
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordingDurationMs.value = 0L
         _audioAmplitude.value = 0f
         _error.value = null
@@ -143,7 +144,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
         }
         
         _recordingState.value = MediaRecorderState.IDLE
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordingDurationMs.value = 0L
         _audioAmplitude.value = 0f
         _playbackProgress.value = 0f
@@ -174,7 +175,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
     public fun handleError(exception: Exception) {
         _error.value = exception
         _recordingState.value = MediaRecorderState.IDLE
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordingDurationMs.value = 0L
         _audioAmplitude.value = 0f
         _playbackProgress.value = 0f
@@ -298,7 +299,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
         val totalSeconds = durationMs / 1000
         val minutes = totalSeconds / 60
         val seconds = totalSeconds % 60
-        return String.format("%02d:%02d", minutes, seconds)
+        return String.format(CometChatLocalize.getDefault(), "%02d:%02d", minutes, seconds)
     }
 
     /**
@@ -330,7 +331,7 @@ open public class CometChatMediaRecorderViewModel : ViewModel() {
      */
     public fun release() {
         _recordingState.value = MediaRecorderState.IDLE
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordingDurationMs.value = 0L
         _audioAmplitude.value = 0f
         _playbackProgress.value = 0f

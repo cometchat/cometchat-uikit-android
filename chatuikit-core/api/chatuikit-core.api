@@ -52,11 +52,21 @@ public abstract interface class com/cometchat/uikit/core/CometChatAIStreamServic
 	public abstract fun call (Ljava/lang/String;)V
 }
 
+public final class com/cometchat/uikit/core/CometChatLayoutDirection : java/lang/Enum {
+	public static final field AUTO Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public static final field LTR Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public static final field RTL Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public static fun values ()[Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+}
+
 public final class com/cometchat/uikit/core/CometChatUIKit {
 	public static final field INSTANCE Lcom/cometchat/uikit/core/CometChatUIKit;
 	public final fun createUser (Lcom/cometchat/chat/models/User;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
 	public final fun getAuthSettings ()Lcom/cometchat/uikit/core/UIKitSettings;
 	public final fun getConversationUpdateSettings ()Lcom/cometchat/chat/models/ConversationUpdateSettings;
+	public static final fun getLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getLoggedInUser ()Lcom/cometchat/chat/models/User;
 	public final fun getSessionSettingsBuilder ()Lcom/cometchat/calls/core/CometChatCalls$SessionSettingsBuilder;
 	public final fun init (Landroid/content/Context;Lcom/cometchat/uikit/core/UIKitSettings;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
@@ -73,17 +83,19 @@ public final class com/cometchat/uikit/core/CometChatUIKit {
 	public final fun sendCustomMessage (Lcom/cometchat/chat/models/CustomMessage;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
 	public final fun sendMediaMessage (Lcom/cometchat/chat/models/MediaMessage;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
 	public final fun sendTextMessage (Lcom/cometchat/chat/models/TextMessage;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
+	public static final fun setLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 }
 
 public final class com/cometchat/uikit/core/UIKitSettings {
 	public static final field Companion Lcom/cometchat/uikit/core/UIKitSettings$Companion;
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Object;ZLcom/cometchat/chat/core/OfflineConfig;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/Object;ZLcom/cometchat/chat/core/OfflineConfig;Lcom/cometchat/uikit/core/CometChatLayoutDirection;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAppId ()Ljava/lang/String;
 	public final fun getAuthKey ()Ljava/lang/String;
 	public final fun getAutoEstablishSocketConnection ()Z
 	public final fun getCallSettingsBuilder ()Ljava/lang/Object;
 	public final fun getEnableCalling ()Z
 	public final fun getEnableThreadSubscription ()Z
+	public final fun getLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getOfflineConfig ()Lcom/cometchat/chat/core/OfflineConfig;
 	public final fun getOverrideAdminHost ()Ljava/lang/String;
 	public final fun getOverrideCallsHost ()Ljava/lang/String;
@@ -108,6 +120,7 @@ public final class com/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder {
 	public final fun setCallSettingsBuilder (Ljava/lang/Object;)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
 	public final fun setEnableCalling (Z)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
 	public final fun setEnableThreadSubscription (Z)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
+	public final fun setLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
 	public final fun setOfflineConfig (Lcom/cometchat/chat/core/OfflineConfig;)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
 	public final fun setRegion (Ljava/lang/String;)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
 	public final fun setRoles (Ljava/util/List;)Lcom/cometchat/uikit/core/UIKitSettings$UIKitSettingsBuilder;
@@ -5034,6 +5047,11 @@ public final class com/cometchat/uikit/core/utils/CometChatThreadSubscription$To
 	public final fun getSubscribed ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/cometchat/uikit/core/utils/GroupActionText {
+	public static final field INSTANCE Lcom/cometchat/uikit/core/utils/GroupActionText;
+	public static final fun build (Landroid/content/Context;Lcom/cometchat/chat/models/Action;)Ljava/lang/String;
 }
 
 public final class com/cometchat/uikit/core/utils/GroupMembersPermissionUtils {

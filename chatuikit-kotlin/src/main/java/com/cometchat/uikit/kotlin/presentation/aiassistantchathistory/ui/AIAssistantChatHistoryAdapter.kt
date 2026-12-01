@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.aiassistantchathistory.ui
 
+import com.cometchat.uikit.kotlin.shared.resources.utils.localizedDatePattern
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -49,7 +50,7 @@ internal class AIAssistantChatHistoryAdapter(
 
     // Date formatters
     private val timeFormat = SimpleDateFormat("h:mm a", CometChatLocalize.getDefault())
-    private val dateSeparatorFormat = SimpleDateFormat("MMM dd, yyyy", CometChatLocalize.getDefault())
+    private val dateSeparatorFormat = SimpleDateFormat(localizedDatePattern("MMM dd, yyyy", CometChatLocalize.getDefault()), CometChatLocalize.getDefault())
 
     // Custom date/time formatter callback
     private var dateTimeFormatter: DateTimeFormatterCallback? = null

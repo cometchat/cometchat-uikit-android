@@ -39,4 +39,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">Yeniden Dene</string>
     <string name="cometchat_call_no_internet" translatable="true">İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="cometchat_feed_today" translatable="true">Bugün</string>
+    <string name="cometchat_feed_yesterday" translatable="true">Dün</string>
+    <string name="cometchat_feed_all" translatable="true">Hepsi</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s katıldı</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s ayrıldı</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s, %2$s adlı üyeyi ekledi</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s, %2$s adlı üyeyi çıkardı</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s, %2$s adlı üyeyi yasakladı</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s, %2$s adlı üyenin yasağını kaldırdı</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s, %2$s adlı üyeyi yönetici yaptı</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s, %2$s adlı üyeyi moderatör yaptı</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s, %2$s adlı üyeyi katılımcı yaptı</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">Katıldınız</string>
+    <string name="cometchat_group_action_you_left" translatable="true">Ayrıldınız</string>
+    <string name="cometchat_group_action_you_added" translatable="true">%1$s adlı üyeyi eklediniz</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">%1$s adlı üyeyi çıkardınız</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">%1$s adlı üyeyi yasakladınız</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">%1$s adlı üyenin yasağını kaldırdınız</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">%1$s adlı üyeyi yönetici yaptınız</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">%1$s adlı üyeyi moderatör yaptınız</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">%1$s adlı üyeyi katılımcı yaptınız</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s sizi ekledi</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s sizi çıkardı</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s sizi yasakladı</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s yasağınızı kaldırdı</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s sizi yönetici yaptı</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s sizi moderatör yaptı</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s sizi katılımcı yaptı</string>
 </resources>

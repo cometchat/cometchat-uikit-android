@@ -1,5 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.aiassistantchathistory.ui
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.TypedArray
@@ -8,7 +13,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.AbsListView
-import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.StyleRes
@@ -61,7 +65,10 @@ public class CometChatAIAssistantChatHistory @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometChatAIAssistantChatHistoryStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatAIAssistantChatHistory::class.java.simpleName
@@ -513,11 +520,7 @@ public class CometChatAIAssistantChatHistory @JvmOverloads constructor(
             }
             UIKitConstants.DeleteState.FAILURE_DELETE -> {
                 deleteAlertDialog?.dismiss()
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.cometchat_conversation_delete_error),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showKitSnackbar(context.getString(R.string.cometchat_conversation_delete_error))
             }
             UIKitConstants.DeleteState.INITIATED_DELETE -> {
                 deleteAlertDialog?.showPositiveButtonProgress(true)
@@ -629,6 +632,7 @@ public class CometChatAIAssistantChatHistory @JvmOverloads constructor(
     private fun handleDefaultClickEvents(item: CometChatPopupMenu.MenuItem, baseMessage: BaseMessage) {
         if (item.id.equals(UIKitConstants.ConversationOption.DELETE, ignoreCase = true)) {
             deleteAlertDialog = CometChatConfirmDialog(context, R.style.CometChatConfirmDialogStyle)
+            deleteAlertDialog?.copyLayoutDirectionFrom(this)
             showDeleteConversationAlertDialog(baseMessage)
         }
     }
@@ -659,6 +663,7 @@ public class CometChatAIAssistantChatHistory @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         if (isDetachedFromWindow) {
             attachObservers()
             isDetachedFromWindow = false
@@ -1102,4 +1107,19 @@ public class CometChatAIAssistantChatHistory @JvmOverloads constructor(
             style = style.copy(deleteOptionTextAppearance = textAppearance)
         }
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

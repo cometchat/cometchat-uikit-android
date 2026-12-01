@@ -1,5 +1,9 @@
 package com.cometchat.uikit.kotlin.presentation.callbuttons
 
+import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
+import com.cometchat.uikit.core.CometChatLayoutDirection
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
+import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
@@ -8,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.annotation.ColorInt
 import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
@@ -67,7 +70,10 @@ public class CometChatCallButtons @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = R.attr.cometchatCallButtonsStyle
-) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr) {
+) : MaterialCardView(cometchatThemedContext(context), attrs, defStyleAttr), CometChatDirectedView {
+
+    // Layout direction (ENG-41326): own setting + the global captured at creation
+    private val cometChatLayoutDirectionDelegate = CometChatLayoutDirectionDelegate(this, attrs, defStyleAttr)
 
     public companion object {
         private val TAG = CometChatCallButtons::class.java.simpleName
@@ -171,6 +177,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        cometChatLayoutDirectionDelegate.apply()
         setupViewModel()
         startCollectingEvents()
     }
@@ -232,11 +239,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
                     handler(exception)
                 } else if (exception.code == UIKitConstants.CallErrorCodes.NO_INTERNET) {
                     // Without an app error handler an offline tap showed nothing (ENG-40540).
-                    Toast.makeText(
-                        context,
-                        com.cometchat.uikit.core.R.string.cometchat_call_no_internet,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showKitSnackbar(context.getString(com.cometchat.uikit.core.R.string.cometchat_call_no_internet))
                 }
             }
         }
@@ -1052,4 +1055,19 @@ public class CometChatCallButtons @JvmOverloads constructor(
             applyStyle()
         }
     }
+
+    /**
+     * Sets this component's layout direction.
+     *
+     * `null` or [CometChatLayoutDirection.AUTO] means inherit: the nearest enclosing kit
+     * component, else the global [com.cometchat.uikit.core.UIKitSettings] direction, else the
+     * app. [CometChatLayoutDirection.LTR] / [CometChatLayoutDirection.RTL] force this component
+     * and everything inside it. Also available as `app:cometchatLayoutDirection="ltr|rtl"`.
+     */
+    public fun setCometChatLayoutDirection(direction: CometChatLayoutDirection?) {
+        cometChatLayoutDirectionDelegate.set(direction)
+    }
+
+    /** This component's own layout direction setting, or `null` when it inherits. */
+    public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }

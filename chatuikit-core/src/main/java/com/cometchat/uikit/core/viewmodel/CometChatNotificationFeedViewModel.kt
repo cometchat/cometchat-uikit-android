@@ -13,6 +13,8 @@ import com.cometchat.uikit.core.offline.OfflineGate
 import com.cometchat.uikit.core.offline.OfflineListSession
 import com.cometchat.uikit.core.offline.OfflinePagedMerge
 import com.cometchat.uikit.core.offline.OfflineReconnectRefill
+import com.cometchat.uikit.core.CometChatUIKit
+import com.cometchat.uikit.core.R
 import com.cometchat.uikit.core.state.FilterChipState
 import com.cometchat.uikit.core.state.NotificationFeedUIState
 import com.cometchat.uikit.core.state.TimestampGroup
@@ -651,8 +653,11 @@ open public class CometChatNotificationFeedViewModel(
             set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
         }
 
+        val todayLabel = localizedLabel(R.string.cometchat_feed_today, "Today")
+        val yesterdayLabel = localizedLabel(R.string.cometchat_feed_yesterday, "Yesterday")
         val dayNameFormat = SimpleDateFormat("EEEE", locale)
-        val dateFormat = SimpleDateFormat("MMM d, yyyy", locale)
+        // The locale's own medium date: "Nov 2, 2026" in English, translated month and digits elsewhere.
+        val dateFormat = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, locale)
 
         val grouped = items.groupBy { item ->
             val itemCal = Calendar.getInstance().apply {
@@ -667,8 +672,8 @@ open public class CometChatNotificationFeedViewModel(
             }
 
             when {
-                !itemDay.before(today) -> "Today"
-                !itemDay.before(yesterday) -> "Yesterday"
+                !itemDay.before(today) -> todayLabel
+                !itemDay.before(yesterday) -> yesterdayLabel
                 !itemDay.before(startOfWeek) -> dayNameFormat.format(Date(item.sentAt * 1000))
                 else -> dateFormat.format(Date(item.sentAt * 1000))
             }
@@ -712,6 +717,10 @@ open public class CometChatNotificationFeedViewModel(
         }
     }
 
+    /** The kit's translation of a feed label; English when the kit has no context yet (unit tests). */
+    private fun localizedLabel(resId: Int, fallback: String): String =
+        CometChatUIKit.getApplicationContext()?.getString(resId) ?: fallback
+
     private fun updateFilterChips() {
         val cats = _categories.value
         val active = _activeCategory.value
@@ -723,7 +732,7 @@ open public class CometChatNotificationFeedViewModel(
         chips.add(
             FilterChipState(
                 id = "all",
-                label = "All",
+                label = localizedLabel(R.string.cometchat_feed_all, "All"),
                 isActive = active == null,
                 unreadCount = _totalUnreadCount.value
             )

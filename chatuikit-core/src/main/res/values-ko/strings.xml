@@ -37,4 +37,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">다시 시도</string>
     <string name="cometchat_call_no_internet" translatable="true">인터넷에 연결되어 있지 않습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="cometchat_feed_today" translatable="true">오늘</string>
+    <string name="cometchat_feed_yesterday" translatable="true">어제</string>
+    <string name="cometchat_feed_all" translatable="true">모두</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s님이 참여했습니다</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s님이 나갔습니다</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s님이 %2$s님을 추가했습니다</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s님이 %2$s님을 내보냈습니다</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s님이 %2$s님을 차단했습니다</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s님이 %2$s님의 차단을 해제했습니다</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s님이 %2$s님을 관리자로 지정했습니다</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s님이 %2$s님을 모더레이터로 지정했습니다</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s님이 %2$s님을 참가자로 지정했습니다</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">회원님이 참여했습니다</string>
+    <string name="cometchat_group_action_you_left" translatable="true">회원님이 나갔습니다</string>
+    <string name="cometchat_group_action_you_added" translatable="true">회원님이 %1$s님을 추가했습니다</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">회원님이 %1$s님을 내보냈습니다</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">회원님이 %1$s님을 차단했습니다</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">회원님이 %1$s님의 차단을 해제했습니다</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">회원님이 %1$s님을 관리자로 지정했습니다</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">회원님이 %1$s님을 모더레이터로 지정했습니다</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">회원님이 %1$s님을 참가자로 지정했습니다</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s님이 회원님을 추가했습니다</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s님이 회원님을 내보냈습니다</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s님이 회원님을 차단했습니다</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s님이 회원님의 차단을 해제했습니다</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s님이 회원님을 관리자로 지정했습니다</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s님이 회원님을 모더레이터로 지정했습니다</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s님이 회원님을 참가자로 지정했습니다</string>
 </resources>

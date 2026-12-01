@@ -74,6 +74,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
+import com.cometchat.uikit.core.resources.localise.CometChatLocalize
 
 /**
  * Recording state enum for the audio recorder.
@@ -210,7 +211,7 @@ open public class CometChatMessageComposerViewModel(
     /**
      * Current recording time formatted as MM:SS.
      */
-    private val _recordingTime = MutableStateFlow("00:00")
+    private val _recordingTime = MutableStateFlow(String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0))
     public val recordingTime: StateFlow<String> = _recordingTime.asStateFlow()
 
     /**
@@ -994,7 +995,7 @@ open public class CometChatMessageComposerViewModel(
             _isAttachmentPopupExpanded.value = false
         }
         _composerMode.value = ComposerMode.Recording(RecordingState.START)
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordedFilePath.value = null
         _audioAmplitude.value = 0f
     }
@@ -1055,7 +1056,7 @@ open public class CometChatMessageComposerViewModel(
      */
     public fun exitRecordingMode() {
         _composerMode.value = ComposerMode.Normal
-        _recordingTime.value = "00:00"
+        _recordingTime.value = String.format(CometChatLocalize.getDefault(), "%02d:%02d", 0, 0)
         _recordedFilePath.value = null
         _audioAmplitude.value = 0f
     }

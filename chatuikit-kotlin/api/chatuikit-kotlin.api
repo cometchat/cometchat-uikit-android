@@ -1182,6 +1182,7 @@ public final class com/cometchat/uikit/kotlin/databinding/CometchatMediaRecorder
 	public final field recordButton Landroid/widget/ImageView;
 	public final field recordedContainer Lcom/google/android/material/card/MaterialCardView;
 	public final field recordedDeleteButton Landroid/widget/ImageView;
+	public final field recordedPlayerGroup Landroid/widget/LinearLayout;
 	public final field recordedSubmitButton Landroid/widget/ImageView;
 	public final field recordedSubmitButtonContainer Lcom/google/android/material/card/MaterialCardView;
 	public final field recordedTime Landroid/widget/Chronometer;
@@ -2539,7 +2540,7 @@ public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistor
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/aiassistantchathistory/style/CometChatAIAssistantChatHistoryStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistory/ui/CometChatAIAssistantChatHistory : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistory/ui/CometChatAIAssistantChatHistory : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/aiassistantchathistory/ui/CometChatAIAssistantChatHistory$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -2552,6 +2553,7 @@ public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistor
 	public final fun getChatHistoryHeaderCloseIconTint ()I
 	public final fun getChatHistoryHeaderTextAppearance ()I
 	public final fun getChatHistoryHeaderTextColor ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDateSeparatorBackgroundColor ()I
 	public final fun getDateSeparatorTextAppearance ()I
 	public final fun getDateSeparatorTextColor ()I
@@ -2568,6 +2570,7 @@ public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistor
 	public final fun getNewChatTextColor ()I
 	public final fun getOptions ()Lcom/cometchat/uikit/kotlin/shared/interfaces/Function2;
 	public final fun setAddOptions (Lcom/cometchat/uikit/kotlin/shared/interfaces/Function2;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setEmptyStateVisibility (I)V
 	public final fun setErrorStateVisibility (I)V
 	public final fun setGroup (Lcom/cometchat/chat/models/Group;)V
@@ -2583,12 +2586,13 @@ public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistor
 public final class com/cometchat/uikit/kotlin/presentation/aiassistantchathistory/ui/CometChatAIAssistantChatHistory$Companion {
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/callbuttons/CometChatCallButtons : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/callbuttons/CometChatCallButtons : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/callbuttons/CometChatCallButtons$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getGroup ()Lcom/cometchat/chat/models/Group;
 	public final fun getMarginBetweenButtons ()I
 	public final fun getUser ()Lcom/cometchat/chat/models/User;
@@ -2605,6 +2609,7 @@ public final class com/cometchat/uikit/kotlin/presentation/callbuttons/CometChat
 	public final fun hideVoiceCallButtonBackground (Z)V
 	public final fun setButtonIconVisibility (I)V
 	public final fun setButtonTextVisibility (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setGroup (Lcom/cometchat/chat/models/Group;)V
 	public final fun setMarginBetweenButtons (I)V
 	public final fun setOnCallInitiated (Lkotlin/jvm/functions/Function1;)V
@@ -2839,13 +2844,14 @@ public final class com/cometchat/uikit/kotlin/presentation/calllogs/ui/CallLogsV
 	public final fun create (Landroid/view/ViewGroup;)Lcom/cometchat/uikit/kotlin/presentation/calllogs/ui/CallLogsViewHolder;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/calllogs/ui/CometChatCallLogs : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/calllogs/ui/CometChatCallLogs : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/calllogs/ui/CometChatCallLogs$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAddOptions ()Lkotlin/jvm/functions/Function2;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDateTimeFormatter ()Lcom/cometchat/uikit/kotlin/shared/interfaces/DateTimeFormatterCallback;
 	public final fun getEmptyStateVisibility ()I
 	public final fun getErrorStateVisibility ()I
@@ -2858,6 +2864,7 @@ public final class com/cometchat/uikit/kotlin/presentation/calllogs/ui/CometChat
 	public final fun setAddOptions (Lkotlin/jvm/functions/Function2;)V
 	public final fun setBackIconVisibility (I)V
 	public final fun setCallLogRequestBuilder (Lcom/cometchat/calls/core/CallLogRequest$CallLogRequestBuilder;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setDateTimeFormatter (Lcom/cometchat/uikit/kotlin/shared/interfaces/DateTimeFormatterCallback;)V
 	public final fun setEmptyStateVisibility (I)V
 	public final fun setEmptyView (Landroid/view/View;)V
@@ -3215,7 +3222,7 @@ public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/Come
 public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/CometChatConversationListItem$Companion {
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/CometChatConversations : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/CometChatConversations : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/conversations/ui/CometChatConversations$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -3224,6 +3231,7 @@ public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/Come
 	public final fun clearSelection ()V
 	public final fun getBackIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getBackIconTint ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDateTimeFormatter ()Lcom/cometchat/uikit/kotlin/shared/interfaces/DateTimeFormatterCallback;
 	public final fun getDiscardSelectionIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getDiscardSelectionIconTint ()I
@@ -3264,6 +3272,7 @@ public final class com/cometchat/uikit/kotlin/presentation/conversations/ui/Come
 	public final fun setCheckBoxSelectIconTint (I)V
 	public final fun setCheckBoxStrokeColor (I)V
 	public final fun setCheckBoxStrokeWidth (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setConversationsRequestBuilder (Lcom/cometchat/chat/core/ConversationsRequest$ConversationsRequestBuilder;)V
 	public final fun setCustomSoundForMessages (I)V
 	public final fun setDateFormat (Ljava/text/SimpleDateFormat;)V
@@ -3740,7 +3749,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groupmembers/style/Co
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/groupmembers/style/CometChatGroupMembersStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/groupmembers/ui/CometChatGroupMembers : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/groupmembers/ui/CometChatGroupMembers : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/groupmembers/ui/CometChatGroupMembers$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -3753,6 +3762,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groupmembers/ui/Comet
 	public final fun getBackIconTint ()I
 	public final fun getBanMemberOptionVisibility ()I
 	public final fun getBinding ()Lcom/cometchat/uikit/kotlin/databinding/CometchatGroupMembersBinding;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadius ()I
 	public final fun getEmptyStateVisibility ()I
 	public final fun getErrorStateVisibility ()I
@@ -3793,6 +3803,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groupmembers/ui/Comet
 	public final fun setCheckBoxCornerRadius (I)V
 	public final fun setCheckBoxStrokeColor (I)V
 	public final fun setCheckBoxStrokeWidth (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setDiscardSelectionIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setDiscardSelectionIconTint (I)V
@@ -4080,7 +4091,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groups/style/CometCha
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/groups/style/CometChatGroupsStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/groups/ui/CometChatGroups : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/groups/ui/CometChatGroups : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/groups/ui/CometChatGroups$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -4089,6 +4100,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groups/ui/CometChatGr
 	public final fun addOptions (Lkotlin/jvm/functions/Function2;)V
 	public final fun clearSelection ()V
 	public final fun getBackIconVisibility ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getEmptyStateVisibility ()I
 	public final fun getErrorStateVisibility ()I
 	public final fun getGroupTypeVisibility ()I
@@ -4106,6 +4118,7 @@ public final class com/cometchat/uikit/kotlin/presentation/groups/ui/CometChatGr
 	public final fun refreshStyle ()V
 	public final fun selectGroup (Lcom/cometchat/chat/models/Group;Lcom/cometchat/uikit/core/constants/UIKitConstants$SelectionMode;)V
 	public final fun setBackIconVisibility (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setEmptyStateVisibility (I)V
 	public final fun setEmptyView (Landroid/view/View;)V
 	public final fun setErrorStateVisibility (I)V
@@ -4179,7 +4192,7 @@ public abstract class com/cometchat/uikit/kotlin/presentation/groups/utils/Group
 public final class com/cometchat/uikit/kotlin/presentation/groups/utils/GroupsViewHolderListener$Companion {
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/incomingcall/CometChatIncomingCall : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/incomingcall/CometChatIncomingCall : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/incomingcall/CometChatIncomingCall$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -4193,6 +4206,7 @@ public final class com/cometchat/uikit/kotlin/presentation/incomingcall/CometCha
 	public final fun getBackgroundColorValue ()I
 	public final fun getCall ()Lcom/cometchat/chat/core/Call;
 	public final fun getCallSettingsBuilder ()Ljava/lang/Object;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadiusValue ()F
 	public final fun getCustomSoundForCalls ()I
 	public final fun getIconTint ()I
@@ -4223,6 +4237,7 @@ public final class com/cometchat/uikit/kotlin/presentation/incomingcall/CometCha
 	public fun setBackgroundColor (I)V
 	public final fun setCall (Lcom/cometchat/chat/core/Call;)V
 	public final fun setCallSettingsBuilder (Ljava/lang/Object;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (F)V
 	public final fun setCustomSoundForCalls (I)V
 	public final fun setDisableSoundForCalls (Z)V
@@ -4493,7 +4508,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/style
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/messagecomposer/style/CometChatMessageComposerStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/ui/CometChatMessageComposer : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/ui/CometChatMessageComposer : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/messagecomposer/ui/CometChatMessageComposer$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -4511,6 +4526,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/ui/Co
 	public final fun getAttachmentIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getAttachmentIconTint ()I
 	public final fun getBottomPanelLayout ()Landroid/widget/FrameLayout;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getComposeBoxBackgroundColor ()I
 	public final fun getComposeBoxCornerRadius ()I
 	public final fun getComposeBoxStrokeColor ()I
@@ -4571,6 +4587,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/ui/Co
 	public final fun isRichTextToolbarVisible ()Z
 	public final fun isShowTextSelectionMenuItems ()Z
 	public final fun isStickerKeyboardVisible ()Z
+	public fun onRtlPropertiesChanged (I)V
 	public final fun sendMediaMessage (Ljava/io/File;Ljava/lang/String;)V
 	public final fun setAIIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setAIIconTint (I)V
@@ -4582,6 +4599,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagecomposer/ui/Co
 	public final fun setCameraOptionVisibility (I)V
 	public final fun setCollaborativeDocumentOptionVisibility (I)V
 	public final fun setCollaborativeWhiteboardOptionVisibility (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setComposeBoxBackgroundColor (I)V
 	public final fun setComposeBoxCornerRadius (I)V
 	public final fun setComposeBoxStrokeColor (I)V
@@ -4817,7 +4835,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageheader/style/C
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/messageheader/style/CometChatMessageHeaderStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/messageheader/ui/CometChatMessageHeader : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/messageheader/ui/CometChatMessageHeader : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/messageheader/ui/CometChatMessageHeader$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -4827,6 +4845,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageheader/ui/Come
 	public final fun getBackIconTint ()I
 	public final fun getChatHistoryIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getChatHistoryIconTint ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDateTimeFormatter ()Lcom/cometchat/uikit/kotlin/shared/interfaces/DateTimeFormatterCallback;
 	public final fun getHeaderBackgroundColor ()I
 	public final fun getHeaderCornerRadius ()I
@@ -4854,6 +4873,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageheader/ui/Come
 	public final fun setChatHistoryButtonVisibility (I)V
 	public final fun setChatHistoryIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setChatHistoryIconTint (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setDateTimeFormatter (Lcom/cometchat/uikit/kotlin/shared/interfaces/DateTimeFormatterCallback;)V
 	public final fun setGroup (Lcom/cometchat/chat/models/Group;)V
 	public final fun setGroupStatusVisibility (I)V
@@ -4965,7 +4985,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/st
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/messageinformation/ui/CometChatMessageInformation : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/messageinformation/ui/CometChatMessageInformation : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/messageinformation/ui/CometChatMessageInformation$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -4974,6 +4994,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/ui
 	public final fun addListener ()V
 	public final fun getBackgroundHighlightColor ()I
 	public final fun getBubbleFactories ()Ljava/util/Map;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getInfoBackgroundColor ()I
 	public final fun getInfoCornerRadius ()I
 	public final fun getInfoStrokeColor ()I
@@ -4998,6 +5019,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/ui
 	public final fun removeListener ()V
 	public final fun setBackgroundHighlightColor (I)V
 	public final fun setBubbleFactories (Ljava/util/Map;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setInfoBackgroundColor (I)V
 	public final fun setInfoCornerRadius (I)V
 	public final fun setInfoStrokeColor (I)V
@@ -5216,7 +5238,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagelist/style/Com
 	public final fun default (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/messagelist/style/CometChatOfflineRowStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/messagelist/ui/CometChatMessageList : android/widget/FrameLayout {
+public final class com/cometchat/uikit/kotlin/presentation/messagelist/ui/CometChatMessageList : android/widget/FrameLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
@@ -5236,6 +5258,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagelist/ui/CometC
 	public final fun getAiAssistantTools ()Ljava/util/HashMap;
 	public final fun getAvatarVisibility ()I
 	public final fun getBubbleFactories ()Ljava/util/Map;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCopyMessageOptionVisibility ()I
 	public final fun getCurrentLongPressedMessage ()Lcom/cometchat/chat/models/BaseMessage;
 	public final fun getDateFormat ()Ljava/text/SimpleDateFormat;
@@ -5303,6 +5326,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messagelist/ui/CometC
 	public final fun setBottomViewProvider (Lcom/cometchat/uikit/kotlin/presentation/messagelist/BubbleViewProvider;)V
 	public final fun setBubbleFactories (Ljava/util/List;)V
 	public final fun setBubbleMargin (IIII)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setContentViewProvider (Lcom/cometchat/uikit/kotlin/presentation/messagelist/BubbleViewProvider;)V
 	public final fun setCopyMessageOptionVisibility (I)V
 	public final fun setCustomSoundForMessages (I)V
@@ -5454,13 +5478,15 @@ public final class com/cometchat/uikit/kotlin/presentation/notificationfeed/styl
 	public final fun default ()Lcom/cometchat/uikit/kotlin/presentation/notificationfeed/style/CometChatNotificationFeedStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/notificationfeed/ui/CometChatNotificationFeed : android/widget/FrameLayout {
+public final class com/cometchat/uikit/kotlin/presentation/notificationfeed/ui/CometChatNotificationFeed : android/widget/FrameLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun init (Landroidx/lifecycle/ViewModelStoreOwner;)V
 	public final fun setCategoriesRequestBuilder (Lcom/cometchat/chat/core/NotificationCategoriesRequest$NotificationCategoriesRequestBuilder;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setFeedRequestBuilder (Lcom/cometchat/chat/core/NotificationFeedRequest$NotificationFeedRequestBuilder;)V
 	public final fun setOnActionClick (Lkotlin/jvm/functions/Function2;)V
 	public final fun setOnBackPress (Lkotlin/jvm/functions/Function0;)V
@@ -5508,7 +5534,7 @@ public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/style/Com
 	public final fun default (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/ongoingcall/style/CometChatOngoingCallStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometChatOngoingCall : com/google/android/material/card/MaterialCardView, androidx/lifecycle/DefaultLifecycleObserver {
+public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometChatOngoingCall : com/google/android/material/card/MaterialCardView, androidx/lifecycle/DefaultLifecycleObserver, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometChatOngoingCall$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -5517,6 +5543,7 @@ public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometC
 	public final fun attachObservers ()V
 	public final fun disposeObservers ()V
 	public final fun getCallView ()Landroid/widget/RelativeLayout;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getOnError ()Lkotlin/jvm/functions/Function1;
 	public final fun getStyle ()Lcom/cometchat/uikit/kotlin/presentation/ongoingcall/style/CometChatOngoingCallStyle;
 	public final fun getViewModel ()Lcom/cometchat/uikit/core/viewmodel/CometChatOngoingCallViewModel;
@@ -5525,6 +5552,7 @@ public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometC
 	public fun onStop (Landroidx/lifecycle/LifecycleOwner;)V
 	public final fun setCallType (Ljava/lang/String;)V
 	public final fun setCallWorkFlow (Lcom/cometchat/uikit/core/constants/UIKitConstants$CallWorkFlow;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setOnError (Lkotlin/jvm/functions/Function1;)V
 	public final fun setSessionId (Ljava/lang/String;)V
 	public final fun setSessionSettingsBuilder (Lcom/cometchat/calls/core/CometChatCalls$SessionSettingsBuilder;)V
@@ -5554,7 +5582,7 @@ public final class com/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometC
 	public static synthetic fun launchOngoingCallActivity$default (Lcom/cometchat/uikit/kotlin/presentation/ongoingcall/ui/CometChatOngoingCallActivity$Companion;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lcom/cometchat/uikit/core/constants/UIKitConstants$CallWorkFlow;Lcom/cometchat/calls/core/CometChatCalls$SessionSettingsBuilder;Lcom/cometchat/uikit/kotlin/presentation/ongoingcall/style/CometChatOngoingCallStyle;ILjava/lang/Object;)V
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/outgoingcall/CometChatOutgoingCall : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/outgoingcall/CometChatOutgoingCall : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/outgoingcall/CometChatOutgoingCall$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -5567,6 +5595,7 @@ public final class com/cometchat/uikit/kotlin/presentation/outgoingcall/CometCha
 	public final fun getBackgroundColorValue ()I
 	public final fun getCall ()Lcom/cometchat/chat/core/Call;
 	public final fun getCallSettingsBuilder ()Ljava/lang/Object;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadiusValue ()F
 	public final fun getCustomSoundForCalls ()I
 	public final fun getEndCallButtonBackgroundColor ()I
@@ -5594,6 +5623,7 @@ public final class com/cometchat/uikit/kotlin/presentation/outgoingcall/CometCha
 	public fun setBackgroundColor (I)V
 	public final fun setCall (Lcom/cometchat/chat/core/Call;)V
 	public final fun setCallSettingsBuilder (Ljava/lang/Object;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (F)V
 	public final fun setCustomSoundForCalls (I)V
 	public final fun setDisableSoundForCalls (Z)V
@@ -5678,11 +5708,13 @@ public final class com/cometchat/uikit/kotlin/presentation/outgoingcall/style/Co
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/outgoingcall/style/CometChatOutgoingCallStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/pinnedmessages/CometChatPinnedMessages : android/widget/LinearLayout {
+public final class com/cometchat/uikit/kotlin/presentation/pinnedmessages/CometChatPinnedMessages : android/widget/LinearLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setGroup (Lcom/cometchat/chat/models/Group;)V
 	public final fun setOnBackClickListener (Lkotlin/jvm/functions/Function0;)V
 	public final fun setOnMessageClickListener (Lkotlin/jvm/functions/Function1;)V
@@ -5785,17 +5817,19 @@ public final class com/cometchat/uikit/kotlin/presentation/polls/style/CometChat
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/polls/style/CometChatCreatePollStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/polls/ui/CometChatCreatePoll : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/polls/ui/CometChatCreatePoll : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBackClickListener ()Landroid/view/View$OnClickListener;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getOnSubmitClickListener ()Lcom/cometchat/uikit/kotlin/presentation/polls/ui/CometChatCreatePoll$OnSubmitClickListener;
 	public final fun getOptions ()Ljava/util/List;
 	public final fun getQuestion ()Ljava/lang/String;
 	public final fun resetForm ()V
 	public final fun setBackClickListener (Landroid/view/View$OnClickListener;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setErrorMessage (Ljava/lang/String;)V
 	public final fun setErrorStateVisibility (I)V
 	public final fun setHideToolbar (Z)V
@@ -5891,13 +5925,14 @@ public final class com/cometchat/uikit/kotlin/presentation/reactionlist/style/Co
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/reactionlist/style/CometChatReactionListStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/reactionlist/ui/CometChatReactionList : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/reactionlist/ui/CometChatReactionList : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/reactionlist/ui/CometChatReactionList$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBaseMessage ()Lcom/cometchat/chat/models/BaseMessage;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getErrorText ()Ljava/lang/String;
 	public final fun getErrorView ()Landroid/view/View;
 	public final fun getItemView ()Lcom/cometchat/uikit/kotlin/presentation/reactionlist/utils/ReactionListViewHolderListener;
@@ -5931,6 +5966,7 @@ public final class com/cometchat/uikit/kotlin/presentation/reactionlist/ui/Comet
 	public final fun hideSeparator (Z)V
 	public final fun isReactedUserListLoading (Z)V
 	public final fun setBaseMessage (Lcom/cometchat/chat/models/BaseMessage;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setErrorText (Ljava/lang/String;)V
 	public final fun setErrorView (Landroid/view/View;)V
 	public final fun setItemView (Lcom/cometchat/uikit/kotlin/presentation/reactionlist/utils/ReactionListViewHolderListener;)V
@@ -6095,11 +6131,13 @@ public final class com/cometchat/uikit/kotlin/presentation/report/CometChatFlagM
 	public static synthetic fun fromStyleResource$default (Lcom/cometchat/uikit/kotlin/presentation/report/CometChatFlagMessageDialogStyle$Companion;Landroid/content/Context;ILcom/cometchat/uikit/kotlin/presentation/report/CometChatFlagMessageDialogStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/report/CometChatFlagMessageDialogStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/savedmessages/CometChatSavedMessages : android/widget/LinearLayout {
+public final class com/cometchat/uikit/kotlin/presentation/savedmessages/CometChatSavedMessages : android/widget/LinearLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setOnBackClickListener (Lkotlin/jvm/functions/Function0;)V
 	public final fun setOnMessageClickListener (Lkotlin/jvm/functions/Function1;)V
 	public final fun setTextFormatters (Ljava/util/List;)V
@@ -6269,13 +6307,14 @@ public final class com/cometchat/uikit/kotlin/presentation/search/style/CometCha
 	public final fun default (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/search/style/CometChatSearchStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/search/ui/CometChatSearch : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/search/ui/CometChatSearch : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/search/ui/CometChatSearch$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun clear ()V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getConversations ()Ljava/util/List;
 	public final fun getMessages ()Ljava/util/List;
 	public final fun getSearchText ()Ljava/lang/String;
@@ -6289,6 +6328,7 @@ public final class com/cometchat/uikit/kotlin/presentation/search/ui/CometChatSe
 	public final fun setBadgeStyle (I)V
 	public final fun setClearIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setClearIconTint (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setConversationItemBackgroundColor (I)V
 	public final fun setConversationItemView (Lcom/cometchat/uikit/kotlin/presentation/search/utils/SearchConversationsViewHolderListener;)V
 	public final fun setConversationItemViewListener (Lcom/cometchat/uikit/kotlin/presentation/search/utils/SearchConversationsViewHolderListener;)V
@@ -6506,7 +6546,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/shared/aiconversationstarter/CometChatAIConversationStarterStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversationstarter/CometChatAIConversationStarterView : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversationstarter/CometChatAIConversationStarterView : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/aiconversationstarter/CometChatAIConversationStarterView$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -6515,6 +6555,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
 	public final fun getBinding ()Lcom/cometchat/uikit/kotlin/databinding/CometchatAiConversationStarterBinding;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadius ()I
 	public final fun getErrorStateTextAppearance ()I
 	public final fun getErrorStateTextColor ()I
@@ -6535,6 +6576,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public final fun getUid ()Ljava/lang/String;
 	public fun setBackgroundColor (I)V
 	public fun setBackgroundDrawable (Landroid/graphics/drawable/Drawable;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setCustomView (Landroid/view/View;)V
 	public final fun setErrorStateText (Ljava/lang/String;)V
@@ -6622,7 +6664,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/shared/aiconversationsummary/CometChatAIConversationSummaryStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversationsummary/CometChatAIConversationSummaryView : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversationsummary/CometChatAIConversationSummaryView : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/aiconversationsummary/CometChatAIConversationSummaryView$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -6633,6 +6675,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public final fun getBinding ()Lcom/cometchat/uikit/kotlin/databinding/CometchatAiConversationSummaryBinding;
 	public final fun getCloseIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getCloseIconTint ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadius ()I
 	public final fun getErrorStateTextAppearance ()I
 	public final fun getErrorStateTextColor ()I
@@ -6657,6 +6700,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aiconversation
 	public fun setBackgroundDrawable (Landroid/graphics/drawable/Drawable;)V
 	public final fun setCloseIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setCloseIconTint (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setCustomView (Landroid/view/View;)V
 	public final fun setErrorStateText (Ljava/lang/String;)V
@@ -6750,7 +6794,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aismartreplies
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/shared/aismartreplies/CometChatAISmartRepliesStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/aismartreplies/CometChatAISmartRepliesView : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/aismartreplies/CometChatAISmartRepliesView : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/aismartreplies/CometChatAISmartRepliesView$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -6761,6 +6805,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aismartreplies
 	public final fun getBinding ()Lcom/cometchat/uikit/kotlin/databinding/CometchatAiSmartRepliesBinding;
 	public final fun getCloseIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getCloseIconTint ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCornerRadius ()I
 	public final fun getErrorStateTextAppearance ()I
 	public final fun getErrorStateTextColor ()I
@@ -6786,6 +6831,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/aismartreplies
 	public fun setBackgroundDrawable (Landroid/graphics/drawable/Drawable;)V
 	public final fun setCloseIcon (Landroid/graphics/drawable/Drawable;)V
 	public final fun setCloseIconTint (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setCustomView (Landroid/view/View;)V
 	public final fun setErrorStateText (Ljava/lang/String;)V
@@ -6988,6 +7034,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/baseelements/d
 	public final fun setDayFormat (Ljava/text/SimpleDateFormat;)V
 	public final fun setDayPattern (Ljava/lang/String;)V
 	public fun setPadding (IIII)V
+	public fun setPaddingRelative (IIII)V
 	public final fun setPattern (Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/DatePattern;)V
 	public final fun setStrokeColor (I)V
 	public final fun setStyle (I)V
@@ -7401,15 +7448,17 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/mediarecorder/
 	public final fun calculateBarHeight (FFF)F
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/mediarecorder/CometChatMediaRecorder : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/mediarecorder/CometChatMediaRecorder : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/mediarecorder/CometChatMediaRecorder$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun isAutoStartRecordingEnabled ()Z
 	public final fun setAutoStartRecording (Z)V
 	public final fun setCallback (Lcom/cometchat/uikit/kotlin/presentation/shared/mediarecorder/MediaRecorderCallback;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setStyle (Lcom/cometchat/uikit/kotlin/presentation/shared/mediarecorder/CometChatMediaRecorderStyle;)V
 	public final fun startRecording ()V
 }
@@ -7886,7 +7935,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -7906,6 +7955,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBottomView ()Landroid/widget/LinearLayout;
 	public final fun getBubbleFactory ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/BubbleFactory;
 	public final fun getBubbleStyles ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/BubbleStyles;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getContentView ()Landroid/widget/LinearLayout;
 	public final fun getCornerRadius ()I
 	public final fun getCurrentAlignment ()Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageBubbleAlignment;
@@ -7940,6 +7990,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setBottomViewVisibility (I)V
 	public final fun setBubbleFactory (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/BubbleFactory;)V
 	public final fun setBubbleStyles (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/BubbleStyles;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setContentView (Landroid/view/View;)V
 	public final fun setContentViewVisibility (I)V
 	public final fun setCornerRadius (I)V
@@ -8072,7 +8123,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final fun mergeWithBase (Ljava/lang/Object;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Ljava/lang/Object;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/actionbubble/CometChatActionBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/actionbubble/CometChatActionBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/actionbubble/CometChatActionBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8082,6 +8133,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleCornerRadius ()F
 	public final fun getBubbleStrokeColor ()I
 	public final fun getBubbleStrokeWidth ()F
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getText ()Ljava/lang/CharSequence;
 	public final fun getTextAppearance ()I
 	public final fun getTextColor ()I
@@ -8089,6 +8141,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun setBackgroundColor (I)V
 	public final fun setBubbleStrokeColor (I)V
 	public final fun setBubbleStrokeWidth (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setMessage (Lcom/cometchat/chat/models/Action;)V
 	public final fun setStyle (I)V
@@ -8133,16 +8186,18 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/actionbubble/CometChatActionBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun setAIStreamService (Lcom/cometchat/uikit/core/CometChatAIStreamService;)V
 	public final fun setAvatar (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun setAvatarStyle (I)V
 	public fun setBackgroundColor (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/AIAssistantMessage;)V
 	public final fun setStreamMessage (Lcom/cometchat/uikit/core/domain/model/StreamMessage;)V
 	public final fun setStyle (I)V
@@ -8244,7 +8299,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/AudioWaveformBarsView$Companion {
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8252,6 +8307,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAudioWaveColor ()I
 	public final fun getButtonTint ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getOnClick ()Lcom/cometchat/uikit/kotlin/shared/interfaces/OnClick;
 	public final fun getPauseIcon ()I
 	public final fun getPauseIconImageView ()Landroid/view/View;
@@ -8269,6 +8325,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setAudioUrl (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun setAudioWaveColor (I)V
 	public final fun setButtonTint (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/MediaMessage;)V
 	public final fun setOnClick (Lcom/cometchat/uikit/kotlin/shared/interfaces/OnClick;)V
 	public final fun setPauseIcon (I)V
@@ -8354,12 +8411,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiosbubble/CometChatAudiosBubble : android/widget/LinearLayout {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiosbubble/CometChatAudiosBubble : android/widget/LinearLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiosbubble/CometChatAudiosBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/MediaMessage;)V
 	public final fun setOutgoing (Z)V
 	public final fun setStatusInfoVisible (Z)V
@@ -8370,7 +8429,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiosbubble/CometChatAudiosBubble$Companion {
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/callactionbubble/CometChatCallActionBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/callactionbubble/CometChatCallActionBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/callactionbubble/CometChatCallActionBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8380,6 +8439,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleCornerRadius ()F
 	public final fun getBubbleStrokeColor ()I
 	public final fun getBubbleStrokeWidth ()F
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getIconTint ()I
 	public final fun getMissedCallBackgroundColor ()I
 	public final fun getMissedCallIconTint ()I
@@ -8390,6 +8450,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setBubbleStrokeWidth (I)V
 	public final fun setCallType (Ljava/lang/String;ZZ)V
 	public static synthetic fun setCallType$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/callactionbubble/CometChatCallActionBubble;Ljava/lang/String;ZZILjava/lang/Object;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setIconTint (I)V
 	public final fun setMessage (Lcom/cometchat/chat/core/Call;)V
@@ -8464,15 +8525,17 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/callactionbubble/CometChatCallActionBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/cardbubble/CometChatCardBubble : android/widget/FrameLayout {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/cardbubble/CometChatCardBubble : android/widget/FrameLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/CardMessage;Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageBubbleAlignment;)V
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8487,6 +8550,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getButtonTextAppearance ()I
 	public final fun getButtonTextColor ()I
 	public final fun getCollaborativeType ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubble$CollaborativeType;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getIcon ()Landroid/graphics/drawable/Drawable;
 	public final fun getIconDrawable ()Landroid/graphics/drawable/Drawable;
 	public final fun getIconTint ()I
@@ -8516,6 +8580,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setButtonTextAppearance (I)V
 	public final fun setButtonTextColor (I)V
 	public final fun setCollaborativeType (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubble$CollaborativeType;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (F)V
 	public final fun setIcon (I)V
 	public final fun setIcon (Landroid/graphics/drawable/Drawable;)V
@@ -8625,7 +8690,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8635,6 +8700,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleCornerRadius ()F
 	public final fun getBubbleStrokeColor ()I
 	public final fun getBubbleStrokeWidth ()F
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDeleteIconTint ()I
 	public final fun getSenderNameTextAppearance ()I
 	public final fun getSenderNameTextColor ()I
@@ -8645,6 +8711,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun setBackgroundColor (I)V
 	public final fun setBubbleStrokeColor (I)V
 	public final fun setBubbleStrokeWidth (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setDeleteIcon (I)V
 	public final fun setDeleteIconTint (I)V
@@ -8714,7 +8781,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8724,6 +8791,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleCornerRadius ()F
 	public final fun getBubbleStrokeColor ()I
 	public final fun getBubbleStrokeWidth ()F
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getDownloadIconTint ()I
 	public final fun getDownloadImageView ()Landroid/widget/ImageView;
 	public final fun getFileIcon ()Landroid/widget/ImageView;
@@ -8741,6 +8809,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun setBackgroundColor (I)V
 	public final fun setBubbleStrokeColor (I)V
 	public final fun setBubbleStrokeWidth (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (I)V
 	public final fun setDownloadAllButtonBackgroundColor (I)V
 	public final fun setDownloadAllButtonTextColor (I)V
@@ -8824,12 +8893,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/filesbubble/CometChatFilesBubble : android/widget/LinearLayout {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/filesbubble/CometChatFilesBubble : android/widget/LinearLayout, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filesbubble/CometChatFilesBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/MediaMessage;)V
 	public final fun setOutgoing (Z)V
 	public final fun setStatusInfoVisible (Z)V
@@ -8914,7 +8985,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/formbubble/CometChatFormBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -8931,6 +9002,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getCaptionTextAppearance ()I
 	public final fun getCaptionTextColor ()I
 	public final fun getCaptionTextView ()Landroid/widget/TextView;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getGridLayout ()Landroidx/gridlayout/widget/GridLayout;
 	public final fun getGridSpacing ()I
 	public final fun getImageCornerRadius ()F
@@ -8953,6 +9025,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setCaption (Ljava/lang/String;)V
 	public final fun setCaptionTextAppearance (I)V
 	public final fun setCaptionTextColor (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setGridSpacing (I)V
 	public final fun setImageCornerRadius (F)V
 	public final fun setImageStrokeColor (I)V
@@ -9090,7 +9163,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -9102,6 +9175,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleStrokeWidth ()F
 	public final fun getCallIconTint ()I
 	public final fun getCallType ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/MeetCallType;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getIconBackgroundColor ()I
 	public final fun getJoinButtonTextAppearance ()I
 	public final fun getJoinButtonTextColor ()I
@@ -9128,6 +9202,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setCallIconTint (I)V
 	public final fun setCallType (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/MeetCallType;)V
 	public final fun setCallType (ZZ)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCornerRadius (F)V
 	public final fun setIconBackgroundColor (I)V
 	public final fun setIncomingVideoCallIcon (Landroid/graphics/drawable/Drawable;)V
@@ -9272,12 +9347,13 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun thumbnailUrl (Lcom/cometchat/chat/models/MediaMessage;)Ljava/lang/String;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getJsonObject ()Lorg/json/JSONObject;
 	public final fun getOnOptionClick ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/OnOptionClick;
 	public final fun getOptionAvatarStyle ()I
@@ -9300,6 +9376,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getUnselectedStateDrawable ()Landroid/graphics/drawable/Drawable;
 	public final fun getVoteCountTextAppearance ()I
 	public final fun getVoteCountTextColor ()I
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/CustomMessage;)V
 	public final fun setOnOptionClick (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/OnOptionClick;)V
 	public final fun setOptionAvatarStyle (I)V
@@ -9589,7 +9666,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -9600,6 +9677,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getBubbleCornerRadius ()F
 	public final fun getBubbleStrokeColor ()I
 	public final fun getBubbleStrokeWidth ()F
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getLinkPreviewBackgroundColor ()I
 	public final fun getLinkPreviewBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
 	public final fun getLinkPreviewCornerRadius ()F
@@ -9622,6 +9700,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public fun setBackgroundDrawable (Landroid/graphics/drawable/Drawable;)V
 	public final fun setBubbleStrokeColor (I)V
 	public final fun setBubbleStrokeWidth (F)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setCompoundDrawable (IIII)V
 	public final fun setCompoundDrawableIconTint (I)V
 	public final fun setCornerRadius (F)V
@@ -9737,7 +9816,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubble$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -9750,6 +9829,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getCaptionTextAppearance ()I
 	public final fun getCaptionTextColor ()I
 	public final fun getCaptionTextView ()Landroid/widget/TextView;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getGridLayout ()Landroidx/gridlayout/widget/GridLayout;
 	public final fun getGridSpacing ()F
 	public final fun getMaxGridWidth ()F
@@ -9776,6 +9856,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun setCaption (Ljava/lang/String;)V
 	public final fun setCaptionTextAppearance (I)V
 	public final fun setCaptionTextColor (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setGridSpacing (F)V
 	public final fun setMaxGridWidth (F)V
 	public final fun setMessage (Lcom/cometchat/chat/models/MediaMessage;)V
@@ -9876,11 +9957,13 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/videosbubble/CometChatVideosBubble : com/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagesbubble/CometChatImagesBubble {
+public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/videosbubble/CometChatVideosBubble : com/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagesbubble/CometChatImagesBubble, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 }
 
 public final class com/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreview : com/google/android/material/card/MaterialCardView {
@@ -10973,16 +11056,18 @@ public final class com/cometchat/uikit/kotlin/presentation/stickerbubble/style/C
 	public final fun outgoing (Landroid/content/Context;)Lcom/cometchat/uikit/kotlin/presentation/stickerbubble/style/CometChatStickerBubbleStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/stickerbubble/ui/CometChatStickerBubble : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/stickerbubble/ui/CometChatStickerBubble : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getImageUrl ()Ljava/lang/String;
 	public final fun getMessage ()Lcom/cometchat/chat/models/CustomMessage;
 	public final fun getStickerImageView ()Landroid/widget/ImageView;
 	public final fun getStyle ()Lcom/cometchat/uikit/kotlin/presentation/stickerbubble/style/CometChatStickerBubbleStyle;
 	public final fun setAlignment (Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageBubbleAlignment;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setDrawable (Landroid/graphics/drawable/Drawable;)V
 	public final fun setImageUrl (Ljava/lang/String;)V
 	public final fun setMessage (Lcom/cometchat/chat/models/CustomMessage;)V
@@ -11032,17 +11117,19 @@ public final class com/cometchat/uikit/kotlin/presentation/stickerkeyboard/style
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/stickerkeyboard/style/CometChatStickerKeyboardStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/stickerkeyboard/ui/CometChatStickerKeyboard : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/stickerkeyboard/ui/CometChatStickerKeyboard : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/stickerkeyboard/ui/CometChatStickerKeyboard$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCustomEmptyView ()Landroid/view/View;
 	public final fun getCustomErrorView ()Landroid/view/View;
 	public final fun getCustomLoadingView ()Landroid/view/View;
 	public final fun getStickerClickListener ()Lcom/cometchat/uikit/kotlin/presentation/stickerkeyboard/listener/StickerClickListener;
 	public final fun getStyle ()Lcom/cometchat/uikit/kotlin/presentation/stickerkeyboard/style/CometChatStickerKeyboardStyle;
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setEmptyStateSubtitleText (Ljava/lang/String;)V
 	public final fun setEmptyStateSubtitleTextAppearance (I)V
 	public final fun setEmptyStateSubtitleTextColor (I)V
@@ -11107,7 +11194,7 @@ public final class com/cometchat/uikit/kotlin/presentation/threadheader/style/Co
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/threadheader/style/CometChatThreadHeaderStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/threadheader/ui/CometChatThreadHeader : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/threadheader/ui/CometChatThreadHeader : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/threadheader/ui/CometChatThreadHeader$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
@@ -11115,6 +11202,7 @@ public final class com/cometchat/uikit/kotlin/presentation/threadheader/ui/Comet
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAlignment ()Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageListAlignment;
 	public final fun getBubbleFactories ()Ljava/util/Map;
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getCometchatMentionsFormatter ()Lcom/cometchat/uikit/kotlin/shared/formatters/CometChatMentionsFormatter;
 	public final fun getParentMessage ()Lcom/cometchat/chat/models/BaseMessage;
 	public final fun getStyle ()Lcom/cometchat/uikit/kotlin/presentation/threadheader/style/CometChatThreadHeaderStyle;
@@ -11122,6 +11210,7 @@ public final class com/cometchat/uikit/kotlin/presentation/threadheader/ui/Comet
 	public final fun setAlignment (Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageListAlignment;)V
 	public final fun setAvatarVisibility (I)V
 	public final fun setBubbleFactories (Ljava/util/Map;)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setIncomingMessageBubbleStyle (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)V
 	public final fun setLeftBubbleMargin (IIII)V
 	public final fun setMaxHeight (I)V
@@ -11303,13 +11392,14 @@ public final class com/cometchat/uikit/kotlin/presentation/users/style/CometChat
 	public final fun fromTypedArray (Landroid/content/Context;Landroid/content/res/TypedArray;)Lcom/cometchat/uikit/kotlin/presentation/users/style/CometChatUsersStyle;
 }
 
-public final class com/cometchat/uikit/kotlin/presentation/users/ui/CometChatUsers : com/google/android/material/card/MaterialCardView {
+public final class com/cometchat/uikit/kotlin/presentation/users/ui/CometChatUsers : com/google/android/material/card/MaterialCardView, com/cometchat/uikit/kotlin/shared/layoutdirection/CometChatDirectedView {
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/users/ui/CometChatUsers$Companion;
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
 	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getBackIconVisibility ()I
+	public final fun getCometChatLayoutDirection ()Lcom/cometchat/uikit/core/CometChatLayoutDirection;
 	public final fun getEmptyStateVisibility ()I
 	public final fun getErrorStateVisibility ()I
 	public final fun getLoadingStateVisibility ()I
@@ -11327,6 +11417,7 @@ public final class com/cometchat/uikit/kotlin/presentation/users/ui/CometChatUse
 	public final fun setAdapter (Lcom/cometchat/uikit/kotlin/presentation/users/ui/UsersAdapter;)V
 	public final fun setAddOptions (Lkotlin/jvm/functions/Function2;)V
 	public final fun setBackIconVisibility (I)V
+	public final fun setCometChatLayoutDirection (Lcom/cometchat/uikit/core/CometChatLayoutDirection;)V
 	public final fun setEmptyStateVisibility (I)V
 	public final fun setEmptyView (Landroid/view/View;)V
 	public final fun setErrorStateVisibility (I)V

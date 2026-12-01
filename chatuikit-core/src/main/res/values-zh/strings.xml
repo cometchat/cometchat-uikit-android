@@ -37,4 +37,32 @@
     </plurals>
     <string name="cometchat_offline_retry" translatable="true">重试</string>
     <string name="cometchat_call_no_internet" translatable="true">无网络连接。请检查网络连接后重试。</string>
+    <string name="cometchat_feed_today" translatable="true">今天</string>
+    <string name="cometchat_feed_yesterday" translatable="true">昨天</string>
+    <string name="cometchat_feed_all" translatable="true">全部</string>
+    <string name="cometchat_group_action_joined" translatable="true">%1$s加入了群组</string>
+    <string name="cometchat_group_action_left" translatable="true">%1$s退出了群组</string>
+    <string name="cometchat_group_action_added" translatable="true">%1$s添加了%2$s</string>
+    <string name="cometchat_group_action_kicked" translatable="true">%1$s移除了%2$s</string>
+    <string name="cometchat_group_action_banned" translatable="true">%1$s封禁了%2$s</string>
+    <string name="cometchat_group_action_unbanned" translatable="true">%1$s解除了%2$s的封禁</string>
+    <string name="cometchat_group_action_made_admin" translatable="true">%1$s将%2$s设为管理员</string>
+    <string name="cometchat_group_action_made_moderator" translatable="true">%1$s将%2$s设为主持人</string>
+    <string name="cometchat_group_action_made_participant" translatable="true">%1$s将%2$s设为参与者</string>
+    <string name="cometchat_group_action_you_joined" translatable="true">你加入了群组</string>
+    <string name="cometchat_group_action_you_left" translatable="true">你退出了群组</string>
+    <string name="cometchat_group_action_you_added" translatable="true">你添加了%1$s</string>
+    <string name="cometchat_group_action_you_kicked" translatable="true">你移除了%1$s</string>
+    <string name="cometchat_group_action_you_banned" translatable="true">你封禁了%1$s</string>
+    <string name="cometchat_group_action_you_unbanned" translatable="true">你解除了%1$s的封禁</string>
+    <string name="cometchat_group_action_you_made_admin" translatable="true">你将%1$s设为管理员</string>
+    <string name="cometchat_group_action_you_made_moderator" translatable="true">你将%1$s设为主持人</string>
+    <string name="cometchat_group_action_you_made_participant" translatable="true">你将%1$s设为参与者</string>
+    <string name="cometchat_group_action_added_you" translatable="true">%1$s添加了你</string>
+    <string name="cometchat_group_action_kicked_you" translatable="true">%1$s移除了你</string>
+    <string name="cometchat_group_action_banned_you" translatable="true">%1$s封禁了你</string>
+    <string name="cometchat_group_action_unbanned_you" translatable="true">%1$s解除了你的封禁</string>
+    <string name="cometchat_group_action_made_you_admin" translatable="true">%1$s将你设为管理员</string>
+    <string name="cometchat_group_action_made_you_moderator" translatable="true">%1$s将你设为主持人</string>
+    <string name="cometchat_group_action_made_you_participant" translatable="true">%1$s将你设为参与者</string>
 </resources>
