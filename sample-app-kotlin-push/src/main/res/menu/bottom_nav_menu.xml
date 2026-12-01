@@ -3,26 +3,26 @@
     <item
         android:id="@+id/nav_chats"
         android:icon="@drawable/ic_chats"
-        android:title="@string/app_bottom_nav_chats" />
+        android:title="@string/cometchat_chats" />
 
     <item
         android:id="@+id/nav_calls"
         android:icon="@drawable/ic_calls"
-        android:title="@string/app_bottom_nav_calls" />
+        android:title="@string/cometchat_call_logs_title" />
 
     <item
         android:id="@+id/nav_users"
         android:icon="@drawable/ic_users"
-        android:title="@string/app_bottom_nav_users" />
+        android:title="@string/cometchat_users" />
 
     <item
         android:id="@+id/nav_groups"
         android:icon="@drawable/ic_bottom_bar_groups"
-        android:title="@string/app_bottom_nav_groups" />
+        android:title="@string/cometchat_groups" />
 
     <item
         android:id="@+id/nav_notifications"
         android:icon="@drawable/ic_notifications"
-        android:title="@string/app_bottom_nav_notifications" />
+        android:title="@string/cometchat_notifications" />
 
 </menu>

@@ -97,10 +97,10 @@ class NewChatActivity : AppCompatActivity() {
 
         // Add tabs
         binding.tabLayout.addTab(
-            binding.tabLayout.newTab().setText(getString(R.string.tab_users))
+            binding.tabLayout.newTab().setText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_users))
         )
         binding.tabLayout.addTab(
-            binding.tabLayout.newTab().setText(getString(R.string.tab_groups))
+            binding.tabLayout.newTab().setText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_groups))
         )
 
         // Select first tab by default

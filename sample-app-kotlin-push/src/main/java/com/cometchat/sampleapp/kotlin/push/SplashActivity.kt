@@ -91,7 +91,7 @@ class SplashActivity : AppCompatActivity() {
                             navigateToAppCredentials()
                         }
                         is SplashNavigationState.NavigateToLogin -> {
-                            Toast.makeText(this@SplashActivity, "Not logged in", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this@SplashActivity, R.string.app_not_logged_in, Toast.LENGTH_SHORT).show()
                             navigateToLogin()
                         }
                         is SplashNavigationState.NavigateToHome -> {

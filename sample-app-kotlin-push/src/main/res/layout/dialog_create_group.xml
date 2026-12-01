@@ -70,9 +70,9 @@
                 android:id="@+id/scope_type"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/cometchat_margin_6"
                 android:text="@string/app_group_type"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/cometchatTextAppearanceCaption1Medium"
                 android:textColor="?attr/cometchatTextColorPrimary" />
 
@@ -129,6 +129,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/app_group_name"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/cometchatTextAppearanceCaption1Medium"
                 android:textColor="?attr/cometchatTextColorPrimary" />
 
@@ -151,6 +152,7 @@
                     android:layout_margin="@dimen/cometchat_margin_2"
                     android:background="@null"
                     android:hint="@string/app_enter_group_name"
+                    android:textAlignment="viewStart"
                     android:inputType="text"
                     android:maxLines="1"
                     android:textAppearance="?attr/cometchatTextAppearanceBodyRegular"
@@ -164,6 +166,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/app_password"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/cometchatTextAppearanceCaption1Medium"
                 android:textColor="?attr/cometchatTextColorPrimary"
                 android:visibility="gone" />
@@ -189,6 +192,7 @@
                     android:autofillHints="password"
                     android:background="@null"
                     android:hint="@string/app_enter_the_password"
+                    android:textAlignment="viewStart"
                     android:inputType="textPassword"
                     android:maxLines="1"
                     android:textAppearance="?attr/cometchatTextAppearanceBodyRegular"
@@ -202,7 +206,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/cometchat_margin_1"
-                android:text="@string/app_something_went_wrong"
+                android:text="@string/cometchat_something_went_wrong_please_try_again"
+                android:textAlignment="viewStart"
                 android:textAppearance="?attr/cometchatTextAppearanceCaption1Regular"
                 android:textColor="?attr/cometchatErrorColor"
                 android:visibility="gone" />

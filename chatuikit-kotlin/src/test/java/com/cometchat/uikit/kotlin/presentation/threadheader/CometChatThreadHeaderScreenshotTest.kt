@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.threadheader
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.content.res.Configuration
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.threadheader.ui.CometChatThreadHeader
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -40,12 +42,20 @@ import java.util.TimeZone
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatThreadHeaderScreenshotTest {
 
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57197).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
     @get:Rule
     val roborazziRule = RoborazziRule(
         options = RoborazziRule.Options(
             outputDirectoryPath = "../screenshot-gallery/kotlin/threadheader"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
@@ -75,6 +85,8 @@ class CometChatThreadHeaderScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity, CometChatThreadHeader) -> Unit,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -98,9 +110,6 @@ class CometChatThreadHeaderScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             configure(activity, header)
@@ -149,4 +158,15 @@ class CometChatThreadHeaderScreenshotTest {
     // ── right-to-left ───────────────────────────────────────────────────────
 
     @Test fun standard_rtl() = capture(rtl = true) { _, h -> h.setParentMessage(parent()) }
+
+    // ENG-57197: kit labels sit at the start (right) in RTL; light/dark × English/Arabic (kit strings)
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun standard_rtl_dark() = capture(rtl = true) { _, h -> h.setParentMessage(parent()) }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test fun standard_rtl_arabic() = capture(rtl = true) { _, h -> h.setParentMessage(parent()) }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test fun standard_rtl_arabic_dark() = capture(rtl = true) { _, h -> h.setParentMessage(parent()) }
 }

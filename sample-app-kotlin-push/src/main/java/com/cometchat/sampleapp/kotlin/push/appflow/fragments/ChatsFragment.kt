@@ -19,6 +19,7 @@ import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
+import com.cometchat.sampleapp.kotlin.push.BuildConfig
 import com.cometchat.sampleapp.kotlin.push.LoginActivity
 import com.cometchat.sampleapp.kotlin.push.R
 import com.cometchat.sampleapp.kotlin.push.appflow.MessagesActivity
@@ -125,6 +126,10 @@ class ChatsFragment : Fragment() {
         popupView.findViewById<TextView>(R.id.tv_user_name)?.apply {
             text = loggedInUser.name
         }
+
+        // App version: "V" + versionName + "(" + versionCode + ")"
+        popupView.findViewById<TextView>(R.id.tv_version)?.text =
+            getString(R.string.app_version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString())
         
         // Set up Create Conversation click
         popupView.findViewById<TextView>(R.id.tv_create_conversation)?.setOnClickListener {

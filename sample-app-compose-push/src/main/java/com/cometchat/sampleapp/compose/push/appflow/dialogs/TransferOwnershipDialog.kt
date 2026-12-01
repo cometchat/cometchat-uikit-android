@@ -11,11 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.groupmembers.ui.CometChatGroupMembers
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.constants.UIKitConstants
@@ -54,7 +56,7 @@ fun TransferOwnershipDialog(
         ) {
             CometChatGroupMembers(
                 group = group,
-                title = "Transfer Ownership",
+                title = stringResource(R.string.cometchat_transfer_ownership),
                 hideBackButton = false,
                 selectionMode = UIKitConstants.SelectionMode.SINGLE,
                 onBackPress = onDismiss,

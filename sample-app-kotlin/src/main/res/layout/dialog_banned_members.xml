@@ -21,7 +21,7 @@
             android:layout_width="@dimen/cometchat_24dp"
             android:layout_height="@dimen/cometchat_24dp"
             android:src="@drawable/cometchat_ic_back"
-            android:contentDescription="@string/back"
+            android:contentDescription="@string/cometchat_back"
             app:tint="?attr/cometchatIconTintPrimary" />
 
         <TextView

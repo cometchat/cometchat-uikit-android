@@ -3,6 +3,7 @@ package com.cometchat.sampleapp.compose.ui.home
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,7 +47,7 @@ import com.cometchat.uikit.core.viewmodel.CometChatConversationsViewModel
  */
 private data class BottomNavItem(
     val tab: HomeTab,
-    val label: String,
+    @StringRes val label: Int,
     @DrawableRes val iconRes: Int
 )
 
@@ -132,9 +134,9 @@ fun HomeScreen(
     // Using custom drawable icons to match sample-app-kotlin
     val navItems = remember {
         listOf(
-            BottomNavItem(HomeTab.CHATS, "Chats", R.drawable.ic_nav_chats),
-            BottomNavItem(HomeTab.USERS, "Users", R.drawable.ic_nav_users),
-            BottomNavItem(HomeTab.GROUPS, "Groups", R.drawable.ic_nav_groups)
+            BottomNavItem(HomeTab.CHATS, com.cometchat.uikit.compose.R.string.cometchat_chats, R.drawable.ic_nav_chats),
+            BottomNavItem(HomeTab.USERS, com.cometchat.uikit.compose.R.string.cometchat_users, R.drawable.ic_nav_users),
+            BottomNavItem(HomeTab.GROUPS, com.cometchat.uikit.compose.R.string.cometchat_groups, R.drawable.ic_nav_groups)
         )
     }
 
@@ -158,7 +160,7 @@ fun HomeScreen(
                             icon = {
                                 Icon(
                                     painter = painterResource(id = item.iconRes),
-                                    contentDescription = item.label,
+                                    contentDescription = stringResource(item.label),
                                     modifier = Modifier.size(32.dp) // Match sample-app-kotlin itemIconSize
                                 )
                             },
@@ -166,7 +168,7 @@ fun HomeScreen(
                             label = if (isSelected) {
                                 {
                                     Text(
-                                        text = item.label,
+                                        text = stringResource(item.label),
                                         style = CometChatTheme.typography.caption1Medium
                                     )
                                 }

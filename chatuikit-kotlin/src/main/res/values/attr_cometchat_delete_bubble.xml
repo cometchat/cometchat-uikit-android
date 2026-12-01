@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatDeleteBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatDeleteBubbleTextColor" format="color" />
         <attr name="cometchatDeleteBubbleTextAppearance" format="reference" />
         <attr name="cometchatDeleteBubbleIconTint" format="reference" />

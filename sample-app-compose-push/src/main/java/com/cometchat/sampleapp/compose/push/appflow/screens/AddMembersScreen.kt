@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cometchat.chat.constants.CometChatConstants
@@ -35,6 +36,7 @@ import com.cometchat.chat.models.Action
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
 import com.cometchat.chat.models.User
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.users.ui.CometChatUsers
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.CometChatUIKit
@@ -43,6 +45,7 @@ import com.cometchat.uikit.core.events.CometChatEvents
 import com.cometchat.uikit.core.events.CometChatGroupEvent
 import com.cometchat.uikit.core.factory.CometChatUsersViewModelFactory
 import com.cometchat.uikit.core.viewmodel.CometChatUsersViewModel
+import com.cometchat.sampleapp.compose.push.R as AppR
 
 /**
  * Full-screen for adding members to a group.
@@ -75,6 +78,7 @@ fun AddMembersScreen(
     
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val addMembersFailed = stringResource(AppR.string.app_add_members_failed)
     
     Column(
         modifier = Modifier
@@ -90,7 +94,7 @@ fun AddMembersScreen(
         ) {
             CometChatUsers(
                 usersViewModel = usersViewModel,
-                title = "Add Members",
+                title = stringResource(R.string.cometchat_add_members),
                 hideBackIcon = false,
                 selectionMode = UIKitConstants.SelectionMode.MULTIPLE,
                 onBackPress = onBackPress
@@ -143,7 +147,7 @@ fun AddMembersScreen(
                             },
                             onError = { exception ->
                                 isLoading = false
-                                errorMessage = exception.message ?: "Failed to add members"
+                                errorMessage = exception.message ?: addMembersFailed
                             }
                         )
                     }
@@ -163,7 +167,7 @@ fun AddMembersScreen(
                         )
                     } else {
                         Text(
-                            text = "Add Members",
+                            text = stringResource(R.string.cometchat_add_members),
                             style = CometChatTheme.typography.buttonMedium,
                             color = textColorWhite
                         )

@@ -91,7 +91,11 @@ fun CallDetailsScreen(
     val isMissedOrUnanswered = callLog.status == UIKitConstants.CallStatusConstants.UNANSWERED ||
             callLog.status == UIKitConstants.CallStatusConstants.MISSED
     
-    val tabs = listOf("Participants", "Recordings", "History")
+    val tabs = listOf(
+        stringResource(com.cometchat.sampleapp.compose.push.R.string.app_call_details_participants),
+        stringResource(com.cometchat.sampleapp.compose.push.R.string.app_call_details_recordings),
+        stringResource(com.cometchat.sampleapp.compose.push.R.string.app_call_details_history)
+    )
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
     
@@ -99,7 +103,7 @@ fun CallDetailsScreen(
         containerColor = backgroundColor,
         topBar = {
             AppFlowToolbar(
-                title = "Call Details",
+                title = stringResource(com.cometchat.sampleapp.compose.push.R.string.app_call_details),
                 onBackPress = onBackPress,
                 titleStyle = CometChatTheme.typography.heading1Bold
             )
@@ -326,7 +330,7 @@ private fun RecordingsTab(callLog: CallLog) {
     val recordings = callLog.recordings ?: emptyList()
     
     if (recordings.isEmpty()) {
-        EmptyTabContent("No recordings available")
+        EmptyTabContent(stringResource(com.cometchat.sampleapp.compose.push.R.string.app_no_recordings_found))
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize()
@@ -347,7 +351,7 @@ private fun RecordingsTab(callLog: CallLog) {
                     )
                     
                     Text(
-                        text = "Recording",
+                        text = stringResource(com.cometchat.sampleapp.compose.push.R.string.app_call_details_recording),
                         style = CometChatTheme.typography.heading4Medium,
                         color = CometChatTheme.colorScheme.textColorPrimary
                     )

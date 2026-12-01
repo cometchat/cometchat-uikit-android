@@ -19,6 +19,7 @@ import com.cometchat.uikit.kotlin.presentation.outgoingcall.style.CometChatOutgo
 import com.cometchat.uikit.kotlin.shared.interfaces.Function2
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -62,6 +63,9 @@ class CometChatOutgoingCallScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/outgoingcall"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     // ==================== Section 1: UI States ====================
 
@@ -535,6 +539,8 @@ class CometChatOutgoingCallScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> CometChatOutgoingCall,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -551,9 +557,6 @@ class CometChatOutgoingCallScreenshotTest {
                 ViewGroup.LayoutParams.MATCH_PARENT
             ))
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             try {
                 ShadowLooper.idleMainLooper()

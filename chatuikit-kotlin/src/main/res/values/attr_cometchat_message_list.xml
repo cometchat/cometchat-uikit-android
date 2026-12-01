@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatMessageList">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatMessageListIncomingMessageBubbleStyle" format="reference" />
         <attr name="cometchatMessageListOutgoingMessageBubbleStyle" format="reference" />

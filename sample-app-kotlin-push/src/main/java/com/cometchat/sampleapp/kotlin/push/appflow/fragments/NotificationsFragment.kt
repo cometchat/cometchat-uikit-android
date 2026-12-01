@@ -50,7 +50,6 @@ class NotificationsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         notificationFeed?.apply {
-            setTitle("Notifications")
             setShowBackButton(false)
             setShowFilterChips(true)
 

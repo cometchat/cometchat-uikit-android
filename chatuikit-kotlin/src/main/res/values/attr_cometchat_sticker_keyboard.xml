@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatStickerKeyboard">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatStickerKeyboardBackgroundColor" format="reference" />
         <attr name="cometchatStickerKeyboardBackgroundDrawable" format="reference" />
         <attr name="cometchatStickerKeyboardSeparatorColor" format="color" />

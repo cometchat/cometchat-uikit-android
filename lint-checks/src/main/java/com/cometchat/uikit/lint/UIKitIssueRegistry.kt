@@ -7,7 +7,11 @@ import com.android.tools.lint.detector.api.Issue
 
 class UIKitIssueRegistry : IssueRegistry() {
 
-    override val issues: List<Issue> = listOf(RawLogDetector.ISSUE, HardcodedContentDescriptionDetector.ISSUE)
+    override val issues: List<Issue> = listOf(
+        RawLogDetector.ISSUE,
+        HardcodedContentDescriptionDetector.ISSUE,
+        RtlPhysicalLayoutDetector.ISSUE
+    )
 
     override val api: Int = CURRENT_API
 

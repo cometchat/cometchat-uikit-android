@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Arabic for the Push SDK's incoming / missed / ongoing call notification (ENG-58495).
+  push-notifications-calls-android 2.0.0 ships these cometchat_pn_* strings in English only,
+  so the app overrides them here. Wording follows the UI Kit's own Arabic call strings.
+  The English defaults live in the SDK AAR, so lint can't see them: ExtraTranslation is expected.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="ExtraTranslation">
+    <string name="cometchat_pn_action_answer">رد</string>
+    <string name="cometchat_pn_action_decline">رفض</string>
+    <string name="cometchat_pn_call_type_audio">صوتية</string>
+    <string name="cometchat_pn_call_type_video">فيديو</string>
+    <string name="cometchat_pn_call_waiting_text">%1$s · الرد سينهي مكالمتك الحالية</string>
+    <string name="cometchat_pn_channel_incoming_description">يرن ويعرض تنبيهًا بملء الشاشة للمكالمات الواردة</string>
+    <string name="cometchat_pn_channel_incoming_name">المكالمات الواردة</string>
+    <string name="cometchat_pn_channel_missed_description">المكالمات التي لم ترد عليها</string>
+    <string name="cometchat_pn_channel_missed_name">المكالمات الفائتة</string>
+    <string name="cometchat_pn_channel_ongoing_description">يظهر أثناء اتصال مكالمة تم الرد عليها</string>
+    <string name="cometchat_pn_channel_ongoing_name">المكالمات الجارية</string>
+    <string name="cometchat_pn_connecting_call_text">جارٍ الاتصال بالمكالمة…</string>
+    <string name="cometchat_pn_incoming_call_text">مكالمة %1$s واردة</string>
+    <string name="cometchat_pn_incoming_group_call_text">مكالمة جماعية %1$s واردة</string>
+    <string name="cometchat_pn_missed_call_text">%1$s · مكالمة %2$s</string>
+    <string name="cometchat_pn_missed_call_title">مكالمة فائتة</string>
+    <string name="cometchat_pn_missed_group_call_title">مكالمة جماعية فائتة</string>
+</resources>

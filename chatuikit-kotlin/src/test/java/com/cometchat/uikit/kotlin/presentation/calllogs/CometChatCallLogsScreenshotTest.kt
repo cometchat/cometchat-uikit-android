@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.calllogs
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -26,6 +27,7 @@ import com.cometchat.uikit.kotlin.presentation.shared.popupmenu.CometChatPopupMe
 import com.cometchat.uikit.kotlin.presentation.utils.captureWithPopups
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -70,6 +72,9 @@ class CometChatCallLogsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/calllogs"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val FIXED_TIMESTAMP = 1735689600L
@@ -281,6 +286,8 @@ class CometChatCallLogsScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> CometChatCallLogs,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -297,9 +304,6 @@ class CometChatCallLogsScreenshotTest {
                 ViewGroup.LayoutParams.MATCH_PARENT
             ))
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             // Idle the looper — the internal ViewModel may throw CometChatCalls.init() error
             // on its coroutine, but our external ViewModel (set via setViewModel) will provide data.
@@ -558,4 +562,67 @@ class CometChatCallLogsScreenshotTest {
             createCallLogsViewWithViewModel(activity, createViewModel(emptyList()))
         }
     }
+
+    /** The `ar` variants below must not leave the kit's cached locale behind (see [resetKitLocaleCache]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
+    // ── ENG-57198: row texts take the row's direction; long names are cut at their end ──
+    // The rows themselves, not the list: list content needs `CometChatCalls.init()` (see the
+    // `@Ignore`d tests above). A long English name ending in "!", an Arabic name and short
+    // English names in RTL rows: the English title and the date read as one RTL paragraph (a
+    // trailing "!" sits at the left; a long name is cut at its end), the Arabic one is unchanged. Light/dark × English/Arabic kit strings.
+
+    private fun longNameCallLogs(): List<CallLog> = listOf(
+        createRealCallLog(type = "audio", status = "ended", initiatorName = "Alexander Maximilian Montgomery-Wellington the Third!", initiatorUid = "long"),
+        createRealCallLog(type = "video", status = "missed", initiatorName = "جورج آلان", initiatorUid = "ar"),
+        createRealCallLog(type = "audio", status = "ended", initiatorName = "George Alan!", initiatorUid = "bang"),
+    ) + createCallLogs(2)
+
+    private fun captureLongNameRows() {
+        val cometChat = org.mockito.Mockito.mockStatic(com.cometchat.chat.core.CometChat::class.java)
+        try {
+            cometChat.`when`<com.cometchat.chat.models.User?> { com.cometchat.chat.core.CometChat.getLoggedInUser() }
+                .thenReturn(com.cometchat.chat.models.User().apply { uid = "me"; name = "Me" })
+            val scenario = ActivityScenario.launch(ComponentActivity::class.java)
+            scenario.onActivity { activity ->
+                activity.setTheme(R.style.CometChatTheme_DayNight)
+                val rows = android.widget.LinearLayout(activity).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setBackgroundColor(com.cometchat.uikit.kotlin.theme.CometChatTheme.getBackgroundColor1(activity))
+                }
+                activity.setContentView(rows)
+                // Attached first, then RTL: the same order as launchAndCapture(rtl = true).
+                rows.layoutDirection = View.LAYOUT_DIRECTION_RTL
+                longNameCallLogs().forEach { log ->
+                    rows.addView(
+                        com.cometchat.uikit.kotlin.presentation.calllogs.ui.CometChatCallLogsListItem(activity).apply { setCallLog(log) },
+                        ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    )
+                }
+            }
+            ShadowLooper.idleMainLooper()
+            scenario.onActivity { activity ->
+                activity.window.decorView.captureRoboImage(roborazziOptions = RoborazziConfig.options())
+            }
+            scenario.close()
+        } finally {
+            cometChat.close()
+        }
+    }
+
+    @Test fun longName_rtl() = captureLongNameRows()
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longName_rtl_dark() = captureLongNameRows()
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun longName_rtl_kitArabic() = captureLongNameRows()
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun longName_rtl_kitArabic_dark() = captureLongNameRows()
 }

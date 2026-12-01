@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cometchat.chat.models.Group
 import com.cometchat.sampleapp.compose.R
+import com.cometchat.sampleapp.compose.utils.AppDigits
 import com.cometchat.uikit.compose.presentation.groups.ui.CometChatGroups
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.compose.theme.CometChatTheme
@@ -118,7 +121,7 @@ fun GroupsScreen(
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_create_group),
-                contentDescription = "Create Group",
+                contentDescription = stringResource(R.string.app_create_group),
                 tint = CometChatTheme.colorScheme.iconTintHighlight,
                 modifier = Modifier.size(24.dp)
             )
@@ -461,11 +464,11 @@ private fun JoinPasswordGroupBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var password by remember { mutableStateOf("") }
 
-    val memberText = if (group.membersCount > 1) {
-        "${group.membersCount} ${stringResource(R.string.app_members)}"
-    } else {
-        "${group.membersCount} ${stringResource(R.string.app_member)}"
-    }
+    val memberText = pluralStringResource(
+        R.plurals.app_members_count,
+        group.membersCount,
+        AppDigits.format(LocalContext.current, group.membersCount)
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

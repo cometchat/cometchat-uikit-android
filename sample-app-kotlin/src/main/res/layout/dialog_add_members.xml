@@ -27,6 +27,7 @@
 
         <TextView
             android:id="@+id/tv_error"
+            android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/cometchat_margin_2"
@@ -61,7 +62,7 @@
                     android:id="@+id/tv_add_members"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/add_members"
+                    android:text="@string/cometchat_add_members"
                     android:textAlignment="center"
                     android:textAppearance="?attr/cometchatTextAppearanceButtonMedium"
                     android:textColor="?attr/cometchatColorWhite" />

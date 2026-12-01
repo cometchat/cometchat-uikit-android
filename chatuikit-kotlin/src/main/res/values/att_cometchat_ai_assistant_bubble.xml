@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatAIAssistantBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatAIAssistantBubbleStyle" format="reference" />
         <attr name="cometchatAIAssistantBubbleAvatarStyle" format="reference" />
         <attr name="cometChatAIAssistantBubbleBackgroundColor" format="color" />

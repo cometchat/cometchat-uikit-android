@@ -31,7 +31,6 @@ fun NotificationsTab(
         val context = LocalContext.current
         CometChatNotificationFeed(
             modifier = Modifier.fillMaxSize(),
-            title = "Notifications",
             showBackButton = false,
             showFilterChips = true,
             onItemClick = { feedItem ->

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- The sample app is translated only where its screens show kit flows (Arabic, RTL QA); the rest stays English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">CometChat Push (Kotlin)</string>
     
     <!-- SharedPreferences Keys -->
@@ -7,13 +8,6 @@
     <string name="app_cred_id" translatable="false">app_cred_id</string>
     <string name="app_cred_region" translatable="false">app_cred_region</string>
     <string name="app_cred_auth" translatable="false">app_cred_auth</string>
-    <string name="default_component">Default Component</string>
-    <string name="default_component_description">View the default CometChat Conversation List component</string>
-    <string name="customization">Customization</string>
-    <string name="customization_description">Explore and customize individual UI components</string>
-    <string name="navigate">Navigate</string>
-    <string name="component_list">Components</string>
-    <string name="toggle_theme">Toggle theme</string>
     <string name="customize">Customize</string>
     <string name="reset">Reset</string>
     <string name="done">Done</string>
@@ -29,12 +23,6 @@
     <string name="app_enter_auth_key" translatable="true">Enter the Auth Key</string>
 
     <!-- Home Screen -->
-    <string name="app_home" translatable="true">Home</string>
-    <string name="app_app_flow" translatable="true">App Flow</string>
-    <string name="app_app_flow_description" translatable="true">Experience the full chat application with bottom navigation</string>
-    <string name="app_customizations" translatable="true">Customizations</string>
-    <string name="app_customizations_description" translatable="true">Explore and customize individual UI components</string>
-    <string name="app_logged_in_as" translatable="true">Logged in as</string>
 
     <!-- Login Screen -->
     <string name="app_login" translatable="true">Login</string>
@@ -45,25 +33,12 @@
     <string name="app_continue" translatable="true">Continue</string>
     <string name="app_change" translatable="true">Change</string>
     <string name="app_app_credentials" translatable="true">App Credentials</string>
-    <string name="app_error_select_user_or_uid" translatable="true">Please select user or enter the correct UID</string>
-    <string name="app_error_select_region" translatable="true">Please select App Region</string>
-    <string name="app_error_invalid_app_id" translatable="true">Please enter valid App ID</string>
-    <string name="app_error_invalid_auth_key" translatable="true">Please enter valid Auth Token</string>
 
-    <!-- Bottom Navigation -->
-    <string name="app_bottom_nav_chats" translatable="true">Chats</string>
-    <string name="app_bottom_nav_calls" translatable="true">Calls</string>
-    <string name="app_bottom_nav_users" translatable="true">Users</string>
-    <string name="app_bottom_nav_groups" translatable="true">Groups</string>
-    <string name="app_bottom_nav_notifications" translatable="true">Notifications</string>
-    
     <!-- App Flow Intent Extras -->
-    <string name="app_user" translatable="true">user</string>
-    <string name="app_group" translatable="true">group</string>
-    <string name="app_go_to_message" translatable="true">goToMessage</string>
-    <string name="app_base_message" translatable="true">baseMessage</string>
-    <string name="app_session_id" translatable="true">session_id</string>
-    <string name="app_call_type" translatable="true">call_type</string>
+    <string name="app_user" translatable="false">user</string>
+    <string name="app_group" translatable="false">group</string>
+    <string name="app_go_to_message" translatable="false">goToMessage</string>
+    <string name="app_base_message" translatable="false">baseMessage</string>
     
     <!-- App Flow UI -->
     <string name="app_create_conversation" translatable="true">Create conversation</string>
@@ -72,9 +47,7 @@
     <string name="app_join_group" translatable="true">Join Group</string>
     <string name="app_password" translatable="true">Password</string>
     <string name="app_enter_the_password" translatable="true">Enter the password</string>
-    <string name="app_something_went_wrong" translatable="true">Something went wrong. Please try again.</string>
     <string name="app_new_group" translatable="true">New Group</string>
-    <string name="app_type" translatable="true">Type</string>
     <string name="app_create_group" translatable="true">Create Group</string>
     <string name="app_group_name" translatable="true">Group Name</string>
     <string name="app_enter_group_name" translatable="true">Enter group name</string>
@@ -89,39 +62,35 @@
     <!-- User Details -->
     <string name="app_user_info" translatable="true">User Info</string>
     <string name="app_voice" translatable="true">Voice</string>
-    <string name="app_video" translatable="true">Video</string>
     <string name="app_block" translatable="true">Block</string>
     <string name="app_unblock" translatable="true">Unblock</string>
     <string name="app_delete" translatable="true">Delete Chat</string>
-    <string name="app_pinned_messages" translatable="true">Pinned Messages</string>
     <string name="app_delete_chat_title" translatable="true">Delete this chat?</string>
     <string name="app_delete_chat_subtitle" translatable="true">Are you sure you want to delete this chat? This action cannot be undone.</string>
-    <string name="app_delete_chat_positive_button" translatable="true">Delete</string>
-    <string name="app_delete_chat_negative_button" translatable="true">Cancel</string>
     <string name="app_delete_chat_error" translatable="true">Delete Failed</string>
     <string name="app_delete_chat_success" translatable="true">Chat Deleted</string>
     <string name="app_block_user_title" translatable="true">Block this contact?</string>
     <string name="app_block_user_subtitle" translatable="true">Are you sure you want to block this contact? You won\'t receive messages from them anymore.</string>
     <string name="app_block_user_positive_button" translatable="true">Block</string>
-    <string name="app_block_user_negative_button" translatable="true">Cancel</string>
     <string name="app_block_user_error" translatable="true">Block Failed</string>
     <string name="app_block_user_success" translatable="true">User Blocked</string>
     <string name="app_unblock_user_title" translatable="true">Unblock this contact?</string>
     <string name="app_unblock_user_subtitle" translatable="true">Are you sure you want to unblock this contact?</string>
     <string name="app_unblock_user_positive_button" translatable="true">Unblock</string>
-    <string name="app_unblock_user_negative_button" translatable="true">Cancel</string>
     <string name="app_unblock_user_error" translatable="true">Unblock Failed</string>
     <string name="app_unblock_user_success" translatable="true">User Unblocked</string>
-    <string name="app_you_have_blocked_this_user" translatable="true">You have blocked</string>
-    <string name="app_has_blocked_you" translatable="true">has blocked you</string>
+    <string name="app_you_have_blocked_this_user" translatable="true">You have blocked %1$s</string>
+    <string name="app_has_blocked_you" translatable="true">%1$s has blocked you</string>
     
     <!-- Group Details -->
     <string name="app_group_info" translatable="true">Group Info</string>
     <string name="app_no_longer_part_of_this_group" translatable="true">You are no longer part of this group</string>
-    <string name="app_view_members" translatable="true">View Members</string>
-    <string name="app_add_members" translatable="true">Add Members</string>
-    <string name="app_selected" translatable="true">selected</string>
     <string name="app_banned_members" translatable="true">Banned Members</string>
+    <string name="app_no_banned_members" translatable="true">No banned members</string>
+    <plurals name="app_members_count">
+        <item quantity="one">%1$s Member</item>
+        <item quantity="other">%1$s Members</item>
+    </plurals>
     <string name="app_view_members_chip" translatable="true">View \nMembers</string>
     <string name="app_add_members_chip" translatable="true">Add \nMembers</string>
     <string name="app_banned_members_chip" translatable="true">Banned \nMembers</string>
@@ -129,14 +98,10 @@
     <string name="app_leave_this_group" translatable="true">Leave this group?</string>
     <string name="app_leave_this_group_description" translatable="true">Are you sure you want to leave this group? You won\'t receive any more messages from this chat.</string>
     <string name="app_btn_leave" translatable="true">Leave</string>
-    <string name="app_btn_cancel" translatable="true">Cancel</string>
     <string name="app_btn_continue" translatable="true">Continue</string>
-    <string name="app_btn_delete" translatable="true">Delete</string>
     <string name="app_delete_and_exit" translatable="true">Delete and Exit?</string>
     <string name="app_delete_and_exit_action" translatable="true">Delete and Exit</string>
     <string name="app_delete_and_exit_description" translatable="true">Are you sure you want to delete this chat and exit the group? This action cannot be undone.</string>
-    <string name="app_transfer_ownership" translatable="true">Transfer Ownership</string>
-    <string name="app_transfer_ownership_text" translatable="true">Transfer Ownership</string>
     <string name="app_transfer_ownership_description" translatable="true">Are you sure you want to transfer ownership? This can\'t be undone, and the new owner will take full control.</string>
     <string name="app_transfer_ownership_information" translatable="true">You need to transfer ownership of this group to another group member before leaving this group.</string>
     <string name="participant_scope_with_group" translatable="true">Only group admins can perform this action. User %1$s has a scope \'participant\' in group %2$s.</string>
@@ -159,303 +124,45 @@
     <string name="app_thread_title" translatable="true">Thread</string>
     
     <!-- Search -->
-    <string name="app_search" translatable="true">Search</string>
-    <string name="app_search_not_available" translatable="true">Search component not yet available</string>
 
     <!-- Customization Bottom Sheet Titles -->
-    <string name="avatar_customization_title">Avatar</string>
-    <string name="status_indicator_customization_title">Status Indicator</string>
-    <string name="receipt_customization_title">Receipt</string>
-    <string name="badge_count_customization_title">Badge Count</string>
-    <string name="date_customization_title">Date</string>
-    <string name="dialog_customization_title">Dialog</string>
-    <string name="popup_menu_customization_title">Popup Menu</string>
-    <string name="search_box_customization_title">Search Box</string>
-    <string name="toolbar_customization_title">Toolbar</string>
-    <string name="conversation_list_customization_title">Conversation List</string>
-    <string name="call_logs_customization_title">Call Logs</string>
 
     <!-- Property Labels -->
-    <string name="property_name">Name</string>
-    <string name="property_name_placeholder">Enter name</string>
-    <string name="property_background_color">Background Color</string>
-    <string name="property_text_color">Text Color</string>
-    <string name="property_border_color">Border Color</string>
-    <string name="property_border_width">Border Width</string>
-    <string name="property_corner_radius">Corner Radius</string>
-    <string name="property_stroke_width">Stroke Width</string>
-    <string name="property_stroke_color">Stroke Color</string>
-    <string name="property_button_text">Button Text</string>
-    <string name="property_padding">Padding</string>
-    <string name="property_size">Size</string>
-    <string name="property_status">Status</string>
-    <string name="property_count">Count</string>
-    <string name="property_pattern">Pattern</string>
-    <string name="property_title">Title</string>
-    <string name="property_message">Message</string>
-    <string name="property_positive_button">Positive Button</string>
-    <string name="property_negative_button">Negative Button</string>
-    <string name="property_title_color">Title Color</string>
-    <string name="property_message_color">Message Color</string>
-    <string name="property_hide_title">Hide Title</string>
-    <string name="property_hide_message">Hide Message</string>
-    <string name="property_hide_positive_button">Hide Positive Button</string>
-    <string name="property_hide_negative_button">Hide Negative Button</string>
-    <string name="property_placeholder_text">Placeholder Text</string>
-    <string name="property_placeholder_color">Placeholder Color</string>
-    <string name="property_enabled">Enabled</string>
-    <string name="property_hide_back_icon">Hide Back Icon</string>
-    <string name="property_show_separator">Show Separator</string>
-    <string name="property_hide_separator">Hide Separator</string>
-    <string name="property_navigation_icon_tint">Navigation Icon Tint</string>
-    <string name="property_hide_toolbar">Hide Toolbar</string>
-    <string name="property_hide_search_box">Hide Search Box</string>
-    <string name="property_hide_user_status">Hide User Status</string>
-    <string name="property_hide_group_type">Hide Group Type</string>
-    <string name="property_hide_receipts">Hide Receipts</string>
-    <string name="property_ui_state">UI State</string>
-    <string name="property_search_background_color">Search Background Color</string>
-    <string name="property_separator_color">Separator Color</string>
-    <string name="property_sent_icon_tint">Sent Icon Tint</string>
-    <string name="property_delivered_icon_tint">Delivered Icon Tint</string>
-    <string name="property_read_icon_tint">Read Icon Tint</string>
-    <string name="property_error_icon_tint">Error Icon Tint</string>
-    <string name="property_wait_icon_tint">Wait Icon Tint</string>
 
     <!-- Showcase Section Titles -->
-    <string name="avatar_showcase_title">Avatar Variants</string>
-    <string name="status_indicator_showcase_title">Status Indicators</string>
-    <string name="receipt_showcase_title">Receipt States</string>
-    <string name="badge_count_showcase_title">Badge Counts</string>
-    <string name="date_showcase_title">Date Formats</string>
-    <string name="dialog_showcase_title">Dialog Preview</string>
-    <string name="popup_menu_showcase_title">Popup Menu</string>
-    <string name="search_box_showcase_title">Search Box</string>
-    <string name="toolbar_showcase_title">Toolbar</string>
-    <string name="conversation_list_showcase_title">Conversation List</string>
-    <string name="call_buttons_showcase_title">Call Buttons</string>
-    <string name="incoming_call_showcase_title">Incoming Call</string>
-    <string name="outgoing_call_showcase_title">Outgoing Call</string>
-    <string name="ongoing_call_showcase_title">Ongoing Call</string>
-    <string name="show_dialog">Show Dialog</string>
-    <string name="show_menu">Show Menu</string>
-    <string name="coming_soon">Coming Soon</string>
     
     <!-- Dialog and Popup Menu Showcase -->
-    <string name="dialog_showcase_description">Tap the button below to preview the dialog with current customization settings.</string>
-    <string name="show_dialog_button">Show Dialog</string>
-    <string name="show_flag_message_dialog_button">Show Flag Message Dialog</string>
-    <string name="popup_menu_showcase_description">Tap the button below to show the popup menu anchored to the button.</string>
-    <string name="show_menu_button">Show Menu</string>
     
     <!-- Conversation List Showcase -->
-    <string name="conversation_list_placeholder">Conversation List Preview\n(Use customization panel to change UI state)</string>
-    <string name="conversation_list_showcase_description">Displays list of conversations with real-time updates</string>
-    <string name="loading_state_text">Loading…</string>
-    <string name="empty_state_text">No conversations</string>
-    <string name="error_state_text">Error loading conversations</string>
-    <string name="empty_conversations_title">No Conversations</string>
-    <string name="empty_conversations_subtitle">Start a new conversation to see it here</string>
-    <string name="error_state_title">Something Went Wrong</string>
-    <string name="error_state_subtitle">Unable to load conversations</string>
-    <string name="retry_button">Retry</string>
     
     <!-- Section Headers -->
-    <string name="section_text">Text</string>
-    <string name="section_colors">Colors</string>
-    <string name="section_visibility">Visibility</string>
-    <string name="section_separator">Separator</string>
-    <string name="section_dimensions">Dimensions</string>
-    <string name="section_toolbar">Toolbar</string>
-    <string name="section_search_box">Search Box</string>
-    <string name="section_list_separator">List Separator</string>
-    <string name="section_selection_mode">Selection Mode</string>
-    <string name="section_custom_views">Custom Views</string>
-    <string name="section_icon">Icon</string>
-    <string name="section_buttons">Buttons</string>
-    <string name="section_positive_button">Positive Button</string>
-    <string name="section_negative_button">Negative Button</string>
-    <string name="section_menu_items">Menu Items</string>
-    <string name="section_item_styling">Item Styling</string>
-    <string name="section_format">Format</string>
     
     <!-- Additional Property Labels -->
-    <string name="property_elevation">Elevation</string>
-    <string name="property_height">Height</string>
-    <string name="property_separator_height">Separator Height</string>
-    <string name="property_icon_tint">Icon Tint</string>
-    <string name="property_icon_background_color">Icon Background Color</string>
-    <string name="property_icon_size">Icon Size</string>
-    <string name="property_icon_background_size">Icon Background Size</string>
-    <string name="property_show_icon_background">Show Icon Background</string>
-    <string name="property_hide_icon">Hide Icon</string>
-    <string name="property_positive_button_background">Positive Button Background</string>
-    <string name="property_positive_button_stroke">Positive Button Stroke</string>
-    <string name="property_positive_button_corner_radius">Positive Button Corner Radius</string>
-    <string name="property_negative_button_background">Negative Button Background</string>
-    <string name="property_negative_button_stroke">Negative Button Stroke</string>
-    <string name="property_negative_button_corner_radius">Negative Button Corner Radius</string>
-    <string name="property_menu_item_count">Menu Item Count</string>
-    <string name="property_start_icon_tint">Start Icon Tint</string>
-    <string name="property_end_icon_tint">End Icon Tint</string>
-    <string name="property_item_padding_horizontal">Item Padding Horizontal</string>
-    <string name="property_item_padding_vertical">Item Padding Vertical</string>
-    <string name="property_min_width">Min Width</string>
-    <string name="property_transparent_background">Transparent Background</string>
-    <string name="property_date_pattern">Date Pattern</string>
-    <string name="property_day_pattern">Day Pattern</string>
-    <string name="property_time_pattern">Time Pattern</string>
-    <string name="property_show_toolbar_separator">Show Toolbar Separator</string>
-    <string name="property_toolbar_separator_height">Toolbar Separator Height</string>
-    <string name="property_search_corner_radius">Search Corner Radius</string>
-    <string name="property_search_stroke_width">Search Stroke Width</string>
-    <string name="property_search_stroke_color">Search Stroke Color</string>
-    <string name="property_selection_mode">Selection Mode</string>
-    <string name="property_loading_view">Loading View</string>
-    <string name="property_empty_view">Empty View</string>
-    <string name="property_error_view">Error View</string>
-    <string name="property_item_view">Item View</string>
-    <string name="property_leading_view">Leading View</string>
-    <string name="property_title_view">Title View</string>
-    <string name="property_subtitle_view">Subtitle View</string>
-    <string name="property_trailing_view">Trailing View</string>
 
     <!-- Showcase Section Accessibility Content Descriptions -->
-    <string name="avatar_section_title">Avatar section title</string>
-    <string name="avatar_variants_container">Avatar variants container</string>
-    <string name="status_indicator_section_title">Status indicator section title</string>
-    <string name="status_indicator_variants_container">Status indicator variants container</string>
-    <string name="receipt_section_title">Receipt section title</string>
-    <string name="receipt_variants_container">Receipt variants container</string>
-    <string name="badge_count_section_title">Badge count section title</string>
-    <string name="badge_count_variants_container">Badge count variants container</string>
-    <string name="date_section_title">Date section title</string>
-    <string name="date_patterns_header">Date patterns header</string>
-    <string name="date_patterns_container">Date patterns container</string>
-    <string name="date_relative_header">Relative dates header</string>
-    <string name="date_relative_container">Relative dates container</string>
-    <string name="dialog_section_title">Dialog section title</string>
-    <string name="dialog_trigger_container">Dialog trigger container</string>
-    <string name="popup_menu_section_title">Popup menu section title</string>
-    <string name="popup_menu_trigger_container">Popup menu trigger container</string>
-    <string name="show_popup_menu_button">Show popup menu button</string>
-    <string name="search_box_section_title">Search box section title</string>
-    <string name="search_box_container">Search box container</string>
-    <string name="toolbar_section_title">Toolbar section title</string>
-    <string name="toolbar_container">Toolbar container</string>
-    <string name="conversation_list_container">Conversation list container</string>
-    <string name="users_list_container">Users list container</string>
-    <string name="call_logs_container">Call logs container</string>
-    <string name="state_selector_chip_group">State selector chip group</string>
-    <string name="state_loading">Loading</string>
-    <string name="state_empty">Empty</string>
-    <string name="state_error">Error</string>
-    <string name="state_content">Content</string>
-    <string name="state_loading_chip">Loading state chip</string>
-    <string name="state_empty_chip">Empty state chip</string>
-    <string name="state_error_chip">Error state chip</string>
-    <string name="state_content_chip">Content state chip</string>
     
     <!-- Message Header Showcase -->
-    <string name="message_header_showcase_title">Message Header</string>
-    <string name="message_header_customization_title">Message Header</string>
-    <string name="user">User</string>
-    <string name="group">Group</string>
-    <string name="property_mode">Mode</string>
-    <string name="property_hide_back_button">Hide Back Button</string>
-    <string name="property_hide_group_status">Hide Group Status</string>
-    <string name="property_hide_video_call_button">Hide Video Call Button</string>
-    <string name="property_hide_voice_call_button">Hide Voice Call Button</string>
-    <string name="property_hide_button_text">Hide Button Text</string>
-    <string name="property_hide_button_icon">Hide Button Icon</string>
-    <string name="property_hide_voice_call_fab_background">Hide Voice Call FAB Background</string>
-    <string name="property_hide_video_call_fab_background">Hide Video Call FAB Background</string>
-    <string name="property_voice_call_fab_background_tint">Voice Call FAB Background Tint</string>
-    <string name="property_video_call_fab_background_tint">Video Call FAB Background Tint</string>
-    <string name="section_fab_background">FAB Background (Circular)</string>
-    <string name="property_hide_new_chat_button">Hide New Chat Button</string>
-    <string name="property_hide_chat_history_button">Hide Chat History Button</string>
-    <string name="property_hide_menu_icon">Hide Menu Icon</string>
-    <string name="property_subtitle_text_color">Subtitle Text Color</string>
-    <string name="property_back_icon_tint">Back Icon Tint</string>
-    <string name="property_menu_icon_tint">Menu Icon Tint</string>
-    <string name="property_typing_indicator_color">Typing Indicator Color</string>
-    <string name="property_video_call_icon_tint">Video Call Icon Tint</string>
-    <string name="property_voice_call_icon_tint">Voice Call Icon Tint</string>
-    <string name="property_new_chat_icon_tint">New Chat Icon Tint</string>
-    <string name="property_chat_history_icon_tint">Chat History Icon Tint</string>
     
     <!-- Message Composer Showcase -->
-    <string name="message_composer_showcase_title">Message Composer</string>
     
     <!-- Thread Header Showcase -->
-    <string name="thread_header_showcase_title">Thread Header</string>
-    <string name="thread_header_customization_title">Thread Header</string>
-    <string name="standard">Standard</string>
-    <string name="left_aligned">Left Aligned</string>
     
     <!-- Media Recorder Showcase -->
-    <string name="media_recorder_showcase_title">Media Recorder</string>
-    <string name="media_recorder_customization_title">Media Recorder</string>
-    <string name="media_recorder_section_title">Media recorder section title</string>
-    <string name="media_recorder_container">Media recorder container</string>
-    <string name="property_visualizer_color">Visualizer Color</string>
-    <string name="property_seek_bar_color">SeekBar Color</string>
-    <string name="property_timer_text_color">Timer Text Color</string>
-    <string name="property_record_button_background">Record Button Background</string>
-    <string name="property_record_icon_tint">Record Icon Tint</string>
-    <string name="property_stop_button_background">Stop Button Background</string>
-    <string name="property_stop_icon_tint">Stop Icon Tint</string>
-    <string name="property_delete_button_background">Delete Button Background</string>
-    <string name="property_delete_icon_tint">Delete Icon Tint</string>
-    <string name="property_submit_button_background">Submit Button Background</string>
-    <string name="property_submit_icon_tint">Submit Icon Tint</string>
-    <string name="property_play_button_background">Play Button Background</string>
-    <string name="property_play_icon_tint">Play Icon Tint</string>
-    <string name="property_container_background_color">Container Background Color</string>
     
     <!-- Inline Audio Recorder Showcase -->
-    <string name="inline_audio_recorder_section_title">Inline Audio Recorder</string>
-    <string name="inline_audio_recorder_description">Inline audio recorder component for recording voice messages</string>
-    <string name="inline_audio_recorder_container">Inline audio recorder container</string>
-    <string name="inline_audio_recorder_showcase_title">Inline Audio Recorder</string>
-    <string name="inline_audio_recorder_tap_to_start">Tap the button below to start recording</string>
-    <string name="inline_audio_recorder_start_recording">Start Recording</string>
-    <string name="inline_audio_recorder_permission_required">Microphone permission is required to record audio</string>
-    <string name="inline_audio_recorder_recording_saved">Recording saved successfully</string>
     
     <!-- Message List Showcase -->
-    <string name="message_list">Message List</string>
-    <string name="message_list_showcase_title">Message List</string>
-    <string name="message_list_customization_title">Message List</string>
-    <string name="message_list_container">Message list container</string>
-    <string name="property_hide_avatar">Hide Avatar</string>
-    <string name="property_hide_group_action_messages">Hide Group Action Messages</string>
 
     <!-- Group Members Showcase -->
-    <string name="group_members_customization_title">Group Members</string>
-    <string name="group_members_container">Group members container</string>
-    <string name="property_disable_kick">Disable Kick</string>
-    <string name="property_disable_ban">Disable Ban</string>
-    <string name="property_disable_change_scope">Disable Change Scope</string>
-    <string name="section_feature_toggles">Feature Toggles</string>
 
     <!-- Groups Showcase -->
-    <string name="groups_showcase_title">Groups</string>
-    <string name="groups_customization_title">Groups</string>
-    <string name="groups_container">Groups container</string>
 
     <!-- Call Buttons Showcase -->
-    <string name="call_buttons_customization_title">Call Buttons</string>
-    <string name="section_action_callbacks">Action Callbacks</string>
-    <string name="section_voice_call_button">Voice Call Button</string>
-    <string name="section_video_call_button">Video Call Button</string>
-    <string name="section_layout">Layout</string>
-    <string name="property_enable_voice_call_click">Enable onVoiceCallClick</string>
-    <string name="property_enable_video_call_click">Enable onVideoCallClick</string>
-    <string name="property_enable_error_callback">Enable onError</string>
-    <string name="property_enable_call_initiated">Enable onCallInitiated</string>
-    <string name="property_enable_start_direct_call">Enable onStartDirectCall</string>
-    <string name="property_margin_between_buttons">Margin Between Buttons</string>
     <string name="app_btn_create_group">Create Group</string>
+    <!-- Avatar menu footer: "V" + versionName + "(" + versionCode + ")" -->
+    <string name="app_version_label" translatable="false">V%1$s(%2$s)</string>
+
+    <!-- Splash / login / calls readiness (mirrors the master apps) -->
+    <string name="app_not_logged_in" translatable="true">Not logged in</string>
+    <string name="app_calls_may_not_ring" translatable="true">Incoming calls may not ring: %1$s</string>
 </resources>

@@ -4,9 +4,9 @@ dokka = "2.0.0"
 lintApi = "31.9.1"  # AGP + 23
 binaryCompatibilityValidator = "0.16.3"
 cardsAndroid = "1.0.0"
-chatuikitComposeAndroid = "6.3.0"
-chatuikitCoreAndroid = "6.3.0"
-chatuikitKotlinAndroid = "6.3.0"
+chatuikitComposeAndroid = "6.4.0"
+chatuikitCoreAndroid = "6.4.0"
+chatuikitKotlinAndroid = "6.4.0"
 coreTesting = "2.2.0"
 espressoContrib = "3.7.0"
 junitVintageEngine = "6.1.1"
@@ -132,6 +132,8 @@ androidx-rules = { group = "androidx.test", name = "rules", version.ref = "rules
 screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshotTest" }
 
 lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lintApi" }
+lint-tests = { module = "com.android.tools.lint:lint-tests", version.ref = "lintApi" }
+lint = { module = "com.android.tools.lint:lint", version.ref = "lintApi" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

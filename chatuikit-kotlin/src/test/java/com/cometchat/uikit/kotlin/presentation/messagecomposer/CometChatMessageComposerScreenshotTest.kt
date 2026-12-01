@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.messagecomposer
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
@@ -28,6 +29,7 @@ import com.cometchat.uikit.kotlin.presentation.messagecomposer.ui.CometChatMessa
 import com.cometchat.uikit.kotlin.presentation.messagecomposer.utils.MessageComposerViewHolderListener
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.After
 import org.junit.Before
@@ -78,6 +80,9 @@ class CometChatMessageComposerScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     // ==================== Constants ====================
 
     private companion object {
@@ -100,6 +105,8 @@ class CometChatMessageComposerScreenshotTest {
     fun setup() {
         originalZone = java.util.TimeZone.getDefault()
         java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("GMT"))
+        // The Arabic variants must not leave the kit's cached locale behind (ENG-57196).
+        resetKitLocaleCache()
         cometChatMock = org.mockito.Mockito.mockStatic(com.cometchat.chat.core.CometChat::class.java)
         val mockLoggedInUser = mock<User>()
         whenever(mockLoggedInUser.uid).thenReturn("logged-in-user")
@@ -112,6 +119,7 @@ class CometChatMessageComposerScreenshotTest {
     fun tearDown() {
         java.util.TimeZone.setDefault(originalZone)
         cometChatMock.close()
+        resetKitLocaleCache()
     }
 
     // ==================== Section 1: UI States ====================
@@ -462,6 +470,8 @@ class CometChatMessageComposerScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> CometChatMessageComposer
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -482,9 +492,6 @@ class CometChatMessageComposerScreenshotTest {
                 )
             )
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             // Idle first, then lay out: the activity runs its own traversal off the
             // looper and sizes the container to the window. Idling after the manual
@@ -570,4 +577,116 @@ class CometChatMessageComposerScreenshotTest {
             }
         }
     }
+
+    // ENG-57196: the reply/edit preview strip sits at the composer's start (right) in RTL;
+    // light/dark × English/Arabic (kit strings)
+
+    @Test
+    fun stateReplying_rtl() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setReplyMessage(createRtlReplyMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun stateReplying_rtl_dark() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setReplyMessage(createRtlReplyMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun stateReplying_rtl_arabic() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setReplyMessage(createRtlReplyMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun stateReplying_rtl_arabic_dark() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setReplyMessage(createRtlReplyMessage())
+            }
+        }
+    }
+
+    @Test
+    fun stateEditing_rtl() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setEditMessage(createEditMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun stateEditing_rtl_dark() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setEditMessage(createEditMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun stateEditing_rtl_arabic() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setEditMessage(createEditMessage())
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun stateEditing_rtl_arabic_dark() {
+        launchAndCapture(rtl = true) { activity ->
+            CometChatMessageComposer(activity).apply {
+                setUser(createTargetUser())
+                setViewModel(createViewModel())
+                setEditMessage(createEditMessage())
+            }
+        }
+    }
+
+    // The SDK constructor is (receiverId, text, receiverType).
+    private fun createEditMessage(): TextMessage =
+        TextMessage("user-1", "This is a message being edited", CometChatConstants.RECEIVER_TYPE_USER).apply {
+            id = 1001
+            sender = createTargetUser()
+            sentAt = FIXED_TIMESTAMP
+        }
+
+    private fun createRtlReplyMessage(): TextMessage =
+        TextMessage("logged-in-user", "Hey, did you see the latest update?", CometChatConstants.RECEIVER_TYPE_USER).apply {
+            id = 2001
+            sender = createTargetUser()
+            sentAt = FIXED_TIMESTAMP - 300L
+        }
 }

@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatCallActionBubble">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatCallActionBubbleCornerRadius" format="dimension" />
         <attr name="cometchatCallActionBubbleStrokeWidth" format="dimension" />

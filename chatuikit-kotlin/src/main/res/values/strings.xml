@@ -24,6 +24,15 @@
     <string name="cometchat_cancel_call" translatable="true">Cancelled</string>
     <string name="cometchat_rejected_call" translatable="true">Rejected</string>
     <string name="cometchat_busy_call" translatable="true">Busy</string>
+    <string name="cometchat_call_status_outgoing" translatable="true">Outgoing Call</string>
+    <string name="cometchat_call_status_incoming" translatable="true">Incoming Call</string>
+    <string name="cometchat_call_status_accepted" translatable="true">Call accepted</string>
+    <string name="cometchat_call_status_ended" translatable="true">Call Ended</string>
+    <string name="cometchat_call_status_unanswered" translatable="true">Call unanswered</string>
+    <string name="cometchat_call_status_missed" translatable="true">Missed Call</string>
+    <string name="cometchat_call_status_cancelled" translatable="true">Call Cancelled</string>
+    <string name="cometchat_call_status_rejected" translatable="true">Call Rejected</string>
+    <string name="cometchat_call_status_busy" translatable="true">Call Busy</string>
     <string name="cometchat_you" translatable="true">You</string>
     <string name="cometchat_edit" translatable="true">Edit</string>
     <string name="cometchat_delete" translatable="true">Delete</string>
@@ -153,6 +162,7 @@
     <string name="cometchat_text_translated" translatable="true">Text Translated</string>
     <string name="cometchat_composer_place_holder_text" translatable="true">Type your message…</string>
     <string name="cometchat_last_seen" translatable="true">Last seen</string>
+    <string name="cometchat_last_seen_date_at_time" translatable="true">%1$s at %2$s</string>
     <string name="cometchat_conversation_delete_error" translatable="true">Unable to delete conversation</string>
     <string name="cometchat_message_info" translatable="true">Message Info</string>
     <string name="cometchat_read" translatable="true">Read</string>
@@ -492,4 +502,18 @@
     <string name="cometchat_a11y_audio_recorder">Audio recorder</string>
     <string name="cometchat_a11y_waveform_recording_amplitude">Audio waveform showing recording amplitude</string>
     <string name="cometchat_a11y_waveform_playback_progress">Audio waveform showing playback progress</string>
+    <string name="cometchat_tap_to_retry" translatable="true">Tap to retry</string>
+    <string name="cometchat_loading" translatable="true">Loading…</string>
+    <string name="cometchat_notifications" translatable="true">Notifications</string>
+    <string name="cometchat_notification_feed_empty_title" translatable="true">Nothing here yet</string>
+    <string name="cometchat_notification_feed_empty_subtitle" translatable="true">New activity will appear here when available.</string>
+    <string name="cometchat_notification_unavailable" translatable="true">Unable to display notification</string>
+    <string name="cometchat_load_more_failed" translatable="true">Couldn\'t load more</string>
+
+    <!-- File size, number then unit (file bubble subtitle) -->
+    <string name="cometchat_file_size_b" translatable="true">%1$s B</string>
+    <string name="cometchat_file_size_kb" translatable="true">%1$s KB</string>
+    <string name="cometchat_file_size_mb" translatable="true">%1$s MB</string>
+    <string name="cometchat_file_size_gb" translatable="true">%1$s GB</string>
+    <string name="cometchat_file_size_tb" translatable="true">%1$s TB</string>
 </resources>

@@ -23,6 +23,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
+        android:textAlignment="viewStart"
         android:textColor="?attr/cometchatTextColorPrimary" />
 
     <ImageView
@@ -31,7 +32,7 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
-        android:contentDescription="@null"
+        android:contentDescription="@string/cometchat_unban"
         android:focusable="true"
         android:padding="8dp"
         android:scaleType="fitCenter"

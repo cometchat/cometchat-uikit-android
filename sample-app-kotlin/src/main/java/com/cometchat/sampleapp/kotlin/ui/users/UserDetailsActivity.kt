@@ -283,18 +283,10 @@ class UserDetailsActivity : AppCompatActivity() {
                 binding.infoMessage.visibility = View.VISIBLE
                 
                 if (u.isBlockedByMe) {
-                    binding.tvInfoMessage.text = String.format(
-                        "%s %s",
-                        getString(R.string.you_have_blocked_this_user),
-                        u.name
-                    )
+                    binding.tvInfoMessage.text = getString(R.string.you_have_blocked_this_user, u.name)
                     binding.tvBlock.text = getString(R.string.unblock_user)
                 } else {
-                    binding.tvInfoMessage.text = String.format(
-                        "%s %s",
-                        u.name,
-                        getString(R.string.has_blocked_you)
-                    )
+                    binding.tvInfoMessage.text = getString(R.string.has_blocked_you, u.name)
                 }
                 
                 binding.userStatus.visibility = View.GONE
@@ -323,7 +315,7 @@ class UserDetailsActivity : AppCompatActivity() {
             setSubtitleText(getString(R.string.block_user_message))
             setPositiveButtonText(getString(R.string.block))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@UserDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 blockUser()
@@ -351,7 +343,7 @@ class UserDetailsActivity : AppCompatActivity() {
             setSubtitleText(getString(R.string.unblock_user_message))
             setPositiveButtonText(getString(R.string.unblock))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@UserDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 unblockUser()
@@ -377,9 +369,9 @@ class UserDetailsActivity : AppCompatActivity() {
             setConfirmDialogIconTint(CometChatTheme.getErrorColor(this@UserDetailsActivity))
             setTitleText(getString(R.string.delete_chat_title))
             setSubtitleText(getString(R.string.delete_chat_message))
-            setPositiveButtonText(getString(R.string.delete))
+            setPositiveButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@UserDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 deleteChat()

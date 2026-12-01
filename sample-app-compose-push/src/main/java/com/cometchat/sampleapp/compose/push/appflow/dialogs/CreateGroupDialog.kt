@@ -1,5 +1,6 @@
 package com.cometchat.sampleapp.compose.push.appflow.dialogs
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -63,10 +65,10 @@ private enum class CreateDialogState {
 /**
  * Group type options for the segmented toggle.
  */
-private enum class GroupTypeOption(val value: String, val label: String) {
-    PUBLIC(CometChatConstants.GROUP_TYPE_PUBLIC, "Public"),
-    PRIVATE(CometChatConstants.GROUP_TYPE_PRIVATE, "Private"),
-    PASSWORD(CometChatConstants.GROUP_TYPE_PASSWORD, "Protected")
+private enum class GroupTypeOption(val value: String, @StringRes val label: Int) {
+    PUBLIC(CometChatConstants.GROUP_TYPE_PUBLIC, R.string.app_group_type_public),
+    PRIVATE(CometChatConstants.GROUP_TYPE_PRIVATE, R.string.app_group_type_private),
+    PASSWORD(CometChatConstants.GROUP_TYPE_PASSWORD, R.string.app_group_type_protected)
 }
 
 /**
@@ -89,6 +91,7 @@ fun CreateGroupDialog(
     var selectedGroupType by remember { mutableStateOf(GroupTypeOption.PUBLIC) }
     var dialogState by remember { mutableStateOf(CreateDialogState.IDLE) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val createGroupFailed = stringResource(R.string.app_create_group_failed)
     
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -148,7 +151,7 @@ fun CreateGroupDialog(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_group),
-                        contentDescription = "Group Icon",
+                        contentDescription = stringResource(R.string.app_group_icon),
                         modifier = Modifier.size(48.dp),
                         tint = iconTintHighlight
                     )
@@ -159,7 +162,7 @@ fun CreateGroupDialog(
             
             // Title
             Text(
-                text = "New Group",
+                text = stringResource(R.string.app_new_group),
                 style = CometChatTheme.typography.heading2Medium,
                 color = textColorPrimary,
                 textAlign = TextAlign.Center
@@ -169,7 +172,7 @@ fun CreateGroupDialog(
             
             // Group Type label
             Text(
-                text = "Group Type",
+                text = stringResource(R.string.app_group_type),
                 style = CometChatTheme.typography.caption1Medium,
                 color = textColorPrimary,
                 modifier = Modifier.fillMaxWidth()
@@ -209,7 +212,7 @@ fun CreateGroupDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = option.label,
+                                text = stringResource(option.label),
                                 style = CometChatTheme.typography.bodyRegular,
                                 color = if (isSelected) primaryColor else textColorSecondary
                             )
@@ -222,7 +225,7 @@ fun CreateGroupDialog(
             
             // Group Name label
             Text(
-                text = "Name",
+                text = stringResource(R.string.app_group_name_label),
                 style = CometChatTheme.typography.caption1Medium,
                 color = textColorPrimary,
                 modifier = Modifier.fillMaxWidth()
@@ -257,7 +260,7 @@ fun CreateGroupDialog(
                         Box {
                             if (groupName.isEmpty()) {
                                 Text(
-                                    text = "Enter group name",
+                                    text = stringResource(R.string.app_enter_group_name),
                                     style = CometChatTheme.typography.bodyRegular,
                                     color = textColorTertiary
                                 )
@@ -274,7 +277,7 @@ fun CreateGroupDialog(
                 
                 // Password label
                 Text(
-                    text = "Password",
+                    text = stringResource(R.string.app_password),
                     style = CometChatTheme.typography.caption1Medium,
                     color = textColorPrimary,
                     modifier = Modifier.fillMaxWidth()
@@ -305,7 +308,7 @@ fun CreateGroupDialog(
                             Box {
                                 if (password.isEmpty()) {
                                     Text(
-                                        text = "Enter the password",
+                                        text = stringResource(R.string.app_enter_the_password),
                                         style = CometChatTheme.typography.bodyRegular,
                                         color = textColorTertiary
                                     )
@@ -351,7 +354,7 @@ fun CreateGroupDialog(
                                 },
                                 onError = { exception ->
                                     dialogState = CreateDialogState.ERROR
-                                    errorMessage = exception.message ?: "Failed to create group"
+                                    errorMessage = exception.message ?: createGroupFailed
                                     onError(exception)
                                 }
                             )
@@ -379,7 +382,7 @@ fun CreateGroupDialog(
                         )
                     } else {
                         Text(
-                            text = "Create Group",
+                            text = stringResource(R.string.app_create_group),
                             style = CometChatTheme.typography.caption1Medium,
                             color = Color.White,
                             textAlign = TextAlign.Center

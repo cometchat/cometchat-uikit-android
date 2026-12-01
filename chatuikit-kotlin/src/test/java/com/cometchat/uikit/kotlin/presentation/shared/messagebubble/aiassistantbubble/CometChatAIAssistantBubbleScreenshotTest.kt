@@ -16,6 +16,7 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.AIAssistantMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -63,6 +64,9 @@ class CometChatAIAssistantBubbleScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/aiassistantbubble"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
@@ -154,6 +158,8 @@ class CometChatAIAssistantBubbleScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -179,9 +185,6 @@ class CometChatAIAssistantBubbleScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             // Idle first, then lay out: the activity runs its own traversal off the

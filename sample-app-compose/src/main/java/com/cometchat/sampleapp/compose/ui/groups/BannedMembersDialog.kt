@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -36,6 +37,7 @@ import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
+import com.cometchat.sampleapp.compose.R as AppR
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.shared.defaultstates.CometChatEmptyState
 import com.cometchat.uikit.compose.presentation.users.ui.CometChatUsersListItem
@@ -98,7 +100,7 @@ fun BannedMembersDialog(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Banned Members",
+                            text = stringResource(AppR.string.app_banned_members),
                             style = CometChatTheme.typography.heading3Bold,
                             color = textColorPrimary
                         )
@@ -107,7 +109,7 @@ fun BannedMembersDialog(
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 painter = painterResource(id = R.drawable.cometchat_ic_back),
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.cometchat_a11y_back),
                                 tint = CometChatTheme.colorScheme.iconTintPrimary
                             )
                         }
@@ -130,8 +132,8 @@ fun BannedMembersDialog(
                     }
                     bannedMembers.isEmpty() -> {
                         CometChatEmptyState(
-                            title = "No Banned Members",
-                            subtitle = "There are no banned members in this group"
+                            title = stringResource(AppR.string.app_no_banned_members),
+                            subtitle = stringResource(AppR.string.app_no_banned_members_subtitle)
                         )
                     }
                     else -> {
@@ -180,7 +182,7 @@ private fun BannedMemberItem(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.cometchat_ic_close),
-                    contentDescription = "Unban",
+                    contentDescription = stringResource(R.string.cometchat_unban),
                     tint = CometChatTheme.colorScheme.errorColor
                 )
             }

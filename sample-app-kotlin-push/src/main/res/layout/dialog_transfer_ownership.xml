@@ -32,7 +32,8 @@
             android:layout_marginStart="@dimen/cometchat_margin_2"
             android:layout_marginEnd="@dimen/cometchat_margin_2"
             android:layout_marginBottom="@dimen/cometchat_margin_1"
-            android:text="@string/app_something_went_wrong"
+            android:text="@string/cometchat_something_went_wrong_please_try_again"
+            android:textAlignment="viewStart"
             android:textAppearance="?attr/cometchatTextAppearanceCaption1Regular"
             android:textColor="?attr/cometchatErrorColor"
             android:visibility="gone" />
@@ -62,7 +63,7 @@
                     android:id="@+id/tv_ownership"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/app_transfer_ownership_text"
+                    android:text="@string/cometchat_transfer_ownership"
                     android:textAlignment="center"
                     android:textAppearance="?attr/cometchatTextAppearanceButtonMedium"
                     android:textColor="?attr/cometchatColorWhite" />

@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatCreatePoll">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatCreatePollTitleTextAppearance" format="reference" />
         <attr name="cometchatCreatePollTitleTextColor" format="color" />

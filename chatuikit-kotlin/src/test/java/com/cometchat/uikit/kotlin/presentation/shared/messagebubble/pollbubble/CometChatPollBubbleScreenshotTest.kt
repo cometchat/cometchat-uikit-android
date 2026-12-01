@@ -17,6 +17,7 @@ import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -55,6 +56,9 @@ class CometChatPollBubbleScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/pollbubble"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
@@ -152,6 +156,8 @@ class CometChatPollBubbleScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -177,9 +183,6 @@ class CometChatPollBubbleScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             // Idle first, then lay out: the activity runs its own traversal off the
@@ -202,15 +205,19 @@ class CometChatPollBubbleScreenshotTest {
         question: String = "Which colour?",
         options: List<String> = listOf("Red", "Blue", "Green"),
         counts: List<Int> = listOf(2, 3, 0),
+        outgoing: Boolean = false,
     ): (ComponentActivity) -> View = { activity ->
         CometChatPollBubble(activity).apply {
+            // The message list applies the outgoing poll style through the outgoing
+            // bubble theme; a standalone bubble falls back to the incoming one.
+            if (outgoing) setStyle(R.style.CometChatOutgoingPollBubbleStyle)
             setMessage(MockFactory.createPollMessage(question, options, counts))
         }
     }
 
     @Test fun threeOptions_incoming() = capture { poll()(it) }
 
-    @Test fun threeOptions_outgoing() = capture(outgoing = true) { poll()(it) }
+    @Test fun threeOptions_outgoing() = capture(outgoing = true) { poll(outgoing = true)(it) }
 
     @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
     @Test fun threeOptions_incoming_dark() = capture { poll()(it) }
@@ -219,7 +226,7 @@ class CometChatPollBubbleScreenshotTest {
         capture { poll("Ship it?", listOf("Yes", "No"), listOf(7, 4))(it) }
 
     @Test fun twoOptions_outgoing() =
-        capture(outgoing = true) { poll("Ship it?", listOf("Yes", "No"), listOf(7, 4))(it) }
+        capture(outgoing = true) { poll("Ship it?", listOf("Yes", "No"), listOf(7, 4), outgoing = true)(it) }
 
     @Test fun noVotesYet_incoming() = capture { poll(counts = listOf(0, 0, 0))(it) }
 
@@ -230,5 +237,5 @@ class CometChatPollBubbleScreenshotTest {
 
     @Test fun threeOptions_incoming_rtl() = capture(rtl = true) { poll()(it) }
 
-    @Test fun threeOptions_outgoing_rtl() = capture(outgoing = true, rtl = true) { poll()(it) }
+    @Test fun threeOptions_outgoing_rtl() = capture(outgoing = true, rtl = true) { poll(outgoing = true)(it) }
 }

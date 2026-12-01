@@ -2,6 +2,7 @@
 <resources>
     <declare-styleable name="CometChatConversations">
         <attr name="cometchatConversationsStyle" format="reference" />
+        <attr name="cometchatLayoutDirection" />
         <!-- Color Attributes -->
         <attr name="cometchatConversationsBackIconTint" format="color" />
         <attr name="cometchatConversationsStrokeColor" format="color" />

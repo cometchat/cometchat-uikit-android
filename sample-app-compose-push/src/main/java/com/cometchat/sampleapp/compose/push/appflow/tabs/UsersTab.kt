@@ -29,7 +29,6 @@ fun UsersTab(
     ) {
         CometChatUsers(
             modifier = Modifier.fillMaxSize(),
-            title = "Users",
             hideBackIcon = true,
             onItemClick = { user ->
                 onUserClick(user)

@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatAudioBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatAudioBubbleBackgroundColor" format="color" />
         <attr name="cometchatAudioBubbleBackgroundDrawable" format="reference" />
         <attr name="cometchatAudioBubbleCornerRadius" format="dimension" />

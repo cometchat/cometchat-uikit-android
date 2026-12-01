@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.groupmembers
 
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
@@ -36,6 +37,7 @@ import com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar.CometC
 import com.cometchat.uikit.kotlin.presentation.utils.captureWithPopups
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +67,9 @@ class CometChatGroupMembersScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/groupmembers"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     // ==================== Constants ====================
 
@@ -677,6 +682,8 @@ class CometChatGroupMembersScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> CometChatGroupMembers
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -696,9 +703,6 @@ class CometChatGroupMembersScreenshotTest {
                 )
             )
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             ShadowLooper.idleMainLooper()
 
@@ -989,4 +993,42 @@ class CometChatGroupMembersScreenshotTest {
             view
         }
     }
+
+    // ── ENG-57299: row texts take the row's direction; long names are cut at their end ──
+    // A long English name ending in "!", an Arabic name and a short English name ending in "!".
+    // In an RTL list the English names read as one RTL paragraph (the "!" sits at the row's end,
+    // on the left; the long name is cut at its end, the "…" next to the avatar side). LTR rows
+    // are unchanged. Light/dark × English (LTR) / Arabic kit strings (`ar`, RTL).
+
+    /** The `ar` variants below must not leave the kit's cached locale behind (see [resetKitLocaleCache]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
+    private fun longNameMembers(): List<GroupMember> = listOf(
+        createMember("long", "Alexander Maximilian Montgomery-Wellington the Third!", CometChatConstants.SCOPE_ADMIN, CometChatConstants.USER_STATUS_ONLINE),
+        createMember("ar", "جورج آلان", CometChatConstants.SCOPE_MODERATOR, CometChatConstants.USER_STATUS_OFFLINE),
+        createMember("bang", "George Alan!", CometChatConstants.SCOPE_PARTICIPANT, CometChatConstants.USER_STATUS_ONLINE),
+    ) + createGroupMembers(2)
+
+    private fun captureLongNames(rtl: Boolean) = launchAndCapture(rtl = rtl) { activity ->
+        CometChatGroupMembers(activity).apply {
+            setViewModel(createViewModel(longNameMembers()))
+            setGroup(createGroup())
+        }
+    }
+
+    @Test fun longNames() = captureLongNames(rtl = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark() = captureLongNames(rtl = false)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun longNames_rtl() = captureLongNames(rtl = true)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark_rtl() = captureLongNames(rtl = true)
 }

@@ -1,6 +1,10 @@
 package com.cometchat.uikit.kotlin.presentation.conversations
 
 import android.content.Context
+import android.text.TextUtils
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
@@ -39,6 +43,7 @@ import com.cometchat.uikit.kotlin.presentation.shared.popupmenu.CometChatPopupMe
 import com.cometchat.uikit.kotlin.presentation.utils.captureWithPopups
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -80,6 +85,9 @@ class CometChatConversationsScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/conversations"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     // ==================== Constants ====================
 
@@ -940,6 +948,8 @@ class CometChatConversationsScreenshotTest {
         postAction: ((CometChatConversations) -> Unit)? = null,
         rtl: Boolean = false,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -953,9 +963,6 @@ class CometChatConversationsScreenshotTest {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) view.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             ShadowLooper.idleMainLooper()
 
@@ -1574,4 +1581,77 @@ class CometChatConversationsScreenshotTest {
             view
         }
     }
+
+    /**
+     * ENG-57185 (option A, 16 Nov): every long row text is cut at its end, as on iOS. In an
+     * RTL row a pure-English title keeps its beginning, and the "…" sits at its end; mixed
+     * English-name + Arabic and Arabic text also cut at their end; short text is untouched.
+     */
+    @Test
+    fun longTitles_rtl() = captureLongTitles(rtl = true)
+
+    @Test
+    fun longTitles() = captureLongTitles(rtl = false)
+
+    private fun captureLongTitles(rtl: Boolean) {
+        launchAndCaptureWithPostAction(
+            configure = { activity ->
+                val view = createConversationsView(activity)
+                view.setViewModel(createViewModel(createLongTitleConversations()))
+                view
+            },
+            postAction = ::assertLongTitlesCutAtTheirEnd,
+            rtl = rtl,
+        )
+    }
+
+    /** Every long title and preview keeps its beginning and is cut at its end; short text is whole. */
+    private fun assertLongTitlesCutAtTheirEnd(root: View) {
+        val shown = mutableListOf<TextView>()
+        fun collect(v: View) {
+            if (v is TextView && v.isShown && !v.text.isNullOrEmpty()) shown += v
+            if (v is ViewGroup) for (i in 0 until v.childCount) collect(v.getChildAt(i))
+        }
+        collect(root)
+        val long = LONG_TITLE_ROWS.filter { it.first != "Thor" }.flatMap { listOf(it.first, it.second) }
+        for (text in long) {
+            val tv = shown.singleOrNull { it.text.toString() == text }
+            assertNotNull("row text not shown: $text", tv)
+            assertEquals("ellipsize for $text", TextUtils.TruncateAt.END, tv!!.ellipsize)
+            val layout = tv.layout
+            assertTrue("$text is not cut", layout.getEllipsisCount(0) > 0)
+            assertTrue(
+                "$text lost its beginning (ellipsis starts at ${layout.getEllipsisStart(0)})",
+                layout.getEllipsisStart(0) > 0,
+            )
+            assertEquals("$text is cut but not at its end", text.length, layout.getEllipsisStart(0) + layout.getEllipsisCount(0))
+        }
+        for (text in listOf("Thor", "On my way!")) {
+            val tv = shown.single { it.text.toString() == text }
+            assertEquals("$text should not be cut", 0, tv.layout.getEllipsisCount(0))
+        }
+    }
+
+    private fun createLongTitleConversations(): List<Conversation> {
+        return LONG_TITLE_ROWS.mapIndexed { i, (name, text) ->
+            val user = createRealUser("long_$i", name, "", CometChatConstants.USER_STATUS_OFFLINE)
+            createRealConversation(
+                conversationId = "conv_long_$i",
+                type = CometChatConstants.CONVERSATION_TYPE_USER,
+                conversationWith = user,
+                lastMessage = createRealTextMessage(text = text, sentAt = NOW, sender = user, id = (i + 1).toLong()),
+            )
+        }
+    }
 }
+
+/** Pure English, pure Arabic, English name + Arabic (mixed), and a short row. */
+private val LONG_TITLE_ROWS = listOf(
+    "Quarterly planning sync with the whole design team" to
+        "Can everyone review the roadmap before Thursday's planning session?",
+    "فريق التصميم والتطوير والتسويق في المكتب الرئيسي" to
+        "هل يمكن للجميع مراجعة الخطة قبل اجتماع يوم الخميس القادم؟",
+    "Andrew Joseph Montgomery and the planning team" to
+        "Andrew Joseph بدأ مكالمة جماعية مع فريق التصميم والتطوير والتسويق",
+    "Thor" to "On my way!",
+)

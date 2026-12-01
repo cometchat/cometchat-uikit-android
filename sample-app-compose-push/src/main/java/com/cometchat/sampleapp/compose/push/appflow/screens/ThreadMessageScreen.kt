@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cometchat.chat.models.BaseMessage
@@ -43,6 +44,7 @@ import com.cometchat.uikit.compose.presentation.messagelist.ui.CometChatMessageL
 import com.cometchat.uikit.compose.presentation.threadheader.ui.CometChatThreadHeader
 import com.cometchat.uikit.compose.presentation.threadheader.ui.ThreadSubscriptionBell
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.sampleapp.compose.push.R as AppR
 import com.cometchat.sampleapp.compose.push.appflow.components.BlockedUserBanner
 import com.cometchat.sampleapp.compose.push.appflow.viewmodels.ThreadMessageViewModel
 
@@ -88,7 +90,7 @@ fun ThreadMessageScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Thread",
+                            text = stringResource(AppR.string.app_thread),
                             style = CometChatTheme.typography.heading3Bold,
                             color = textColorPrimary
                         )
@@ -105,7 +107,7 @@ fun ThreadMessageScreen(
                     IconButton(onClick = onBackPress) {
                         Icon(
                             painter = painterResource(id = R.drawable.cometchat_ic_back),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.cometchat_a11y_back),
                             tint = CometChatTheme.colorScheme.iconTintPrimary
                         )
                     }

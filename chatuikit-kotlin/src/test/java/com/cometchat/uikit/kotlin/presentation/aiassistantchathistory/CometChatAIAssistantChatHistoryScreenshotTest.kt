@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.aiassistantchathistory
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.content.res.Configuration
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,7 @@ import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.core.viewmodel.CometChatAIAssistantChatHistoryViewModel
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.aiassistantchathistory.ui.CometChatAIAssistantChatHistory
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -63,12 +65,20 @@ import org.robolectric.shadows.ShadowLooper
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatAIAssistantChatHistoryScreenshotTest {
 
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57197).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
     @get:Rule
     val roborazziRule = RoborazziRule(
         options = RoborazziRule.Options(
             outputDirectoryPath = "../screenshot-gallery/kotlin/aiassistantchathistory"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
@@ -114,20 +124,18 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
         var served = false
         requests = Mockito.mockConstruction(MessagesRequest::class.java) { request, _ ->
             Mockito.doAnswer { invocation ->
-                @Suppress("UNCHECKED_CAST")
-                val listener = invocation.arguments[0]
-                    as CometChat.CallbackListener<List<BaseMessage>>
+                val listener = invocation.arguments[0] as CometChat.MessageFetchListener
                 when {
                     messages != null && !served -> {
                         served = true
-                        listener.onSuccess(messages)
+                        listener.onServerMessages(messages)
                     }
-                    messages != null -> listener.onSuccess(emptyList())
+                    messages != null -> listener.onServerMessages(emptyList())
                     failure != null -> listener.onError(failure)
                     else -> Unit // still in flight
                 }
                 Unit
-            }.`when`(request).fetchPrevious(Mockito.any<com.cometchat.chat.core.CometChat.CallbackListener<List<com.cometchat.chat.models.BaseMessage>>>())
+            }.`when`(request).fetchPrevious(Mockito.any<CometChat.MessageFetchListener>())
         }
     }
 
@@ -141,6 +149,8 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
     }
 
     private fun capture(expect: String, rtl: Boolean = false) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -179,9 +189,6 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             val widthSpec = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY)
@@ -277,6 +284,66 @@ class CometChatAIAssistantChatHistoryScreenshotTest {
 
     @Test
     fun content_rtl() {
+        answerWith(messages = history(6))
+        capture("content", rtl = true)
+    }
+
+    // ENG-57186: each row's text at the row's start (right), keeping its own reading order
+
+    private fun historyOf(vararg texts: String): List<BaseMessage> =
+        texts.mapIndexed { i, text ->
+            MockFactory.createTextMessage(id = (i + 1).toLong(), text = text, sentAt = FIXED_SENT_AT)
+        }
+
+    private val englishRows = arrayOf("Plan my trip to Lisbon?", "Summarise this article.", "Chat 3")
+    private val arabicRows = arrayOf("خطط لرحلتي إلى لشبونة؟", "لخص هذا المقال.", "محادثة ٣")
+
+    @Test
+    fun content_rtl_english() {
+        answerWith(messages = historyOf(*englishRows))
+        capture("content", rtl = true)
+    }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun content_rtl_english_dark() {
+        answerWith(messages = historyOf(*englishRows))
+        capture("content", rtl = true)
+    }
+
+    @Test
+    fun content_rtl_arabic() {
+        answerWith(messages = historyOf(*arabicRows))
+        capture("content", rtl = true)
+    }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun content_rtl_arabic_dark() {
+        answerWith(messages = historyOf(*arabicRows))
+        capture("content", rtl = true)
+    }
+
+    // ENG-57197: kit labels sit at the start (right) in RTL; light/dark × English/Arabic kit strings (`ar` qualifier; ENG-57186's
+    // content_rtl_arabic* above use Arabic row text instead)
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun content_rtl_dark() {
+        answerWith(messages = history(6))
+        capture("content", rtl = true)
+    }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test
+    fun content_rtl_kitArabic() {
+        answerWith(messages = history(6))
+        capture("content", rtl = true)
+    }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun content_rtl_kitArabic_dark() {
         answerWith(messages = history(6))
         capture("content", rtl = true)
     }

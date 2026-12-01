@@ -32,6 +32,7 @@ import com.cometchat.sampleapp.kotlin.databinding.DialogBannedMembersBinding
 import com.cometchat.sampleapp.kotlin.databinding.DialogGroupMembersBinding
 import com.cometchat.sampleapp.kotlin.ui.messages.PinnedMessagesActivity
 import com.cometchat.sampleapp.kotlin.utils.PassedEntity
+import com.cometchat.sampleapp.kotlin.utils.AppDigits
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.kotlin.presentation.shared.dialog.CometChatConfirmDialog
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
@@ -261,7 +262,7 @@ class GroupDetailsActivity : AppCompatActivity() {
             progressBar = dialogBinding.progress
             btnText = dialogBinding.tvAddMembers
             
-            val addMembersTitle = getString(R.string.add_members)
+            val addMembersTitle = getString(com.cometchat.uikit.kotlin.R.string.cometchat_add_members)
             
             // Set initial title to "Add Members"
             dialogBinding.addMembers.setTitle(addMembersTitle)
@@ -277,7 +278,7 @@ class GroupDetailsActivity : AppCompatActivity() {
                 val title = if (selectedUsers.isEmpty()) {
                     addMembersTitle
                 } else {
-                    "${selectedUsers.size} ${getString(R.string.selected)}"
+                    getString(com.cometchat.uikit.kotlin.R.string.cometchat_selection_count, selectedUsers.size)
                 }
                 dialogBinding.addMembers.setTitle(title)
             }
@@ -455,11 +456,11 @@ class GroupDetailsActivity : AppCompatActivity() {
     private fun showUnbanConfirmation(member: GroupMember, group: Group, dialogBinding: DialogBannedMembersBinding) {
         confirmDialog = CometChatConfirmDialog(this, com.cometchat.uikit.kotlin.R.style.CometChatConfirmDialogStyle)
         confirmDialog?.apply {
-            setTitleText("Unban ${member.name}")
-            setSubtitleText("Are you sure you want to unban ${member.name}?")
-            setPositiveButtonText("Unban")
+            setTitleText(getString(R.string.app_unban_member_title, member.name))
+            setSubtitleText(getString(R.string.app_unban_member_message, member.name))
+            setPositiveButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_unban))
             setPositiveButtonBackgroundColor(CometChatTheme.getPrimaryColor(this@GroupDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 unbanMember(member, group, dialogBinding)
@@ -627,13 +628,10 @@ class GroupDetailsActivity : AppCompatActivity() {
             // Group Name
             binding.groupName.text = g.name
 
-            // Member count (matching master-app-kotlin2 format)
-            val memberText = if (g.membersCount > 1) {
-                "${g.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_members)}"
-            } else {
-                "${g.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_member)}"
-            }
-            binding.memberCount.text = memberText
+            // Member count, in the app language's digits
+            binding.memberCount.text = resources.getQuantityString(
+                R.plurals.app_members_count, g.membersCount, AppDigits.format(this, g.membersCount)
+            )
 
             // Show info banner if user is no longer part of the group
             binding.infoMessage.visibility = if (!g.isJoined) View.VISIBLE else View.GONE
@@ -708,7 +706,7 @@ class GroupDetailsActivity : AppCompatActivity() {
             setSubtitleText(getString(R.string.leave_group_confirmation))
             setPositiveButtonText(getString(R.string.leave))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@GroupDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 leaveGroup()
@@ -752,9 +750,9 @@ class GroupDetailsActivity : AppCompatActivity() {
             setConfirmDialogIconTint(CometChatTheme.getErrorColor(this@GroupDetailsActivity))
             setTitleText(getString(R.string.delete_chat_title))
             setSubtitleText(getString(R.string.delete_chat_message))
-            setPositiveButtonText(getString(R.string.delete))
+            setPositiveButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@GroupDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 deleteChat()
@@ -802,9 +800,9 @@ class GroupDetailsActivity : AppCompatActivity() {
             setConfirmDialogIconTint(CometChatTheme.getErrorColor(this@GroupDetailsActivity))
             setTitleText(getString(R.string.delete_and_exit))
             setSubtitleText(getString(R.string.delete_group_confirmation))
-            setPositiveButtonText(getString(R.string.delete))
+            setPositiveButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete))
             setPositiveButtonBackgroundColor(CometChatTheme.getErrorColor(this@GroupDetailsActivity))
-            setNegativeButtonText(getString(R.string.cancel))
+            setNegativeButtonText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel))
             setOnPositiveButtonClick {
                 showPositiveButtonProgress(true)
                 deleteGroup()

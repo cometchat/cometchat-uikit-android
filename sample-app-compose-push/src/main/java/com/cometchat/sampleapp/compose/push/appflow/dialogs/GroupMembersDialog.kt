@@ -10,8 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import com.cometchat.chat.models.Group
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.groupmembers.ui.CometChatGroupMembers
 import com.cometchat.uikit.compose.theme.CometChatTheme
 
@@ -47,7 +49,7 @@ fun GroupMembersDialog(
         ) {
             CometChatGroupMembers(
                 group = group,
-                title = "Members",
+                title = stringResource(R.string.cometchat_group_members),
                 hideBackButton = false,
                 onBackPress = onDismiss
             )

@@ -13,10 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
 import com.cometchat.sampleapp.compose.navigation.RouteEntities
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.groupmembers.ui.CometChatGroupMembers
 import com.cometchat.uikit.compose.theme.CometChatTheme
 
@@ -60,7 +62,7 @@ fun GroupMembersScreen(
         group?.let { g ->
             CometChatGroupMembers(
                 group = g,
-                title = "Members",
+                title = stringResource(R.string.cometchat_group_members),
                 hideBackButton = false,
                 onBackPress = onBackPress
             )

@@ -22,7 +22,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawablePadding="@dimen/cometchat_padding_2"
-            android:gravity="center_vertical"
+            android:gravity="center_vertical|start"
+            android:textAlignment="viewStart"
             android:padding="@dimen/cometchat_padding_4"
             android:text="@string/app_create_conversation"
             android:textColor="?attr/cometchatTextColorPrimary"
@@ -36,7 +37,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawablePadding="@dimen/cometchat_padding_2"
-            android:gravity="center_vertical"
+            android:gravity="center_vertical|start"
+            android:textAlignment="viewStart"
             android:padding="@dimen/cometchat_padding_4"
             android:text="@string/app_saved_messages"
             android:textColor="?attr/cometchatTextColorPrimary"
@@ -56,7 +58,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawablePadding="@dimen/cometchat_padding_2"
-            android:gravity="center_vertical"
+            android:gravity="center_vertical|start"
+            android:textAlignment="viewStart"
             android:padding="@dimen/cometchat_padding_4"
             android:textColor="?attr/cometchatTextColorPrimary"
             app:drawableStartCompat="@drawable/ic_user_profile"
@@ -69,12 +72,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawablePadding="@dimen/cometchat_padding_2"
-            android:gravity="center_vertical"
+            android:gravity="center_vertical|start"
+            android:textAlignment="viewStart"
             android:padding="@dimen/cometchat_padding_4"
             android:text="@string/app_logout"
             android:textColor="?attr/cometchatErrorColor"
             app:drawableStartCompat="@drawable/ic_logout"
             app:drawableTint="?attr/cometchatErrorColor" />
+
+        <!-- App version: "V" + versionName + "(" + versionCode + ")", set by ChatsFragment -->
+        <TextView
+            android:id="@+id/tv_version"
+            style="?attr/cometchatTextAppearanceBodyRegular"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical|start"
+            android:textAlignment="viewStart"
+            android:padding="@dimen/cometchat_padding_4"
+            android:textAppearance="?attr/textAppearanceCaption"
+            android:textColor="?attr/cometchatTextColorSecondary" />
 
     </LinearLayout>
 

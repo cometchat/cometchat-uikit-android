@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatFileBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatFileBubbleBackgroundColor" format="color" />
         <attr name="cometchatFileBubbleBackgroundDrawable" format="reference" />
         <attr name="cometchatFileBubbleStrokeWidth" format="integer" />

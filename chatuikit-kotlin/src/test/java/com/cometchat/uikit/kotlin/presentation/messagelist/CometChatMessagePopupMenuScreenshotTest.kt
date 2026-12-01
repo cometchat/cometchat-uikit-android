@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.messagelist
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -46,6 +47,11 @@ import java.util.TimeZone
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatMessagePopupMenuScreenshotTest {
+
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57196).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
 
     @get:Rule
     val roborazziRule = RoborazziRule(
@@ -180,4 +186,15 @@ class CometChatMessagePopupMenuScreenshotTest {
     // ── right-to-left ───────────────────────────────────────────────────────
 
     @Test fun standard_rtl() = capture(rtl = true) { }
+
+    // ENG-57196: kit labels sit at the start (right) in RTL; light/dark × English/Arabic (kit strings)
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun standard_rtl_dark() = capture(rtl = true) { }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test fun standard_rtl_arabic() = capture(rtl = true) { }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test fun standard_rtl_arabic_dark() = capture(rtl = true) { }
 }

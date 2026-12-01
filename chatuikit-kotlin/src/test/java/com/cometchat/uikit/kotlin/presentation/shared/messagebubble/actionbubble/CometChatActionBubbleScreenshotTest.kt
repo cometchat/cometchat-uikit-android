@@ -13,9 +13,13 @@ import androidx.activity.ComponentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.chat.models.Action
 import com.cometchat.chat.models.MediaMessage
+import com.cometchat.chat.models.User
+import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -47,6 +51,9 @@ class CometChatActionBubbleScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/actionbubble"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
@@ -129,6 +136,8 @@ class CometChatActionBubbleScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -154,9 +163,6 @@ class CometChatActionBubbleScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             // Idle first, then lay out: the activity runs its own traversal off the
@@ -190,4 +196,32 @@ class CometChatActionBubbleScreenshotTest {
     // ── right-to-left ───────────────────────────────────────────────────────
 
     @Test fun shortLine_rtl() = capture(rtl = true) { action("Sender added Receiver to the group")(it) }
+
+    // ── ENG-57301: a group action rendered from the Action itself ───────────
+    // The text is core's GroupActionText sentence, Latin names isolated. The Arabic variants set
+    // RTL on the bubble through the kit setting.
+
+    private fun groupAction(rtl: Boolean): (ComponentActivity) -> View = { activity ->
+        CometChatActionBubble(activity).apply {
+            if (rtl) setCometChatLayoutDirection(CometChatLayoutDirection.RTL)
+            setMessage(Action().apply {
+                type = CometChatConstants.ActionKeys.ACTION_TYPE_GROUP_MEMBER
+                action = CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED
+                actionBy = User().apply { uid = "john"; name = "John Smith" }
+                actionOn = User().apply { uid = "maria"; name = "Maria Lopez" }
+                message = "SERVER TEXT"
+            })
+        }
+    }
+
+    @Test fun groupAction() = capture(configure = groupAction(rtl = false))
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun groupAction_dark() = capture(configure = groupAction(rtl = false))
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test fun groupAction_rtl_kitArabic() = capture(configure = groupAction(rtl = true))
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test fun groupAction_rtl_kitArabic_dark() = capture(configure = groupAction(rtl = true))
 }

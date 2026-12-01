@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
             val readiness = result.valueOrNull() ?: return@ensureRingReady
             if (readiness != RingReadiness.READY) {
                 Log.w(TAG, "Incoming calls may not ring: $readiness")
-                Toast.makeText(this, "Incoming calls may not ring: $readiness", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.app_calls_may_not_ring, readiness.toString()), Toast.LENGTH_LONG).show()
             }
         }
     }

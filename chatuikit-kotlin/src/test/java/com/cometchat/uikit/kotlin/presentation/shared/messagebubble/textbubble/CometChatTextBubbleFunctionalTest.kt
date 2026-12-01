@@ -221,6 +221,68 @@ class CometChatTextBubbleFunctionalTest {
         }
     }
 
+    // ── margins (ENG-41417) ────────────────────────────────────────────────
+
+    private fun textViewMargins(bubble: CometChatTextBubble): ViewGroup.MarginLayoutParams =
+        bubble.getTextView().layoutParams as ViewGroup.MarginLayoutParams
+
+    private fun dp(activity: ComponentActivity, value: Int): Int =
+        (value * activity.resources.displayMetrics.density).toInt()
+
+    @Test
+    fun setTextViewMargin_storesTheHorizontalValuesAsStartAndEnd() {
+        // The setter takes (start, top, end, bottom) in dp and must land them on the
+        // direction-aware MarginLayoutParams fields, not on leftMargin/rightMargin.
+        withBubble { activity, bubble ->
+            bubble.setTextViewMargin(24, 4, 8, 2)
+
+            val lp = textViewMargins(bubble)
+            assertEquals(dp(activity, 24), lp.marginStart)
+            assertEquals(dp(activity, 4), lp.topMargin)
+            assertEquals(dp(activity, 8), lp.marginEnd)
+            assertEquals(dp(activity, 2), lp.bottomMargin)
+        }
+    }
+
+    @Test
+    fun setTextViewMargin_inLtr_startResolvesToTheLeftEdge() {
+        withBubble { activity, bubble ->
+            bubble.setTextViewMargin(24, 0, 8, 0)
+
+            val lp = textViewMargins(bubble)
+            lp.resolveLayoutDirection(View.LAYOUT_DIRECTION_LTR)
+            assertEquals(dp(activity, 24), lp.leftMargin)
+            assertEquals(dp(activity, 8), lp.rightMargin)
+        }
+    }
+
+    @Test
+    fun setTextViewMargin_inRtl_startResolvesToTheRightEdge() {
+        // Same call, mirrored layout: the 24dp the developer meant as "inner side"
+        // has to follow the bubble to the other edge instead of staying on the left.
+        withBubble { activity, bubble ->
+            bubble.setTextViewMargin(24, 0, 8, 0)
+
+            val lp = textViewMargins(bubble)
+            lp.resolveLayoutDirection(View.LAYOUT_DIRECTION_RTL)
+            assertEquals(dp(activity, 8), lp.leftMargin)
+            assertEquals(dp(activity, 24), lp.rightMargin)
+        }
+    }
+
+    @Test
+    fun setTextViewMargin_negativeValues_areTreatedAsZero() {
+        withBubble { _, bubble ->
+            bubble.setTextViewMargin(-1, -1, -1, -1)
+
+            val lp = textViewMargins(bubble)
+            assertEquals(0, lp.marginStart)
+            assertEquals(0, lp.topMargin)
+            assertEquals(0, lp.marginEnd)
+            assertEquals(0, lp.bottomMargin)
+        }
+    }
+
     // ── style ───────────────────────────────────────────────────────────────
 
     @Test

@@ -35,7 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cometchat.chat.constants.CometChatConstants
@@ -46,6 +49,8 @@ import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
 import com.cometchat.sampleapp.compose.R
 import com.cometchat.sampleapp.compose.navigation.RouteEntities
+import com.cometchat.sampleapp.compose.utils.AppDigits
+import com.cometchat.uikit.compose.R as UiKitR
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.AvatarStyle
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.compose.presentation.shared.dialog.CometChatDialog
@@ -142,10 +147,10 @@ fun GroupDetailsScreen(
     // Leave group confirmation dialog
     if (showLeaveDialog) {
         CometChatDialog(
-            title = "Leave Group",
-            message = "Are you sure you want to leave this group?",
-            positiveButtonText = "Leave",
-            negativeButtonText = "Cancel",
+            title = stringResource(R.string.app_leave_group),
+            message = stringResource(R.string.app_leave_group_message),
+            positiveButtonText = stringResource(R.string.app_leave),
+            negativeButtonText = stringResource(UiKitR.string.cometchat_cancel),
             onPositiveClick = {
                 showLeaveDialog = false
                 isLeaving = true
@@ -170,10 +175,10 @@ fun GroupDetailsScreen(
     // Delete chat confirmation dialog
     if (showDeleteChatDialog) {
         CometChatDialog(
-            title = "Delete Chat",
-            message = "Are you sure you want to delete this chat? This action cannot be undone.",
-            positiveButtonText = "Delete",
-            negativeButtonText = "Cancel",
+            title = stringResource(R.string.app_delete_chat),
+            message = stringResource(UiKitR.string.cometchat_conversation_delete_message_subtitle),
+            positiveButtonText = stringResource(UiKitR.string.cometchat_delete),
+            negativeButtonText = stringResource(UiKitR.string.cometchat_cancel),
             onPositiveClick = {
                 showDeleteChatDialog = false
                 group?.let { g ->
@@ -198,10 +203,10 @@ fun GroupDetailsScreen(
     // Delete group confirmation dialog
     if (showDeleteGroupDialog) {
         CometChatDialog(
-            title = "Delete Group",
-            message = "Are you sure you want to delete this group? This action cannot be undone.",
-            positiveButtonText = "Delete",
-            negativeButtonText = "Cancel",
+            title = stringResource(R.string.app_delete_group),
+            message = stringResource(R.string.app_delete_group_message),
+            positiveButtonText = stringResource(UiKitR.string.cometchat_delete),
+            negativeButtonText = stringResource(UiKitR.string.cometchat_cancel),
             onPositiveClick = {
                 showDeleteGroupDialog = false
                 group?.let { g ->
@@ -251,13 +256,13 @@ fun GroupDetailsScreen(
                 IconButton(onClick = onBackPress) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(UiKitR.string.cometchat_a11y_back),
                         tint = colorScheme.iconTintPrimary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Group Info",
+                    text = stringResource(R.string.app_group_info),
                     style = typography.heading2Bold,
                     color = colorScheme.textColorPrimary
                 )
@@ -293,7 +298,7 @@ fun GroupDetailsScreen(
                             tint = colorScheme.textColorPrimary
                         )
                         Text(
-                            text = "You are no longer part of this group",
+                            text = stringResource(R.string.app_no_longer_part_of_group),
                             style = typography.bodyRegular,
                             color = colorScheme.textColorPrimary
                         )
@@ -332,7 +337,7 @@ fun GroupDetailsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     
                     Text(
-                        text = "${group!!.membersCount} members",
+                        text = pluralStringResource(R.plurals.app_members_count, group!!.membersCount, AppDigits.format(LocalContext.current, group!!.membersCount)),
                         style = typography.caption1Regular,
                         color = colorScheme.textColorSecondary,
                         textAlign = TextAlign.Center
@@ -349,7 +354,7 @@ fun GroupDetailsScreen(
                             GroupActionCard(
                                 modifier = Modifier.weight(1f),
                                 icon = R.drawable.ic_group,
-                                label = "View\nMembers",
+                                label = stringResource(R.string.app_view_members_card),
                                 strokeColor = colorScheme.strokeColorLight,
                                 onClick = { onNavigateToMembers(groupId) }
                             )
@@ -359,7 +364,7 @@ fun GroupDetailsScreen(
                                 GroupActionCard(
                                     modifier = Modifier.weight(1f),
                                     icon = R.drawable.ic_create_group,
-                                    label = "Add\nMembers",
+                                    label = stringResource(R.string.app_add_members_card),
                                     strokeColor = colorScheme.strokeColorLight,
                                     onClick = { onNavigateToAddMembers(groupId) }
                                 )
@@ -370,7 +375,7 @@ fun GroupDetailsScreen(
                                 GroupActionCard(
                                     modifier = Modifier.weight(1f),
                                     icon = R.drawable.ic_banned_members,
-                                    label = "Banned\nMembers",
+                                    label = stringResource(R.string.app_banned_members_card),
                                     strokeColor = colorScheme.strokeColorLight,
                                     onClick = { onNavigateToBannedMembers(groupId) }
                                 )
@@ -400,7 +405,7 @@ fun GroupDetailsScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "Pinned Messages",
+                        text = stringResource(UiKitR.string.cometchat_pinned_messages),
                         style = typography.heading4Regular,
                         color = colorScheme.textColorPrimary
                     )
@@ -417,7 +422,7 @@ fun GroupDetailsScreen(
                 val leaveMembersCount = group?.membersCount ?: 0
                 if (isMember && (!isOwner || leaveMembersCount > 1)) {
                     ActionButtonWithIcon(
-                        text = "Leave",
+                        text = stringResource(R.string.app_leave),
                         icon = R.drawable.ic_leave_group,
                         onClick = {
                             if (isOwner) {
@@ -432,7 +437,7 @@ fun GroupDetailsScreen(
                 // Delete Chat action (always available for joined members)
                 if (isMember) {
                     ActionButtonWithIcon(
-                        text = "Delete Chat",
+                        text = stringResource(R.string.app_delete_chat),
                         icon = R.drawable.ic_delete,
                         onClick = { showDeleteChatDialog = true }
                     )
@@ -441,7 +446,7 @@ fun GroupDetailsScreen(
                 // Delete & Exit action (owner only)
                 if (isOwner) {
                     ActionButtonWithIcon(
-                        text = "Delete & Exit",
+                        text = stringResource(R.string.app_delete_and_exit),
                         icon = R.drawable.ic_delete,
                         onClick = {
                             // If group has more than 1 member, show transfer ownership dialog first

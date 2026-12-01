@@ -2,7 +2,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:width="20dp"
     android:height="15dp"
-    android:autoMirrored="true"
     android:viewportWidth="20"
     android:viewportHeight="15">
 

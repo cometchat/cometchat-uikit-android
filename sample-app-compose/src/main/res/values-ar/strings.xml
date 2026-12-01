@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Composer replacements -->
+    <string name="app_unblock_message">لقد حظرت هذا المستخدم</string>
+    <string name="app_unblock_user">إلغاء حظر المستخدم</string>
+
+    <!-- Group / User Info -->
+    <string name="app_group_info">معلومات المجموعة</string>
+    <string name="app_user_info">معلومات المستخدم</string>
+    <plurals name="app_members_count">
+        <item quantity="zero">%1$s عضو</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%1$s أعضاء</item>
+        <item quantity="many">%1$s عضوًا</item>
+        <item quantity="other">%1$s عضو</item>
+    </plurals>
+    <string name="app_no_longer_part_of_group">لم تعد عضوًا في هذه المجموعة</string>
+    <string name="app_view_members_card">عرض\nالأعضاء</string>
+    <string name="app_add_members_card">إضافة\nأعضاء</string>
+    <string name="app_banned_members_card">الأعضاء\nالمحظورون</string>
+    <string name="app_leave">مغادرة</string>
+    <string name="app_delete_chat">حذف المحادثة</string>
+    <string name="app_delete_and_exit">حذف ومغادرة</string>
+    <string name="app_block">حظر</string>
+    <string name="app_unblock">إلغاء الحظر</string>
+    <string name="app_leave_group">مغادرة المجموعة</string>
+    <string name="app_leave_group_message">هل أنت متأكد من رغبتك في مغادرة هذه المجموعة؟</string>
+    <string name="app_delete_group">حذف المجموعة</string>
+    <string name="app_delete_group_message">هل أنت متأكد من رغبتك في حذف هذه المجموعة؟ لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="app_block_user">حظر المستخدم</string>
+    <string name="app_block_user_message">هل أنت متأكد من رغبتك في حظر %1$s؟</string>
+    <string name="app_unblock_user_message">هل أنت متأكد من رغبتك في إلغاء حظر %1$s؟</string>
+
+    <!-- Thread -->
+    <string name="app_thread">سلسلة الرسائل</string>
+
+    <!-- Members -->
+    <string name="app_banned_members">الأعضاء المحظورون</string>
+    <string name="app_no_banned_members">لا يوجد أعضاء محظورون</string>
+    <string name="app_no_banned_members_subtitle">لا يوجد أعضاء محظورون في هذه المجموعة</string>
+    <string name="app_add_members_failed">تعذّرت إضافة الأعضاء</string>
+
+    <!-- New Group / Join Group -->
+    <string name="app_new_group">مجموعة جديدة</string>
+    <string name="app_group_type">نوع المجموعة</string>
+    <string name="app_password">كلمة المرور</string>
+    <string name="app_enter_the_password">أدخل كلمة المرور</string>
+
+    <!-- New Group sheet: this app's own keys, same wording as the master app's -->
+    <string name="app_type_public">عامة</string>
+    <string name="app_type_private">خاصة</string>
+    <string name="app_type_protected">محمية</string>
+    <string name="app_group_name">الاسم</string>
+    <string name="app_group_hint_name">أدخل اسم المجموعة</string>
+    <string name="app_hint_enter_the_password">أدخل كلمة المرور</string>
+    <string name="app_btn_create_group">إنشاء مجموعة</string>
+
+    <!-- Splash / login / calls readiness (mirrors the master apps) -->
+    <string name="app_logo_description">شعار CometChat</string>
+    <string name="app_selected">محدد</string>
+    <string name="app_login">تسجيل الدخول</string>
+    <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>
+    <string name="app_or">أو</string>
+    <string name="app_enter_your_uid">أدخل معرّف المستخدم (UID)</string>
+    <string name="app_enter_uid">أدخل UID</string>
+    <string name="app_continue">متابعة</string>
+    <string name="app_change">تغيير</string>
+    <string name="app_app_credentials">بيانات اعتماد التطبيق</string>
+    <string name="app_app_id">معرّف التطبيق</string>
+    <string name="app_enter_app_id">أدخل معرّف التطبيق</string>
+    <string name="app_auth_key">مفتاح المصادقة</string>
+    <string name="app_enter_auth_key">أدخل مفتاح المصادقة</string>
+    <string name="app_join_group">الانضمام إلى المجموعة</string>
+    <string name="app_create_conversation">إنشاء محادثة</string>
+    <string name="app_saved_messages">الرسائل المحفوظة</string>
+    <string name="app_logout">تسجيل الخروج</string>
+    <string name="app_block_user_unable_to_send_message">لم تعد عضوًا في هذه المجموعة</string>
+    <string name="app_menu">القائمة</string>
+    <string name="app_create_group">إنشاء مجموعة</string>
+    <string name="app_credentials_title">بيانات اعتماد التطبيق</string>
+    <string name="app_select_region">اختر المنطقة</string>
+    <string name="app_ok">حسنًا</string>
+    <string name="cancel">إلغاء</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="error_title">خطأ</string>
+    <string name="error_sdk_init_failed">تعذّرت تهيئة CometChat SDK</string>
+    <string name="new_chat">دردشة جديدة</string>
+    <string name="tab_groups">المجموعات</string>
+    <string name="tab_users">المستخدمون</string>
+    <string name="content_desc_back">رجوع</string>
+</resources>

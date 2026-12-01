@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.polls
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -13,6 +14,7 @@ import com.cometchat.uikit.kotlin.presentation.polls.style.CometChatCreatePollSt
 import com.cometchat.uikit.kotlin.presentation.polls.ui.CometChatCreatePoll
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import org.junit.Rule
 import org.junit.Test
@@ -39,6 +41,11 @@ import org.robolectric.shadows.ShadowLooper
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatCreatePollScreenshotTest {
 
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57197).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
+
     @get:Rule
     val roborazziRule = RoborazziRule(
         options = RoborazziRule.Options(
@@ -46,20 +53,22 @@ class CometChatCreatePollScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     // ==================== Helper Methods ====================
 
     private fun launchAndCapture(
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
             val view = configure(activity)
             activity.setContentView(view)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) view.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
         }
         scenario.onActivity { activity ->
@@ -242,6 +251,32 @@ class CometChatCreatePollScreenshotTest {
 
     @Test
     fun stateIdle_rtl() {
+        launchAndCapture(rtl = true) { activity ->
+            createComponentView(activity)
+        }
+    }
+
+    // ENG-57197: kit labels sit at the start (right) in RTL; light/dark × English/Arabic (kit strings)
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun stateIdle_rtl_dark() {
+        launchAndCapture(rtl = true) { activity ->
+            createComponentView(activity)
+        }
+    }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test
+    fun stateIdle_rtl_arabic() {
+        launchAndCapture(rtl = true) { activity ->
+            createComponentView(activity)
+        }
+    }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun stateIdle_rtl_arabic_dark() {
         launchAndCapture(rtl = true) { activity ->
             createComponentView(activity)
         }

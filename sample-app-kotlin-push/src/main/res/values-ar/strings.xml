@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic for the sample app's chat-flow screens (Group Info, User Info, thread, member
+     dialogs, New Group / Join Group sheets). Labels that mean the same as a kit string use the
+     kit string instead and are not repeated here. -->
+<resources>
+    <!-- App Flow UI -->
+    <string name="app_join_group">الانضمام إلى المجموعة</string>
+    <string name="app_password">كلمة المرور</string>
+    <string name="app_enter_the_password">أدخل كلمة المرور</string>
+    <string name="app_new_group">مجموعة جديدة</string>
+    <string name="app_create_group">إنشاء مجموعة</string>
+    <string name="app_group_name">اسم المجموعة</string>
+    <string name="app_enter_group_name">أدخل اسم المجموعة</string>
+    <string name="app_public">عامة</string>
+    <string name="app_private">خاصة</string>
+    <string name="app_protected">محمية</string>
+    <string name="app_group_type">نوع المجموعة</string>
+    <string name="app_unblock_message">لقد حظرت هذا المستخدم</string>
+    <string name="app_unblock_user">إلغاء حظر المستخدم</string>
+    <string name="app_btn_create_group">إنشاء مجموعة</string>
+
+    <!-- User Details -->
+    <string name="app_user_info">معلومات المستخدم</string>
+    <string name="app_voice">صوت</string>
+    <string name="app_block">حظر</string>
+    <string name="app_unblock">إلغاء الحظر</string>
+    <string name="app_delete">حذف المحادثة</string>
+    <string name="app_delete_chat_title">حذف هذه المحادثة؟</string>
+    <string name="app_delete_chat_subtitle">هل أنت متأكد من حذف هذه المحادثة؟ هذا الإجراء لا يمكن التراجع عنه.</string>
+    <string name="app_delete_chat_error">تعذّر الحذف</string>
+    <string name="app_delete_chat_success">تم حذف المحادثة</string>
+    <string name="app_block_user_title">حظر جهة الاتصال هذه؟</string>
+    <string name="app_block_user_subtitle">هل أنت متأكد من حظر جهة الاتصال هذه؟ لن تتلقى منها أي رسائل بعد الآن.</string>
+    <string name="app_block_user_positive_button">حظر</string>
+    <string name="app_block_user_error">تعذّر الحظر</string>
+    <string name="app_block_user_success">تم حظر المستخدم</string>
+    <string name="app_unblock_user_title">إلغاء حظر جهة الاتصال هذه؟</string>
+    <string name="app_unblock_user_subtitle">هل أنت متأكد من إلغاء حظر جهة الاتصال هذه؟</string>
+    <string name="app_unblock_user_positive_button">إلغاء الحظر</string>
+    <string name="app_unblock_user_error">تعذّر إلغاء الحظر</string>
+    <string name="app_unblock_user_success">تم إلغاء حظر المستخدم</string>
+    <string name="app_you_have_blocked_this_user">لقد حظرت %1$s</string>
+    <string name="app_has_blocked_you">قام %1$s بحظرك</string>
+
+    <!-- Group Details -->
+    <string name="app_group_info">معلومات المجموعة</string>
+    <string name="app_no_longer_part_of_this_group">لم تعد عضوًا في هذه المجموعة</string>
+    <string name="app_banned_members">الأعضاء المحظورون</string>
+    <string name="app_no_banned_members">لا يوجد أعضاء محظورون</string>
+    <plurals name="app_members_count">
+        <item quantity="zero">لا يوجد أعضاء</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%1$s أعضاء</item>
+        <item quantity="many">%1$s عضوًا</item>
+        <item quantity="other">%1$s عضو</item>
+    </plurals>
+    <string name="app_view_members_chip">عرض\nالأعضاء</string>
+    <string name="app_add_members_chip">إضافة\nأعضاء</string>
+    <string name="app_banned_members_chip">الأعضاء\nالمحظورون</string>
+    <string name="app_leave">مغادرة</string>
+    <string name="app_leave_this_group">مغادرة هذه المجموعة؟</string>
+    <string name="app_leave_this_group_description">هل أنت متأكد من مغادرة هذه المجموعة؟ لن تتلقى أي رسائل أخرى من هذه المحادثة.</string>
+    <string name="app_btn_leave">مغادرة</string>
+    <string name="app_btn_continue">متابعة</string>
+    <string name="app_delete_and_exit">حذف ومغادرة؟</string>
+    <string name="app_delete_and_exit_action">حذف ومغادرة</string>
+    <string name="app_delete_and_exit_description">هل أنت متأكد من حذف هذه المحادثة ومغادرة المجموعة؟ هذا الإجراء لا يمكن التراجع عنه.</string>
+    <string name="app_transfer_ownership_description">هل أنت متأكد من نقل الملكية؟ لا يمكن التراجع عن ذلك، وسيتولى المالك الجديد التحكم الكامل.</string>
+    <string name="app_transfer_ownership_information">يجب نقل ملكية هذه المجموعة إلى عضو آخر فيها قبل مغادرتها.</string>
+    <string name="participant_scope_with_group">يمكن لمسؤولي المجموعة فقط تنفيذ هذا الإجراء. صلاحية المستخدم %1$s في المجموعة %2$s هي \'participant\'.</string>
+    <string name="participant_scope_without_group">يمكن لمسؤولي المجموعة فقط تنفيذ هذا الإجراء. صلاحية المستخدم %1$s هي \'participant\'.</string>
+
+    <!-- Thread -->
+    <string name="app_thread_title">سلسلة الرسائل</string>
+
+    <!-- Splash / login / calls readiness (mirrors the master apps) -->
+    <string name="app_not_logged_in">لم يتم تسجيل الدخول</string>
+    <string name="app_calls_may_not_ring">قد لا ترن المكالمات الواردة: %1$s</string>
+
+    <!-- Login, credentials, home, call details (copied from master-app-kotlin values-ar) -->
+    <string name="customize">تخصيص</string>
+    <string name="reset">إعادة تعيين</string>
+    <string name="done">تم</string>
+    <string name="app_region">المنطقة</string>
+    <string name="app_region_us">US</string>
+    <string name="app_region_eu">EU</string>
+    <string name="app_region_in">IN</string>
+    <string name="app_app_id">معرّف التطبيق</string>
+    <string name="app_auth_key">مفتاح المصادقة</string>
+    <string name="app_enter_app_id">أدخل معرّف التطبيق</string>
+    <string name="app_enter_auth_key">أدخل مفتاح المصادقة</string>
+    <string name="app_login">تسجيل الدخول</string>
+    <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>
+    <string name="app_or">أو</string>
+    <string name="app_enter_your_uid">أدخل معرّف المستخدم (UID)</string>
+    <string name="app_enter_uid">أدخل UID</string>
+    <string name="app_continue">متابعة</string>
+    <string name="app_change">تغيير</string>
+    <string name="app_app_credentials">بيانات اعتماد التطبيق</string>
+    <string name="app_create_conversation">إنشاء محادثة</string>
+    <string name="app_saved_messages">الرسائل المحفوظة</string>
+    <string name="app_logout">تسجيل الخروج</string>
+    <string name="app_block_user_unable_to_send_message">لم تعد عضوًا في هذه المجموعة</string>
+    <string name="app_call_details">تفاصيل المكالمة</string>
+    <string name="app_call_details_history">السجل</string>
+    <string name="app_call_details_participants">المشاركون</string>
+    <string name="app_call_details_recordings">التسجيلات</string>
+    <string name="app_call_outgoing">صادرة</string>
+    <string name="app_call_missed">فائتة</string>
+    <string name="app_call_incoming">واردة</string>
+    <string name="app_no_recordings_found">لم يتم العثور على تسجيلات</string>
+    <string name="app_new_chat">دردشة جديدة</string>
+</resources>

@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.exceptions.CometChatException
@@ -28,6 +29,7 @@ import com.cometchat.chat.models.BaseMessage
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
 import com.cometchat.sampleapp.compose.navigation.RouteEntities
+import com.cometchat.sampleapp.compose.R
 import com.cometchat.uikit.compose.presentation.messagecomposer.ui.CometChatMessageComposer
 import com.cometchat.uikit.compose.presentation.messagelist.ui.CometChatMessageList
 import com.cometchat.uikit.compose.presentation.threadheader.ui.CometChatThreadHeader
@@ -156,12 +158,12 @@ fun ThreadMessagesScreen(
         ) {
             // Top App Bar with back navigation
             TopAppBar(
-                title = { Text("Thread") },
+                title = { Text(stringResource(R.string.app_thread)) },
                 navigationIcon = {
                     IconButton(onClick = onBackPress) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(com.cometchat.uikit.compose.R.string.cometchat_a11y_back)
                         )
                     }
                 },

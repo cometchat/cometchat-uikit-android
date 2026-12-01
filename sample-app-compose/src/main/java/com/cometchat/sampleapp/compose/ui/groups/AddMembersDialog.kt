@@ -9,6 +9,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -18,6 +19,7 @@ import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
 import com.cometchat.chat.models.User
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.users.ui.CometChatUsers
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.constants.UIKitConstants
@@ -58,7 +60,7 @@ fun AddMembersDialog(
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             CometChatUsers(
-                title = "Add Members",
+                title = stringResource(R.string.cometchat_add_members),
                 hideBackIcon = false,
                 selectionMode = UIKitConstants.SelectionMode.MULTIPLE,
                 onBackPress = onDismiss,

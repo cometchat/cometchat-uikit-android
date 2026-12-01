@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatReactionList">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatReactionListStyle" format="reference" />
         <attr name="cometchatReactionListBackgroundColor" format="color" />
         <attr name="cometchatReactionListStrokeColor" format="color" />

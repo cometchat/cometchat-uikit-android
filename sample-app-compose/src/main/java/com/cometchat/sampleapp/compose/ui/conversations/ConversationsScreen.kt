@@ -35,6 +35,7 @@ import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Conversation
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
+import com.cometchat.sampleapp.compose.BuildConfig
 import com.cometchat.sampleapp.compose.R
 import com.cometchat.sampleapp.compose.navigation.RouteEntities
 import com.cometchat.uikit.compose.presentation.conversations.ui.CometChatConversations
@@ -295,6 +296,20 @@ private fun UserAvatarMenu(
                             color = CometChatTheme.colorScheme.errorColor
                         )
                     }
+
+                    // App version: "V" + versionName + "(" + versionCode + ")"
+                    Text(
+                        text = stringResource(
+                            R.string.app_version_label,
+                            BuildConfig.VERSION_NAME,
+                            BuildConfig.VERSION_CODE.toString()
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        style = CometChatTheme.typography.caption1Regular,
+                        color = CometChatTheme.colorScheme.textColorSecondary
+                    )
                 }
             }
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatImageBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatImageBubbleCornerRadius" format="dimension" />
         <attr name="cometchatImageBubbleStrokeWidth" format="integer" />
         <attr name="cometchatImageBubbleStrokeColor" format="color" />

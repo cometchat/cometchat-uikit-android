@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatSearch">
+        <attr name="cometchatLayoutDirection" />
         <!-- Component Style -->
         <attr name="cometchatSearchStyle" format="reference" />
         <attr name="cometchatSearchBackgroundColor" format="color" />

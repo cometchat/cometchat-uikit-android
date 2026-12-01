@@ -17,6 +17,7 @@ import com.cometchat.chat.models.TextMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -64,6 +65,9 @@ class CometChatTextBubbleScreenshotTest {
         )
     )
 
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
+
     private companion object {
         const val CANVAS_LIGHT = 0xFFEEEEEE.toInt()
         const val CANVAS_DARK = 0xFF121212.toInt()
@@ -75,11 +79,12 @@ class CometChatTextBubbleScreenshotTest {
             .format(Date(FIXED_SENT_AT * 1000))
     }
 
-    private fun textMessage(body: String) =
+    private fun textMessage(body: String, edited: Boolean = false) =
         TextMessage("receiver-1", body, CometChatConstants.RECEIVER_TYPE_USER).apply {
             id = 1L
             sender = User().apply { uid = "sender-1"; name = "Alice" }
             sentAt = FIXED_SENT_AT
+            if (edited) editedAt = FIXED_SENT_AT + 60
             category = CometChatConstants.CATEGORY_MESSAGE
         }
 
@@ -152,6 +157,8 @@ class CometChatTextBubbleScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View,
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -177,9 +184,6 @@ class CometChatTextBubbleScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             // Idle first, then lay out: the activity runs its own traversal off the
@@ -199,7 +203,11 @@ class CometChatTextBubbleScreenshotTest {
     }
 
     /** A styled bubble carrying [body]; a style is required or renderMarkdown bails out. */
-    private fun bubble(body: String, outgoing: Boolean): (ComponentActivity) -> View = { activity ->
+    private fun bubble(
+        body: String,
+        outgoing: Boolean,
+        edited: Boolean = false,
+    ): (ComponentActivity) -> View = { activity ->
         CometChatTextBubble(activity).apply {
             setStyle(
                 CometChatTextBubbleStyle(
@@ -208,7 +216,7 @@ class CometChatTextBubbleScreenshotTest {
                 )
             )
             setMessage(
-                textMessage(body),
+                textMessage(body, edited),
                 emptyList(),
                 if (outgoing) UIKitConstants.MessageBubbleAlignment.RIGHT
                 else UIKitConstants.MessageBubbleAlignment.LEFT,
@@ -287,4 +295,30 @@ class CometChatTextBubbleScreenshotTest {
     @Test
     fun plainText_outgoing_rtl() =
         capture(outgoing = true, rtl = true) { bubble("Hello from me", outgoing = true)(it) }
+
+    // ── edited (ENG-57283) ──────────────────────────────────────────────────
+    // A long edited message keeps the normal bubble width, with the Edited label on the
+    // bubble's start side. English LTR and Arabic RTL, light and dark.
+
+    private val longEnglish = List(8) { "some long message" }.joinToString(" ")
+    private val longArabic = List(8) { "رسالة طويلة جدا" }.joinToString(" ")
+
+    @Test
+    fun editedLongBody_incoming() =
+        capture { bubble(longEnglish, outgoing = false, edited = true)(it) }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun editedLongBody_incoming_dark() =
+        capture { bubble(longEnglish, outgoing = false, edited = true)(it) }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test
+    fun editedLongBody_incoming_arabic() =
+        capture(rtl = true) { bubble(longArabic, outgoing = false, edited = true)(it) }
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test
+    fun editedLongBody_incoming_arabic_dark() =
+        capture(rtl = true) { bubble(longArabic, outgoing = false, edited = true)(it) }
 }

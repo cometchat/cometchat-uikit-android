@@ -82,6 +82,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/cometchat_margin_4"
+            android:textAlignment="viewStart"
             android:textAppearance="?attr/cometchatTextAppearanceBodyRegular"
             android:textColor="?attr/cometchatTextColorPrimary" />
 
@@ -168,7 +169,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:text="@string/app_video"
+                    android:text="@string/cometchat_video"
                     android:textAppearance="?attr/cometchatTextAppearanceButtonRegular"
                     android:textColor="?attr/cometchatTextColorSecondary"
                     app:drawableTint="?attr/cometchatIconTintHighlight"
@@ -187,15 +188,16 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/cometchat_margin_5"
         android:drawablePadding="@dimen/cometchat_padding_3"
-        android:gravity="center_vertical"
+        android:gravity="start|center_vertical"
         android:paddingStart="@dimen/cometchat_margin_5"
         android:paddingTop="@dimen/cometchat_margin_3"
         android:paddingEnd="@dimen/cometchat_margin_5"
         android:paddingBottom="@dimen/cometchat_margin_3"
-        android:text="@string/app_pinned_messages"
+        android:text="@string/cometchat_pinned_messages"
+        android:textAlignment="viewStart"
         android:textAppearance="?attr/cometchatTextAppearanceHeading4Regular"
         android:textColor="?attr/cometchatTextColorPrimary"
-        app:drawableLeftCompat="@drawable/cometchat_ic_pin"
+        app:drawableStartCompat="@drawable/cometchat_ic_pin"
         app:drawableTint="?attr/cometchatTextColorPrimary" />
 
     <View
@@ -209,15 +211,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:drawablePadding="@dimen/cometchat_padding_3"
-        android:gravity="center_vertical"
+        android:gravity="start|center_vertical"
         android:paddingStart="@dimen/cometchat_margin_5"
         android:paddingTop="@dimen/cometchat_margin_3"
         android:paddingEnd="@dimen/cometchat_margin_5"
         android:paddingBottom="@dimen/cometchat_margin_3"
         android:text="@string/app_block"
+        android:textAlignment="viewStart"
         android:textAppearance="?attr/cometchatTextAppearanceHeading4Regular"
         android:textColor="?attr/cometchatErrorColor"
-        app:drawableLeftCompat="@drawable/cometchat_ic_block"
+        app:drawableStartCompat="@drawable/cometchat_ic_block"
         app:drawableTint="?attr/cometchatErrorColor" />
 
     <!-- Delete chat button -->
@@ -226,15 +229,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:drawablePadding="@dimen/cometchat_padding_3"
-        android:gravity="center_vertical"
+        android:gravity="start|center_vertical"
         android:paddingStart="@dimen/cometchat_margin_5"
         android:paddingTop="@dimen/cometchat_margin_3"
         android:paddingEnd="@dimen/cometchat_margin_5"
         android:paddingBottom="@dimen/cometchat_margin_3"
         android:text="@string/app_delete"
+        android:textAlignment="viewStart"
         android:textAppearance="?attr/cometchatTextAppearanceHeading4Regular"
         android:textColor="?attr/cometchatErrorColor"
-        app:drawableLeftCompat="@drawable/cometchat_ic_delete"
+        app:drawableStartCompat="@drawable/cometchat_ic_delete"
         app:drawableTint="?attr/cometchatErrorColor" />
 
 </LinearLayout>

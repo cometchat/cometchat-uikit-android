@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatPollBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatPollBubbleBackgroundColor" format="color" />
         <attr name="cometchatPollBubbleBackgroundDrawable" format="reference" />
         <attr name="cometchatPollBubbleStrokeWidth" format="dimension" />

@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatOutgoingCall">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatOutgoingCallTitleTextColor" format="color" />
         <attr name="cometchatOutgoingCallSubtitleTextColor" format="color" />

@@ -1,5 +1,6 @@
 package com.cometchat.sampleapp.kotlin.push.appflow
 
+import com.cometchat.sampleapp.kotlin.push.shared.AppDigits
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -111,12 +112,9 @@ class GroupDetailsActivity : AppCompatActivity() {
         binding.avatar.setAvatar(group.name, group.icon)
         binding.tvGroupName.text = group.name
         
-        val memberText = if (group.membersCount > 1) {
-            "${group.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_members)}"
-        } else {
-            "${group.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_member)}"
-        }
-        binding.tvMemberCount.text = memberText
+        binding.tvMemberCount.text = resources.getQuantityString(
+            R.plurals.app_members_count, group.membersCount, AppDigits.format(this, group.membersCount)
+        )
         
         // Apply theme colors
         applyThemeColors()
@@ -141,8 +139,8 @@ class GroupDetailsActivity : AppCompatActivity() {
             showAlertDialog(
                 title = getString(R.string.app_delete_chat_title),
                 message = getString(R.string.app_delete_chat_subtitle),
-                negativeText = getString(R.string.app_delete_chat_negative_button),
-                positiveText = getString(R.string.app_delete_chat_positive_button),
+                negativeText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
+                positiveText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete),
                 hideIcon = false,
                 positiveButtonColor = CometChatTheme.getErrorColor(this),
                 icon = com.cometchat.uikit.kotlin.R.drawable.cometchat_ic_delete,
@@ -155,73 +153,32 @@ class GroupDetailsActivity : AppCompatActivity() {
                 showAlertDialog(
                     title = getString(R.string.app_leave_this_group),
                     message = getString(R.string.app_leave_this_group_description),
-                    negativeText = getString(R.string.app_btn_cancel),
+                    negativeText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
                     positiveText = getString(R.string.app_btn_leave),
                     hideIcon = false,
                     positiveButtonColor = CometChatTheme.getErrorColor(this),
                     icon = com.cometchat.uikit.kotlin.R.drawable.cometchat_ic_close,
                     groupAction = GroupAction.LEAVE
                 )
+            } else if (group.membersCount > 1) {
+                // The owner hands over ownership before leaving.
+                showTransferOwnershipInfo()
             } else {
-                if (group.membersCount > 2) {
-                    showAlertDialog(
-                        title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
-                        message = getString(R.string.app_transfer_ownership_information),
-                        negativeText = getString(R.string.app_btn_cancel),
-                        positiveText = getString(R.string.app_btn_continue),
-                        hideIcon = true,
-                        positiveButtonColor = CometChatTheme.getPrimaryColor(this),
-                        icon = 0,
-                        groupAction = GroupAction.SHOW_OWNERSHIP_TRANSFER
-                    )
-                } else {
-                    showAlertDialog(
-                        title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
-                        message = getString(R.string.app_transfer_ownership_description),
-                        negativeText = getString(R.string.app_btn_cancel),
-                        positiveText = getString(R.string.app_btn_continue),
-                        hideIcon = true,
-                        positiveButtonColor = CometChatTheme.getPrimaryColor(this),
-                        icon = 0,
-                        groupAction = GroupAction.TRANSFER_OWNERSHIP
-                    )
-                }
+                binding.deleteGroupLay.performClick()
             }
         }
         
         binding.deleteGroupLay.setOnClickListener {
             // If owner and there are other members, need to transfer ownership first
             if (CometChatUIKit.getLoggedInUser()?.uid == group.owner && group.membersCount > 1) {
-                if (group.membersCount > 2) {
-                    showAlertDialog(
-                        title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
-                        message = getString(R.string.app_transfer_ownership_information),
-                        negativeText = getString(R.string.app_btn_cancel),
-                        positiveText = getString(R.string.app_btn_continue),
-                        hideIcon = true,
-                        positiveButtonColor = CometChatTheme.getPrimaryColor(this),
-                        icon = 0,
-                        groupAction = GroupAction.SHOW_OWNERSHIP_TRANSFER
-                    )
-                } else {
-                    showAlertDialog(
-                        title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
-                        message = getString(R.string.app_transfer_ownership_description),
-                        negativeText = getString(R.string.app_btn_cancel),
-                        positiveText = getString(R.string.app_btn_continue),
-                        hideIcon = true,
-                        positiveButtonColor = CometChatTheme.getPrimaryColor(this),
-                        icon = 0,
-                        groupAction = GroupAction.TRANSFER_OWNERSHIP
-                    )
-                }
+                showTransferOwnershipInfo()
             } else {
                 // Owner with no other members, or not owner - can delete directly
                 showAlertDialog(
-                    title = getString(R.string.app_delete_and_exit_action),
+                    title = getString(R.string.app_delete_and_exit),
                     message = getString(R.string.app_delete_and_exit_description),
-                    negativeText = getString(R.string.app_btn_cancel),
-                    positiveText = getString(R.string.app_btn_delete),
+                    negativeText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
+                    positiveText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete),
                     hideIcon = false,
                     positiveButtonColor = CometChatTheme.getErrorColor(this),
                     icon = com.cometchat.uikit.kotlin.R.drawable.cometchat_ic_delete,
@@ -229,6 +186,23 @@ class GroupDetailsActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    /**
+     * Tells the owner to hand over ownership first; Continue opens the member list to pick the
+     * new owner (ENG-57499), whatever the member count.
+     */
+    private fun showTransferOwnershipInfo() {
+        showAlertDialog(
+            title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
+            message = getString(R.string.app_transfer_ownership_information),
+            negativeText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
+            positiveText = getString(R.string.app_btn_continue),
+            hideIcon = true,
+            positiveButtonColor = CometChatTheme.getPrimaryColor(this),
+            icon = 0,
+            groupAction = GroupAction.SHOW_OWNERSHIP_TRANSFER
+        )
     }
     
     private fun applyThemeColors() {
@@ -316,7 +290,7 @@ class GroupDetailsActivity : AppCompatActivity() {
         progressBar = dialogBinding.progress
         btnText = dialogBinding.tvAddMembers
         
-        val addMembersTitle = getString(R.string.app_add_members)
+        val addMembersTitle = getString(com.cometchat.uikit.kotlin.R.string.cometchat_add_members)
         
         // Set initial title to "Add Members"
         dialogBinding.addMembers.setTitle(addMembersTitle)
@@ -332,7 +306,7 @@ class GroupDetailsActivity : AppCompatActivity() {
             val title = if (selectedUsers.isEmpty()) {
                 addMembersTitle
             } else {
-                "${selectedUsers.size} ${getString(R.string.app_selected)}"
+                getString(com.cometchat.uikit.kotlin.R.string.cometchat_selection_count, selectedUsers.size)
             }
             dialogBinding.addMembers.setTitle(title)
         }
@@ -412,7 +386,7 @@ class GroupDetailsActivity : AppCompatActivity() {
                                     unbanView.isEnabled = true
                                     Toast.makeText(
                                         this@GroupDetailsActivity,
-                                        e?.message ?: "Something went wrong",
+                                        e?.message ?: getString(com.cometchat.uikit.kotlin.R.string.cometchat_something_went_wrong),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -466,7 +440,7 @@ class GroupDetailsActivity : AppCompatActivity() {
                             if (offlineOn && notConnected && bannedMembers.isNotEmpty()) return@runOnUiThread
                             Toast.makeText(
                                 this@GroupDetailsActivity,
-                                e?.message ?: "Something went wrong",
+                                e?.message ?: getString(com.cometchat.uikit.kotlin.R.string.cometchat_something_went_wrong),
                                 Toast.LENGTH_SHORT
                             ).show()
                             if (offlineOn && bannedMembers.isEmpty()) {
@@ -552,7 +526,7 @@ class GroupDetailsActivity : AppCompatActivity() {
                 showAlertDialog(
                     title = getString(com.cometchat.uikit.kotlin.R.string.cometchat_transfer_ownership),
                     message = getString(R.string.app_transfer_ownership_description),
-                    negativeText = getString(R.string.app_btn_cancel),
+                    negativeText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
                     positiveText = getString(R.string.app_btn_continue),
                     hideIcon = true,
                     positiveButtonColor = CometChatTheme.getPrimaryColor(this),
@@ -597,17 +571,11 @@ class GroupDetailsActivity : AppCompatActivity() {
                         showTransferOwnershipDialog()
                     }
 
-                    GroupAction.TRANSFER_OWNERSHIP -> {
-                        if (group.membersCount > 2 && groupMember != null) {
-                            confirmDialog?.dismiss()
-                            viewModel.transferOwnership(groupMember!!)
-                            groupMember = null
-                        } else if (group.membersCount == 2) {
-                            viewModel.fetchAndTransferOwnerShip()
-                        } else if (group.membersCount == 1) {
-                            confirmDialog?.dismiss()
-                            binding.deleteGroupLay.performClick()
-                        }
+                    // Only reached from the member list, with the picked new owner.
+                    GroupAction.TRANSFER_OWNERSHIP -> groupMember?.let { newOwner ->
+                        confirmDialog?.dismiss()
+                        viewModel.transferOwnership(newOwner)
+                        groupMember = null
                     }
                 }
             }

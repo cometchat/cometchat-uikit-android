@@ -19,21 +19,21 @@
     <fragment
         android:id="@+id/nav_chats"
         android:name="com.cometchat.sampleapp.kotlin.ui.chats.ChatsFragment"
-        android:label="@string/tab_chats"
+        android:label="@string/cometchat_chats"
         tools:layout="@layout/fragment_chats" />
 
     <!-- Users Tab - Users List -->
     <fragment
         android:id="@+id/nav_users"
         android:name="com.cometchat.sampleapp.kotlin.ui.users.UsersFragment"
-        android:label="@string/tab_users"
+        android:label="@string/cometchat_users"
         tools:layout="@layout/fragment_users" />
 
     <!-- Groups Tab - Groups List -->
     <fragment
         android:id="@+id/nav_groups"
         android:name="com.cometchat.sampleapp.kotlin.ui.groups.GroupsFragment"
-        android:label="@string/tab_groups"
+        android:label="@string/cometchat_groups"
         tools:layout="@layout/fragment_groups" />
 
 </navigation>

@@ -20,7 +20,7 @@ android {
         targetSdk = 36
         versionCode = 1
         // ENG-38657 (B3): track the library release instead of drifting
-        versionName = System.getenv("LIBRARY_VERSION") ?: "6.1.0"
+        versionName = System.getenv("LIBRARY_VERSION") ?: "6.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,6 +40,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     
     // Enable JUnit 5 for Kotest property-based testing

@@ -47,8 +47,8 @@ class NewChatActivity : AppCompatActivity() {
         binding.groups.setToolbarVisibility(View.GONE)
         
         // Add tabs
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(R.string.app_bottom_nav_users)))
-        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(R.string.app_bottom_nav_groups)))
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_users)))
+        binding.tabLayout.addTab(binding.tabLayout.newTab().setText(getString(com.cometchat.uikit.kotlin.R.string.cometchat_groups)))
         binding.tabLayout.getTabAt(0)?.select()
         
         // Tab selection listener

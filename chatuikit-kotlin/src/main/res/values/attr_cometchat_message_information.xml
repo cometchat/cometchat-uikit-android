@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatMessageInformation">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatMessageInformationStyle" format="reference" />
         <attr name="cometchatMessageInformationTitleTextAppearance" format="reference" />
         <attr name="cometchatMessageInformationTitleTextColor" format="color" />

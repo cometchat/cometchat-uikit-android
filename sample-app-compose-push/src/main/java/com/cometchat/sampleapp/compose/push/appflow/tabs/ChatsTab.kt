@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.cometchat.chat.core.CometChat
 import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.chat.models.Group
@@ -31,6 +32,7 @@ import com.cometchat.uikit.compose.presentation.shared.popupmenu.CometChatPopupM
 import com.cometchat.uikit.compose.shared.views.popupmenu.CometChatPopupMenuStyle
 import com.cometchat.uikit.compose.shared.views.popupmenu.MenuItem
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.sampleapp.compose.push.BuildConfig
 import com.cometchat.sampleapp.compose.push.R
 
 /**
@@ -65,7 +67,6 @@ fun ChatsTab(
         CometChatConversations(
             modifier = Modifier.fillMaxSize(),
             conversationListViewModel = conversationsViewModel,
-            title = "Chats",
             hideBackIcon = true,
             overflowMenu = {
                 // User avatar as overflow menu trigger
@@ -141,7 +142,7 @@ private fun UserAvatarOverflowMenu(
         // Create Conversation - with icon, primary text color
         MenuItem(
             id = "new_chat",
-            name = "Create conversation",
+            name = stringResource(R.string.app_create_conversation),
             startIcon = painterResource(id = R.drawable.ic_start_conversation),
             startIconTint = CometChatTheme.colorScheme.iconTintSecondary,
             textColor = CometChatTheme.colorScheme.textColorPrimary,
@@ -150,7 +151,7 @@ private fun UserAvatarOverflowMenu(
         // Saved Messages - the current user's saved messages across all conversations
         MenuItem(
             id = "saved_messages",
-            name = "Saved messages",
+            name = stringResource(R.string.app_saved_messages),
             startIcon = painterResource(id = com.cometchat.uikit.core.R.drawable.cometchat_ic_bookmark),
             startIconTint = CometChatTheme.colorScheme.iconTintSecondary,
             textColor = CometChatTheme.colorScheme.textColorPrimary,
@@ -168,11 +169,18 @@ private fun UserAvatarOverflowMenu(
         // Logout - with icon, error color for both text and icon
         MenuItem(
             id = "logout",
-            name = "Logout",
+            name = stringResource(R.string.app_logout),
             startIcon = painterResource(id = R.drawable.ic_logout),
             startIconTint = CometChatTheme.colorScheme.errorColor,
             textColor = CometChatTheme.colorScheme.errorColor,
             onClick = onLogoutClick
+        ),
+        // App version: "V" + versionName + "(" + versionCode + ")"
+        MenuItem(
+            id = "app_version",
+            name = stringResource(R.string.app_version_label, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
+            textColor = CometChatTheme.colorScheme.textColorSecondary,
+            textStyle = CometChatTheme.typography.caption1Regular
         )
     )
     

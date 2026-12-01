@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatCallButtons">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatCallButtonsVoiceCallIcon" format="reference" />
         <attr name="cometchatCallButtonsVideoCallIcon" format="reference" />

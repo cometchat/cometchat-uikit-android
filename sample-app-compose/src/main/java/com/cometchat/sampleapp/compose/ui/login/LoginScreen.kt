@@ -123,7 +123,7 @@ fun LoginScreen(
         // Logo - CometChat logo, centered, marginTop: 20dp
         Image(
             painter = painterResource(id = R.drawable.ic_cometchat_logo),
-            contentDescription = "CometChat Logo",
+            contentDescription = stringResource(R.string.app_logo_description),
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(top = 20.dp)

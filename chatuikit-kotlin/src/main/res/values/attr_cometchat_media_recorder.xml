@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatMediaRecorder">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatMediaRecorderStyle" format="reference" />
         <attr name="cometchatMediaRecorderBackgroundColor" format="color" />
         <attr name="cometchatMediaRecorderStrokeWidth" format="dimension" />

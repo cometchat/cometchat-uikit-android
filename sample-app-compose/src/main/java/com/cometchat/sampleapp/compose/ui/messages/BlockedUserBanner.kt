@@ -41,7 +41,7 @@ internal fun BlockedUserBanner(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(id = R.string.unblock_message),
+            text = stringResource(id = R.string.app_unblock_message),
             style = CometChatTheme.typography.bodyRegular,
             color = CometChatTheme.colorScheme.textColorSecondary,
             textAlign = TextAlign.Center,

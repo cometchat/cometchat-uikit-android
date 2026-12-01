@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,6 +45,7 @@ import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.Avata
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.compose.presentation.shared.dialog.CometChatDialog
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.sampleapp.compose.push.R as AppR
 import com.cometchat.sampleapp.compose.push.appflow.components.AppFlowToolbar
 import com.cometchat.sampleapp.compose.push.appflow.viewmodels.UserDetailsViewModel
 
@@ -100,7 +102,7 @@ fun UserDetailsScreen(
         containerColor = backgroundColor,
         topBar = {
             AppFlowToolbar(
-                title = "User Info",
+                title = stringResource(AppR.string.app_user_info),
                 onBackPress = onBackPress,
                 titleStyle = CometChatTheme.typography.heading2Bold
             )
@@ -131,7 +133,7 @@ fun UserDetailsScreen(
                             .size(24.dp)
                     )
                     Text(
-                        text = "You have blocked this user",
+                        text = stringResource(AppR.string.app_unblock_message),
                         style = CometChatTheme.typography.bodyRegular,
                         color = textColorPrimary
                     )
@@ -169,7 +171,9 @@ fun UserDetailsScreen(
                 // Status
                 if (!isBlocked) {
                     Text(
-                        text = if (currentUser?.status == "online") "Online" else "Offline",
+                        text = stringResource(
+                            if (currentUser?.status == "online") R.string.cometchat_online else R.string.cometchat_offline
+                        ),
                         style = CometChatTheme.typography.caption1Regular,
                         color = textColorSecondary,
                         textAlign = TextAlign.Center
@@ -188,7 +192,7 @@ fun UserDetailsScreen(
                         CallActionCard(
                             modifier = Modifier.weight(1f),
                             icon = R.drawable.cometchat_ic_call_voice,
-                            label = "Voice",
+                            label = stringResource(AppR.string.app_voice),
                             strokeColor = strokeColorDefault,
                             iconTint = iconTintHighlight,
                             onClick = { viewModel.startVoiceCall() }
@@ -198,7 +202,7 @@ fun UserDetailsScreen(
                         CallActionCard(
                             modifier = Modifier.weight(1f),
                             icon = R.drawable.cometchat_ic_call_video,
-                            label = "Video",
+                            label = stringResource(R.string.cometchat_video),
                             strokeColor = strokeColorDefault,
                             iconTint = iconTintHighlight,
                             onClick = { viewModel.startVideoCall() }
@@ -212,7 +216,7 @@ fun UserDetailsScreen(
 
             // Pinned messages row — sits above the separator that precedes Block/Delete.
             ActionButtonWithIcon(
-                text = "Pinned Messages",
+                text = stringResource(R.string.cometchat_pinned_messages),
                 icon = com.cometchat.uikit.core.R.drawable.cometchat_ic_pin,
                 iconTint = textColorPrimary,
                 textColor = textColorPrimary,
@@ -227,7 +231,7 @@ fun UserDetailsScreen(
 
             // Block/Unblock button with icon
             ActionButtonWithIcon(
-                text = if (isBlocked) "Unblock" else "Block",
+                text = stringResource(if (isBlocked) AppR.string.app_unblock else AppR.string.app_block),
                 icon = R.drawable.cometchat_ic_block,
                 iconTint = errorColor,
                 textColor = errorColor,
@@ -243,7 +247,7 @@ fun UserDetailsScreen(
             // Delete chat button (only if lastMessage exists)
             if (lastMessage != null) {
                 ActionButtonWithIcon(
-                    text = "Delete Chat",
+                    text = stringResource(AppR.string.app_delete_chat),
                     icon = R.drawable.cometchat_ic_delete,
                     iconTint = errorColor,
                     textColor = errorColor,
@@ -256,10 +260,10 @@ fun UserDetailsScreen(
     // Block confirmation dialog
     if (showBlockDialog) {
         CometChatDialog(
-            title = "Block User",
-            message = "Are you sure you want to block ${user.name}?",
-            positiveButtonText = "Block",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_block_user),
+            message = stringResource(AppR.string.app_block_user_message, user.name),
+            positiveButtonText = stringResource(AppR.string.app_block),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.blockUser()
                 showBlockDialog = false
@@ -272,10 +276,10 @@ fun UserDetailsScreen(
     // Unblock confirmation dialog
     if (showUnblockDialog) {
         CometChatDialog(
-            title = "Unblock User",
-            message = "Are you sure you want to unblock ${user.name}?",
-            positiveButtonText = "Unblock",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_unblock_user),
+            message = stringResource(AppR.string.app_unblock_user_message, user.name),
+            positiveButtonText = stringResource(AppR.string.app_unblock),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.unblockUser()
                 showUnblockDialog = false
@@ -288,10 +292,10 @@ fun UserDetailsScreen(
     // Delete chat confirmation dialog
     if (showDeleteChatDialog) {
         CometChatDialog(
-            title = "Delete Chat",
-            message = "Are you sure you want to delete this chat? This action cannot be undone.",
-            positiveButtonText = "Delete",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_delete_chat),
+            message = stringResource(R.string.cometchat_conversation_delete_message_subtitle),
+            positiveButtonText = stringResource(R.string.cometchat_delete),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.deleteChat {
                     showDeleteChatDialog = false

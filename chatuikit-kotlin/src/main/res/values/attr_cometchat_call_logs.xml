@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatCallLogs">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatCallLogsStyle" format="reference" />
 
         <!-- Background, Stroke and Corner Radius -->

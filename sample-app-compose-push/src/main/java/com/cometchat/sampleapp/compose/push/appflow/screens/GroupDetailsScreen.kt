@@ -30,7 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,6 +51,7 @@ import com.cometchat.sampleapp.compose.push.appflow.dialogs.BannedMembersDialog
 import com.cometchat.sampleapp.compose.push.appflow.dialogs.GroupMembersDialog
 import com.cometchat.sampleapp.compose.push.appflow.dialogs.TransferOwnershipDialog
 import com.cometchat.sampleapp.compose.push.appflow.viewmodels.GroupDetailsViewModel
+import com.cometchat.sampleapp.compose.push.utils.AppDigits
 
 /**
  * Group details screen showing group info and management options.
@@ -103,7 +107,7 @@ fun GroupDetailsScreen(
         containerColor = backgroundColor,
         topBar = {
             AppFlowToolbar(
-                title = "Group Info",
+                title = stringResource(AppR.string.app_group_info),
                 onBackPress = onBackPress,
                 titleStyle = CometChatTheme.typography.heading2Bold
             )
@@ -134,7 +138,7 @@ fun GroupDetailsScreen(
                             .size(24.dp)
                     )
                     Text(
-                        text = "You are no longer part of this group",
+                        text = stringResource(AppR.string.app_no_longer_part_of_group),
                         style = CometChatTheme.typography.bodyRegular,
                         color = textColorPrimary
                     )
@@ -173,7 +177,9 @@ fun GroupDetailsScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 
                 Text(
-                    text = "${currentGroup?.membersCount ?: group.membersCount} members",
+                    text = (currentGroup?.membersCount ?: group.membersCount).let { count ->
+                        pluralStringResource(AppR.plurals.app_members_count, count, AppDigits.format(LocalContext.current, count))
+                    },
                     style = CometChatTheme.typography.caption1Regular,
                     color = textColorSecondary,
                     textAlign = TextAlign.Center
@@ -191,7 +197,7 @@ fun GroupDetailsScreen(
                         GroupActionCard(
                             modifier = Modifier.weight(1f),
                             icon = AppR.drawable.ic_group,
-                            label = "View\nMembers",
+                            label = stringResource(AppR.string.app_view_members_card),
                             strokeColor = strokeColorLight,
                             iconTint = iconTintHighlight,
                             onClick = { showMembersDialog = true }
@@ -202,7 +208,7 @@ fun GroupDetailsScreen(
                             GroupActionCard(
                                 modifier = Modifier.weight(1f),
                                 icon = AppR.drawable.ic_create_group,
-                                label = "Add\nMembers",
+                                label = stringResource(AppR.string.app_add_members_card),
                                 strokeColor = strokeColorLight,
                                 iconTint = iconTintHighlight,
                                 onClick = { onNavigateToAddMembers(group.guid) }
@@ -214,7 +220,7 @@ fun GroupDetailsScreen(
                             GroupActionCard(
                                 modifier = Modifier.weight(1f),
                                 icon = AppR.drawable.ic_banned_members,
-                                label = "Banned\nMembers",
+                                label = stringResource(AppR.string.app_banned_members_card),
                                 strokeColor = strokeColorLight,
                                 iconTint = iconTintHighlight,
                                 onClick = { showBannedMembersDialog = true }
@@ -245,7 +251,7 @@ fun GroupDetailsScreen(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Pinned Messages",
+                    text = stringResource(R.string.cometchat_pinned_messages),
                     style = CometChatTheme.typography.heading4Regular,
                     color = textColorPrimary
                 )
@@ -263,7 +269,7 @@ fun GroupDetailsScreen(
             val leaveMembersCount = currentGroup?.membersCount ?: group.membersCount
             if (isMember && (!isOwner || leaveMembersCount > 1)) {
                 ActionButtonWithIcon(
-                    text = "Leave",
+                    text = stringResource(AppR.string.app_leave),
                     icon = AppR.drawable.ic_leave_group,
                     iconTint = errorColor,
                     textColor = errorColor,
@@ -280,7 +286,7 @@ fun GroupDetailsScreen(
             // Delete Chat (always available for joined members)
             if (isMember) {
                 ActionButtonWithIcon(
-                    text = "Delete Chat",
+                    text = stringResource(AppR.string.app_delete_chat),
                     icon = AppR.drawable.ic_delete,
                     iconTint = errorColor,
                     textColor = errorColor,
@@ -291,7 +297,7 @@ fun GroupDetailsScreen(
             // Delete & Exit (owner only)
             if (isOwner) {
                 ActionButtonWithIcon(
-                    text = "Delete & Exit",
+                    text = stringResource(AppR.string.app_delete_and_exit),
                     icon = AppR.drawable.ic_delete,
                     iconTint = errorColor,
                     textColor = errorColor,
@@ -336,10 +342,10 @@ fun GroupDetailsScreen(
     
     if (showLeaveGroupDialog) {
         CometChatDialog(
-            title = "Leave Group",
-            message = "Are you sure you want to leave this group?",
-            positiveButtonText = "Leave",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_leave_group),
+            message = stringResource(AppR.string.app_leave_group_message),
+            positiveButtonText = stringResource(AppR.string.app_leave),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.leaveGroup {
                     showLeaveGroupDialog = false
@@ -353,10 +359,10 @@ fun GroupDetailsScreen(
     
     if (showDeleteGroupDialog) {
         CometChatDialog(
-            title = "Delete Group",
-            message = "Are you sure you want to delete this group? This action cannot be undone.",
-            positiveButtonText = "Delete",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_delete_group),
+            message = stringResource(AppR.string.app_delete_group_message),
+            positiveButtonText = stringResource(R.string.cometchat_delete),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.deleteGroup {
                     showDeleteGroupDialog = false
@@ -370,10 +376,10 @@ fun GroupDetailsScreen(
     
     if (showDeleteChatDialog) {
         CometChatDialog(
-            title = "Delete Chat",
-            message = "Are you sure you want to delete this chat? This action cannot be undone.",
-            positiveButtonText = "Delete",
-            negativeButtonText = "Cancel",
+            title = stringResource(AppR.string.app_delete_chat),
+            message = stringResource(R.string.cometchat_conversation_delete_message_subtitle),
+            positiveButtonText = stringResource(R.string.cometchat_delete),
+            negativeButtonText = stringResource(R.string.cometchat_cancel),
             onPositiveClick = {
                 viewModel.deleteChat {
                     showDeleteChatDialog = false

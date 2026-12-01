@@ -11,16 +11,16 @@
     <item
         android:id="@+id/nav_chats"
         android:icon="@drawable/ic_nav_chats"
-        android:title="@string/tab_chats" />
+        android:title="@string/cometchat_chats" />
 
     <item
         android:id="@+id/nav_users"
         android:icon="@drawable/ic_nav_users"
-        android:title="@string/tab_users" />
+        android:title="@string/cometchat_users" />
 
     <item
         android:id="@+id/nav_groups"
         android:icon="@drawable/ic_nav_groups"
-        android:title="@string/tab_groups" />
+        android:title="@string/cometchat_groups" />
 
 </menu>

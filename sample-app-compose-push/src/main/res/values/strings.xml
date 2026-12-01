@@ -1,4 +1,5 @@
-<resources>
+<!-- The demo app is translated only where its screens show kit flows (Arabic, RTL QA); the rest stays English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">CometChat Push (Compose)</string>
 
     <!-- SharedPreferences Keys -->
@@ -26,23 +27,10 @@
     <string name="app_continue" translatable="true">Continue</string>
     <string name="app_change" translatable="true">Change</string>
     <string name="app_app_credentials" translatable="true">App Credentials</string>
-    <string name="app_error_select_user_or_uid" translatable="true">Please select user or enter the correct UID</string>
-    <string name="app_error_select_region" translatable="true">Please select App Region</string>
-    <string name="app_error_invalid_app_id" translatable="true">Please enter valid App ID</string>
-    <string name="app_error_invalid_auth_key" translatable="true">Please enter valid Auth Token</string>
 
     <!-- Home Screen -->
-    <string name="app_home" translatable="true">Home</string>
-    <string name="app_logged_in_as" translatable="true">Logged in as</string>
-    <string name="app_app_flow" translatable="true">App Flow</string>
-    <string name="app_app_flow_description" translatable="true">Full chat experience with Chats, Calls, Users, Groups</string>
-    <string name="app_customizations" translatable="true">Customizations</string>
-    <string name="app_customizations_description" translatable="true">Explore and customize individual components</string>
-    <string name="navigate" translatable="true">Navigate</string>
 
     <!-- App Flow Intent Extras -->
-    <string name="app_session_id" translatable="true">session_id</string>
-    <string name="app_call_type" translatable="true">call_type</string>
 
     <!-- Call Details: call direction -->
     <string name="app_call_outgoing" translatable="true">Outgoing</string>
@@ -53,4 +41,72 @@
     <string name="app_block_user_unable_to_send_message" translatable="true">You are no longer a member of this group</string>
     <string name="app_unblock_message" translatable="true">You have blocked this user</string>
     <string name="app_unblock_user" translatable="true">Unblock User</string>
+
+    <!-- Group / User Info -->
+    <string name="app_group_info" translatable="true">Group Info</string>
+    <string name="app_user_info" translatable="true">User Info</string>
+    <plurals name="app_members_count">
+        <item quantity="one">%1$s member</item>
+        <item quantity="other">%1$s members</item>
+    </plurals>
+    <string name="app_no_longer_part_of_group" translatable="true">You are no longer part of this group</string>
+    <string name="app_view_members_card" translatable="true">View\nMembers</string>
+    <string name="app_add_members_card" translatable="true">Add\nMembers</string>
+    <string name="app_banned_members_card" translatable="true">Banned\nMembers</string>
+    <string name="app_voice" translatable="true">Voice</string>
+    <string name="app_leave" translatable="true">Leave</string>
+    <string name="app_delete_chat" translatable="true">Delete Chat</string>
+    <string name="app_delete_and_exit" translatable="true">Delete &amp; Exit</string>
+    <string name="app_block" translatable="true">Block</string>
+    <string name="app_unblock" translatable="true">Unblock</string>
+    <string name="app_leave_group" translatable="true">Leave Group</string>
+    <string name="app_leave_group_message" translatable="true">Are you sure you want to leave this group?</string>
+    <string name="app_delete_group" translatable="true">Delete Group</string>
+    <string name="app_delete_group_message" translatable="true">Are you sure you want to delete this group? This action cannot be undone.</string>
+    <string name="app_block_user" translatable="true">Block User</string>
+    <string name="app_block_user_message" translatable="true">Are you sure you want to block %1$s?</string>
+    <string name="app_unblock_user_message" translatable="true">Are you sure you want to unblock %1$s?</string>
+
+    <!-- Thread -->
+    <string name="app_thread" translatable="true">Thread</string>
+
+    <!-- Members -->
+    <string name="app_banned_members" translatable="true">Banned Members</string>
+    <string name="app_no_banned_members" translatable="true">No Banned Members</string>
+    <string name="app_no_banned_members_subtitle" translatable="true">There are no banned members in this group</string>
+    <string name="app_add_members_failed" translatable="true">Failed to add members</string>
+
+    <!-- New Group / Join Group -->
+    <string name="app_new_group" translatable="true">New Group</string>
+    <string name="app_group_type" translatable="true">Group Type</string>
+    <string name="app_group_type_public" translatable="true">Public</string>
+    <string name="app_group_type_private" translatable="true">Private</string>
+    <string name="app_group_type_protected" translatable="true">Protected</string>
+    <string name="app_group_icon" translatable="true">Group Icon</string>
+    <string name="app_group_name_label" translatable="true">Name</string>
+    <string name="app_enter_group_name" translatable="true">Enter group name</string>
+    <string name="app_password" translatable="true">Password</string>
+    <string name="app_enter_the_password" translatable="true">Enter the password</string>
+    <string name="app_enter_group_password" translatable="true">Enter group password</string>
+    <string name="app_create_group" translatable="true">Create Group</string>
+    <string name="app_create_group_failed" translatable="true">Failed to create group</string>
+    <string name="app_join_group_failed" translatable="true">Failed to join group</string>
+    <!-- Avatar menu footer: "V" + versionName + "(" + versionCode + ")" -->
+    <string name="app_version_label" translatable="false">V%1$s(%2$s)</string>
+
+    <!-- Splash / login / calls readiness (mirrors the master apps) -->
+    <string name="app_not_logged_in" translatable="true">Not logged in</string>
+    <string name="app_calls_may_not_ring" translatable="true">Incoming calls may not ring: %1$s</string>
+    <string name="app_logo_description" translatable="true">CometChat Logo</string>
+    <string name="app_selected" translatable="true">Selected</string>
+    <string name="app_menu" translatable="true">Menu</string>
+    <string name="app_create_conversation" translatable="true">Create conversation</string>
+    <string name="app_saved_messages" translatable="true">Saved messages</string>
+    <string name="app_logout" translatable="true">Logout</string>
+    <string name="app_call_details" translatable="true">Call Details</string>
+    <string name="app_call_details_participants" translatable="true">Participants</string>
+    <string name="app_call_details_recordings" translatable="true">Recordings</string>
+    <string name="app_call_details_recording" translatable="true">Recording</string>
+    <string name="app_call_details_history" translatable="true">History</string>
+    <string name="app_no_recordings_found" translatable="true">No Recordings Found</string>
 </resources>

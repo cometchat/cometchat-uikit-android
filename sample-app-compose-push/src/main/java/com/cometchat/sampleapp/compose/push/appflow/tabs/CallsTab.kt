@@ -29,7 +29,6 @@ fun CallsTab(
     ) {
         CometChatCallLogs(
             modifier = Modifier.fillMaxSize(),
-            title = "Calls",
             hideSeparator = true,
             onItemClick = { callLog ->
                 onCallLogClick(callLog)

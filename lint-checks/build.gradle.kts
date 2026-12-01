@@ -19,6 +19,12 @@ kotlin {
 dependencies {
     // Lint API version = AGP version + 23 (AGP 8.9.1 -> 31.9.1)
     compileOnly(libs.lint.api)
+
+    // Detector unit tests (ENG-41259): lint-tests brings the lint runtime and TestLintTask.
+    testImplementation(libs.lint.api)
+    testImplementation(libs.lint)
+    testImplementation(libs.lint.tests)
+    testImplementation(libs.junit)
 }
 
 tasks.jar {

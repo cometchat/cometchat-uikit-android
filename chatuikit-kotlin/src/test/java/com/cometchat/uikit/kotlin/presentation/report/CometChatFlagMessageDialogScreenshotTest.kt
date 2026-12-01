@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.report
 
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitLocaleCache
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -49,6 +50,11 @@ import org.robolectric.shadows.ShadowLooper
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xxhdpi")
 class CometChatFlagMessageDialogScreenshotTest {
+
+    // The Arabic variants must not leave the kit's cached locale behind for later tests (ENG-57197).
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitLocaleCache()
 
     @get:Rule
     val testName = TestName()
@@ -200,4 +206,15 @@ class CometChatFlagMessageDialogScreenshotTest {
 
     @Test
     fun initial_rtl() = capture(rtl = true)
+
+    // ENG-57197: kit labels sit at the start (right) in RTL; light/dark × English/Arabic (kit strings)
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun initial_rtl_dark() = capture(rtl = true)
+
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    @Test fun initial_rtl_arabic() = capture(rtl = true)
+
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    @Test fun initial_rtl_arabic_dark() = capture(rtl = true)
 }

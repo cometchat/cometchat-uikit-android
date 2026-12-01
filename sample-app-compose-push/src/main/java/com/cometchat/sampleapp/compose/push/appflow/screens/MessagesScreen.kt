@@ -140,7 +140,7 @@ fun MessagesScreen(
                     Box {
                         Icon(
                             painter = painterResource(id = R.drawable.cometchat_ic_menu_dots),
-                            contentDescription = "Menu",
+                            contentDescription = stringResource(com.cometchat.sampleapp.compose.push.R.string.app_menu),
                             tint = CometChatTheme.colorScheme.iconTintPrimary,
                             modifier = Modifier
                                 .size(24.dp)
@@ -243,7 +243,7 @@ private fun MessagesOverflowMenu(
         add(
             MenuItem(
                 id = "search",
-                name = "Search",
+                name = stringResource(R.string.cometchat_menu_search),
                 startIcon = painterResource(id = R.drawable.cometchat_ic_search),
                 onClick = onSearchClick
             )
@@ -253,7 +253,7 @@ private fun MessagesOverflowMenu(
             add(
                 MenuItem(
                     id = "pinned_messages",
-                    name = "Pinned messages",
+                    name = stringResource(R.string.cometchat_pinned_messages),
                     startIcon = painterResource(id = com.cometchat.uikit.core.R.drawable.cometchat_ic_pin),
                     onClick = onPinnedMessagesClick
                 )
@@ -262,7 +262,7 @@ private fun MessagesOverflowMenu(
         add(
             MenuItem(
                 id = "details",
-                name = "Details",
+                name = stringResource(R.string.cometchat_details),
                 startIcon = painterResource(id = R.drawable.cometchat_ic_info),
                 onClick = onDetailsClick
             )

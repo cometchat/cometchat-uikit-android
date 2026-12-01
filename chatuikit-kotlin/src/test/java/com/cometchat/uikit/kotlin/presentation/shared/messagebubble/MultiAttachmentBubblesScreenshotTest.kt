@@ -21,6 +21,7 @@ import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.audiosbubble
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.filesbubble.CometChatFilesBubble
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.imagesbubble.CometChatImagesBubble
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.videosbubble.CometChatVideosBubble
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -64,6 +65,9 @@ class MultiAttachmentBubblesScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/multiattachmentbubbles"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     private companion object {
         /** Light canvas — #EEEEEE so light bubbles stay visible against the background. */
@@ -197,6 +201,8 @@ class MultiAttachmentBubblesScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> View
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -222,9 +228,6 @@ class MultiAttachmentBubblesScreenshotTest {
                 )
             }
             activity.setContentView(container)
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) container.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
 
             // Idle first, then lay out: the activity runs its own traversal off the

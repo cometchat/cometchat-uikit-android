@@ -20,7 +20,7 @@
             android:id="@+id/iv_back"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:contentDescription="@null"
+            android:contentDescription="@string/cometchat_back"
             android:src="@drawable/cometchat_ic_back" />
 
         <TextView
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/cometchat_margin_3"
-            android:text="Banned Members"
+            android:text="@string/app_banned_members"
             android:textColor="?attr/cometchatTextColorPrimary" />
     </LinearLayout>
 
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="No banned members"
+            android:text="@string/app_no_banned_members"
             android:textColor="?attr/cometchatTextColorSecondary"
             android:visibility="gone" />
     </FrameLayout>

@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.CometChat
@@ -52,14 +53,13 @@ fun GroupsTab(
     ) {
         CometChatGroups(
             modifier = Modifier.fillMaxSize(),
-            title = "Groups",
             hideBackIcon = true,
             hideSeparator = true,
             overflowMenu = {
                 // Create group button
                 Icon(
                     painter = painterResource(id = com.cometchat.sampleapp.compose.push.R.drawable.ic_create_group),
-                    contentDescription = "Create Group",
+                    contentDescription = stringResource(com.cometchat.sampleapp.compose.push.R.string.app_create_group),
                     tint = CometChatTheme.colorScheme.iconTintHighlight,
                     modifier = Modifier
                         .size(24.dp)

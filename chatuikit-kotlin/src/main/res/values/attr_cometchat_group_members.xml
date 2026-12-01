@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatGroupMembers">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatGroupMembersSearchInputStrokeWidth" format="dimension" />
         <attr name="cometchatGroupMembersSearchInputStrokeColor" format="color" />

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.sampleapp.compose.push.R
@@ -66,7 +67,7 @@ fun SplashScreen(
                 onNavigateToAppCredentials()
             }
             is SplashNavigationState.NavigateToLogin -> {
-                Toast.makeText(context, "Not logged in", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.app_not_logged_in, Toast.LENGTH_SHORT).show()
                 onNavigateToLogin()
             }
             is SplashNavigationState.NavigateToHome -> {
@@ -90,7 +91,7 @@ fun SplashScreen(
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_cometchat_logo),
-            contentDescription = "CometChat Logo"
+            contentDescription = stringResource(R.string.app_logo_description)
         )
     }
 }

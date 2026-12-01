@@ -1,5 +1,6 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.callactionbubble
 
+import android.graphics.Color
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ActivityScenario
@@ -97,4 +98,66 @@ class CometChatCallActionBubbleStatusLabelTest {
             "Voice Call",
             label(call(UIKitConstants.CallStatusConstants.ENDED, other, CometChatConstants.RECEIVER_TYPE_GROUP))
         )
+
+    // Arabic: whole labels in Arabic word order, worded like the storybook's call action badges
+
+    @Test @Config(qualifiers = "ar") fun arabic_missed_putsTheNounFirst() =
+        assertEquals("مكالمة فائتة", label(call(UIKitConstants.CallStatusConstants.CANCELLED, other)))
+
+    @Test @Config(qualifiers = "ar") fun arabic_incoming_putsTheNounFirst() =
+        assertEquals("مكالمة واردة", label(call(UIKitConstants.CallStatusConstants.INITIATED, other)))
+
+    @Test @Config(qualifiers = "ar") fun arabic_outgoing_putsTheNounFirst() =
+        assertEquals("مكالمة صادرة", label(call(UIKitConstants.CallStatusConstants.INITIATED, me)))
+
+    @Test @Config(qualifiers = "ar") fun arabic_accepted_readsAsASentence() =
+        assertEquals("تم الرد على المكالمة", label(call(UIKitConstants.CallStatusConstants.ONGOING, me)))
+
+    // ENG-57339: every call labelled "Missed Call" is styled as missed (red text and icon on the
+    // light red pill, no outline), as in the Compose kit and the storybook
+
+    /** Binds [call] and hands the bubble to [check] while its activity is alive. */
+    private fun bubble(call: Call, check: (CometChatCallActionBubble) -> Unit) {
+        val scenario = ActivityScenario.launch(ComponentActivity::class.java)
+        scenario.onActivity { activity ->
+            activity.setTheme(R.style.CometChatTheme_DayNight)
+            val bubble = CometChatCallActionBubble(activity)
+            bubble.setMessage(call)
+            check(bubble)
+        }
+        scenario.close()
+    }
+
+    private fun assertStyledAsMissed(bubble: CometChatCallActionBubble) {
+        val text = bubble.findViewById<TextView>(R.id.cometchat_call_action_bubble_text)
+        assertEquals(bubble.getMissedCallTextColor(), text.currentTextColor)
+        assertEquals(bubble.getMissedCallBackgroundColor(), bubble.cardBackgroundColor.defaultColor)
+        assertEquals(0, bubble.strokeWidth)
+    }
+
+    @Test fun cancelledByOther_isStyledAsMissed() =
+        bubble(call(UIKitConstants.CallStatusConstants.CANCELLED, other), ::assertStyledAsMissed)
+
+    @Test fun busyForOther_isStyledAsMissed() =
+        bubble(call(UIKitConstants.CallStatusConstants.BUSY, other), ::assertStyledAsMissed)
+
+    @Test fun unansweredByOther_isStyledAsMissed() =
+        bubble(call(UIKitConstants.CallStatusConstants.UNANSWERED, other), ::assertStyledAsMissed)
+
+    @Test fun endedCall_keepsTheTransparentPill_andRecycledBubbleLosesTheMissedPill() =
+        bubble(call(UIKitConstants.CallStatusConstants.CANCELLED, other)) { bubble ->
+            bubble.setMessage(call(UIKitConstants.CallStatusConstants.ENDED, other))
+            val text = bubble.findViewById<TextView>(R.id.cometchat_call_action_bubble_text)
+            assertEquals(Color.TRANSPARENT, bubble.cardBackgroundColor.defaultColor)
+            assertEquals(bubble.getTextColor(), text.currentTextColor)
+        }
+
+    @Test fun appBackground_survivesTheNextBind_andMissedStillGetsThePill() =
+        bubble(call(UIKitConstants.CallStatusConstants.ENDED, other)) { bubble ->
+            bubble.setBackgroundColor(Color.BLUE)
+            bubble.setMessage(call(UIKitConstants.CallStatusConstants.ENDED, other))
+            assertEquals(Color.BLUE, bubble.cardBackgroundColor.defaultColor)
+            bubble.setMessage(call(UIKitConstants.CallStatusConstants.CANCELLED, other))
+            assertEquals(bubble.getMissedCallBackgroundColor(), bubble.cardBackgroundColor.defaultColor)
+        }
 }

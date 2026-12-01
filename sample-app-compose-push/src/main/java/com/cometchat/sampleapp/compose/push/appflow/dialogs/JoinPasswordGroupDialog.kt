@@ -25,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -34,12 +37,15 @@ import androidx.compose.ui.window.DialogProperties
 import com.cometchat.chat.core.CometChat
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Group
+import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.AvatarStyle
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.uikit.core.events.CometChatEvents
 import com.cometchat.uikit.core.events.CometChatGroupEvent
+import com.cometchat.sampleapp.compose.push.R as AppR
+import com.cometchat.sampleapp.compose.push.utils.AppDigits
 
 /**
  * Dialog state for join password group operation.
@@ -68,6 +74,7 @@ fun JoinPasswordGroupDialog(
     var password by remember { mutableStateOf("") }
     var dialogState by remember { mutableStateOf(JoinDialogState.IDLE) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val joinGroupFailed = stringResource(AppR.string.app_join_group_failed)
     
     val backgroundColor = CometChatTheme.colorScheme.backgroundColor1
     val textColorPrimary = CometChatTheme.colorScheme.textColorPrimary
@@ -119,7 +126,7 @@ fun JoinPasswordGroupDialog(
                 
                 // Member count
                 Text(
-                    text = "${group.membersCount} members",
+                    text = pluralStringResource(AppR.plurals.app_members_count, group.membersCount, AppDigits.format(LocalContext.current, group.membersCount)),
                     style = CometChatTheme.typography.caption1Regular,
                     color = textColorSecondary,
                     textAlign = TextAlign.Center
@@ -138,8 +145,8 @@ fun JoinPasswordGroupDialog(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Password") },
-                    placeholder = { Text("Enter group password") },
+                    label = { Text(stringResource(AppR.string.app_password)) },
+                    placeholder = { Text(stringResource(AppR.string.app_enter_group_password)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
@@ -181,7 +188,7 @@ fun JoinPasswordGroupDialog(
                                 },
                                 onError = { exception ->
                                     dialogState = JoinDialogState.ERROR
-                                    errorMessage = exception.message ?: "Failed to join group"
+                                    errorMessage = exception.message ?: joinGroupFailed
                                     onJoinError(exception)
                                 }
                             )
@@ -205,7 +212,7 @@ fun JoinPasswordGroupDialog(
                         )
                     } else {
                         Text(
-                            text = "Join",
+                            text = stringResource(R.string.cometchat_join),
                             style = CometChatTheme.typography.buttonBold,
                             color = CometChatTheme.colorScheme.primaryButtonIconTint
                         )

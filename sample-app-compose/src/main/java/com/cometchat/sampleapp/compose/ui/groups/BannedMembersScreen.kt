@@ -43,6 +43,7 @@ import com.cometchat.chat.models.Action
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.GroupMember
 import com.cometchat.chat.models.User
+import com.cometchat.sampleapp.compose.R as AppR
 import com.cometchat.uikit.compose.R
 import com.cometchat.sampleapp.compose.navigation.RouteEntities
 import com.cometchat.uikit.compose.presentation.shared.defaultstates.CometChatEmptyState
@@ -213,13 +214,13 @@ fun BannedMembersScreen(
                 IconButton(onClick = onBackPress) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.cometchat_a11y_back),
                         tint = colorScheme.iconTintPrimary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Banned Members",
+                    text = stringResource(AppR.string.app_banned_members),
                     style = typography.heading2Bold,
                     color = colorScheme.textColorPrimary
                 )
@@ -259,8 +260,8 @@ fun BannedMembersScreen(
             }
             bannedMembers.isEmpty() -> {
                 CometChatEmptyState(
-                    title = "No Banned Members",
-                    subtitle = "There are no banned members in this group"
+                    title = stringResource(AppR.string.app_no_banned_members),
+                    subtitle = stringResource(AppR.string.app_no_banned_members_subtitle)
                 )
             }
             else -> {
@@ -310,7 +311,7 @@ private fun BannedMemberListItem(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.cometchat_ic_close),
-                    contentDescription = "Unban",
+                    contentDescription = stringResource(R.string.cometchat_unban),
                     tint = CometChatTheme.colorScheme.errorColor
                 )
             }

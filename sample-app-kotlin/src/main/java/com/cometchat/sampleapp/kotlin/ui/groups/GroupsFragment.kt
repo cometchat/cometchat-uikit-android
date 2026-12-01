@@ -18,6 +18,7 @@ import com.cometchat.sampleapp.kotlin.databinding.FragmentGroupsBinding
 import com.cometchat.sampleapp.kotlin.databinding.JoinPasswordGroupLayoutBinding
 import com.cometchat.sampleapp.kotlin.databinding.OverflowMenuLayoutBinding
 import com.cometchat.sampleapp.kotlin.ui.messages.MessagesActivity
+import com.cometchat.sampleapp.kotlin.utils.AppDigits
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.shape.CornerFamily
@@ -126,7 +127,7 @@ class GroupsFragment : Fragment() {
      * Sets the error message displayed in the dialog.
      */
     private fun setErrorMessage(message: String?) {
-        tvError?.text = message ?: getString(R.string.app_something_went_wrong)
+        tvError?.text = message ?: getString(com.cometchat.uikit.kotlin.R.string.cometchat_something_went_wrong_please_try_again)
     }
 
     /**
@@ -174,12 +175,9 @@ class GroupsFragment : Fragment() {
         // Set group info
         joinBinding.groupAvatar.setAvatar(group.name, group.icon)
         joinBinding.tvGroupName.text = group.name
-        val memberText = if (group.membersCount > 1) {
-            "${group.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_members)}"
-        } else {
-            "${group.membersCount} ${getString(com.cometchat.uikit.kotlin.R.string.cometchat_member)}"
-        }
-        joinBinding.tvMemberCount.text = memberText
+        joinBinding.tvMemberCount.text = resources.getQuantityString(
+            R.plurals.app_members_count, group.membersCount, AppDigits.format(requireContext(), group.membersCount)
+        )
 
         // Apply theme colors
         context?.let { ctx ->

@@ -2,6 +2,7 @@
 <resources>
 
     <declare-styleable name="CometChatMeetCallBubble">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatMeetCallBubbleIncomingVoiceCallIcon" format="reference" />
         <attr name="cometchatMeetCallBubbleIncomingVideoCallIcon" format="reference" />

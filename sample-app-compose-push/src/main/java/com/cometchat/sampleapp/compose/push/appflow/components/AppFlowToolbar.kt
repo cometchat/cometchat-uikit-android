@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.cometchat.uikit.compose.R
@@ -71,7 +72,7 @@ fun AppFlowToolbar(
             // Back button
             Icon(
                 painter = painterResource(id = R.drawable.cometchat_ic_back),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.cometchat_a11y_back),
                 tint = iconTint,
                 modifier = Modifier
                     .size(24.dp)

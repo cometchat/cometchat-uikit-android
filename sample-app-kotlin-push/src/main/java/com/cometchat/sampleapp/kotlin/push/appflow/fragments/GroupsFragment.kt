@@ -1,5 +1,6 @@
 package com.cometchat.sampleapp.kotlin.push.appflow.fragments
 
+import com.cometchat.sampleapp.kotlin.push.shared.AppDigits
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -286,11 +287,9 @@ class GroupsFragment : Fragment() {
         joinPasswordGroupLayoutBinding.joinGroupCard.shapeAppearanceModel = shapeAppearanceModel
         joinPasswordGroupLayoutBinding.groupAvatar.setAvatar(group.name, group.icon)
         joinPasswordGroupLayoutBinding.tvGroupName.text = group.name
-        joinPasswordGroupLayoutBinding.tvMemberCount.text = if (group.membersCount > 1) {
-            "${group.membersCount} ${resources.getString(com.cometchat.uikit.kotlin.R.string.cometchat_members)}"
-        } else {
-            "${group.membersCount} ${resources.getString(com.cometchat.uikit.kotlin.R.string.cometchat_member)}"
-        }
+        joinPasswordGroupLayoutBinding.tvMemberCount.text = resources.getQuantityString(
+            R.plurals.app_members_count, group.membersCount, AppDigits.format(requireContext(), group.membersCount)
+        )
         
         // Apply theme colors
         applyJoinGroupThemeColors(joinPasswordGroupLayoutBinding)

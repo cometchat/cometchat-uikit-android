@@ -6,7 +6,11 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.chat.models.Action
+import com.cometchat.chat.models.User
 import com.cometchat.uikit.kotlin.R
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,5 +61,49 @@ class CometChatActionBubbleFunctionalTest {
         val long = "Sender added Receiver, and a great many other people besides, to the group"
         bubble.setText(long)
         assertTrue(bubble.treeText().contains(long))
+    }
+
+    // ── ENG-57301: setMessage(Action) shows core's GroupActionText line ──
+
+    private fun action(type: String, key: String, newScope: String? = null) = Action().apply {
+        this.type = type
+        this.action = key
+        actionBy = User().apply { uid = "john"; name = "John Smith" }
+        actionOn = User().apply { uid = "maria"; name = "Maria Lopez" }
+        this.newScope = newScope
+        message = "SERVER TEXT"
+    }
+
+    private fun groupMember(key: String, newScope: String? = null) =
+        action(CometChatConstants.ActionKeys.ACTION_TYPE_GROUP_MEMBER, key, newScope)
+
+    @Test fun setMessage_groupAction_showsTheBuiltSentence() = withBubble { bubble ->
+        bubble.setMessage(groupMember(CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED))
+        assertEquals("\u2068John Smith\u2069 added \u2068Maria Lopez\u2069", bubble.getText().toString())
+        bubble.setMessage(groupMember(CometChatConstants.ActionKeys.ACTION_SCOPE_CHANGED, CometChatConstants.SCOPE_ADMIN))
+        assertEquals("\u2068John Smith\u2069 made \u2068Maria Lopez\u2069 admin", bubble.getText().toString())
+    }
+
+    @Test fun setMessage_nonGroupMemberType_showsServerText() = withBubble { bubble ->
+        bubble.setMessage(action(CometChatConstants.ActionKeys.ACTION_TYPE_MESSAGE, CometChatConstants.ActionKeys.ACTION_MESSAGE_EDITED))
+        assertEquals("SERVER TEXT", bubble.getText().toString())
+    }
+
+    @Test fun setMessage_unknownAction_showsServerText() = withBubble { bubble ->
+        bubble.setMessage(groupMember("promoted"))
+        assertEquals("SERVER TEXT", bubble.getText().toString())
+    }
+
+    @Test fun setMessage_null_showsNothing() = withBubble { bubble ->
+        bubble.setMessage(groupMember(CometChatConstants.ActionKeys.ACTION_JOINED))
+        bubble.setMessage(null)
+        assertEquals("", bubble.getText().toString())
+    }
+
+    @Test @Config(qualifiers = "ar") fun setMessage_arabic_isolatesTheLatinNames() = withBubble { bubble ->
+        bubble.setMessage(groupMember(CometChatConstants.ActionKeys.ACTION_JOINED))
+        assertEquals("\u2068John Smith\u2069 انضم", bubble.getText().toString())
+        bubble.setMessage(groupMember(CometChatConstants.ActionKeys.ACTION_MEMBER_ADDED))
+        assertEquals("\u2068John Smith\u2069 أضاف \u2068Maria Lopez\u2069", bubble.getText().toString())
     }
 }

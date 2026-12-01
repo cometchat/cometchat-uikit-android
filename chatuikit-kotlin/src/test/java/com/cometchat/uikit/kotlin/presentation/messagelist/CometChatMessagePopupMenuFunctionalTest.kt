@@ -282,4 +282,14 @@ class CometChatMessagePopupMenuFunctionalTest {
         assertNotNull(params)
         assertTrue(popupView.visibleText().contains("Reply"))
     }
+
+    // ── RTL: "More" brings the next page in from the end edge ───────────────
+
+    @Test
+    fun moreSlidesTheNextPageInFromTheEndEdge_andBackFromTheStart() {
+        assertTrue("LTR More: from the right", pageEntryOffset(forward = true, rtl = false, width = 100f) > 0f)
+        assertTrue("LTR Back: from the left", pageEntryOffset(forward = false, rtl = false, width = 100f) < 0f)
+        assertTrue("RTL More: from the left", pageEntryOffset(forward = true, rtl = true, width = 100f) < 0f)
+        assertTrue("RTL Back: from the right", pageEntryOffset(forward = false, rtl = true, width = 100f) > 0f)
+    }
 }

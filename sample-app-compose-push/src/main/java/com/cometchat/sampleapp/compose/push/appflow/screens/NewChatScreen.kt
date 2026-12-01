@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.cometchat.chat.core.GroupsRequest
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
@@ -53,7 +54,10 @@ fun NewChatScreen(
     val primaryColor = CometChatTheme.colorScheme.primary
     val textColorSecondary = CometChatTheme.colorScheme.textColorSecondary
     
-    val tabs = listOf("Users", "Groups")
+    val tabs = listOf(
+        stringResource(com.cometchat.uikit.compose.R.string.cometchat_users),
+        stringResource(com.cometchat.uikit.compose.R.string.cometchat_groups)
+    )
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
     
@@ -61,7 +65,7 @@ fun NewChatScreen(
         containerColor = backgroundColor,
         topBar = {
             AppFlowToolbar(
-                title = "New Chat",
+                title = stringResource(com.cometchat.uikit.compose.R.string.cometchat_new_chat),
                 onBackPress = onBackPress,
                 titleStyle = CometChatTheme.typography.heading2Bold
             )

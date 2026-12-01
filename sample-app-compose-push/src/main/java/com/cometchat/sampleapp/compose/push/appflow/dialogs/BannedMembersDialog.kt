@@ -49,6 +49,7 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.events.CometChatEvents
 import com.cometchat.uikit.core.events.CometChatGroupEvent
+import com.cometchat.sampleapp.compose.push.R as AppR
 
 /**
  * Dialog for viewing and managing banned members.
@@ -192,7 +193,7 @@ fun BannedMembersDialog(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Banned Members",
+                            text = stringResource(AppR.string.app_banned_members),
                             style = CometChatTheme.typography.heading3Bold,
                             color = textColorPrimary
                         )
@@ -201,7 +202,7 @@ fun BannedMembersDialog(
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 painter = painterResource(id = R.drawable.cometchat_ic_back),
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.cometchat_a11y_back),
                                 tint = CometChatTheme.colorScheme.iconTintPrimary
                             )
                         }
@@ -240,8 +241,8 @@ fun BannedMembersDialog(
                     }
                     bannedMembers.isEmpty() -> {
                         CometChatEmptyState(
-                            title = "No Banned Members",
-                            subtitle = "There are no banned members in this group"
+                            title = stringResource(AppR.string.app_no_banned_members),
+                            subtitle = stringResource(AppR.string.app_no_banned_members_subtitle)
                         )
                     }
                     else -> {
@@ -291,7 +292,7 @@ private fun BannedMemberItem(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.cometchat_ic_close),
-                    contentDescription = "Unban",
+                    contentDescription = stringResource(R.string.cometchat_unban),
                     tint = CometChatTheme.colorScheme.errorColor
                 )
             }

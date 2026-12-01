@@ -197,18 +197,10 @@ class UserDetailsActivity : AppCompatActivity() {
                     
                     if (user.isBlockedByMe) {
                         binding.infoMessage.visibility = View.VISIBLE
-                        binding.tvInfoMessage.text = String.format(
-                            "%s %s",
-                            getString(R.string.app_you_have_blocked_this_user),
-                            user.name
-                        )
+                        binding.tvInfoMessage.text = getString(R.string.app_you_have_blocked_this_user, user.name)
                     } else {
                         binding.infoMessage.visibility = View.VISIBLE
-                        binding.tvInfoMessage.text = String.format(
-                            "%s %s",
-                            user.name,
-                            getString(R.string.app_has_blocked_you)
-                        )
+                        binding.tvInfoMessage.text = getString(R.string.app_has_blocked_you, user.name)
                     }
                 }
             }
@@ -236,8 +228,8 @@ class UserDetailsActivity : AppCompatActivity() {
             iconTint = CometChatTheme.getErrorColor(this),
             title = getString(R.string.app_delete_chat_title),
             subtitle = getString(R.string.app_delete_chat_subtitle),
-            positiveButtonText = getString(R.string.app_delete_chat_positive_button),
-            negativeButtonText = getString(R.string.app_delete_chat_negative_button),
+            positiveButtonText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_delete),
+            negativeButtonText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
             onPositiveButtonClick = {
                 alertDialog?.showPositiveButtonProgress(true)
                 viewModel.deleteChat()
@@ -253,7 +245,7 @@ class UserDetailsActivity : AppCompatActivity() {
             title = getString(R.string.app_block_user_title),
             subtitle = getString(R.string.app_block_user_subtitle),
             positiveButtonText = getString(R.string.app_block_user_positive_button),
-            negativeButtonText = getString(R.string.app_block_user_negative_button),
+            negativeButtonText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
             onPositiveButtonClick = {
                 alertDialog?.showPositiveButtonProgress(true)
                 viewModel.blockUser()
@@ -269,7 +261,7 @@ class UserDetailsActivity : AppCompatActivity() {
             title = getString(R.string.app_unblock_user_title),
             subtitle = getString(R.string.app_unblock_user_subtitle),
             positiveButtonText = getString(R.string.app_unblock_user_positive_button),
-            negativeButtonText = getString(R.string.app_unblock_user_negative_button),
+            negativeButtonText = getString(com.cometchat.uikit.kotlin.R.string.cometchat_cancel),
             onPositiveButtonClick = {
                 alertDialog?.showPositiveButtonProgress(true)
                 viewModel.unblockUser()

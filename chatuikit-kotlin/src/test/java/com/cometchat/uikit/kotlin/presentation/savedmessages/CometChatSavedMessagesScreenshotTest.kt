@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.savedmessages
 
 import android.view.View
+import com.cometchat.uikit.kotlin.shared.layoutdirection.resetKitAndViewsLocaleCaches
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ActivityScenario
@@ -105,10 +106,11 @@ class CometChatSavedMessagesScreenshotTest {
         val queue = ArrayDeque(pages.toList())
         val req = mock<MessagesRequest>()
         doAnswer { invocation ->
-            val cb = invocation.getArgument<CometChat.CallbackListener<List<BaseMessage>>>(0)
-            cb.onSuccess(queue.removeFirstOrNull() ?: emptyList())
+            // The SDK's two-phase fetch: the list reads the server phase.
+            invocation.getArgument<CometChat.MessageFetchListener>(0)
+                .onServerMessages(queue.removeFirstOrNull() ?: emptyList())
             null
-        }.whenever(req).fetchNext(any<com.cometchat.chat.core.CometChat.CallbackListener<List<com.cometchat.chat.models.BaseMessage>>>())
+        }.whenever(req).fetchNext(any<CometChat.MessageFetchListener>())
         return req
     }
 
@@ -154,7 +156,10 @@ class CometChatSavedMessagesScreenshotTest {
         )
     }
 
-    private fun launchAndCapture(configure: (ComponentActivity) -> CometChatSavedMessages) {
+    private fun launchAndCapture(
+        rtl: Boolean = false,
+        configure: (ComponentActivity) -> CometChatSavedMessages,
+    ) {
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -166,6 +171,9 @@ class CometChatSavedMessagesScreenshotTest {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
+            // The root has to be attached before the direction is set; the ldrtl
+            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
+            if (rtl) view.layoutDirection = View.LAYOUT_DIRECTION_RTL
             ShadowLooper.idleMainLooper()
         }
         ShadowLooper.idleMainLooper()
@@ -215,4 +223,86 @@ class CometChatSavedMessagesScreenshotTest {
         currentRequest = requestServing()
         launchAndCapture { activity -> CometChatSavedMessages(activity) }
     }
+
+    // ==================== Right-to-left (ENG-57186) ====================
+    // Title and preview sit at the row's start (right, next to the avatar) and keep their
+    // own reading order: the English preview's full stop stays at its end.
+
+    private fun arabicSavedPage(): List<BaseMessage> {
+        val layla = createRealUser("layla", "ليلى أحمد")
+        val omar = createRealUser("omar", "عمر خالد")
+        return listOf(
+            createSavedUserMessage(1L, "هذا عنوان عشاء يوم الجمعة.", layla),
+            createSavedUserMessage(2L, "تهبط الرحلة الساعة ٦:٤٥ مساءً.", omar)
+        )
+    }
+
+    @Test
+    fun stateContent_rtl() {
+        currentRequest = requestServing(savedContentPage())
+        launchAndCapture(rtl = true) { activity -> CometChatSavedMessages(activity) }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun stateContentDark_rtl() {
+        currentRequest = requestServing(savedContentPage())
+        launchAndCapture(rtl = true) { activity -> CometChatSavedMessages(activity) }
+    }
+
+    @Test
+    fun stateContent_rtl_arabic() {
+        currentRequest = requestServing(arabicSavedPage())
+        launchAndCapture(rtl = true) { activity -> CometChatSavedMessages(activity) }
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun stateContentDark_rtl_arabic() {
+        currentRequest = requestServing(arabicSavedPage())
+        launchAndCapture(rtl = true) { activity -> CometChatSavedMessages(activity) }
+    }
+
+    // ── ENG-57299: row texts take the row's direction; long names are cut at their end ──
+    // A long English name ending in "!", an Arabic name and a short English name ending in "!".
+    // In an RTL list the English names read as one RTL paragraph (the "!" sits at the row's end,
+    // on the left; the long name is cut at its end, the "…" next to the avatar side). LTR rows
+    // are unchanged. Light/dark × English (LTR) / Arabic kit strings (`ar`, RTL).
+
+    /** The `ar` variants below must not leave the kits' cached locales behind (see [resetKitAndViewsLocaleCaches]). */
+    @org.junit.Before
+    @org.junit.After
+    fun resetLocaleCache() = resetKitAndViewsLocaleCaches()
+
+    private fun longNamesPage(): List<BaseMessage> {
+        val group = Group().apply {
+            guid = "long-group"
+            name = "Alexander Maximilian Montgomery-Wellington the Third!"
+            groupType = CometChatConstants.GROUP_TYPE_PUBLIC
+        }
+        return listOf(
+            createSavedGroupMessage(1L, "Release notes draft is in the shared doc!", createRealUser("bob", "Bob Johnson"), group),
+            createSavedUserMessage(2L, "هذا عنوان عشاء يوم الجمعة.", createRealUser("ar", "جورج آلان")),
+            createSavedUserMessage(3L, "See you at six!", createRealUser("bang", "George Alan!")),
+        )
+    }
+
+    private fun captureLongNames(rtl: Boolean) {
+        currentRequest = requestServing(longNamesPage())
+        launchAndCapture(rtl = rtl) { activity -> CometChatSavedMessages(activity) }
+    }
+
+    @Test fun longNames() = captureLongNames(rtl = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark() = captureLongNames(rtl = false)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-xxhdpi")
+    fun longNames_rtl() = captureLongNames(rtl = true)
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
+    fun longNamesDark_rtl() = captureLongNames(rtl = true)
 }

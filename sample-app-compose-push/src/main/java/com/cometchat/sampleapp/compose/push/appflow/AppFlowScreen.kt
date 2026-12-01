@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cometchat.calls.model.CallLog
@@ -172,6 +173,7 @@ private fun AppFlowBottomNavigation(
             containerColor = backgroundColor
         ) {
             AppFlowTab.entries.forEach { tab ->
+                val label = stringResource(tab.labelRes)
                 // No ripple interaction source
                 val interactionSource = remember { MutableInteractionSource() }
                 
@@ -181,13 +183,13 @@ private fun AppFlowBottomNavigation(
                     icon = {
                         Icon(
                             painter = painterResource(id = tab.iconRes),
-                            contentDescription = tab.label,
+                            contentDescription = label,
                             modifier = Modifier.size(32.dp) // Match XML itemIconSize="32dp"
                         )
                     },
                     label = {
                         Text(
-                            text = tab.label,
+                            text = label,
                             style = if (selectedTab == tab) {
                                 CometChatTheme.typography.caption1Medium
                             } else {
@@ -222,11 +224,12 @@ private val AppFlowTab.iconRes: Int
         AppFlowTab.Notifications -> R.drawable.ic_notifications
     }
 
-private val AppFlowTab.label: String
+/** The kit's own (translated) names for each tab. */
+private val AppFlowTab.labelRes: Int
     get() = when (this) {
-        AppFlowTab.Chats -> "Chats"
-        AppFlowTab.Calls -> "Calls"
-        AppFlowTab.Users -> "Users"
-        AppFlowTab.Groups -> "Groups"
-        AppFlowTab.Notifications -> "Notifications"
+        AppFlowTab.Chats -> com.cometchat.uikit.compose.R.string.cometchat_chats
+        AppFlowTab.Calls -> com.cometchat.uikit.compose.R.string.cometchat_call_logs_title
+        AppFlowTab.Users -> com.cometchat.uikit.compose.R.string.cometchat_users
+        AppFlowTab.Groups -> com.cometchat.uikit.compose.R.string.cometchat_groups
+        AppFlowTab.Notifications -> com.cometchat.uikit.compose.R.string.cometchat_notifications
     }

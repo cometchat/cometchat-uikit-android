@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatCollaborativeBubble">
+        <attr name="cometchatLayoutDirection" />
         <attr name="cometchatCollaborativeBubbleBackgroundColor" format="color" />
         <attr name="cometchatCollaborativeBubbleBackgroundDrawable" format="reference" />
         <attr name="cometchatCollaborativeBubbleStrokeWidth" format="dimension" />

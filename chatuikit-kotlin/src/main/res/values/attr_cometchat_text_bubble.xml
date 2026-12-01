@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="CometChatTextBubble">
+        <attr name="cometchatLayoutDirection" />
 
         <attr name="cometchatTextBubbleTextColor" format="color" />
         <attr name="cometchatTextBubbleTextAppearance" format="reference" />

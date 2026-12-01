@@ -23,6 +23,7 @@ import com.cometchat.uikit.kotlin.presentation.messageinformation.ui.CometChatMe
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar.CometChatAvatar
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -87,6 +88,9 @@ class CometChatMessageInformationScreenshotTest {
             outputDirectoryPath = "../screenshot-gallery/kotlin/messageinformation"
         )
     )
+
+    @get:Rule
+    val kitDirection = KitLayoutDirectionRule()
 
     /**
      * Ensures ArchTaskExecutor runs tasks synchronously.
@@ -355,6 +359,8 @@ class CometChatMessageInformationScreenshotTest {
         rtl: Boolean = false,
         configure: (ComponentActivity) -> CometChatMessageInformation
     ) {
+        // Before the component is built: the kit reads the global setting in the constructor.
+        kitDirection.set(rtl)
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
             activity.setTheme(R.style.CometChatTheme_DayNight)
@@ -368,9 +374,6 @@ class CometChatMessageInformationScreenshotTest {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
             )
-            // The root has to be attached before the direction is set; the ldrtl
-            // qualifier does nothing here. See RtlLayoutDirectionHarnessTest.
-            if (rtl) view.layoutDirection = View.LAYOUT_DIRECTION_RTL
 
             ShadowLooper.idleMainLooper()
         }
