@@ -1,5 +1,7 @@
 package com.cometchat.uikit.compose.presentation.messagelist.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,7 +13,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.MessagesRequest
 import com.cometchat.chat.models.BaseMessage
@@ -21,6 +26,7 @@ import com.cometchat.chat.models.TextMessage
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.shared.formatters.CometChatTextFormatter
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.BubbleFactory
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.LocalMessageBubbleLongClick
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.lightColorScheme
@@ -387,6 +393,84 @@ class CometChatMessageListBubbleFactoryTest {
 
     // ═══════════════════════════════════════════════════════════════════════════
     // Helper Functions
+    // ═══════════════════════════════════════════════════════════════════════════
+    // TEST 7 (ENG-58566): long-press on a bubbleView bubble opens the options popup
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    @Test
+    fun bubbleView_longPress_opensMessageOptionsPopup() {
+        val customFactory = object : BubbleFactory {
+            override fun getCategory() = CometChatConstants.CATEGORY_MESSAGE
+            override fun getType() = CometChatConstants.MESSAGE_TYPE_TEXT
+
+            override fun getBubbleView(
+                message: BaseMessage,
+                alignment: UIKitConstants.MessageBubbleAlignment
+            ): (@Composable () -> Unit)? = {
+                Text("Full Bubble ${message.id}")
+            }
+        }
+        assertLongPressOpensPopup(customFactory, "Full Bubble 1")
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // TEST 8 (ENG-58566): a clickable contentView child forwards long-press via
+    // LocalMessageBubbleLongClick and the options popup opens
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    @OptIn(ExperimentalFoundationApi::class)
+    @Test
+    fun contentView_clickableChild_longPressViaLocal_opensMessageOptionsPopup() {
+        val customFactory = object : BubbleFactory {
+            override fun getCategory() = CometChatConstants.CATEGORY_MESSAGE
+            override fun getType() = CometChatConstants.MESSAGE_TYPE_TEXT
+
+            override fun getContentView(
+                message: BaseMessage,
+                alignment: UIKitConstants.MessageBubbleAlignment,
+                style: CometChatMessageBubbleStyle,
+                textFormatters: List<CometChatTextFormatter>
+            ): @Composable () -> Unit = {
+                Text(
+                    text = "Clickable Content ${message.id}",
+                    modifier = Modifier.combinedClickable(
+                        onClick = {},
+                        onLongClick = LocalMessageBubbleLongClick.current
+                    )
+                )
+            }
+        }
+        assertLongPressOpensPopup(customFactory, "Clickable Content 1")
+    }
+
+    private fun assertLongPressOpensPopup(factory: BubbleFactory, target: String) {
+        val viewModel = createViewModelWithMessages(createTextMessages(3))
+        val longPressed = mutableListOf<Long>()
+        composeTestRule.setContent {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatMessageList(
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = viewModel,
+                    user = createMockUser("user-1", "Alice"),
+                    bubbleFactories = listOf(factory),
+                    onMessageLongClick = { longPressed.add(it.id) }
+                )
+            }
+        }
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            composeTestRule.onAllNodesWithText(target).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeTestRule.onNodeWithText(target).performTouchInput { longClick() }
+        composeTestRule.waitForIdle()
+
+        assert(longPressed == listOf(1L)) { "Expected one long-press on message 1, got $longPressed" }
+        val copy = InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(com.cometchat.uikit.core.R.string.cometchat_copy)
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            composeTestRule.onAllNodesWithText(copy).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════
 
     private fun createMockUser(uid: String, name: String): User {

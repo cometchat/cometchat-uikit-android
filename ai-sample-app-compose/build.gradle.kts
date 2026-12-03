@@ -11,11 +11,11 @@ android {
 
     defaultConfig {
         applicationId = "com.cometchat.ai.sampleapp.compose"
-        minSdk = 28
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         // ENG-38657 (B3): track the library release instead of drifting
-        versionName = System.getenv("LIBRARY_VERSION") ?: "6.4.0"
+        versionName = System.getenv("LIBRARY_VERSION") ?: "6.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

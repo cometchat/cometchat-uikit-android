@@ -15,6 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.chat.models.ReactionCount
+import com.cometchat.chat.models.TextMessage
+import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
@@ -178,6 +182,39 @@ class CometChatMessageBubbleScreenshotTest {
     @Test
     fun withoutTheDefaultAvatar() =
         capture(content = bubble(INCOMING, shouldShowDefaultAvatar = false))
+
+    // ── reactions (v5 parity: a short bubble widens to its reaction row) ───
+
+    /** A short text with the first [count] of six reactions, so the bubble is narrower than its row. */
+    private fun shortWithReactions(
+        alignment: UIKitConstants.MessageBubbleAlignment,
+        count: Int,
+    ): @Composable () -> Unit = {
+        CometChatMessageBubble(
+            // A real TextMessage: MockFactory's is a Mockito mock, which drops the reactions set here.
+            message = TextMessage("user-2", "Hi", CometChatConstants.RECEIVER_TYPE_USER).apply {
+                id = 1L
+                sender = User("user-1", "Sender")
+                sentAt = MockFactory.FIXED_SENT_AT
+                reactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏").take(count).map { e ->
+                    ReactionCount().apply {
+                        reaction = e
+                        this.count = 1
+                        reactedByMe = false
+                    }
+                }
+            },
+            alignment = alignment,
+        )
+    }
+
+    /** Two reactions: the bubble widens to two chips. */
+    @Test fun shortText_twoReactions_incoming() = capture(content = shortWithReactions(INCOMING, 2))
+
+    @Test fun shortText_twoReactions_outgoing() = capture(content = shortWithReactions(OUTGOING, 2))
+
+    /** Overflow: four chips plus "+N", and the bubble lines up with all of them. */
+    @Test fun shortText_overflowReactions_incoming() = capture(content = shortWithReactions(INCOMING, 6))
 
     // ── right-to-left ───────────────────────────────────────────────────────
 

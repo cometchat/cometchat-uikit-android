@@ -34,6 +34,7 @@ import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatStickerBubbleStyle
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 /**
  * A composable that displays a sticker message bubble.
@@ -150,7 +151,7 @@ private fun StickerBubbleContent(
             }
     ) {
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
+            model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                 .data(stickerUrl)
                 .crossfade(true)
                 .build(),

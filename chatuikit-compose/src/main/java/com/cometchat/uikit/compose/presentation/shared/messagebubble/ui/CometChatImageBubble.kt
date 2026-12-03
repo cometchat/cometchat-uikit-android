@@ -52,6 +52,7 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.utils.CometChatLogger
 import org.json.JSONObject
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 private const val TAG = "CometChatImageBubble"
 
@@ -370,7 +371,7 @@ private fun SingleImageView(
             )
     ) {
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
+            model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                 .data(effectiveUrl)
                 .crossfade(true)
                 .listener(
@@ -586,7 +587,7 @@ private fun GridImageItem(
             )
     ) {
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
+            model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                 .data(attachment.fileUrl ?: "")
                 .crossfade(true)
                 .build(),

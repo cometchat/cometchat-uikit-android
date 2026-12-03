@@ -64,6 +64,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 private const val THUMBNAIL_SIZE = 70
 private const val FILE_ICON_SIZE = 48
@@ -353,7 +354,7 @@ private fun ImageMessageContent(
         if (isMulti) {
             MultiAttachmentThumbnail(count = attachments.size) {
                 AsyncImage(
-                    model = ImageRequest.Builder(context)
+                    model = ImageRequest.Builder(context).withKitDefaults()
                         .data(extensionThumbnail ?: attachments.first().fileUrl)
                         .crossfade(true)
                         .build(),
@@ -371,7 +372,7 @@ private fun ImageMessageContent(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 AsyncImage(
-                    model = ImageRequest.Builder(context)
+                    model = ImageRequest.Builder(context).withKitDefaults()
                         .data(extensionThumbnail ?: message.attachment?.fileUrl)
                         .crossfade(true)
                         .build(),
@@ -429,7 +430,7 @@ private fun VideoMessageContent(
             MultiAttachmentThumbnail(count = attachments.size) {
                 if (extensionThumbnail != null) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
+                        model = ImageRequest.Builder(context).withKitDefaults()
                             .data(extensionThumbnail)
                             .crossfade(true)
                             .build(),
@@ -464,7 +465,7 @@ private fun VideoMessageContent(
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
+                        model = ImageRequest.Builder(context).withKitDefaults()
                             .data(extensionThumbnail ?: message.attachment?.fileUrl)
                             .crossfade(true)
                             .build(),

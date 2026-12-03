@@ -4254,6 +4254,10 @@ public final class com/cometchat/uikit/compose/presentation/shared/messagebubble
 	public static fun onDispose (Lcom/cometchat/uikit/compose/presentation/shared/messagebubble/BubbleFactory;Lcom/cometchat/chat/models/BaseMessage;)V
 }
 
+public final class com/cometchat/uikit/compose/presentation/shared/messagebubble/BubbleFactoryKt {
+	public static final fun getLocalMessageBubbleLongClick ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class com/cometchat/uikit/compose/presentation/shared/messagebubble/BubbleStyles {
 	public static final field $stable I
 	public fun <init> ()V

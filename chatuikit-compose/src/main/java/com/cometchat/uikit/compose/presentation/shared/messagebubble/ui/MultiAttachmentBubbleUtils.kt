@@ -78,6 +78,7 @@ import com.cometchat.uikit.core.utils.MediaSourceResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
+import com.cometchat.uikit.compose.presentation.shared.utils.rememberKitImageModel
 
 /**
  * Shared building blocks for the per-type multi-attachment bubbles
@@ -565,7 +566,7 @@ private fun MediaTile(
             var recoveryModel by remember(recovery) { mutableStateOf<String?>(null) }
             val shown = recoveryModel ?: model
             AsyncImage(
-                model = shown,
+                model = rememberKitImageModel(shown),
                 contentDescription = attachment.fileName ?: stringResource(R.string.cometchat_a11y_image),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(width, height),
@@ -741,7 +742,7 @@ private fun VideoTileContent(
         if (thumbnailUrl != null && !thumbnailFailed) {
             // Extension-generated thumbnail — the retriever still runs above for the duration.
             AsyncImage(
-                model = thumbnailUrl,
+                model = rememberKitImageModel(thumbnailUrl),
                 contentDescription = stringResource(R.string.cometchat_a11y_video_2),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

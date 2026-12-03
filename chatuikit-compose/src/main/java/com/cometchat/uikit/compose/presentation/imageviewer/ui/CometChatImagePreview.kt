@@ -38,6 +38,7 @@ import com.cometchat.uikit.compose.presentation.imageviewer.style.CometChatImage
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
+import com.cometchat.uikit.compose.presentation.shared.utils.rememberKitImageModel
 
 /**
  * Core image preview composable with pinch-to-zoom, double-tap-to-zoom,
@@ -103,7 +104,7 @@ internal fun CometChatImagePreview(
         val containerHeight = containerSize.height.toFloat()
 
         AsyncImage(
-            model = imageUrl,
+            model = rememberKitImageModel(imageUrl),
             contentDescription = stringResource(R.string.cometchat_a11y_image_preview),
             contentScale = ContentScale.Fit,
             onState = { state ->

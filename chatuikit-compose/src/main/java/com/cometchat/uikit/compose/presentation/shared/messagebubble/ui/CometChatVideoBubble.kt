@@ -55,6 +55,7 @@ import com.cometchat.uikit.core.utils.MediaLoadRecovery
 import com.cometchat.uikit.core.utils.MediaSourceResolver
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.utils.CometChatLogger
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 private const val TAG = "CometChatVideoBubble"
 
@@ -478,7 +479,7 @@ private fun SingleVideoView(
     ) {
         // Video thumbnail
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
+            model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                 .data(effectiveUrl)
                 .crossfade(true)
                 .listener(
@@ -712,7 +713,7 @@ private fun GridVideoItem(
     ) {
         // Video thumbnail
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
+            model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                 .data(getVideoThumbnailUrl(attachment))
                 .crossfade(true)
                 .build(),

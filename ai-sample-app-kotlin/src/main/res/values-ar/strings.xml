@@ -2,6 +2,7 @@
 <!-- Arabic for the AI sample app. Copied from master-app-kotlin values-ar; labels that mean the
      same as a kit string use the kit string instead and are not repeated here. -->
 <resources>
+    <string name="app_name">CometChat AI Sample</string>
     <!-- Login / home (copied from master-app-kotlin values-ar) -->
     <string name="app_ai_agents">وكلاء الذكاء الاصطناعي</string>
     <string name="app_login">تسجيل الدخول</string>

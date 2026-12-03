@@ -37,11 +37,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
@@ -74,6 +76,13 @@ private const val POLL_INTERVAL_MS = 100L
 
 /** Remote-URL duration cache so cards can show "00:00/00:32" before the first play. */
 private val audioDurationCache = ConcurrentHashMap<String, Long>()
+
+/**
+ * Pause-glyph tint for the cards. [CometChatAudiosBubbleStyle] has no pause tint, so the renderer
+ * provides the audio style's `pauseIconTint` here when it derives the card style from it
+ * (ENG-58568). Unspecified → the play tint, as before.
+ */
+internal val LocalAudiosPauseIconTint = staticCompositionLocalOf { Color.Unspecified }
 
 /**
  * Renders every audio attachment of [message] as a rounded player card: play/pause circle, file
@@ -340,7 +349,7 @@ private fun AudioAttachmentCard(
                     isDownloading || isInitializing ->
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp, color = style.playIconTint)
                     playState == PlayState.PLAYING ->
-                        Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = stringResource(R.string.cometchat_a11y_pause), tint = style.playIconTint, modifier = Modifier.size(24.dp))
+                        Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = stringResource(R.string.cometchat_a11y_pause), tint = LocalAudiosPauseIconTint.current.takeOrElse { style.playIconTint }, modifier = Modifier.size(24.dp))
                     else ->
                         Icon(painter = painterResource(id = R.drawable.cometchat_play_icon), contentDescription = stringResource(R.string.cometchat_a11y_play), tint = style.playIconTint, modifier = Modifier.size(24.dp))
                 }

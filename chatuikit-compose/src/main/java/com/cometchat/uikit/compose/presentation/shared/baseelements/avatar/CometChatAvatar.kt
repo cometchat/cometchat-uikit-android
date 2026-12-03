@@ -29,6 +29,7 @@ import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.theme.CometChatTheme
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 /**
  * CometChatAvatar is a composable that displays a user avatar.
@@ -138,7 +139,7 @@ public fun CometChatAvatar(
             // Show image if URL is provided and hasn't failed
             if (!avatarUrl.isNullOrEmpty() && !imageLoadFailed) {
                 AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
+                    model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                         .data(avatarUrl)
                         .crossfade(true)
                         .build(),

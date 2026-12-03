@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -128,8 +129,7 @@ private fun CometChatAudioBubbleContent(
     val context = LocalContext.current
     val digits = currentDigitsLocale()
     val scope = rememberCoroutineScope()
-    val playedColor = style.playedBarColor
-    val unplayedColor = style.unplayedBarColor
+    val (playedColor, unplayedColor) = resolveAudioWaveColors(style, audioBubbleAlignmentDefault(alignment))
     val durationColor = style.durationTextColor
 
     var waveformData by remember { mutableStateOf(WaveformUtils.generatePlaceholder(BAR_COUNT)) }
@@ -246,7 +246,7 @@ private fun CometChatAudioBubbleContent(
                 .semantics { contentDescription = cdHoist1 },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AudioBubblePlayPauseButton(playState, isDownloading, downloadProgress, isInitializing, ::onPlayTap, style.playIconTint, style.buttonBackgroundColor)
+            AudioBubblePlayPauseButton(playState, isDownloading, downloadProgress, isInitializing, ::onPlayTap, style.playIconTint, style.pauseIconTint, style.buttonBackgroundColor)
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 SeekableWaveform(waveformData, progress, playedColor, unplayedColor, if (isDownloaded) ::onSeek else null, isDownloaded, height = 32.dp)
@@ -260,7 +260,8 @@ private fun CometChatAudioBubbleContent(
 @Composable
 private fun AudioBubblePlayPauseButton(
     playState: PlayState, isDownloading: Boolean, downloadProgress: Float, isInitializing: Boolean,
-    onClick: () -> Unit, iconColor: androidx.compose.ui.graphics.Color, backgroundColor: androidx.compose.ui.graphics.Color
+    onClick: () -> Unit, iconColor: androidx.compose.ui.graphics.Color, pauseIconColor: androidx.compose.ui.graphics.Color,
+    backgroundColor: androidx.compose.ui.graphics.Color
 ) {
     val audioBubbleCd = when {
         isDownloading -> stringResource(R.string.cometchat_a11y_downloading)
@@ -280,10 +281,38 @@ private fun AudioBubblePlayPauseButton(
                 if (isDownloading && downloadProgress > 0f) CircularProgressIndicator(progress = { downloadProgress }, modifier = Modifier.size(34.dp), strokeWidth = 3.dp, color = iconColor)
                 else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 3.dp, color = iconColor)
             }
-            playState == PlayState.PLAYING -> Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = null, tint = iconColor, modifier = Modifier.size(24.dp))
+            playState == PlayState.PLAYING -> Icon(painter = painterResource(id = R.drawable.cometchat_ic_pause), contentDescription = null, tint = pauseIconColor, modifier = Modifier.size(24.dp))
             else -> Icon(painter = painterResource(id = R.drawable.cometchat_play_icon), contentDescription = null, tint = iconColor, modifier = Modifier.size(24.dp))
         }
     }
+}
+
+/** The factory style for [alignment]; [resolveAudioWaveColors] compares against it. */
+@Composable
+internal fun audioBubbleAlignmentDefault(alignment: UIKitConstants.MessageBubbleAlignment): CometChatAudioBubbleStyle =
+    when (alignment) {
+        UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing()
+        else -> CometChatAudioBubbleStyle.incoming()
+    }
+
+/**
+ * Played/unplayed waveform colours for [style]. A custom `audioWaveColor` colours the played
+ * bars while `playedBarColor` is still the factory value, with unplayed bars at 50% alpha
+ * unless `unplayedBarColor` is set too — the same mapping as the Views kit (ENG-58568).
+ */
+internal fun resolveAudioWaveColors(
+    style: CometChatAudioBubbleStyle,
+    defaults: CometChatAudioBubbleStyle
+): Pair<Color, Color> {
+    val useWaveColor = style.playedBarColor == defaults.playedBarColor &&
+        style.audioWaveColor != defaults.audioWaveColor
+    if (!useWaveColor) return style.playedBarColor to style.unplayedBarColor
+    val unplayed = if (style.unplayedBarColor == defaults.unplayedBarColor) {
+        style.audioWaveColor.copy(alpha = 0.5f)
+    } else {
+        style.unplayedBarColor
+    }
+    return style.audioWaveColor to unplayed
 }
 
 private suspend fun downloadFile(url: String, targetFile: File, onProgress: (Float) -> Unit): String? = withContext(Dispatchers.IO) {

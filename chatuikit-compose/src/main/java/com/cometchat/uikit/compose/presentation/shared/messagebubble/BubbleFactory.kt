@@ -1,10 +1,33 @@
 package com.cometchat.uikit.compose.presentation.shared.messagebubble
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.compositionLocalOf
 import com.cometchat.chat.models.BaseMessage
 import com.cometchat.uikit.compose.presentation.shared.formatters.CometChatTextFormatter
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
 import com.cometchat.uikit.core.constants.UIKitConstants
+
+/**
+ * The long-click handler of the message bubble being rendered, or null when the bubble has none
+ * (agent chats, action and call messages).
+ *
+ * [CometChatMessageBubble] provides it to the content of [BubbleFactory.getBubbleView] and
+ * [BubbleFactory.getContentView]. Inside the message list, invoking it opens the default message
+ * options popup. Use it when custom content has its own click handling, which would otherwise
+ * consume the long-press before the bubble sees it:
+ * ```kotlin
+ * val onLongClick = LocalMessageBubbleLongClick.current
+ * Box(
+ *     modifier = Modifier.combinedClickable(
+ *         onClick = { /* your tap action */ },
+ *         onLongClick = onLongClick
+ *     )
+ * ) { /* custom content */ }
+ * ```
+ */
+public val LocalMessageBubbleLongClick: ProvidableCompositionLocal<(() -> Unit)?> =
+    compositionLocalOf { null }
 
 /**
  * Abstract factory interface for creating message bubble content and slot views in Compose.
@@ -87,6 +110,10 @@ public interface BubbleFactory {
      * Use this when you need complete control over the bubble layout and don't want
      * to use the standard slot-based structure.
      *
+     * The bubble's own modifier (tap and long-press handling) is applied around the returned
+     * composable, so a long-press opens the message options popup. If your bubble contains
+     * clickable children, forward their long-press with [LocalMessageBubbleLongClick].
+     *
      * When this returns null (default), the standard [CometChatMessageBubble] is used
      * with [ContentView] and other slot methods.
      *
@@ -127,6 +154,10 @@ public interface BubbleFactory {
      *
      * Has a default empty implementation so that factories using [getBubbleView]
      * don't need to provide a content view.
+     *
+     * A clickable child consumes the long-press, so the message options popup does not open.
+     * To keep it, read [LocalMessageBubbleLongClick] and pass it to the child, for example
+     * `Modifier.combinedClickable(onClick = { … }, onLongClick = LocalMessageBubbleLongClick.current)`.
      *
      * Example usage:
      * ```kotlin

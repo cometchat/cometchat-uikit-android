@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatAudioBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.LocalEnableMultipleAttachments
 import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
@@ -27,6 +29,7 @@ import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.core.utils.AudioBubbleStateManager
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -103,6 +106,12 @@ class CometChatAudioBubbleScreenshotTest {
         val OUTGOING = UIKitConstants.MessageBubbleAlignment.RIGHT
         const val AUDIO_MIME = "audio/mpeg"
         const val AUDIO_EXT = "mp3"
+
+        // The ENG-58568 customer palette: red glyphs, yellow button, green/blue bars.
+        val RED = Color(0xFFE53935)
+        val YELLOW = Color(0xFFFDD835)
+        val GREEN = Color(0xFF43A047)
+        val BLUE = Color(0xFF1E88E5)
     }
 
     private fun capture(dark: Boolean = false, rtl: Boolean = false, content: @Composable () -> Unit) {
@@ -211,4 +220,80 @@ class CometChatAudioBubbleScreenshotTest {
 
     /** Same as [oneAudio_incoming], but through the kit's global direction setting (ENG-41259). */
     @Test fun oneAudio_incoming_rtl() = capture(rtl = true, content = bubble(1, INCOMING))
+
+    // ── ENG-58568: an audio style nested in the incoming/outgoing bubble style ──
+
+    /**
+     * The customer's setup: `audioBubbleStyle` inside `incomingMessageBubbleStyle` /
+     * `outgoingMessageBubbleStyle`. Audio-file cards derive their colours from it.
+     */
+    private fun customColors(
+        alignment: UIKitConstants.MessageBubbleAlignment,
+        voiceNote: Boolean,
+    ): @Composable () -> Unit = {
+        val audio = when (alignment) {
+            OUTGOING -> CometChatAudioBubbleStyle.outgoing()
+            else -> CometChatAudioBubbleStyle.incoming()
+        }.copy(
+            playIconTint = RED,
+            pauseIconTint = RED,
+            buttonBackgroundColor = YELLOW,
+            playedBarColor = GREEN,
+            unplayedBarColor = BLUE,
+        )
+        val message = MockFactory.createMediaMessage(
+            count = 1,
+            type = CometChatConstants.MESSAGE_TYPE_AUDIO,
+            mimeType = AUDIO_MIME,
+            extension = AUDIO_EXT,
+        ).apply {
+            if (voiceNote) {
+                metadata = JSONObject().put(
+                    UIKitConstants.JSONKeys.AUDIO_TYPE,
+                    UIKitConstants.JSONKeys.AUDIO_TYPE_VOICE_NOTE
+                )
+            }
+        }
+        CometChatMessageBubble(
+            message = message,
+            alignment = alignment,
+            // Same fills and footer as incoming()/outgoing(), plus the nested audio style.
+            incomingMessageBubbleStyle = CometChatMessageBubbleStyle.default(
+                backgroundColor = CometChatTheme.colorScheme.backgroundColor4,
+                audioBubbleStyle = audio,
+            ),
+            outgoingMessageBubbleStyle = CometChatMessageBubbleStyle.outgoing().let {
+                CometChatMessageBubbleStyle.default(
+                    backgroundColor = it.backgroundColor,
+                    timestampTextColor = it.timestampTextColor,
+                    messageReceiptStyle = it.messageReceiptStyle,
+                    audioBubbleStyle = audio,
+                )
+            },
+        )
+    }
+
+    @Test fun customColors_audioCard_incoming() = capture(content = customColors(INCOMING, voiceNote = false))
+
+    @Test fun customColors_audioCard_outgoing() = capture(content = customColors(OUTGOING, voiceNote = false))
+
+    @Test
+    fun customColors_audioCard_incoming_dark() =
+        capture(dark = true, content = customColors(INCOMING, voiceNote = false))
+
+    @Test
+    fun customColors_audioCard_outgoing_dark() =
+        capture(dark = true, content = customColors(OUTGOING, voiceNote = false))
+
+    @Test fun customColors_voiceNote_incoming() = capture(content = customColors(INCOMING, voiceNote = true))
+
+    @Test fun customColors_voiceNote_outgoing() = capture(content = customColors(OUTGOING, voiceNote = true))
+
+    @Test
+    fun customColors_voiceNote_incoming_dark() =
+        capture(dark = true, content = customColors(INCOMING, voiceNote = true))
+
+    @Test
+    fun customColors_voiceNote_outgoing_dark() =
+        capture(dark = true, content = customColors(OUTGOING, voiceNote = true))
 }

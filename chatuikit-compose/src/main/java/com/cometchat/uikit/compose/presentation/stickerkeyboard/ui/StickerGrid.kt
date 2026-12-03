@@ -33,6 +33,7 @@ import coil.request.ImageRequest
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.domain.model.Sticker
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 /**
  * A composable that displays a grid of stickers.
@@ -108,7 +109,7 @@ private fun StickerGridItem(
         contentAlignment = Alignment.Center
     ) {
         SubcomposeAsyncImage(
-            model = ImageRequest.Builder(context)
+            model = ImageRequest.Builder(context).withKitDefaults()
                 .data(sticker.url)
                 .crossfade(true)
                 .build(),

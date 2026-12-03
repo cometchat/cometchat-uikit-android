@@ -30,7 +30,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
@@ -89,6 +91,7 @@ import com.cometchat.uikit.compose.presentation.shared.formatters.CometChatTextF
 import com.cometchat.uikit.compose.presentation.shared.formatters.FormatterUtils
 import com.cometchat.uikit.compose.presentation.shared.interfaces.DateTimeFormatterCallback
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.BubbleFactory
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.LocalOnReactionOverflowClick
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.toFactoryMap
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.buildFactoryKey
@@ -930,6 +933,14 @@ public fun CometChatMessageList(
         var showReactionListSheet by remember { mutableStateOf(false) }
         var reactionListMessage by remember { mutableStateOf<BaseMessage?>(null) }
         var reactionListSelectedEmoji by remember { mutableStateOf<String?>(null) }
+        // "+N" reactions chip: open the reaction list on the "All" tab (null selection).
+        val onReactionOverflowClick: (BaseMessage) -> Unit = remember {
+            { msg ->
+                reactionListMessage = msg
+                reactionListSelectedEmoji = null
+                showReactionListSheet = true
+            }
+        }
 
         // State for emoji keyboard bottom sheet (add more reactions)
         var showEmojiKeyboardSheet by remember { mutableStateOf(false) }
@@ -938,7 +949,7 @@ public fun CometChatMessageList(
         // Build message options using the core pipeline when a message is long-pressed
         val deleteErrorColor = CometChatTheme.colorScheme.errorColor
         val handleMessageLongClick: (BaseMessage) -> Unit = remember(
-            optionVisibilityMap, user, group, isThreadView
+            optionVisibilityMap, user, group, isThreadView, hideMessageReactionOption
         ) {
             handleLongClick@{ boundMessage: BaseMessage ->
                 // Build the sheet from the list's current copy, not the one captured when the row was
@@ -968,10 +979,13 @@ public fun CometChatMessageList(
                     return@handleLongClick
                 }
 
-                // Step 1: Get default options with business rules applied
-                val defaults = MessageOptionsUtils.getDefaultMessageOptions(
-                    context, message, user, group, isThreadView
-                )
+                // Step 1: Default options with business rules applied. An app-defined custom message
+                // type has none; the app adds its options through `options` / `addOptions` (ENG-58566).
+                val defaults = if (MessageOptionsUtils.isAppDefinedCustomMessage(message)) {
+                    emptyList()
+                } else {
+                    MessageOptionsUtils.getDefaultMessageOptions(context, message, user, group, isThreadView)
+                }
                 // Step 2: Filter by presentation-layer visibility map
                 val filtered = MessageOptionsUtils.getFilteredMessageOptions(defaults, optionVisibilityMap)
                 // Step 3: Apply error color to delete option (core module can't resolve theme colors)
@@ -985,6 +999,12 @@ public fun CometChatMessageList(
                 }
                 // Step 4: Resolve final options via ViewModel callbacks (setOptions / addOptions)
                 val finalOptions = vm.resolveMessageOptions(message, themed)
+
+                // As in v5, open the popup only when it has something to show: options or reactions.
+                if (finalOptions.isEmpty() && !showQuickReactions(message, hideMessageReactionOption, offlineSendUiOn)) {
+                    onMessageLongClick?.invoke(message)
+                    return@handleLongClick
+                }
 
                 longPressedMessage = message
                 messageOptions = finalOptions
@@ -1161,6 +1181,8 @@ public fun CometChatMessageList(
         // StreamMessage updates use clone() and no longer need this mechanism.
         // This remains for updateReplyCount() which mutates BaseMessage in-place.
         var messageUpdateTick by remember { mutableIntStateOf(0) }
+        // Per-message revision bumped on messageTranslated (ENG-57925), see the collector below.
+        val translationRevisions = remember { mutableStateMapOf<Long, Int>() }
         LaunchedEffect(Unit) {
             vm.messageUpdated.collect {
                 messageUpdateTick++
@@ -1765,11 +1787,15 @@ public fun CometChatMessageList(
             }
         }
 
-        // Observe message translation completions from ViewModel
-        // When the ViewModel successfully translates a message, it emits the updated message.
-        // The message list already observes vm.messages, so the translated message is
-        // automatically reflected in the list via the ViewModel's updateMessage() call.
-        // No additional handling needed here for Compose since the list recomposes on state change.
+        // Observe message translation completions from ViewModel (ENG-57925).
+        // translateMessage() writes the translation into the same message instance in place, so
+        // vm.messages does not change and the row would only redraw after being scrolled off
+        // screen. Bump a per-message revision; the row is keyed on it and is recreated.
+        LaunchedEffect(vm) {
+            vm.messageTranslated.collect { translated ->
+                translationRevisions[translated.id] = (translationRevisions[translated.id] ?: 0) + 1
+            }
+        }
 
         // ========================================
         // UI Rendering (Task 41)
@@ -2077,7 +2103,9 @@ public fun CometChatMessageList(
                                             bottomPadding = batchBottomPadding
                                         ) {
                                           CompositionLocalProvider(
-                                            LocalEnableMultipleAttachments provides enableMultipleAttachments
+                                            LocalEnableMultipleAttachments provides enableMultipleAttachments,
+                                            // ENG-58567: "+N" opens the reaction list on "All".
+                                            LocalOnReactionOverflowClick provides onReactionOverflowClick
                                           ) {
                                        // Offline send caption (W4): ON path only; NONE with offline off.
                                        val offlineCaption = com.cometchat.uikit.core.offline.OfflineRowState
@@ -2156,6 +2184,9 @@ public fun CometChatMessageList(
                                                 dateTimeFormatter = bubbleDateTimeFormatter
                                             )
                                           }
+                                       // Recreate the row when its message was translated in place
+                                       // (ENG-57925), as scrolling it off screen and back would.
+                                       key(translationRevisions[message.id] ?: 0) {
                                        if (offlineCaption == com.cometchat.uikit.core.offline.OfflineRowState.Caption.NONE) {
                                            renderMessageItem()
                                        } else {
@@ -2167,6 +2198,7 @@ public fun CometChatMessageList(
                                                    )
                                                }
                                            }
+                                       }
                                        }
                                       }
                                         }

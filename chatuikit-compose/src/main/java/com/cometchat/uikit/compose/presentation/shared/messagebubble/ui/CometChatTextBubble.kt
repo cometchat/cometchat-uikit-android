@@ -82,6 +82,7 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.cometchatFontBold
 import org.json.JSONObject
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 // URL annotation tag for clickable links
 private const val URL_ANNOTATION_TAG = "URL"
@@ -146,10 +147,9 @@ public fun CometChatTextBubble(
             extractLinkPreview(message)
         }
 
-        // Extract translated text if available
-        val translatedText = remember(message.id, message.metadata) {
-            extractTranslatedText(message)
-        }
+        // Extract translated text if available. Read on every composition: translation writes into
+        // the same metadata JSONObject in place, so a remember keyed on it would keep a stale value.
+        val translatedText = extractTranslatedText(message)
 
         val isEdited = message.editedAt > 0
 
@@ -294,7 +294,7 @@ private fun LinkPreviewSection(
         // Banner image
         if (!linkPreview.imageUrl.isNullOrEmpty()) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
+                model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                     .data(linkPreview.imageUrl)
                     .crossfade(true)
                     .build(),
@@ -311,7 +311,7 @@ private fun LinkPreviewSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
+                    model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                         .data(linkPreview.favIconUrl)
                         .crossfade(true)
                         .build(),

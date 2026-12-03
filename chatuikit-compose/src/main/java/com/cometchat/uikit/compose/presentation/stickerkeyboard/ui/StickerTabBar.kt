@@ -36,6 +36,7 @@ import coil.request.ImageRequest
 import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.domain.model.StickerSet
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 /**
  * A composable that displays a horizontal scrollable tab bar for sticker sets.
@@ -132,7 +133,7 @@ private fun StickerTabItem(
             contentAlignment = Alignment.Center
         ) {
             SubcomposeAsyncImage(
-                model = ImageRequest.Builder(context)
+                model = ImageRequest.Builder(context).withKitDefaults()
                     .data(stickerSet.iconUrl)
                     .crossfade(true)
                     .build(),

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">CometChat AI Sample Compose</string>
     <string name="app_ai_agents">وكلاء الذكاء الاصطناعي</string>
     <string name="app_login">تسجيل الدخول</string>
     <string name="app_choose_sample_user">اختر مستخدمًا تجريبيًا</string>

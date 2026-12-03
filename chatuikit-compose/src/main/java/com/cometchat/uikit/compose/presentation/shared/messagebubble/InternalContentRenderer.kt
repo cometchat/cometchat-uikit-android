@@ -25,9 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -35,6 +38,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.Call
 import com.cometchat.chat.models.AIAssistantMessage
@@ -81,6 +86,9 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.resolveA
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatVoiceNoteBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatFilesBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.LocalEnableMultipleAttachments
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.LocalAudiosPauseIconTint
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.audioBubbleAlignmentDefault
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.resolveAudioWaveColors
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.isVoiceNote
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMeetCallBubble
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatPollBubble
@@ -266,6 +274,14 @@ internal fun resolveLeadingViewWithFactory(
         else -> LeadingViewResolution.FactoryLeadingView
     }
 }
+
+/**
+ * Tap handler for the "+N" reactions overflow chip (ENG-58567). CometChatMessageList provides one
+ * that opens the reaction list on the "All" tab, so the chip no longer shares
+ * `onAddMoreReactionsClick` with the add-reaction button. Surfaces that provide none (pinned/saved
+ * lists, a standalone bubble) keep the previous fallback to `onAddMoreReactionsClick`.
+ */
+internal val LocalOnReactionOverflowClick = compositionLocalOf<((BaseMessage) -> Unit)?> { null }
 
 // ============================================================================
 // Internal Content Renderer
@@ -982,16 +998,28 @@ internal object InternalContentRenderer {
                         val context = LocalContext.current
                         val kitDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
                         val shouldShowDownload = remember(mediaMessage.id) { shouldShowDownloadIcon(mediaMessage) }
-                        val effectiveStyle = styles.audiosBubbleStyle ?: getDefaultAudiosBubbleStyle(alignment, messageBubbleStyle)
-                        CometChatAudiosBubble(
-                            message = mediaMessage,
-                            alignment = alignment,
-                            style = effectiveStyle,
-                            textFormatters = textFormatters,
-                            showDownloadIcon = shouldShowDownload,
-                            onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index, kitDirection) },
-                            onLongClick = onLongClick
-                        )
+                        // ENG-58568: with no explicit audios style, the audio style (nested or
+                        // list-level) colours the audio-file cards too.
+                        val audioStyle = styles.audioBubbleStyle.takeIf { styles.audiosBubbleStyle == null }
+                        val defaultStyle = getDefaultAudiosBubbleStyle(alignment, messageBubbleStyle)
+                        val effectiveStyle = styles.audiosBubbleStyle
+                            ?: audioStyle?.let {
+                                deriveAudiosBubbleStyle(it, defaultStyle, audioBubbleAlignmentDefault(alignment))
+                            }
+                            ?: defaultStyle
+                        CompositionLocalProvider(
+                            LocalAudiosPauseIconTint provides (audioStyle?.pauseIconTint ?: Color.Unspecified)
+                        ) {
+                            CometChatAudiosBubble(
+                                message = mediaMessage,
+                                alignment = alignment,
+                                style = effectiveStyle,
+                                textFormatters = textFormatters,
+                                showDownloadIcon = shouldShowDownload,
+                                onDownloadClick = { index -> downloadFileAttachment(context, mediaMessage, index, kitDirection) },
+                                onLongClick = onLongClick
+                            )
+                        }
                     }
                 } else {
                     val effectiveStyle = styles.audioBubbleStyle ?: getDefaultAudioBubbleStyle(alignment, messageBubbleStyle)
@@ -1211,6 +1239,24 @@ internal object InternalContentRenderer {
         } else {
             alignmentDefault
         }
+    }
+
+    /**
+     * Audio-file card colours taken from an audio bubble style (ENG-58568): play glyph, button and
+     * seek fill/track. The pause glyph tint goes through [LocalAudiosPauseIconTint].
+     */
+    internal fun deriveAudiosBubbleStyle(
+        audioStyle: CometChatAudioBubbleStyle,
+        base: CometChatAudiosBubbleStyle,
+        audioDefaults: CometChatAudioBubbleStyle
+    ): CometChatAudiosBubbleStyle {
+        val (played, unplayed) = resolveAudioWaveColors(audioStyle, audioDefaults)
+        return base.copy(
+            playButtonBackgroundColor = audioStyle.buttonBackgroundColor,
+            playIconTint = audioStyle.playIconTint,
+            seekFillColor = played,
+            seekTrackColor = unplayed
+        )
     }
 
     /**
@@ -2333,6 +2379,34 @@ internal object InternalContentRenderer {
     }
 
     /**
+     * Minimum width for a bubble whose [DefaultFooterView] shows [reactionCount] reactions, so a
+     * short message's bubble widens to line up with its reaction row instead of the row sticking
+     * out past it. Ports v5's `MessageAdapter.adjustFooterAndContentView`:
+     * - fewer than 2 reactions → no minimum (0.dp);
+     * - otherwise one reference chip ("😂 1") per visible reaction, up to [REACTION_LIMIT], plus a
+     *   reference "+9" chip when the reactions overflow.
+     *
+     * Reference chips (not the real ones) keep the width stable as counts change, as in v5. Each
+     * chip's width mirrors [DefaultFooterView]: text + 8.dp padding per side + 2.dp margin per side.
+     */
+    @Composable
+    internal fun reactionRowMinWidth(reactionCount: Int): Dp {
+        if (reactionCount < 2) return 0.dp
+        val textMeasurer = rememberTextMeasurer()
+        val textStyle = CometChatTheme.typography.caption1Medium
+        val density = LocalDensity.current
+        val chipText = "😂 ${1.toLocalizedString()}"
+        val plusText = 9.toPlusCount()
+        val (chipWidth, plusChipWidth) = remember(textMeasurer, textStyle, density, chipText, plusText) {
+            fun chip(text: String): Dp =
+                with(density) { textMeasurer.measure(text, textStyle).size.width.toDp() } + 20.dp
+            chip(chipText) to chip(plusText)
+        }
+        val visible = minOf(reactionCount, REACTION_LIMIT)
+        return chipWidth * visible + if (reactionCount > REACTION_LIMIT) plusChipWidth else 0.dp
+    }
+
+    /**
      * Default footer view that renders reaction chips below the bubble.
      *
      * Shows reaction chips when the message has non-null, non-empty reactions.
@@ -2414,6 +2488,7 @@ internal object InternalContentRenderer {
             // "+N" overflow chip for the reactions beyond the limit. Highlighted when any hidden
             // reaction is one I made, and tapping it opens the full reaction list.
             if (reactions.size > REACTION_LIMIT) {
+                val onOverflowClick = LocalOnReactionOverflowClick.current ?: onAddMoreReactionsClick
                 val overflowCount = reactions.size - REACTION_LIMIT
                 val overflowReactedByMe = reactions.drop(REACTION_LIMIT).any { it.reactedByMe }
                 Box(
@@ -2435,7 +2510,7 @@ internal object InternalContentRenderer {
                                 )
                             else Modifier
                         )
-                        .clickable { onAddMoreReactionsClick?.invoke(message) }
+                        .clickable { onOverflowClick?.invoke(message) }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {

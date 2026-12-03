@@ -70,6 +70,7 @@ import kotlinx.coroutines.withContext
 import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
 import java.util.Locale
 import com.cometchat.uikit.compose.presentation.shared.utils.digitsLocale
+import com.cometchat.uikit.compose.presentation.shared.utils.withKitDefaults
 
 /**
  * The shape a tile takes in the tray, decided by the tile's [AttachmentUploadTile.category] — the
@@ -207,7 +208,7 @@ private fun MediaTileBody(
         val model = tile.localUri ?: tile.attachment?.fileUrl
         if (model != null) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
+                model = ImageRequest.Builder(LocalContext.current).withKitDefaults()
                     .data(model)
                     .apply { if (tile.isVideo()) decoderFactory(VideoFrameDecoder.Factory()) }
                     .crossfade(true)

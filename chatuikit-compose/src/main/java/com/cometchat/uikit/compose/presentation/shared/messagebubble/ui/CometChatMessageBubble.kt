@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,6 +44,7 @@ import com.cometchat.uikit.compose.presentation.shared.mentions.MentionTextStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.BubbleStyles
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.BubbleFactory
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.InternalContentRenderer
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.LocalMessageBubbleLongClick
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatActionBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatAudioBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatCallActionBubbleStyle
@@ -318,8 +321,13 @@ public fun CometChatMessageBubble(
         val customBubbleView = factory?.getBubbleView(message, alignment)
         if (customBubbleView != null) {
             // Render the custom bubble view and return early
-            // The custom view is responsible for the complete bubble UI
-            customBubbleView()
+            // The custom view is responsible for the complete bubble UI. The caller's modifier
+            // (tap + long-press from the message list) still applies, so the options popup opens.
+            Box(modifier = modifier) {
+                CompositionLocalProvider(LocalMessageBubbleLongClick provides onLongClick) {
+                    customBubbleView()
+                }
+            }
             return@CometChatDirectionRoot
         }
 
@@ -601,15 +609,24 @@ public fun CometChatMessageBubble(
         // Resolve footer view: explicit parameter > factory slot > default footer > null
         // For minimal slots (action/call messages), return null to hide the footer view.
         // When hideReactions is true, skip the footer (reactions) regardless of message reactions.
+        val footerAllowed = footerView == null && !useMinimalSlots && !isAgentChat && !hideReactions
+        val factoryFooter = if (footerAllowed) {
+            factory?.getFooterView(
+                message, alignment, effectiveStyle,
+                onReactionClick, onReactionLongClick, onAddMoreReactionsClick
+            )
+        } else null
+        // v5 parity: with the kit's own reaction row, a short bubble widens to line up with it.
+        // Custom footers (explicit slot or factory) keep their own sizing.
+        val reactionMinWidth = if (footerAllowed && factoryFooter == null) {
+            InternalContentRenderer.reactionRowMinWidth(message.reactions?.size ?: 0)
+        } else 0.dp
         val resolvedFooter: (@Composable () -> Unit)? = when {
             footerView != null -> footerView
             useMinimalSlots -> null  // No footer for action/call messages (center bubbles)
             isAgentChat -> null      // Hide reactions in agent chat for all alignments
             hideReactions -> null    // Skip footer when reactions are hidden
-            else -> factory?.getFooterView(
-                message, alignment, effectiveStyle,
-                onReactionClick, onReactionLongClick, onAddMoreReactionsClick
-            ) ?: if (!message.reactions.isNullOrEmpty()) {
+            else -> factoryFooter ?: if (!message.reactions.isNullOrEmpty()) {
                 {
                     InternalContentRenderer.DefaultFooterView(
                         message = message,
@@ -696,8 +713,12 @@ public fun CometChatMessageBubble(
                 // parameter already contains the correct values for backgroundColor,
                 // cornerRadius, strokeWidth, strokeColor, and padding.
                 val shape = RoundedCornerShape(effectiveStyle.cornerRadius)
+                // When reactionMinWidth > 0 the content column is stretched to the minimum too
+                // (propagateMinConstraints), so the timestamp stays pinned to the bubble's end.
                 Box(
+                    propagateMinConstraints = reactionMinWidth > 0.dp,
                     modifier = Modifier
+                        .widthIn(min = reactionMinWidth)
                         .clip(shape)
                         .background(effectiveStyle.backgroundColor, shape)
                         .then(
@@ -722,7 +743,9 @@ public fun CometChatMessageBubble(
                         // Priority 4: FallbackBubble for unknown types
                         when {
                             contentView != null -> contentView()
-                            factory != null -> factory.getContentView(message, alignment, effectiveStyle, textFormatters).invoke()
+                            factory != null -> CompositionLocalProvider(LocalMessageBubbleLongClick provides onLongClick) {
+                                factory.getContentView(message, alignment, effectiveStyle, textFormatters).invoke()
+                            }
                             else -> {
                                 // Create BubbleStyles from individual style parameters
                                 val bubbleStyles = BubbleStyles(
@@ -730,7 +753,9 @@ public fun CometChatMessageBubble(
                                     textBubbleStyle = textBubbleStyle,
                                     imageBubbleStyle = imageBubbleStyle,
                                     videoBubbleStyle = videoBubbleStyle,
-                                    audioBubbleStyle = audioBubbleStyle,
+                                    // An audio style nested in the incoming/outgoing bubble style
+                                    // beats the list-level one (ENG-58568).
+                                    audioBubbleStyle = baseStyle.audioBubbleStyle ?: audioBubbleStyle,
                                     fileBubbleStyle = fileBubbleStyle,
                                     imagesBubbleStyle = imagesBubbleStyle,
                                     videosBubbleStyle = videosBubbleStyle,

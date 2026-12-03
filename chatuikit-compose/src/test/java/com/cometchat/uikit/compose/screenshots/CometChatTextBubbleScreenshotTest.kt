@@ -28,11 +28,13 @@ import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.whenever
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.TimeZone
@@ -242,4 +244,24 @@ class CometChatTextBubbleScreenshotTest {
     @Test
     fun incoming_light_rtl() =
         captureBubble(rtl = true, content = messageBubble("Hello from the other side", UIKitConstants.MessageBubbleAlignment.LEFT))
+
+    // ── translated (ENG-57925) ──────────────────────────────────────────────
+    // The "Translated message" section under the original, full bubble chrome.
+
+    private fun translatedBubble(text: String, translated: String): @Composable () -> Unit = {
+        val message = MockFactory.createTextMessage(text = text, sentAt = FIXED_SENT_AT)
+        whenever(message.metadata).thenReturn(JSONObject().put("translated_message", translated))
+        CometChatMessageBubble(
+            message = message,
+            alignment = UIKitConstants.MessageBubbleAlignment.LEFT,
+        )
+    }
+
+    @Test
+    fun translated_light() =
+        captureBubble(content = translatedBubble("Guten Morgen, wie geht's?", "Good morning, how are you?"))
+
+    @Test
+    fun translated_dark() =
+        captureBubble(dark = true, content = translatedBubble("Guten Morgen, wie geht's?", "Good morning, how are you?"))
 }

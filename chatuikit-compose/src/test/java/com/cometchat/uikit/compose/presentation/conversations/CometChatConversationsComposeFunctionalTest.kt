@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.Conversation
@@ -16,8 +17,10 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.factory.CometChatConversationsViewModelFactory
 import com.cometchat.uikit.core.state.UIState
 import com.cometchat.uikit.core.viewmodel.CometChatConversationsViewModel
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,8 +44,19 @@ class CometChatConversationsComposeFunctionalTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    private val createdVms = mutableListOf<CometChatConversationsViewModel>()
+
     private fun newVm(): CometChatConversationsViewModel =
         CometChatConversationsViewModelFactory().create(CometChatConversationsViewModel::class.java)
+            .also { createdVms += it }
+
+    /**
+     * These ViewModels live outside any ViewModelStore, so nothing clears them. Their
+     * CometChatEvents collectors would outlive the test and react to events from later
+     * tests in the same JVM while holding mock conversations (ENG-57925).
+     */
+    @After
+    fun cancelViewModels() = createdVms.forEach { it.viewModelScope.cancel() }
 
     private fun setFlow(vm: CometChatConversationsViewModel, field: String, value: Any?) {
         val f = vm.javaClass.getDeclaredField(field).apply { isAccessible = true }
