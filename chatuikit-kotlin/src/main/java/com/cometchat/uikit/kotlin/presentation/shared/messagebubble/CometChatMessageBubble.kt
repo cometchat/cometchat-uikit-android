@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -28,6 +29,10 @@ import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import java.text.SimpleDateFormat
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.google.android.material.card.MaterialCardView
+
+// Max individual reaction chips before the rest collapse into "+N"; matches
+// InternalContentRenderer.REACTION_LIMIT, used for the reaction minimum width.
+private const val REACTION_LIMIT = 4
 
 /**
  * A smart message bubble component that automatically creates and binds content views
@@ -735,14 +740,18 @@ public class CometChatMessageBubble @JvmOverloads constructor(
 
             // Footer: hide for minimal slots
             // Also respect reactionVisibility setting
+            var usesKitReactionRow = false
             if (useMinimalSlots || reactionVisibility == GONE) {
                 footerViewContainer?.visibility = GONE
             } else if (reactionVisibility == INVISIBLE) {
                 footerViewContainer?.visibility = INVISIBLE
             } else if (factoryFooterView != null && customFooterView == null) {
                 InternalContentRenderer.bindFooterView(factoryFooterView!!, message, alignment)
+                usesKitReactionRow = true
             }
+            applyReactionMinWidth(if (usesKitReactionRow) message.reactions?.size ?: 0 else 0)
         }
+        if (factory != null) applyReactionMinWidth(0)
 
         // Apply outer container style
         applyBubbleStyle(effectiveStyle)
@@ -865,12 +874,50 @@ public class CometChatMessageBubble @JvmOverloads constructor(
      *
      * @param style The resolved effective style to apply
      */
+    // Reference chip widths for applyReactionMinWidth, measured once per bubble view (v5 measured
+    // them once per adapter).
+    private var reactionChipWidthPx = -1
+    private var plusReactionChipWidthPx = -1
+
+    /**
+     * v5 parity (`MessageAdapter.adjustFooterAndContentView`): with the kit's own reaction row, a
+     * short bubble widens to line up with it. For 2+ reactions the bubble's minimum width is one
+     * reference "😂 1" chip per visible reaction (up to [REACTION_LIMIT]) plus a reference "+9" chip
+     * when they overflow; otherwise there is no minimum. Always called on bind, so a recycled view
+     * never keeps a stale minimum.
+     */
+    private fun applyReactionMinWidth(reactionCount: Int) {
+        val container = messageContainer ?: return
+        if (reactionCount < 2) {
+            container.minimumWidth = 0
+            return
+        }
+        if (reactionChipWidthPx < 0) {
+            reactionChipWidthPx = measureReactionChipWidth("😂", 1)
+            plusReactionChipWidthPx = measureReactionChipWidth("+", 9)
+        }
+        val visible = minOf(reactionCount, REACTION_LIMIT)
+        container.minimumWidth = reactionChipWidthPx * visible +
+            if (reactionCount > REACTION_LIMIT) plusReactionChipWidthPx else 0
+    }
+
+    private fun measureReactionChipWidth(emoji: String, count: Int): Int {
+        val wrapper = LinearLayout(context)
+        wrapper.addView(
+            com.cometchat.uikit.kotlin.presentation.shared.reaction.CometChatReaction(context)
+                .buildReactionView(emoji, count, false, null, null)
+        )
+        val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        wrapper.measure(unspecified, unspecified)
+        return wrapper.measuredWidth
+    }
+
     private fun applyBubbleStyle(style: CometChatMessageBubbleStyle) {
         messageBubble?.setCardBackgroundColor(style.backgroundColor)
         style.backgroundDrawable?.let { messageBubble?.background = it }
         messageBubble?.strokeWidth = style.strokeWidth.toInt()
         messageBubble?.strokeColor = style.strokeColor
-        messageBubble?.radius = style.cornerRadius
+        messageBubble?.setCornerRadiusCompat(style.cornerRadius)
     }
 
     /**
@@ -1470,7 +1517,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
     public fun setCornerRadius(@Dimension cornerRadius: Int) {
         if (cornerRadius >= 0) {
             bubbleCornerRadius = cornerRadius
-            messageBubble?.radius = cornerRadius.toFloat()
+            messageBubble?.setCornerRadiusCompat(cornerRadius.toFloat())
         }
     }
 

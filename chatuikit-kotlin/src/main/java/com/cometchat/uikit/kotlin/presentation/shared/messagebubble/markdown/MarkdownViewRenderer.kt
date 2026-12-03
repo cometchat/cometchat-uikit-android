@@ -27,6 +27,7 @@ import androidx.annotation.StyleRes
 import com.cometchat.uikit.core.formatter.MarkdownRenderer
 import com.cometchat.uikit.core.formatter.RichTextFormat
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.cometchat.uikit.kotlin.shared.spans.MentionMovementMethod
 import com.cometchat.uikit.kotlin.shared.spans.TagSpan
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
@@ -160,7 +161,9 @@ public object MarkdownViewRenderer {
     // ── Segment views ───────────────────────────────────────────────────
 
     /**
-     * Plain paragraph view. [MentionMovementMethod] makes the mention (TagSpan) clicks work.
+     * Plain paragraph view. [MentionMovementMethod] makes the mention (TagSpan) clicks work, but it
+     * also makes the TextView take the touch itself, so a long-press on the text is forwarded to the
+     * message row (as v5 did) or it never reaches the row's long-press menu.
      * It fills the bubble's width so the paragraph lines up by its own language (TextView's
      * START gravity is paragraph-relative): English starts at the left even in an RTL chat.
      * A paragraph with no letters at all ("123 + 456 = 579 !") reads left to right instead of
@@ -177,6 +180,10 @@ public object MarkdownViewRenderer {
         if (style.linkColor != 0) setLinkTextColor(style.linkColor)
         if (style.textSizeSp > 0f) setTextSize(TypedValue.COMPLEX_UNIT_SP, style.textSizeSp)
         movementMethod = MentionMovementMethod.getInstance()
+        setOnLongClickListener { v ->
+            Utils.performAdapterClick(v)
+            true
+        }
     }
 
     /**

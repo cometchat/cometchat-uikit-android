@@ -21,6 +21,7 @@ import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.kotlin.presentation.stickerbubble.style.CometChatStickerBubbleStyle
 import com.google.android.material.card.MaterialCardView
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * CometChatStickerBubble is a View-based component for displaying sticker messages.
@@ -99,8 +100,7 @@ public class CometChatStickerBubble @JvmOverloads constructor(
         setCardBackgroundColor(style.backgroundColor)
 
         // Apply corner radius
-        radius = style.cornerRadius.toFloat()
-
+        setCornerRadiusCompat(style.cornerRadius.toFloat())
         // Apply stroke
         strokeWidth = style.strokeWidth
         strokeColor = style.strokeColor

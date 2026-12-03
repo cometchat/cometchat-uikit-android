@@ -39,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * CometChatThreadHeader displays the parent message in a threaded conversation view.
@@ -258,7 +259,7 @@ public class CometChatThreadHeader @JvmOverloads constructor(
         if (style.backgroundColor != 0) setCardBackgroundColor(style.backgroundColor)
         if (style.strokeColor != 0) setStrokeColor(style.strokeColor)
         if (style.strokeWidth != 0) strokeWidth = style.strokeWidth
-        if (style.cornerRadius != 0) radius = style.cornerRadius.toFloat()
+        if (style.cornerRadius != 0) setCornerRadiusCompat(style.cornerRadius.toFloat())
         style.backgroundDrawable?.let { background = it }
 
         // Reply count styling

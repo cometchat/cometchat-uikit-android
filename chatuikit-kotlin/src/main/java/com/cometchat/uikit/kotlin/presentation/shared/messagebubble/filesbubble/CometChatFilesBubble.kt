@@ -26,6 +26,7 @@ import com.cometchat.uikit.kotlin.shared.resources.utils.MediaUtils
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 import com.google.android.material.card.MaterialCardView
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * ENG-36737 — per-type multi-attachment bubble that renders every non-media attachment as a stack of
@@ -198,7 +199,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
     private fun buildFileCard(attachment: Attachment, index: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = dp(12).toFloat()
+        card.setCornerRadiusCompat(dp(12).toFloat())
         card.cardElevation = 0f
         card.strokeWidth = 0
         card.setCardBackgroundColor(cardColor())
@@ -218,7 +219,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
         // outgoing card and the light incoming one.
         val icon = MaterialCardView(context).apply {
             Utils.initMaterialCard(this)
-            radius = dp(12).toFloat()
+            setCornerRadiusCompat(dp(12).toFloat())
             cardElevation = 0f
             strokeWidth = 0
             setCardBackgroundColor(CometChatTheme.getColorWhite(context))
@@ -276,7 +277,7 @@ public class CometChatFilesBubble @JvmOverloads constructor(
     private fun buildToggle(hidden: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = dp(12).toFloat()
+        card.setCornerRadiusCompat(dp(12).toFloat())
         card.cardElevation = 0f
         card.strokeWidth = 0
         card.setCardBackgroundColor(cardColor())

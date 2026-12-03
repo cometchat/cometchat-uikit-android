@@ -15,7 +15,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/cometchat_margin_3"
         app:cardBackgroundColor="?attr/cometchatNeutralColor500"
-        app:cardCornerRadius="@dimen/cometchat_radius_max" />
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded" />
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="@dimen/cometchat_80dp"
@@ -24,7 +24,7 @@
         android:layout_marginTop="@dimen/cometchat_margin_6"
         android:padding="@dimen/cometchat_padding_4"
         app:cardBackgroundColor="?attr/cometchatBackgroundColor2"
-        app:cardCornerRadius="@dimen/cometchat_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="0dp"
         app:strokeWidth="@dimen/cometchat_0dp">
 

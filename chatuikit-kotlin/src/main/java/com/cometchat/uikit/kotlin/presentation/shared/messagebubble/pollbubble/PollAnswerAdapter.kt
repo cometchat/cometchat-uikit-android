@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.pollbubble
 
 import android.annotation.SuppressLint
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
@@ -290,7 +291,7 @@ internal class PollAnswerAdapter(
             radioButton.strokeColor = unselectedRadioButtonStrokeColor
             radioButton.strokeWidth = unselectedRadioButtonStrokeWidth
             if (unselectedRadioButtonCornerRadius > 0) {
-                radioButton.radius = unselectedRadioButtonCornerRadius.toFloat()
+                radioButton.setCornerRadiusCompat(unselectedRadioButtonCornerRadius.toFloat())
             }
         }
 
@@ -304,7 +305,7 @@ internal class PollAnswerAdapter(
             }
             radioButton.strokeWidth = selectedRadioButtonStrokeWidth
             if (selectedRadioButtonCornerRadius > 0) {
-                radioButton.radius = selectedRadioButtonCornerRadius.toFloat()
+                radioButton.setCornerRadiusCompat(selectedRadioButtonCornerRadius.toFloat())
             }
         }
     }

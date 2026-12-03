@@ -4,6 +4,7 @@ import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectio
 import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
 import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -263,7 +264,7 @@ public class CometChatReaction @JvmOverloads constructor(
 
     public fun setReactionCornerRadius(@Dimension radius: Int) {
         reactionCornerRadius = radius
-        this.radius = radius.toFloat()
+        setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setReactionElevation(@Dimension elevation: Int) {

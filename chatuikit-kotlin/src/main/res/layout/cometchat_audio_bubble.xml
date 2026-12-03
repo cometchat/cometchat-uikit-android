@@ -17,7 +17,7 @@
         android:layout_width="@dimen/cometchat_34dp"
         android:layout_height="@dimen/cometchat_34dp"
         android:elevation="@dimen/cometchat_0dp"
-        app:cardCornerRadius="@dimen/cometchat_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="@dimen/cometchat_0dp">
 
         <ImageView

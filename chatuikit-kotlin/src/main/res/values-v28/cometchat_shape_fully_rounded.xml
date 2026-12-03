@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 9+ shrinks an oversized radius itself, so keep the original cometchat_radius_max. -->
+    <style name="CometChatShapeAppearance.FullyRounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/cometchat_radius_max</item>
+    </style>
+</resources>

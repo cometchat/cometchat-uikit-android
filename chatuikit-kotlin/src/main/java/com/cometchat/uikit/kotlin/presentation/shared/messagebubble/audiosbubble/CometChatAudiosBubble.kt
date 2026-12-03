@@ -46,6 +46,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * ENG-36737 — per-type multi-attachment bubble for picker-selected audio (mp3 etc.). Renders every
@@ -214,7 +215,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     private fun buildAudioCard(attachment: Attachment, index: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = dp(12).toFloat()
+        card.setCornerRadiusCompat(dp(12).toFloat())
         card.cardElevation = 0f
         card.strokeWidth = 0
         // A single audio sits directly on the bubble — the card overlay only separates multiples.
@@ -247,14 +248,22 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     private fun bindCard(holder: CardHolder) {
         val primary = CometChatTheme.getPrimaryColor(context)
         val white = CometChatTheme.getColorWhite(context)
-        val buttonBg = if (isOutgoing) white else primary
-        val glyphTint = if (isOutgoing) primary else white
-        val playedColor = if (isOutgoing) white else primary
-        val trackColor = if (isOutgoing) ColorUtils.setAlphaComponent(white, 77) /* ~0.3 */ else CometChatTheme.getNeutralColor400(context)
+        // Card defaults, overridden by the colours a custom audio style sets (ENG-58568).
+        val buttonBg = customColor(style.buttonBackgroundColor) { it.buttonBackgroundColor }
+            ?: if (isOutgoing) white else primary
+        val glyphTint = customColor(style.playIconTint) { it.playIconTint }
+            ?: if (isOutgoing) primary else white
+        val pauseTint = customColor(style.pauseIconTint) { it.pauseIconTint } ?: glyphTint
+        val customPlayed = style.playedWaveColor.takeIf { it != 0 }
+            ?: customColor(style.audioWaveColor) { it.audioWaveColor }
+        val playedColor = customPlayed ?: if (isOutgoing) white else primary
+        val trackColor = style.unplayedWaveColor.takeIf { it != 0 }
+            ?: customPlayed?.let { ColorUtils.setAlphaComponent(it, 128) } // 50%, as the audio bubble
+            ?: if (isOutgoing) ColorUtils.setAlphaComponent(white, 77) /* ~0.3 */ else CometChatTheme.getNeutralColor400(context)
 
         holder.playButton.setCardBackgroundColor(buttonBg)
         holder.playIcon.imageTintList = ColorStateList.valueOf(glyphTint)
-        holder.pauseIcon.imageTintList = ColorStateList.valueOf(glyphTint)
+        holder.pauseIcon.imageTintList = ColorStateList.valueOf(pauseTint)
         holder.buttonProgress.indeterminateTintList = ColorStateList.valueOf(glyphTint)
 
         holder.name.text = holder.attachment.fileName ?: DEFAULT_FILE_NAME
@@ -321,7 +330,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     private fun buildBrokenCard(attachment: Attachment, index: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = dp(12).toFloat()
+        card.setCornerRadiusCompat(dp(12).toFloat())
         card.cardElevation = 0f
         card.strokeWidth = 0
         // A single attachment sits directly on the bubble — the card overlay only separates multiples.
@@ -389,7 +398,7 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
     private fun buildToggle(hidden: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = dp(12).toFloat()
+        card.setCornerRadiusCompat(dp(12).toFloat())
         card.cardElevation = 0f
         card.strokeWidth = 0
         card.setCardBackgroundColor(cardColor())
@@ -444,6 +453,19 @@ public class CometChatAudiosBubble @JvmOverloads constructor(
             captionTextColor = captionColor()
         )
     }
+
+    /** Theme audio styles (incoming, outgoing); a colour equal to either of them is not custom. */
+    private val themeAudioStyles by lazy {
+        listOf(CometChatAudioBubbleStyle.incoming(context), CometChatAudioBubbleStyle.outgoing(context))
+    }
+
+    /**
+     * [value] when the integrator set it: non-zero and different from the theme's incoming and
+     * outgoing audio styles. Theme values are tuned for the voice-note bubble, so the card keeps its
+     * own defaults for them (the pinned panel passes the outgoing theme style for LEFT rows).
+     */
+    private fun customColor(value: Int, field: (CometChatAudioBubbleStyle) -> Int): Int? =
+        value.takeIf { it != 0 && themeAudioStyles.none { theme -> field(theme) == it } }
 
     private fun cardColor(): Int =
         if (isOutgoing) ColorUtils.setAlphaComponent(CometChatTheme.getColorWhite(context), 41) // ~0.16

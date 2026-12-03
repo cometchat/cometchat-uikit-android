@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.messagebubble
 
 import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
@@ -398,7 +399,10 @@ internal object InternalContentRenderer {
             }
             CometChatConstants.MESSAGE_TYPE_AUDIO -> {
                 val mediaMessage = message as? MediaMessage ?: return false
+                // ENG-58568: an audio style set on the incoming/outgoing bubble style (setStyle or
+                // XML) applies when no explicit per-type style was passed.
                 val audioStyle = bubbleStyles.audioBubbleStyle
+                    ?: baseStyle.audioBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatAudioBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing(view.context)
@@ -1026,7 +1030,7 @@ internal object InternalContentRenderer {
         if (backgroundColor != 0) {
             dateTimeContainer.setCardBackgroundColor(applyColorWithAlpha(backgroundColor, 153))
         }
-        dateTimeContainer.radius = cornerRadius.toFloat()
+        dateTimeContainer.setCornerRadiusCompat(cornerRadius.toFloat())
         dateTimeContainer.strokeWidth = strokeWidth
         dateTimeContainer.strokeColor = strokeColor
     }

@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.imagesbubbl
 
 import com.cometchat.uikit.kotlin.shared.resources.utils.toPlusCount
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.LruCache
@@ -270,7 +271,7 @@ open public class CometChatImagesBubble @JvmOverloads constructor(
     private fun createTile(attachment: Attachment, index: Int, overlayMore: Int): View {
         val card = MaterialCardView(context)
         Utils.initMaterialCard(card)
-        card.radius = style.imageCornerRadius
+        card.setCornerRadiusCompat(style.imageCornerRadius)
         card.cardElevation = 0f
         card.strokeWidth = 0
         card.setCardBackgroundColor(0xFFE8E8E8.toInt())

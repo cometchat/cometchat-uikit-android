@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.shared.messagebubble.pollbubble
 
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -55,7 +56,7 @@ internal class ImageAndCountAdapter(
         private val avatar: CometChatAvatar = itemView.findViewById(R.id.cometchatAvatar)
 
         init {
-            avatar.radius = context.resources.getDimension(R.dimen.cometchat_radius_max)
+            avatar.setCornerRadiusCompat(context.resources.getDimension(R.dimen.cometchat_radius_max))
         }
 
         fun bind(imageTextPoJo: ImageTextPoJo) {

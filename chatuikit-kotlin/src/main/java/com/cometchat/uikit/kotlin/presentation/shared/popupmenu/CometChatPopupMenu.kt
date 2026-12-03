@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.popupmenu
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -270,7 +271,7 @@ public class CometChatPopupMenu(
         val cardView = popupView.findViewById<MaterialCardView>(R.id.menu_parent)
 
         cardView.cardElevation = elevation.toFloat()
-        cardView.radius = cornerRadius.toFloat()
+        cardView.setCornerRadiusCompat(cornerRadius.toFloat())
         cardView.setCardBackgroundColor(backgroundColor)
         cardView.strokeColor = strokeColor
         cardView.strokeWidth = strokeWidth

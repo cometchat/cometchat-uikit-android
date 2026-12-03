@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.messagepreview
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.text.SpannableStringBuilder
@@ -331,7 +332,7 @@ public class CometChatMessagePreview @JvmOverloads constructor(
      * @param radius The corner radius in pixels
      */
     public fun setCornerRadius(@Dimension radius: Float) {
-        binding.messagePreviewParent.radius = radius
+        binding.messagePreviewParent.setCornerRadiusCompat(radius)
     }
 
     /**

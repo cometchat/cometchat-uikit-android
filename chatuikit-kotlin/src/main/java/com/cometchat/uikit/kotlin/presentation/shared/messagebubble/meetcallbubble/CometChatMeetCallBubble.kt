@@ -6,6 +6,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -112,7 +113,7 @@ public class CometChatMeetCallBubble @JvmOverloads constructor(
         
         // Initialize icon card (but preserve circular shape)
         Utils.initMaterialCard(callIconCard)
-        callIconCard.radius = resources.getDimension(R.dimen.cometchat_radius_max)
+        callIconCard.setCornerRadiusCompat(resources.getDimension(R.dimen.cometchat_radius_max))
         
         // Set up join button click listener
         joinCallContainer.setOnClickListener { onJoinClickListener?.onClick(it) }
@@ -609,7 +610,7 @@ public class CometChatMeetCallBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(@Dimension width: Float) {

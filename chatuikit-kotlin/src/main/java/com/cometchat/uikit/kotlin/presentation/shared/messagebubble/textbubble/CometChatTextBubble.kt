@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.text.SpannableString
@@ -112,6 +113,12 @@ public class CometChatTextBubble @JvmOverloads constructor(
 
         // Set long click listener to propagate to parent for message actions
         setOnLongClickListener { v ->
+            Utils.performAdapterClick(v)
+            true
+        }
+        // The text view takes the touch itself (autoLink + MentionMovementMethod), so a long-press
+        // on the text needs its own forward or it never reaches the message row (v5 parity).
+        messageTextView.setOnLongClickListener { v ->
             Utils.performAdapterClick(v)
             true
         }
@@ -631,7 +638,7 @@ public class CometChatTextBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(@Dimension width: Float) {
@@ -709,7 +716,7 @@ public class CometChatTextBubble @JvmOverloads constructor(
     }
 
     private fun applyLinkPreviewCornerRadius(@Dimension radius: Float) {
-        linkMessageContainerCard.radius = radius
+        linkMessageContainerCard.setCornerRadiusCompat(radius)
     }
 
     public companion object {

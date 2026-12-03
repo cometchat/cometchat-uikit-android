@@ -11,7 +11,7 @@
         android:id="@+id/card_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:cardCornerRadius="@dimen/cometchat_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="0dp">
 
         <RelativeLayout

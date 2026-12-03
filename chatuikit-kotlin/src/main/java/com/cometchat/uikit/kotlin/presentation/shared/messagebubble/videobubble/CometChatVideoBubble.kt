@@ -6,6 +6,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.text.SpannableString
@@ -313,7 +314,7 @@ public class CometChatVideoBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(width: Float) {
@@ -329,7 +330,7 @@ public class CometChatVideoBubble @JvmOverloads constructor(
     }
 
     private fun applyVideoCornerRadius(radius: Float) {
-        videoContainerCard.radius = radius
+        videoContainerCard.setCornerRadiusCompat(radius)
     }
 
     private fun applyVideoStrokeWidth(width: Float) {
@@ -679,7 +680,7 @@ public class CometChatVideoBubble @JvmOverloads constructor(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-            radius = currentStyle.videoCornerRadius
+            setCornerRadiusCompat(currentStyle.videoCornerRadius)
         }
         Utils.initMaterialCard(videoCard)
 

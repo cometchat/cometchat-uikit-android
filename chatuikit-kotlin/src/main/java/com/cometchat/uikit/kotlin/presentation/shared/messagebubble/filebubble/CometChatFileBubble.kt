@@ -29,6 +29,7 @@ import com.cometchat.uikit.kotlin.shared.resources.utils.MediaUtils
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
 import java.io.File
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * A custom view that represents a file bubble used for displaying file attachments
@@ -221,7 +222,7 @@ public class CometChatFileBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(width: Float) {

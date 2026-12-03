@@ -44,6 +44,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * Audio message bubble with waveform bars, playback progress visualization,
@@ -217,7 +218,7 @@ public class CometChatAudioBubble @JvmOverloads constructor(
     }
 
     private fun applyStyle() {
-        if (style.cornerRadius != 0f) radius = style.cornerRadius
+        if (style.cornerRadius != 0f) setCornerRadiusCompat(style.cornerRadius)
         if (style.strokeWidth != 0f) strokeWidth = style.strokeWidth.toInt()
         if (style.strokeColor != 0) strokeColor = style.strokeColor
         style.backgroundDrawable?.let { super.setBackgroundDrawable(it) }

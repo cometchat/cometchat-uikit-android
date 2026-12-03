@@ -6,7 +6,9 @@ import android.app.DownloadManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Color
+import android.graphics.RectF
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.util.TypedValue
 import android.view.View
@@ -24,6 +26,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.cometchat.uikit.kotlin.presentation.shared.mediaviewer.CometChatImageViewerActivity
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.shape.CornerSize
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -495,4 +498,30 @@ public object Utils {
         val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
         return mimeType ?: "application/octet-stream"
     }
+}
+
+/**
+ * Sets this card's corner radius so a "fully round" value (e.g. `cometchat_radius_max`, 1000dp)
+ * still draws on Android 8.0/8.1.
+ *
+ * A [MaterialCardView] clips its content to its outline, and Material hands the outline the raw
+ * radius. Android 8.x's OpenGL renderer clips to nothing when that radius is larger than half the
+ * view, so the whole card (background, image, text) disappears. Android 9+ (Skia renderer) shrinks
+ * the radius to half the shortest side itself, so there this keeps the plain [MaterialCardView.setRadius]
+ * path and nothing changes; below 28 the radius is capped to the same half-side value up front.
+ */
+internal fun MaterialCardView.setCornerRadiusCompat(radius: Float) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        this.radius = radius
+    } else {
+        shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+            .setAllCornerSizes(HalfSideClampedCornerSize(radius))
+            .build()
+    }
+}
+
+/** A corner of [target] px, never larger than half the shortest side of the bounds. */
+private data class HalfSideClampedCornerSize(private val target: Float) : CornerSize {
+    override fun getCornerSize(bounds: RectF): Float =
+        minOf(target, bounds.width() / 2f, bounds.height() / 2f)
 }

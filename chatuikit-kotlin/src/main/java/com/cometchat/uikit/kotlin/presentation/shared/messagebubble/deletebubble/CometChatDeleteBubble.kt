@@ -19,6 +19,7 @@ import com.cometchat.chat.models.BaseMessage
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * A custom view that represents a deleted message bubble used for displaying
@@ -117,7 +118,7 @@ public class CometChatDeleteBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(width: Float) {

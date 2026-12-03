@@ -17,7 +17,7 @@
             android:id="@+id/call_icon_card"
             android:layout_width="@dimen/cometchat_40dp"
             android:layout_height="@dimen/cometchat_40dp"
-            app:cardCornerRadius="@dimen/cometchat_radius_max"
+            app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
             app:cardElevation="0dp">
 
             <ImageView

@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.suggestionlist
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -234,8 +235,7 @@ public class CometChatSuggestionList @JvmOverloads constructor(
         setCardBackgroundColor(suggestionListBackgroundColor)
         setStrokeColor(suggestionListStrokeColor)
         strokeWidth = suggestionListStrokeWidth
-        radius = suggestionListCornerRadius.toFloat()
-        
+        setCornerRadiusCompat(suggestionListCornerRadius.toFloat())
         suggestionListAdapter.setItemAvatarStyle(suggestionListItemAvatarStyle)
         suggestionListAdapter.setItemTextAppearance(suggestionListItemTextAppearance)
         suggestionListAdapter.setItemTextColor(suggestionListItemTextColor)
@@ -411,7 +411,7 @@ public class CometChatSuggestionList @JvmOverloads constructor(
 
     public fun setSuggestionListCornerRadius(@Dimension radius: Int) {
         suggestionListCornerRadius = radius
-        this.radius = radius.toFloat()
+        setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setSuggestionListItemAvatarStyle(@StyleRes style: Int) {

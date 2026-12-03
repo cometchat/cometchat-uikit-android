@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.statusindicator
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.widget.ImageView
@@ -97,7 +98,7 @@ public class CometChatStatusIndicator @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        this.radius = radius
+        setCornerRadiusCompat(radius)
     }
 
     private fun setStatus(drawable: Drawable?) {

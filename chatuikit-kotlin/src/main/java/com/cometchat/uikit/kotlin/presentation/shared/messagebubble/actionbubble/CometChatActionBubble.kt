@@ -16,6 +16,7 @@ import com.cometchat.chat.models.Action
 import com.cometchat.uikit.core.utils.GroupActionText
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import com.google.android.material.card.MaterialCardView
 
 /**
@@ -106,7 +107,7 @@ public class CometChatActionBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(width: Float) {

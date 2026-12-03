@@ -21,6 +21,7 @@ import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.STYLE_NOT_SET
 import com.cometchat.uikit.kotlin.presentation.shared.utils.CallsUtils
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import com.google.android.material.card.MaterialCardView
 
 /**
@@ -121,7 +122,7 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
                 else -> Color.TRANSPARENT
             }
         )
-        if (style.cornerRadius != 0f) radius = style.cornerRadius
+        if (style.cornerRadius != 0f) setCornerRadiusCompat(style.cornerRadius)
         strokeWidth = strokeWidthValue.toInt()
         if (style.strokeColor != 0) strokeColor = style.strokeColor
 
@@ -296,7 +297,7 @@ public class CometChatCallActionBubble @JvmOverloads constructor(
 
     public fun setCornerRadius(@Dimension radius: Int) {
         style = style.copy(cornerRadius = radius.toFloat())
-        setRadius(radius.toFloat())
+        setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setBubbleStrokeWidth(@Dimension width: Int) {

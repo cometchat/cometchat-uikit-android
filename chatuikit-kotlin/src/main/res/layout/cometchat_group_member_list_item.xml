@@ -103,7 +103,7 @@
             android:layout_gravity="center_vertical"
             android:layout_marginStart="16dp"
             app:cardBackgroundColor="?attr/cometchatPrimaryColor"
-            app:cardCornerRadius="@dimen/cometchat_radius_max"
+            app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
             app:cardElevation="@dimen/cometchat_0dp"
             app:strokeColor="?attr/cometchatPrimaryColor"
             app:strokeWidth="@dimen/cometchat_1dp">

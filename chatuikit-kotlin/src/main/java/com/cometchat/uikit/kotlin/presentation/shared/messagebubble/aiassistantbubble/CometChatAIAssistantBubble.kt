@@ -54,6 +54,7 @@ import org.commonmark.ext.gfm.tables.TableBlock
 import org.commonmark.node.Code
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.Node
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * Custom view that renders AI assistant messages with Markwon-based markdown.
@@ -918,7 +919,7 @@ public class CometChatAIAssistantBubble @JvmOverloads constructor(
             setCardBackgroundColor(style.backgroundColor)
         }
         if (style.cornerRadius != DIMENSION_NOT_SET) {
-            radius = style.cornerRadius
+            setCornerRadiusCompat(style.cornerRadius)
         }
         if (style.strokeWidth != DIMENSION_NOT_SET) {
             strokeWidth = style.strokeWidth.toInt()

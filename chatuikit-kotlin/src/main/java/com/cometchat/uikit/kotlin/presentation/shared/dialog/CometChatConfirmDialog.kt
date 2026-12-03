@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.dialog
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.applyGlobalLayoutDirection
 import android.app.Dialog
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -335,7 +336,7 @@ public class CometChatConfirmDialog(
         // Parent card styling
         parentCard.strokeColor = confirmDialogStrokeColor
         parentCard.strokeWidth = confirmDialogStrokeWidth
-        parentCard.radius = confirmDialogCornerRadius.toFloat()
+        parentCard.setCornerRadiusCompat(confirmDialogCornerRadius.toFloat())
         parentCard.cardElevation = confirmDialogElevation.toFloat()
         parentCard.setCardBackgroundColor(confirmDialogBackgroundColor)
 
@@ -368,7 +369,7 @@ public class CometChatConfirmDialog(
         btnPositive.setCardBackgroundColor(confirmDialogPositiveButtonBackgroundColor)
         btnPositive.strokeWidth = confirmDialogPositiveButtonStrokeWidth
         btnPositive.strokeColor = confirmDialogPositiveButtonStrokeColor
-        btnPositive.radius = confirmDialogPositiveButtonRadius.toFloat()
+        btnPositive.setCornerRadiusCompat(confirmDialogPositiveButtonRadius.toFloat())
 
         // Negative button styling
         tvNegativeButton.setTextColor(confirmDialogNegativeButtonTextColor)
@@ -378,7 +379,7 @@ public class CometChatConfirmDialog(
         btnNegative.setCardBackgroundColor(confirmDialogNegativeButtonBackgroundColor)
         btnNegative.strokeWidth = confirmDialogNegativeButtonStrokeWidth
         btnNegative.strokeColor = confirmDialogNegativeButtonStrokeColor
-        btnNegative.radius = confirmDialogNegativeButtonRadius.toFloat()
+        btnNegative.setCornerRadiusCompat(confirmDialogNegativeButtonRadius.toFloat())
     }
 
     private fun updateContent() {
@@ -534,7 +535,7 @@ public class CometChatConfirmDialog(
     public fun setConfirmDialogCornerRadius(@Dimension radius: Int) {
         this.confirmDialogCornerRadius = radius
         if (::parentCard.isInitialized) {
-            parentCard.radius = radius.toFloat()
+            parentCard.setCornerRadiusCompat(radius.toFloat())
         }
     }
     
@@ -590,7 +591,7 @@ public class CometChatConfirmDialog(
     public fun setPositiveButtonCornerRadius(@Dimension radius: Int) {
         this.confirmDialogPositiveButtonRadius = radius
         if (::btnPositive.isInitialized) {
-            btnPositive.radius = radius.toFloat()
+            btnPositive.setCornerRadiusCompat(radius.toFloat())
         }
     }
     
@@ -618,7 +619,7 @@ public class CometChatConfirmDialog(
     public fun setNegativeButtonCornerRadius(@Dimension radius: Int) {
         this.confirmDialogNegativeButtonRadius = radius
         if (::btnNegative.isInitialized) {
-            btnNegative.radius = radius.toFloat()
+            btnNegative.setCornerRadiusCompat(radius.toFloat())
         }
     }
 

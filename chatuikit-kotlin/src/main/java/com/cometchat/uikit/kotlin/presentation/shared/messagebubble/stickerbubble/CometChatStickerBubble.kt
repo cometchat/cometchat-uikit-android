@@ -19,6 +19,7 @@ import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.google.android.material.card.MaterialCardView
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * A custom view that represents a sticker bubble used for displaying sticker
@@ -309,7 +310,7 @@ public class CometChatStickerBubble @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyStrokeWidth(@Dimension width: Float) {

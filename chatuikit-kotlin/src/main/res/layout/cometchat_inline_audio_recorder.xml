@@ -137,7 +137,7 @@
         android:id="@+id/send_button_card"
         android:layout_width="@dimen/cometchat_32dp"
         android:layout_height="@dimen/cometchat_32dp"
-        app:cardCornerRadius="@dimen/cometchat_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="@dimen/cometchat_0dp"
         app:strokeWidth="@dimen/cometchat_0dp"
         xmlns:app="http://schemas.android.com/apk/res-auto">

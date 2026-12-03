@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -190,7 +191,7 @@ public class CometChatCollaborativeBubble @JvmOverloads constructor(
         // Image container styling
         if (currentStyle.imageStrokeColor != 0) imageContainerCard.strokeColor = currentStyle.imageStrokeColor
         if (currentStyle.imageStrokeWidth != 0f) imageContainerCard.strokeWidth = currentStyle.imageStrokeWidth.toInt()
-        if (currentStyle.imageCornerRadius != 0f) imageContainerCard.radius = currentStyle.imageCornerRadius
+        if (currentStyle.imageCornerRadius != 0f) imageContainerCard.setCornerRadiusCompat(currentStyle.imageCornerRadius)
     }
 
     // ========================================
@@ -573,7 +574,7 @@ public class CometChatCollaborativeBubble @JvmOverloads constructor(
 
     public fun setImageCornerRadius(@Dimension radius: Float) {
         style = style?.copy(imageCornerRadius = radius) ?: CometChatCollaborativeBubbleStyle(imageCornerRadius = radius)
-        imageContainerCard.radius = radius
+        imageContainerCard.setCornerRadiusCompat(radius)
     }
 
     // Wrapper property setters
@@ -584,7 +585,7 @@ public class CometChatCollaborativeBubble @JvmOverloads constructor(
 
     public fun setCornerRadius(@Dimension radius: Float) {
         style = style?.copy(cornerRadius = radius) ?: CometChatCollaborativeBubbleStyle(cornerRadius = radius)
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     public fun setBubbleStrokeWidth(@Dimension width: Float) {

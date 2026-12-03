@@ -44,7 +44,7 @@
             android:gravity="center"
             android:elevation="4dp"
             app:cardBackgroundColor="?attr/cometchatNeutralColor300"
-            app:cardCornerRadius="@dimen/cometchat_radius_max"
+            app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
             android:layout_marginTop="@dimen/cometchat_10dp"
             android:layout_marginEnd="@dimen/cometchat_10dp"
             app:layout_constraintEnd_toEndOf="parent"

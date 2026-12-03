@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.core.CometChat
+import com.cometchat.chat.models.ReactionCount
 import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
@@ -204,6 +205,29 @@ class CometChatMessageBubbleScreenshotTest {
         b.setMessage(message(), INCOMING)
         b.setAvatarVisibility(View.GONE)
     }
+
+    // ── reactions (v5 parity: a short bubble widens to its reaction row) ───
+
+    /** A short text with the first [count] of six reactions, so the bubble is narrower than its row. */
+    private fun shortWithReactions(count: Int) =
+        MockFactory.createTextMessage(sentAt = MockFactory.FIXED_SENT_AT, text = "Hi").apply {
+            reactions = listOf("👍", "❤️", "😂", "😮", "😢", "🙏").take(count).map { e ->
+                ReactionCount().apply {
+                    reaction = e
+                    this.count = 1
+                    reactedByMe = false
+                }
+            }
+        }
+
+    /** Two reactions: the bubble widens to two chips. */
+    @Test fun shortText_twoReactions_incoming() = capture { _, b -> b.setMessage(shortWithReactions(2), INCOMING) }
+
+    @Test fun shortText_twoReactions_outgoing() = capture { _, b -> b.setMessage(shortWithReactions(2), OUTGOING) }
+
+    /** Overflow: four chips plus "+N", and the bubble lines up with all of them. */
+    @Test fun shortText_overflowReactions_incoming() =
+        capture { _, b -> b.setMessage(shortWithReactions(6), INCOMING) }
 
     // ── right-to-left ───────────────────────────────────────────────────────
 

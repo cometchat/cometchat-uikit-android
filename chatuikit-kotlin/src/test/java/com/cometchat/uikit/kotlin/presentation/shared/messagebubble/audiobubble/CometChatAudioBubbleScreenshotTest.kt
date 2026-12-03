@@ -14,8 +14,12 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.MediaMessage
+import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleStyles
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.InternalContentRenderer
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.audiosbubble.CometChatAudiosBubble
 import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
@@ -81,6 +85,12 @@ class CometChatAudioBubbleScreenshotTest {
         const val CANVAS_DARK = 0xFF121212.toInt()
         const val AUDIO_MIME = "audio/mpeg"
         const val AUDIO_EXT = "mp3"
+
+        // The ENG-58568 customer palette: red glyphs, yellow button, green/blue bars.
+        const val RED = 0xFFE53935.toInt()
+        const val YELLOW = 0xFFFDD835.toInt()
+        const val GREEN = 0xFF43A047.toInt()
+        const val BLUE = 0xFF1E88E5.toInt()
 
         /** Deterministic label for the fixture's sentAt — pinned to GMT so it never shifts. */
         val TIME_LABEL: String = SimpleDateFormat("h:mm a", Locale.US)
@@ -302,4 +312,68 @@ class CometChatAudioBubbleScreenshotTest {
     @Test fun oneAudio_incoming_rtl() = capture(rtl = true) { cards(1, outgoing = false)(it) }
 
     @Test fun oneAudio_outgoing_rtl() = capture(outgoing = true, rtl = true) { cards(1, outgoing = true)(it) }
+
+    // ── ENG-58568: an audio style nested in the incoming/outgoing bubble style ──
+
+    /**
+     * The customer's setup: `audioBubbleStyle` on the incoming/outgoing
+     * [CometChatMessageBubbleStyle], bound through [InternalContentRenderer] the way the
+     * message list binds it (no per-type style in [BubbleStyles]).
+     */
+    private fun customColors(outgoing: Boolean, waveform: Boolean): (ComponentActivity) -> View = { activity ->
+        val audio = (
+            if (outgoing) CometChatAudioBubbleStyle.outgoing(activity)
+            else CometChatAudioBubbleStyle.incoming(activity)
+        ).copy(
+            playIconTint = RED,
+            pauseIconTint = RED,
+            buttonBackgroundColor = YELLOW,
+            playedWaveColor = GREEN,
+            unplayedWaveColor = BLUE,
+        )
+        val view: View = if (waveform) {
+            CometChatAudioBubble(activity).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    activity.resources.getDimensionPixelSize(R.dimen.cometchat_240dp),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+        } else {
+            CometChatAudiosBubble(activity)
+        }
+        InternalContentRenderer.bindContentView(
+            view,
+            audios(1),
+            if (outgoing) UIKitConstants.MessageBubbleAlignment.RIGHT else UIKitConstants.MessageBubbleAlignment.LEFT,
+            CometChatMessageBubbleStyle(audioBubbleStyle = audio),
+            BubbleStyles(),
+        )
+        view
+    }
+
+    @Test fun customColors_audioCard_incoming() = capture { customColors(outgoing = false, waveform = false)(it) }
+
+    @Test fun customColors_audioCard_outgoing() =
+        capture(outgoing = true) { customColors(outgoing = true, waveform = false)(it) }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun customColors_audioCard_incoming_dark() =
+        capture { customColors(outgoing = false, waveform = false)(it) }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun customColors_audioCard_outgoing_dark() =
+        capture(outgoing = true) { customColors(outgoing = true, waveform = false)(it) }
+
+    @Test fun customColors_singleWaveform_incoming() = capture { customColors(outgoing = false, waveform = true)(it) }
+
+    @Test fun customColors_singleWaveform_outgoing() =
+        capture(outgoing = true) { customColors(outgoing = true, waveform = true)(it) }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun customColors_singleWaveform_incoming_dark() =
+        capture { customColors(outgoing = false, waveform = true)(it) }
+
+    @Config(qualifiers = "w400dp-h800dp-night-xxhdpi")
+    @Test fun customColors_singleWaveform_outgoing_dark() =
+        capture(outgoing = true) { customColors(outgoing = true, waveform = true)(it) }
 }

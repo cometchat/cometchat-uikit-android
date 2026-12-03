@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fully round card corners (avatars, pill buttons, search bars).
+         Android 8.0/8.1 clips a MaterialCardView to nothing when its corner radius is larger than
+         half the view, so the 1000dp cometchat_radius_max makes the card invisible there. Half the
+         shortest side draws the same circle/pill. Android 9+ keeps the original value in values-v28. -->
+    <style name="CometChatShapeAppearance.FullyRounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+</resources>

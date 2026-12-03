@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:visibility="visible"
         app:cardBackgroundColor="?attr/cometchatBackgroundColor1"
-        app:cardCornerRadius="@dimen/cometchat_corner_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="0dp"
         app:strokeColor="?attr/cometchatStrokeColorLight"
         app:strokeWidth="1dp">
@@ -137,7 +137,7 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:cardBackgroundColor="?attr/cometchatBackgroundColor1"
-        app:cardCornerRadius="@dimen/cometchat_corner_radius_max"
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded"
         app:cardElevation="0dp"
         app:strokeColor="?attr/cometchatStrokeColorLight"
         app:strokeWidth="1dp"

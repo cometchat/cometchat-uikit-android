@@ -10,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:cardBackgroundColor="?attr/cometchatBackgroundColor1"
-        app:cardCornerRadius="@dimen/cometchat_radius_max">
+        app:shapeAppearanceOverlay="@style/CometChatShapeAppearance.FullyRounded">
 
         <HorizontalScrollView
             android:layout_width="wrap_content"
