@@ -3,6 +3,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.baseelements.badgecount
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.shared.resources.utils.toLocalizedString
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.ViewGroup
@@ -151,7 +152,7 @@ public class CometChatBadgeCount @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        this.radius = radius
+        setCornerRadiusCompat(radius)
     }
 
     private fun applyBackgroundColor(@ColorInt color: Int) {

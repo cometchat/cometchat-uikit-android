@@ -71,6 +71,7 @@ public final class com/cometchat/uikit/core/CometChatUIKit {
 	public final fun getSessionSettingsBuilder ()Lcom/cometchat/calls/core/CometChatCalls$SessionSettingsBuilder;
 	public final fun init (Landroid/content/Context;Lcom/cometchat/uikit/core/UIKitSettings;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
 	public final fun initFromSettings (Landroid/content/Context;Lcom/cometchat/chat/core/CometChat$CallbackListener;)V
+	public final fun isCallsLoggedIn ()Z
 	public final fun isCallsSDKInitialized ()Z
 	public final fun isPinConversationEnabled ()Z
 	public final fun isPinMessageEnabled ()Z
@@ -5197,6 +5198,7 @@ public final class com/cometchat/uikit/core/utils/MessageOptionsUtils {
 	public final fun getUnsentMessageOptions (Landroid/content/Context;Lcom/cometchat/chat/models/BaseMessage;)Ljava/util/List;
 	public final fun getUnsentMessageOptions (Landroid/content/Context;Lcom/cometchat/chat/models/BaseMessage;Ljava/util/Map;)Ljava/util/List;
 	public static synthetic fun getUnsentMessageOptions$default (Lcom/cometchat/uikit/core/utils/MessageOptionsUtils;Landroid/content/Context;Lcom/cometchat/chat/models/BaseMessage;Ljava/util/Map;ILjava/lang/Object;)Ljava/util/List;
+	public final fun isAppDefinedCustomMessage (Lcom/cometchat/chat/models/BaseMessage;)Z
 	public final fun isMeetingMessage (Lcom/cometchat/chat/models/BaseMessage;)Z
 	public final fun isMeetingMessage (Ljava/lang/String;Ljava/lang/String;)Z
 	public final fun isThreadSubscriptionEligible (Ljava/lang/String;)Z

@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.groupmembers.style
 
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
@@ -377,7 +378,7 @@ public data class CometChatGroupMembersStyle(
         if (backgroundColor != 0) cardView.setCardBackgroundColor(backgroundColor)
         if (strokeColor != 0) cardView.strokeColor = strokeColor
         if (strokeWidth > 0) cardView.strokeWidth = strokeWidth
-        if (cornerRadius > 0) cardView.radius = cornerRadius.toFloat()
+        if (cornerRadius > 0) cardView.setCornerRadiusCompat(cornerRadius.toFloat())
         backgroundDrawable?.let { cardView.background = it }
     }
 

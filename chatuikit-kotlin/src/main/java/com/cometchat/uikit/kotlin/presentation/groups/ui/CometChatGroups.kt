@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.text.Editable
 import android.text.TextWatcher
@@ -243,7 +244,7 @@ public class CometChatGroups @JvmOverloads constructor(
             setStrokeColor(style.strokeColor)
         }
         if (style.cornerRadius > 0) {
-            radius = style.cornerRadius.toFloat()
+            setCornerRadiusCompat(style.cornerRadius.toFloat())
         }
         binding.parentLayout.setBackgroundColor(style.backgroundColor)
 
@@ -304,7 +305,7 @@ public class CometChatGroups @JvmOverloads constructor(
             binding.searchBox.setSearchInputEndIconTint(style.searchEndIconTint)
         }
         if (style.searchCornerRadius > 0) {
-            binding.searchBox.radius = style.searchCornerRadius.toFloat()
+            binding.searchBox.setCornerRadiusCompat(style.searchCornerRadius.toFloat())
         }
         if (style.searchStrokeWidth > 0) {
             binding.searchBox.strokeWidth = style.searchStrokeWidth

@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.report
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.applyGlobalLayoutDirection
 import android.app.Dialog
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.TypedArray
@@ -271,7 +272,7 @@ public class CometChatFlagMessageDialog(
 
         // Dialog styling
         rootCard.setCardBackgroundColor(backgroundColor)
-        rootCard.radius = borderRadius.toFloat()
+        rootCard.setCornerRadiusCompat(borderRadius.toFloat())
         rootCard.strokeColor = strokeColor
         rootCard.strokeWidth = strokeWidth
 
@@ -309,7 +310,7 @@ public class CometChatFlagMessageDialog(
         btnCancel.setCardBackgroundColor(cancelButtonEnabledBackgroundColor)
         btnCancel.strokeColor = buttonStrokeColor
         btnCancel.strokeWidth = buttonStrokeWidth
-        btnCancel.radius = buttonCornerRadius.toFloat()
+        btnCancel.setCornerRadiusCompat(buttonCornerRadius.toFloat())
         tvCancel.setTextColor(cancelButtonEnabledTextColor)
 
         // Report button styling (initial disabled state)
@@ -388,7 +389,7 @@ public class CometChatFlagMessageDialog(
             chipText.setTextColor(chipInactiveTextColor)
         }
         chipCard.strokeWidth = chipStrokeWidth
-        chipCard.radius = chipCornerRadius.toFloat()
+        chipCard.setCornerRadiusCompat(chipCornerRadius.toFloat())
     }
 
     private fun updateReportButtonState(enabled: Boolean) {
@@ -407,7 +408,7 @@ public class CometChatFlagMessageDialog(
 
         btnReport.strokeColor = buttonStrokeColor
         btnReport.strokeWidth = buttonStrokeWidth
-        btnReport.radius = buttonCornerRadius.toFloat()
+        btnReport.setCornerRadiusCompat(buttonCornerRadius.toFloat())
     }
 
     private fun getRemarkText(): String {

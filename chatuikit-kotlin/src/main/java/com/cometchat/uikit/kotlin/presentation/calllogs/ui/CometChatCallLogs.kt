@@ -38,6 +38,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * CometChatCallLogs is a custom Android View that displays a list of call logs
@@ -226,7 +227,7 @@ public class CometChatCallLogs @JvmOverloads constructor(
             setStrokeColor(style.strokeColor)
         }
         if (style.cornerRadius > 0) {
-            radius = style.cornerRadius.toFloat()
+            setCornerRadiusCompat(style.cornerRadius.toFloat())
         }
         
         // Parent layout

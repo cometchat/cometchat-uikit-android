@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.groupmembers.adapter
 
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -496,7 +497,7 @@ internal class GroupMembersAdapter(
                 if (checkBoxSelectIconTint != 0) binding.cometchatIvCheckbox.setColorFilter(checkBoxSelectIconTint)
                 binding.cometchatCheckboxView.strokeWidth = checkBoxStrokeWidth
                 binding.cometchatCheckboxView.strokeColor = checkBoxStrokeColor
-                binding.cometchatCheckboxView.radius = checkBoxCornerRadius.toFloat()
+                binding.cometchatCheckboxView.setCornerRadiusCompat(checkBoxCornerRadius.toFloat())
 
                 if (selectedMembers.isNotEmpty() && selectedMembers.containsKey(member)) {
                     binding.cometchatIvCheckbox.visibility = View.VISIBLE

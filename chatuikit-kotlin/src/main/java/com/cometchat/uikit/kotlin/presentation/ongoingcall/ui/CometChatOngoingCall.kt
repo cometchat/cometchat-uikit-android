@@ -35,6 +35,7 @@ import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * CometChatOngoingCall is a custom view that displays an active voice/video call interface.
@@ -394,7 +395,7 @@ public class CometChatOngoingCall @JvmOverloads constructor(
     private fun applyStyle() {
         // Container styling
         setCardBackgroundColor(style.backgroundColor)
-        radius = style.cornerRadius
+        setCornerRadiusCompat(style.cornerRadius)
         strokeWidth = style.strokeWidth
         strokeColor = style.strokeColor
 

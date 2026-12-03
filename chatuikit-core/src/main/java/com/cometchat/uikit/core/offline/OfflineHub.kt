@@ -119,6 +119,14 @@ internal object OfflineHub {
     }
 
     /**
+     * The SDK has no session after a failed login (a switch to another user logs the stored
+     * session out first). Ends the hub's session if it still holds a uid; nothing to do otherwise.
+     */
+    fun noteNoSession() {
+        if (currentUid != null) onLogout()
+    }
+
+    /**
      * Reconcile the logged-in uid. A switch to a **different** uid ends the session and bumps
      * [gen]; the same uid (a token refresh) does nothing. A first login (no prior uid) just records
      * the uid.

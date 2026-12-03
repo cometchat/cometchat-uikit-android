@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindAllRows
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindOnPresenceChange
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -432,7 +433,7 @@ public class CometChatSearch @JvmOverloads constructor(
         chipCard.setCardBackgroundColor(backgroundColor)
         chipCard.strokeColor = strokeColor
         chipCard.strokeWidth = strokeWidth
-        chipCard.radius = cornerRadius
+        chipCard.setCornerRadiusCompat(cornerRadius)
 
         // Apply text appearance if available
         currentStyle?.filterChipTextAppearance?.let {
@@ -1085,7 +1086,7 @@ public class CometChatSearch @JvmOverloads constructor(
         // Apply to search box (LinearLayout inside card) for background color
         binding.searchBox.setBackgroundColor(searchBarBgColor)
         binding.searchBoxCard.setCardBackgroundColor(searchBarBgColor)
-        binding.searchBoxCard.radius = searchBarCornerRad
+        binding.searchBoxCard.setCornerRadiusCompat(searchBarCornerRad)
         binding.searchBoxCard.strokeWidth = searchBarStrokeWid
         binding.searchBoxCard.strokeColor = searchBarStrokeCol
         binding.searchInput.setTextColor(searchBarTextCol)

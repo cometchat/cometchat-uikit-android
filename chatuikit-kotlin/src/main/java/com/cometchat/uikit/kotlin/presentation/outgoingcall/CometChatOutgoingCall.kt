@@ -54,6 +54,7 @@ import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * CometChatOutgoingCall is a custom view that displays outgoing call UI.
@@ -773,7 +774,7 @@ public class CometChatOutgoingCall @JvmOverloads constructor(
     private fun applyStyle() {
         // Container styling
         setCardBackgroundColor(style.backgroundColor)
-        radius = style.cornerRadius
+        setCornerRadiusCompat(style.cornerRadius)
         strokeWidth = style.strokeWidth
         strokeColor = style.strokeColor
 
@@ -1011,7 +1012,7 @@ public class CometChatOutgoingCall @JvmOverloads constructor(
      */
     public fun setCornerRadius(@Dimension radius: Float) {
         style = style.copy(cornerRadius = radius)
-        setRadius(radius)
+        setCornerRadiusCompat(radius)
     }
 
     /**

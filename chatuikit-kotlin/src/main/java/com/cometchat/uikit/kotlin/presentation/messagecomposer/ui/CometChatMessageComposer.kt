@@ -8,6 +8,7 @@ import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.text.Editable
@@ -894,14 +895,14 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         setCardBackgroundColor(style.backgroundColor)
         if (style.strokeColor != 0) setStrokeColor(style.strokeColor)
         if (style.strokeWidth != 0) strokeWidth = style.strokeWidth
-        if (style.cornerRadius != 0) radius = style.cornerRadius.toFloat()
+        if (style.cornerRadius != 0) setCornerRadiusCompat(style.cornerRadius.toFloat())
         
         // Compose box styling - always apply composeBoxBackgroundColor (transparent = 0 is valid)
         binding.composeBoxCard.setCardBackgroundColor(style.composeBoxBackgroundColor)
         if (style.composeBoxStrokeColor != 0) binding.composeBoxCard.setStrokeColor(style.composeBoxStrokeColor)
         if (style.composeBoxStrokeWidth != 0) binding.composeBoxCard.strokeWidth = style.composeBoxStrokeWidth
         if (style.composeBoxCornerRadius != 0) {
-            binding.composeBoxCard.radius = style.composeBoxCornerRadius.toFloat()
+            binding.composeBoxCard.setCornerRadiusCompat(style.composeBoxCornerRadius.toFloat())
             binding.composeBoxCard.cardElevation = 0f
         }
         
@@ -943,7 +944,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         if (style.editPreviewStrokeWidth != 0) binding.editPreviewCard.strokeWidth = style.editPreviewStrokeWidth
         if (style.editPreviewStrokeColor != 0) binding.editPreviewCard.setStrokeColor(style.editPreviewStrokeColor)
         if (style.editPreviewCornerRadius != 0) {
-            binding.editPreviewCard.radius = style.editPreviewCornerRadius.toFloat()
+            binding.editPreviewCard.setCornerRadiusCompat(style.editPreviewCornerRadius.toFloat())
             binding.editPreviewCard.cardElevation = 0f
         }
         if (style.editPreviewTitleTextColor != 0) binding.tvEditPreviewTitle.setTextColor(style.editPreviewTitleTextColor)
@@ -958,7 +959,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
         if (style.messagePreviewStrokeWidth != 0) binding.messagePreviewCard.strokeWidth = style.messagePreviewStrokeWidth
         if (style.messagePreviewStrokeColor != 0) binding.messagePreviewCard.setStrokeColor(style.messagePreviewStrokeColor)
         if (style.messagePreviewCornerRadius != 0) {
-            binding.messagePreviewCard.radius = style.messagePreviewCornerRadius.toFloat()
+            binding.messagePreviewCard.setCornerRadiusCompat(style.messagePreviewCornerRadius.toFloat())
             binding.messagePreviewCard.cardElevation = 0f
         }
         if (style.messagePreviewSeparatorColor != 0) binding.messagePreviewSeparator.setBackgroundColor(style.messagePreviewSeparatorColor)
@@ -5232,7 +5233,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
                     }
                 }
                 setCardBackgroundColor(android.graphics.Color.TRANSPARENT)
-                radius = context.resources.getDimension(R.dimen.cometchat_radius_1)
+                setCornerRadiusCompat(context.resources.getDimension(R.dimen.cometchat_radius_1))
                 cardElevation = 0f
                 strokeWidth = 0
             }
@@ -5870,7 +5871,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
     public fun setComposerCornerRadius(@Dimension radius: Int) {
         style = style.copy(cornerRadius = radius)
-        if (radius != 0) this.radius = radius.toFloat()
+        if (radius != 0) setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setComposeBoxBackgroundColor(@ColorInt color: Int) {
@@ -5890,7 +5891,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
     public fun setComposeBoxCornerRadius(@Dimension radius: Int) {
         style = style.copy(composeBoxCornerRadius = radius)
-        if (radius != 0) binding.composeBoxCard.radius = radius.toFloat()
+        if (radius != 0) binding.composeBoxCard.setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setSeparatorColor(@ColorInt color: Int) {
@@ -6002,7 +6003,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
     public fun setEditPreviewCornerRadius(@Dimension radius: Int) {
         style = style.copy(editPreviewCornerRadius = radius)
-        if (radius != 0) binding.editPreviewCard.radius = radius.toFloat()
+        if (radius != 0) binding.editPreviewCard.setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setEditPreviewStrokeColor(@ColorInt color: Int) {
@@ -6057,7 +6058,7 @@ public class CometChatMessageComposer @JvmOverloads constructor(
 
     public fun setMessagePreviewCornerRadius(@Dimension radius: Int) {
         style = style.copy(messagePreviewCornerRadius = radius)
-        if (radius != 0) binding.messagePreviewCard.radius = radius.toFloat()
+        if (radius != 0) binding.messagePreviewCard.setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setMessagePreviewStrokeColor(@ColorInt color: Int) {

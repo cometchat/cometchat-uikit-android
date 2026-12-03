@@ -5,6 +5,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindAllRows
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindOnPresenceChange
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -274,7 +275,7 @@ public class CometChatGroupMembers @JvmOverloads constructor(
             strokeColor = style.strokeColor
         }
         if (style.cornerRadius > 0) {
-            radius = style.cornerRadius.toFloat()
+            setCornerRadiusCompat(style.cornerRadius.toFloat())
         }
         binding.parentLayout.setBackgroundColor(style.backgroundColor)
 
@@ -332,7 +333,7 @@ public class CometChatGroupMembers @JvmOverloads constructor(
             binding.searchBox.setSearchInputEndIconTint(style.searchEndIconTint)
         }
         if (style.searchCornerRadius > 0) {
-            binding.searchBox.radius = style.searchCornerRadius.toFloat()
+            binding.searchBox.setCornerRadiusCompat(style.searchCornerRadius.toFloat())
         }
         if (style.searchStrokeWidth > 0) {
             binding.searchBox.strokeWidth = style.searchStrokeWidth
@@ -1502,7 +1503,7 @@ public class CometChatGroupMembers @JvmOverloads constructor(
      */
     public fun setSearchInputCornerRadius(@Dimension radius: Int) {
         style = style.copy(searchCornerRadius = radius)
-        binding.searchBox.radius = radius.toFloat()
+        binding.searchBox.setCornerRadiusCompat(radius.toFloat())
     }
 
     /** Returns the current search input stroke width in pixels. */
@@ -1578,7 +1579,7 @@ public class CometChatGroupMembers @JvmOverloads constructor(
      */
     public fun setCornerRadius(@Dimension radius: Int) {
         style = style.copy(cornerRadius = radius)
-        this.radius = radius.toFloat()
+        setCornerRadiusCompat(radius.toFloat())
     }
 
     // ==================== Public API - Checkbox Styling ====================

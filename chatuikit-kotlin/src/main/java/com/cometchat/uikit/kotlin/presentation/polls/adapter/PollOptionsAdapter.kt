@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.uikit.kotlin.databinding.CometchatPollsOptionBinding
 import com.cometchat.uikit.kotlin.presentation.polls.style.CometChatCreatePollStyle
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 
 /**
  * Adapter for displaying poll options in a RecyclerView.
@@ -208,7 +209,7 @@ internal class PollOptionsAdapter(
             // Option card styling
             binding.optionCard.apply {
                 setCardBackgroundColor(style.optionBackgroundColor)
-                radius = style.optionCornerRadius.toFloat()
+                setCornerRadiusCompat(style.optionCornerRadius.toFloat())
                 strokeWidth = style.optionStrokeWidth
                 strokeColor = style.optionStrokeColor
             }

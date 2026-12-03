@@ -3,6 +3,7 @@ package com.cometchat.uikit.kotlin.presentation.messagelist
 import com.cometchat.uikit.kotlin.shared.layoutdirection.copyLayoutDirectionFrom
 import com.cometchat.uikit.kotlin.shared.layoutdirection.isRtl
 import android.app.Activity
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -269,7 +270,7 @@ public class CometChatMessagePopupMenu(
 
         // 6. Style menu card
         menuParent.cardElevation = elevation.toFloat()
-        menuParent.radius = cornerRadius.toFloat()
+        menuParent.setCornerRadiusCompat(cornerRadius.toFloat())
         menuParent.setCardBackgroundColor(backgroundColor)
         menuParent.strokeColor = strokeColor
         menuParent.strokeWidth = strokeWidth
@@ -575,7 +576,7 @@ public class CometChatMessagePopupMenu(
 
             // Reset card to remove default elevation/shadow
             Utils.initMaterialCard(chipCard)
-            chipCard.radius = radiusMax
+            chipCard.setCornerRadiusCompat(radiusMax)
             chipCard.setCardBackgroundColor(CometChatTheme.getBackgroundColor1(context))
 
             tvReaction.text = emoji
@@ -617,7 +618,7 @@ public class CometChatMessagePopupMenu(
 
         // Reset card to remove default elevation/shadow
         Utils.initMaterialCard(addReactionCard)
-        addReactionCard.radius = radiusMax
+        addReactionCard.setCornerRadiusCompat(radiusMax)
         addReactionCard.setCardBackgroundColor(CometChatTheme.getBackgroundColor1(context))
 
         val iconRes = if (addReactionIcon != 0) addReactionIcon else R.drawable.cometchat_add_reaction

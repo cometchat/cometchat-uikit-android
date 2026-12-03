@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.app.Activity
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.Color
@@ -172,7 +173,7 @@ public class CometChatIncomingCall @JvmOverloads constructor(
             ).apply {
                 bottomMargin = Utils.convertDpToPx(context, 16)
             }
-            radius = Utils.convertDpToPx(context, 12f).toFloat()
+            setCornerRadiusCompat(Utils.convertDpToPx(context, 12f).toFloat())
             strokeWidth = 0
             setCardBackgroundColor(CometChatTheme.getBackgroundColor3(context))
         }
@@ -785,7 +786,7 @@ public class CometChatIncomingCall @JvmOverloads constructor(
     private fun applyStyle() {
         // Container styling
         innerCard.setCardBackgroundColor(style.backgroundColor)
-        innerCard.radius = style.cornerRadius
+        innerCard.setCornerRadiusCompat(style.cornerRadius)
         innerCard.strokeWidth = style.strokeWidth
         innerCard.strokeColor = style.strokeColor
 
@@ -920,7 +921,7 @@ public class CometChatIncomingCall @JvmOverloads constructor(
      */
     public fun setCornerRadius(@Dimension radius: Float) {
         style = style.copy(cornerRadius = radius)
-        innerCard.radius = radius
+        innerCard.setCornerRadiusCompat(radius)
     }
 
     /**

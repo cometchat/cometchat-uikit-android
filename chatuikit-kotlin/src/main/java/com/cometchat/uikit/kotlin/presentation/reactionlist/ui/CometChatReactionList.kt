@@ -467,8 +467,26 @@ public class CometChatReactionList @JvmOverloads constructor(
         
         this.baseMessage = message
         reactedUsersAdapter.setBaseMessage(message)
-        viewModel?.setBaseMessage(message)
-        viewModel?.fetchReactedUsers()
+        loadIntoViewModel(message)
+    }
+
+    /**
+     * Loads [message] into the ViewModel without losing the selected tab, then fetches.
+     *
+     * The ViewModel's `setBaseMessage` always resets the selection to "All". This view calls it
+     * both from [setBaseMessage] and again on attach, so a reaction selected before either call
+     * (the message list's long-press → [setSelectedReaction]) used to be dropped and the sheet
+     * opened on "All". v5 kept it. The selection is restored only when the message still has that
+     * reaction, so a reused list never lands on a tab that does not exist.
+     */
+    private fun loadIntoViewModel(message: BaseMessage) {
+        val vm = viewModel ?: return
+        val keep = selectedReaction
+        vm.setBaseMessage(message)
+        if (keep != null && message.reactions?.any { it.reaction == keep } == true) {
+            vm.setSelectedReaction(keep)
+        }
+        vm.fetchReactedUsers()
     }
 
     /**
@@ -1092,10 +1110,7 @@ public class CometChatReactionList @JvmOverloads constructor(
         
         // Re-initialize if base message is set (only if not using mock data)
         if (reactedUsersAdapter.itemCount == 0) {
-            baseMessage?.let { message ->
-                viewModel?.setBaseMessage(message)
-                viewModel?.fetchReactedUsers()
-            }
+            baseMessage?.let { message -> loadIntoViewModel(message) }
         }
     }
 

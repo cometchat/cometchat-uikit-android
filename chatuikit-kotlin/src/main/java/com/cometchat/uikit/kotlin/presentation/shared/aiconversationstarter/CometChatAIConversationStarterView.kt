@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -357,7 +358,7 @@ public class CometChatAIConversationStarterView @JvmOverloads constructor(
      */
     public fun setCornerRadius(@Dimension cornerRadius: Int) {
         this.viewCornerRadius = cornerRadius
-        super.setRadius(cornerRadius.toFloat())
+        setCornerRadiusCompat(cornerRadius.toFloat())
     }
 
     /**

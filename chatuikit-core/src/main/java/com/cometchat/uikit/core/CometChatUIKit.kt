@@ -454,6 +454,23 @@ public object CometChatUIKit {
     public fun isCallsSDKInitialized(): Boolean = isCallsSDKInitialized
 
     /**
+     * Checks whether calling is available for the logged-in user: calling is enabled, the
+     * CometChatCalls SDK is initialized, and it is logged in as the same user as the Chat SDK.
+     *
+     * A failed Calls SDK login does not fail [login] or [loginWithAuthToken]; chat stays logged in
+     * and this returns false until the next successful login. Use it to hide or disable call
+     * actions.
+     *
+     * @return True if the Calls SDK is logged in as the current chat user, false otherwise
+     */
+    public fun isCallsLoggedIn(): Boolean {
+        if (authenticationSettings?.enableCalling != true || !isCallsSDKInitialized) return false
+        val chatUid = CometChat.getLoggedInUser()?.uid ?: return false
+        // compileOnly Calls SDK: guard the reference so a missing artifact reads as "not logged in".
+        return runCatching { CometChatCalls.getLoggedInUser()?.uid == chatUid }.getOrDefault(false)
+    }
+
+    /**
      * Checks whether the thread-subscription (follow/unfollow) feature is enabled.
      * Reads [UIKitSettings.enableThreadSubscription], which is **on by default** — an
      * integrator opts OUT with the deprecated `setEnableThreadSubscription(false)`. Before init there are
@@ -499,6 +516,9 @@ public object CometChatUIKit {
     /**
      * Logs in a user with the specified UID.
      *
+     * The Chat SDK decides whether a login is needed: the same uid with a stored session resolves
+     * locally with the stored user, a different uid ends that session and logs in for real.
+     *
      * @param uid The UID of the user to be logged in
      * @param callbackListener The callback listener to handle login success or failure
      */
@@ -508,35 +528,14 @@ public object CometChatUIKit {
         if (!checkAuthSettings(callbackListener)) return
 
         val authKey = authenticationSettings?.authKey ?: ""
-        val loggedInUser = getLoggedInUser()
-        if (loggedInUser == null || loggedInUser.uid != uid) {
-            CometChat.login(
-                uid,
-                authKey,
-                object : CometChat.CallbackListener<User>() {
-                    override fun onSuccess(user: User) {
-                        // A login as a different uid ends the previous session and bumps gen; the
-                        // same uid (token refresh) does not clear. Inert while offline is off.
-                        OfflineHub.noteSession(user.uid)
-                        if (authenticationSettings?.enableCalling == true && isCallsSDKInitialized) {
-                            loginCometChatCalls(user, callbackListener)
-                        } else {
-                            callbackListener?.onSuccess(user)
-                        }
-                    }
-
-                    override fun onError(e: CometChatException?) {
-                        e?.let { callbackListener?.onError(it) }
-                    }
-                }
-            )
-        } else {
-            callbackListener?.onSuccess(loggedInUser)
-        }
+        CometChat.login(uid, authKey, loginListener(callbackListener))
     }
 
     /**
      * Logs in a user with the provided authentication token.
+     *
+     * The Chat SDK decides whether a login is needed: the same token resolves locally with the
+     * stored user, a different token ends the stored session and logs in for real.
      *
      * @param authToken The authentication token for the user
      * @param callbackListener The callback listener to handle the login result
@@ -546,34 +545,40 @@ public object CometChatUIKit {
         requireMainThread("loginWithAuthToken")
         if (!checkAuthSettings(callbackListener)) return
 
-        if (getLoggedInUser() == null) {
-            CometChat.login(
-                authToken,
-                object : CometChat.CallbackListener<User>() {
-                    override fun onSuccess(user: User) {
-                        // Same session rule as login(uid): a different uid ends the previous
-                        // session and bumps gen; the same uid does not clear.
-                        OfflineHub.noteSession(user.uid)
-                        if (authenticationSettings?.enableCalling == true && isCallsSDKInitialized) {
-                            loginCometChatCalls(user, callbackListener)
-                        } else {
-                            callbackListener?.onSuccess(user)
-                        }
-                    }
-                    override fun onError(e: CometChatException?) {
-                        e?.let { callbackListener?.onError(it) }
-                    }
-                }
-            )
-        } else {
-            callbackListener?.onSuccess(getLoggedInUser())
-        }
+        CometChat.login(authToken, loginListener(callbackListener))
     }
+
+    /**
+     * The SDK login result, shared by both login doors so a resumed session and a fresh one run
+     * the same steps: note the session, then the Calls SDK login when calling is on.
+     */
+    private fun loginListener(callbackListener: CometChat.CallbackListener<User>?) =
+        object : CometChat.CallbackListener<User>() {
+            override fun onSuccess(user: User) {
+                // A login as a different uid ends the previous session and bumps gen; the
+                // same uid (token refresh) does not clear. Inert while offline is off.
+                OfflineHub.noteSession(user.uid)
+                if (authenticationSettings?.enableCalling == true && isCallsSDKInitialized) {
+                    loginCometChatCalls(user, callbackListener)
+                } else {
+                    callbackListener?.onSuccess(user)
+                }
+            }
+
+            override fun onError(e: CometChatException?) {
+                // A failed switch to another user has already logged the stored session out in
+                // the SDK; end it in the hub too so it does not keep the previous uid.
+                if (getLoggedInUser() == null) OfflineHub.noteNoSession()
+                e?.let { callbackListener?.onError(it) }
+            }
+        }
 
     /**
      * Logs in to the CometChatCalls SDK using the current user's auth token.
      * Called automatically after successful CometChat login when calling is enabled.
      * v5 requires CometChatCalls.login() to cache the auth token internally.
+     * A Calls failure is logged and the chat login still succeeds, as in [init]: chat is logged
+     * in, and calling is unavailable until the next login. [isCallsLoggedIn] reports which.
      */
     private fun loginCometChatCalls(user: User, callbackListener: CometChat.CallbackListener<User>?) {
         val authToken = CometChat.getUserAuthToken()
@@ -584,8 +589,8 @@ public object CometChatUIKit {
             }
 
             override fun onError(e: com.cometchat.calls.exceptions.CometChatException?) {
-                CometChatLogger.e(TAG, "CometChatCalls login failed: ${e?.message}")
-                callbackListener?.onError(CometChatException(e?.code ?: "ERR", e?.message ?: "Unknown error"))
+                CometChatLogger.w(TAG, "CometChatCalls login failed, continuing without calling: ${e?.message}")
+                callbackListener?.onSuccess(user)
             }
         })
     }

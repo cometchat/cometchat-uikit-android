@@ -3,6 +3,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar
 import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.app.Activity
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -144,7 +145,7 @@ public class CometChatAvatar @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Float) {
-        binding.cardView.radius = radius
+        binding.cardView.setCornerRadiusCompat(radius)
     }
 
     private fun applyPlaceHolderTextAppearance(@StyleRes textAppearance: Int) {

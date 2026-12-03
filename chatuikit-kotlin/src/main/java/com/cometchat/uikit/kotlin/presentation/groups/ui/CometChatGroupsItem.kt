@@ -3,6 +3,7 @@ package com.cometchat.uikit.kotlin.presentation.groups.ui
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -295,7 +296,7 @@ public class CometChatGroupsItem @JvmOverloads constructor(
             val checkBoxCheckedBackgroundColor = com.cometchat.uikit.kotlin.theme.CometChatTheme.getPrimaryColor(context)
             val checkBoxSelectIconTint = com.cometchat.uikit.kotlin.theme.CometChatTheme.getColorWhite(context)
             
-            binding.checkboxView.radius = checkBoxCornerRadius
+            binding.checkboxView.setCornerRadiusCompat(checkBoxCornerRadius)
             binding.ivCheckbox.setImageResource(R.drawable.cometchat_ic_check)
             binding.ivCheckbox.setColorFilter(checkBoxSelectIconTint)
             

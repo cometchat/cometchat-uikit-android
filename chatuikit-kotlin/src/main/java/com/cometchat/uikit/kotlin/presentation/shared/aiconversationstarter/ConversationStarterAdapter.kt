@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.shared.aiconversationstarter
 
 import android.graphics.drawable.Drawable
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -128,7 +129,7 @@ internal class ConversationStarterAdapter : RecyclerView.Adapter<ConversationSta
             binding.messageCard.setCardBackgroundColor(itemBackgroundColor)
             binding.messageCard.strokeColor = itemStrokeColor
             binding.messageCard.strokeWidth = itemStrokeWidth
-            binding.messageCard.radius = itemCornerRadius.toFloat()
+            binding.messageCard.setCornerRadiusCompat(itemCornerRadius.toFloat())
             binding.tvMessage.setTextColor(itemTextColor)
             if (itemTextAppearance != 0) {
                 binding.tvMessage.setTextAppearance(itemTextAppearance)

@@ -5,6 +5,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
@@ -258,7 +259,7 @@ public class CometChatCreatePoll @JvmOverloads constructor(
         // Container styling - pollParentCard background
         binding.pollParentCard.setCardBackgroundColor(style.backgroundColor)
         style.backgroundDrawable?.let { binding.pollParentCard.background = it }
-        binding.pollParentCard.radius = style.cornerRadius.toFloat()
+        binding.pollParentCard.setCornerRadiusCompat(style.cornerRadius.toFloat())
         binding.pollParentCard.strokeWidth = style.strokeWidth
         binding.pollParentCard.strokeColor = style.strokeColor
 
@@ -284,7 +285,7 @@ public class CometChatCreatePoll @JvmOverloads constructor(
         // Question input styling
         binding.questionCard.apply {
             setCardBackgroundColor(style.backgroundColor)
-            radius = style.questionCornerRadius.toFloat()
+            setCornerRadiusCompat(style.questionCornerRadius.toFloat())
             strokeWidth = style.questionStrokeWidth
             strokeColor = style.questionStrokeColor
         }
@@ -315,7 +316,7 @@ public class CometChatCreatePoll @JvmOverloads constructor(
         // Submit button styling
         binding.submitBtn.apply {
             setCardBackgroundColor(style.disabledSubmitButtonBackgroundColor)
-            radius = style.submitButtonCornerRadius.toFloat()
+            setCornerRadiusCompat(style.submitButtonCornerRadius.toFloat())
             strokeWidth = style.submitButtonStrokeWidth
             strokeColor = style.submitButtonStrokeColor
         }

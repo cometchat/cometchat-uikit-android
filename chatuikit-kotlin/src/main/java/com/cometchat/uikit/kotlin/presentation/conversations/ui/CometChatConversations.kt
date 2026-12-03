@@ -1,6 +1,7 @@
 package com.cometchat.uikit.kotlin.presentation.conversations.ui
 
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindAllRows
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import com.cometchat.uikit.kotlin.presentation.shared.statusindicator.rebindOnPresenceChange
 import com.cometchat.uikit.kotlin.presentation.shared.snackbar.showKitSnackbar
 import com.cometchat.uikit.kotlin.shared.resources.utils.localizedString
@@ -315,7 +316,7 @@ public class CometChatConversations @JvmOverloads constructor(
             setStrokeColor(style.strokeColor)
         }
         if (style.cornerRadius > 0) {
-            radius = style.cornerRadius.toFloat()
+            setCornerRadiusCompat(style.cornerRadius.toFloat())
         }
         // Parent layout
         binding.parentLayout.setBackgroundColor(style.backgroundColor)
@@ -384,7 +385,7 @@ public class CometChatConversations @JvmOverloads constructor(
             binding.searchBox.setSearchInputEndIconTint(style.searchEndIconTint)
         }
         if (style.searchCornerRadius > 0) {
-            binding.searchBox.radius = style.searchCornerRadius.toFloat()
+            binding.searchBox.setCornerRadiusCompat(style.searchCornerRadius.toFloat())
         }
         if (style.searchStrokeWidth > 0) {
             binding.searchBox.strokeWidth = style.searchStrokeWidth
@@ -1780,7 +1781,7 @@ public class CometChatConversations @JvmOverloads constructor(
      */
     public fun setSearchInputCornerRadius(@Dimension radius: Int) {
         style = style.copy(searchCornerRadius = radius)
-        binding.searchBox.radius = radius.toFloat()
+        binding.searchBox.setCornerRadiusCompat(radius.toFloat())
     }
 
     /**

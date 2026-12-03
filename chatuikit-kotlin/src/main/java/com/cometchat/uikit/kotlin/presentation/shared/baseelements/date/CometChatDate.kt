@@ -2,6 +2,7 @@ package com.cometchat.uikit.kotlin.presentation.shared.baseelements.date
 
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.graphics.Color
 import android.text.format.DateFormat
 import android.util.AttributeSet
@@ -162,7 +163,7 @@ public class CometChatDate @JvmOverloads constructor(
     }
 
     private fun applyCornerRadius(@Dimension radius: Int) {
-        binding.layoutDate.radius = radius.toFloat()
+        binding.layoutDate.setCornerRadiusCompat(radius.toFloat())
     }
 
     private fun applyBackgroundColor(@ColorInt color: Int) {

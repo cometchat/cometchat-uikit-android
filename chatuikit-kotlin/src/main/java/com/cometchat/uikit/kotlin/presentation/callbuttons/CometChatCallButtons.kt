@@ -5,6 +5,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -375,7 +376,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
         if (voiceCallBackgroundColor != 0) {
             binding.voiceCallContainer.setCardBackgroundColor(voiceCallBackgroundColor)
         }
-        binding.voiceCallContainer.radius = voiceCallCornerRadius.toFloat()
+        binding.voiceCallContainer.setCornerRadiusCompat(voiceCallCornerRadius.toFloat())
         binding.voiceCallContainer.strokeWidth = voiceCallStrokeWidth
         if (voiceCallStrokeColor != 0) {
             binding.voiceCallContainer.strokeColor = voiceCallStrokeColor
@@ -412,7 +413,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
         if (videoCallBackgroundColor != 0) {
             binding.videoCallContainer.setCardBackgroundColor(videoCallBackgroundColor)
         }
-        binding.videoCallContainer.radius = videoCallCornerRadius.toFloat()
+        binding.videoCallContainer.setCornerRadiusCompat(videoCallCornerRadius.toFloat())
         binding.videoCallContainer.strokeWidth = videoCallStrokeWidth
         if (videoCallStrokeColor != 0) {
             binding.videoCallContainer.strokeColor = videoCallStrokeColor
@@ -689,7 +690,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
      */
     public fun setVoiceCallCornerRadius(@Dimension radius: Int) {
         voiceCallCornerRadius = radius
-        binding.voiceCallContainer.radius = radius.toFloat()
+        binding.voiceCallContainer.setCornerRadiusCompat(radius.toFloat())
     }
 
     /**
@@ -698,7 +699,7 @@ public class CometChatCallButtons @JvmOverloads constructor(
      */
     public fun setVideoCallCornerRadius(@Dimension radius: Int) {
         videoCallCornerRadius = radius
-        binding.videoCallContainer.radius = radius.toFloat()
+        binding.videoCallContainer.setCornerRadiusCompat(radius.toFloat())
     }
 
     // ========================================

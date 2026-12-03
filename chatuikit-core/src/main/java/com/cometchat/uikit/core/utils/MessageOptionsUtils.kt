@@ -201,6 +201,28 @@ public object MessageOptionsUtils {
     public fun isMeetingMessage(message: BaseMessage?): Boolean =
         message != null && isMeetingMessage(message.category, message.type)
 
+    /** Custom message types the UI Kit renders itself. */
+    private val kitRenderedCustomTypes: Set<String> = setOf(
+        UIKitConstants.MessageType.MEETING,
+        UIKitConstants.MessageType.EXTENSION_POLL,
+        UIKitConstants.MessageType.EXTENSION_STICKER,
+        UIKitConstants.MessageType.EXTENSION_DOCUMENT,
+        UIKitConstants.MessageType.EXTENSION_WHITEBOARD
+    )
+
+    /**
+     * Whether [message] is a custom message of a type the app defines (any custom type other than
+     * meeting, poll, sticker, document and whiteboard).
+     *
+     * In the message list of both kits such a message has no default long-press options: the popup
+     * shows only the quick reactions, and the app adds its own options through the list's
+     * `options` / `addOptions` (Compose) or `setOptions` / `addOptions` (Kotlin).
+     */
+    public fun isAppDefinedCustomMessage(message: BaseMessage?): Boolean =
+        message != null &&
+            message.category.equals(UIKitConstants.MessageCategory.CUSTOM, ignoreCase = true) &&
+            message.type?.lowercase() !in kitRenderedCustomTypes
+
     /**
      * Returns the list of [CometChatMessageOption] objects for a message,
      * applying business rules to filter options based on context.

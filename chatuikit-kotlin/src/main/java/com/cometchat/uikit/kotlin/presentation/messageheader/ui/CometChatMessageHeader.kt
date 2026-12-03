@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -181,7 +182,7 @@ public class CometChatMessageHeader @JvmOverloads constructor(
         if (style.backgroundColor != 0) setCardBackgroundColor(style.backgroundColor)
         if (style.strokeColor != 0) setStrokeColor(style.strokeColor)
         if (style.strokeWidth != 0) strokeWidth = style.strokeWidth
-        if (style.cornerRadius != 0) radius = style.cornerRadius.toFloat()
+        if (style.cornerRadius != 0) setCornerRadiusCompat(style.cornerRadius.toFloat())
 
         // Title styling
         if (style.titleTextColor != 0) binding.tvMessageHeaderName.setTextColor(style.titleTextColor)
@@ -843,7 +844,7 @@ public class CometChatMessageHeader @JvmOverloads constructor(
 
     public fun setHeaderCornerRadius(@Dimension radius: Int) {
         style = style.copy(cornerRadius = radius)
-        if (radius != 0) this.radius = radius.toFloat()
+        if (radius != 0) setCornerRadiusCompat(radius.toFloat())
     }
 
     public fun setTitleTextColor(@ColorInt color: Int) {

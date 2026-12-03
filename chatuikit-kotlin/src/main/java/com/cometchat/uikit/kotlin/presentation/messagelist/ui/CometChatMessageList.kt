@@ -623,9 +623,13 @@ public class CometChatMessageList @JvmOverloads constructor(
 
                 // Build options using core utils: defaults → filter by visibility → append custom
                 val isThreadView = parentMessageId > 0
-                val defaultOptions = MessageOptionsUtils.getDefaultMessageOptions(
-                    context, message, user, group, isThreadView
-                )
+                // An app-defined custom message type has no default options; the app adds its
+                // options through setOptions / addOptions (ENG-58566, same rule as Compose).
+                val defaultOptions = if (MessageOptionsUtils.isAppDefinedCustomMessage(message)) {
+                    emptyList()
+                } else {
+                    MessageOptionsUtils.getDefaultMessageOptions(context, message, user, group, isThreadView)
+                }
                 val filtered = MessageOptionsUtils.getFilteredMessageOptions(defaultOptions, buildOptionVisibilityMap())
                 // Apply error color to delete option (core module can't resolve theme colors)
                 val errorColor = CometChatTheme.getErrorColor(context)
@@ -639,8 +643,17 @@ public class CometChatMessageList @JvmOverloads constructor(
                 // Resolve final options via ViewModel callbacks (setOptions / addOptions)
                 val finalOptions = viewModel?.resolveMessageOptions(message, themed) ?: themed
 
-                // Show popup menu
-                openMessageOptionBottomSheet(finalOptions, message, bubble)
+                // Show the popup only when it has something to show: options or quick reactions
+                // (same rule as Compose).
+                val reactionsShown = quickReactionsVisible(
+                    message,
+                    reactionOptionVisible = getMessageReactionOptionVisibility() == View.VISIBLE,
+                    moderationStatus = getModerationStatusString(message),
+                    offlineSendUiOn = offlineSendUiOn
+                )
+                if (finalOptions.isNotEmpty() || reactionsShown) {
+                    openMessageOptionBottomSheet(finalOptions, message, bubble)
+                }
 
                 // Notify the consumer with the final options list
                 onItemLongClick?.invoke(message, messageAdapter.findMessagePosition(message.id))
@@ -673,11 +686,13 @@ public class CometChatMessageList @JvmOverloads constructor(
                 openReactionListBottomSheet(reaction.reaction, message)
             }
         }
+        // The "+N" reactions chip is the only trigger here (the Views footer has no add button), so
+        // the default opens the full reaction list on "All" (ENG-58567).
         messageAdapter.onAddMoreReactionsClick = { message ->
             if (onAddMoreReactionsClick != null) {
                 onAddMoreReactionsClick?.invoke(message)
             } else {
-                openEmojiKeyboardForReaction(message)
+                openReactionListBottomSheet(null, message)
             }
         }
         
@@ -4578,10 +4593,10 @@ public class CometChatMessageList @JvmOverloads constructor(
      * - Sets the selected reaction, base message, and style
      * - Shows it in a BottomSheetDialog at 50% screen height
      *
-     * @param emoji The selected emoji for the reaction, or "All" for all reactions.
+     * @param emoji The selected emoji for the reaction, or null for all reactions.
      * @param baseMessage The message for which the reactions are being displayed.
      */
-    private fun openReactionListBottomSheet(emoji: String, baseMessage: BaseMessage) {
+    private fun openReactionListBottomSheet(emoji: String?, baseMessage: BaseMessage) {
         val dialog = BottomSheetDialog(context)
         dialog.copyLayoutDirectionFrom(this)
         bottomSheetDialog = dialog
@@ -4608,30 +4623,6 @@ public class CometChatMessageList @JvmOverloads constructor(
         }
         dialog.setCancelable(true)
         dialog.show()
-    }
-
-    /**
-     * Opens the emoji keyboard as a bottom sheet for adding a reaction to a message.
-     * When an emoji is selected, it is added as a reaction to the given message.
-     *
-     * @param message The message to add a reaction to.
-     */
-    private fun openEmojiKeyboardForReaction(message: BaseMessage) {
-        if (emojiKeyboard == null) {
-            emojiKeyboard = CometChatEmojiKeyboard()
-        }
-        emojiKeyboard?.setHostLayoutDirection(layoutDirection)
-        emojiKeyboard?.show(context)
-        emojiKeyboard?.setOnClick(object : EmojiKeyBoardView.OnClick {
-            override fun onClick(emoji: String) {
-                viewModel?.addReaction(message, emoji)
-                emojiKeyboard?.dismiss()
-            }
-
-            override fun onLongClick(emoji: String) {
-                // No-op for long click
-            }
-        })
     }
 
     /**
