@@ -14,7 +14,7 @@ Please include:
 - the UI Kit artifact and version (`chatuikit-core`, `chatuikit-kotlin` or `chatuikit-compose`)
 - the Android version and device or emulator, and the Android Gradle Plugin and Kotlin versions
 - steps to reproduce, what you expected and what happened
-- relevant logs or screenshots
+- relevant logs or screenshots, with App IDs, Auth Keys, REST API keys, auth tokens and user data removed
 
 Do not report security problems in a public issue; follow [SECURITY.md](SECURITY.md) instead.
 
