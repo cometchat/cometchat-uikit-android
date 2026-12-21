@@ -15,6 +15,7 @@ import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.textbubble.CometChatTextBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.github.takahirom.roborazzi.RoborazziRule
@@ -234,4 +235,44 @@ class CometChatMessageBubbleScreenshotTest {
     @Test fun incoming_rtl() = capture(rtl = true) { _, b -> b.setMessage(message(), INCOMING) }
 
     @Test fun outgoing_rtl() = capture(rtl = true) { _, b -> b.setMessage(message(), OUTGOING) }
+
+    // ── per-corner radius ───────────────────────────────────────────────────
+
+    /**
+     * A sent bubble with a 16dp radius, a square top-end corner and a 4dp bottom-start corner
+     * (pixels at xxhdpi). In right-to-left the bubble moves to the left edge and the square
+     * corner follows the end side, to the top-left.
+     */
+    private fun perCornerStyle(activity: ComponentActivity) =
+        CometChatMessageBubbleStyle.outgoing(activity).copy(
+            cornerRadius = 48f,
+            topEndCornerRadius = 0f,
+            bottomStartCornerRadius = 12f,
+        )
+
+    @Test
+    fun perCorner_outgoing() = capture { activity, b ->
+        b.setOutgoingMessageBubbleStyleObject(perCornerStyle(activity))
+        b.setMessage(message(), OUTGOING)
+    }
+
+    @Test
+    fun perCorner_outgoing_rtl() = capture(rtl = true) { activity, b ->
+        b.setOutgoingMessageBubbleStyleObject(perCornerStyle(activity))
+        b.setMessage(message(), OUTGOING)
+    }
+
+    // ── per-type style nested in the side style ─────────────────────────────
+
+    /**
+     * A text style nested in the outgoing style: its light background and dark text replace
+     * the sent bubble's purple and white text. The status row is not styled here.
+     */
+    @Test
+    fun nestedTextStyle_outgoing() = capture { activity, b ->
+        val text = CometChatTextBubbleStyle.outgoing(activity)
+            .copy(backgroundColor = 0xFFE8E8E8.toInt(), textColor = 0xFF141414.toInt())
+        b.setOutgoingMessageBubbleStyleObject(CometChatMessageBubbleStyle.outgoing(activity).copy(textBubbleStyle = text))
+        b.setMessage(message(), OUTGOING)
+    }
 }

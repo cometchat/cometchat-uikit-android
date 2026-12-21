@@ -7,6 +7,12 @@
         <attr name="cometchatCollaborativeBubbleStrokeWidth" format="dimension" />
         <attr name="cometchatCollaborativeBubbleStrokeColor" format="color" />
         <attr name="cometchatCollaborativeBubbleCornerRadius" format="dimension" />
+        <!-- Radius of each corner for this message type. A corner that is not set uses the incoming/outgoing
+             bubble style's. Start and end swap sides in right-to-left layouts. -->
+        <attr name="cometchatCollaborativeBubbleTopStartCornerRadius" format="dimension" />
+        <attr name="cometchatCollaborativeBubbleTopEndCornerRadius" format="dimension" />
+        <attr name="cometchatCollaborativeBubbleBottomStartCornerRadius" format="dimension" />
+        <attr name="cometchatCollaborativeBubbleBottomEndCornerRadius" format="dimension" />
         <attr name="cometchatCollaborativeBubbleThreadIndicatorTextAppearance" format="reference" />
         <attr name="cometchatCollaborativeBubbleThreadIndicatorTextColor" format="color" />
         <attr name="cometchatCollaborativeBubbleThreadIndicatorIconTint" format="color" />

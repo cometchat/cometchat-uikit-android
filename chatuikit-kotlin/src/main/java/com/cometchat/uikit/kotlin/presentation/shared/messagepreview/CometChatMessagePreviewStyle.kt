@@ -102,62 +102,84 @@ public data class CometChatMessagePreviewStyle(
          */
         public fun fromTypedArray(context: Context, typedArray: TypedArray): CometChatMessagePreviewStyle {
             return try {
-                extractFromTypedArray(context, typedArray)
+                extractFromTypedArray(typedArray, default(context))
             } finally {
                 typedArray.recycle()
             }
         }
 
-        private fun extractFromTypedArray(context: Context, typedArray: TypedArray?): CometChatMessagePreviewStyle {
+        /**
+         * Reads a style nested in an incoming/outgoing message bubble style, filling unset values
+         * with that side's defaults. Recycles [typedArray].
+         */
+        internal fun fromTypedArray(
+            context: Context,
+            typedArray: TypedArray,
+            isOutgoing: Boolean
+        ): CometChatMessagePreviewStyle {
+            return try {
+                extractFromTypedArray(typedArray, if (isOutgoing) outgoing(context) else incoming(context))
+            } finally {
+                typedArray.recycle()
+            }
+        }
+
+        /** Reads [typedArray], taking every value it doesn't set from [defaults]. */
+        private fun extractFromTypedArray(
+            typedArray: TypedArray,
+            defaults: CometChatMessagePreviewStyle
+        ): CometChatMessagePreviewStyle {
             return CometChatMessagePreviewStyle(
-                backgroundColor = typedArray?.getColor(
+                backgroundColor = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewBackgroundColor,
-                    CometChatTheme.getBackgroundColor2(context)
-                ) ?: CometChatTheme.getBackgroundColor2(context),
-                strokeWidth = typedArray?.getDimension(
-                    R.styleable.CometChatMessagePreview_cometChatMessagePreviewStrokeWidth, 0f
-                ) ?: 0f,
-                cornerRadius = typedArray?.getDimension(
-                    R.styleable.CometChatMessagePreview_cometChatMessagePreviewCornerRadius, 0f
-                ) ?: 0f,
-                strokeColor = typedArray?.getColor(
+                    defaults.backgroundColor
+                ),
+                strokeWidth = typedArray.getDimension(
+                    R.styleable.CometChatMessagePreview_cometChatMessagePreviewStrokeWidth,
+                    defaults.strokeWidth
+                ),
+                cornerRadius = typedArray.getDimension(
+                    R.styleable.CometChatMessagePreview_cometChatMessagePreviewCornerRadius,
+                    defaults.cornerRadius
+                ),
+                strokeColor = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewStrokeColor,
-                    CometChatTheme.getBorderColorDefault(context)
-                ) ?: CometChatTheme.getBorderColorDefault(context),
-                separatorColor = typedArray?.getColor(
+                    defaults.strokeColor
+                ),
+                separatorColor = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewSeparatorColor,
-                    CometChatTheme.getBorderColorDefault(context)
-                ) ?: CometChatTheme.getBorderColorDefault(context),
-                titleTextColor = typedArray?.getColor(
+                    defaults.separatorColor
+                ),
+                titleTextColor = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewTitleTextColor,
-                    CometChatTheme.getTextColorPrimary(context)
-                ) ?: CometChatTheme.getTextColorPrimary(context),
-                titleTextAppearance = typedArray?.getResourceId(
+                    defaults.titleTextColor
+                ),
+                titleTextAppearance = typedArray.getResourceId(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewTitleTextAppearance,
-                    CometChatTheme.getTextAppearanceCaption1Medium(context)
-                ) ?: CometChatTheme.getTextAppearanceCaption1Medium(context),
-                subtitleTextColor = typedArray?.getColor(
+                    defaults.titleTextAppearance
+                ),
+                subtitleTextColor = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewSubtitleTextColor,
-                    CometChatTheme.getTextColorSecondary(context)
-                ) ?: CometChatTheme.getTextColorSecondary(context),
-                subtitleTextAppearance = typedArray?.getResourceId(
+                    defaults.subtitleTextColor
+                ),
+                subtitleTextAppearance = typedArray.getResourceId(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewSubtitleTextAppearance,
-                    CometChatTheme.getTextAppearanceCaption1Regular(context)
-                ) ?: CometChatTheme.getTextAppearanceCaption1Regular(context),
-                closeIcon = typedArray?.getDrawable(
+                    defaults.subtitleTextAppearance
+                ),
+                closeIcon = typedArray.getDrawable(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewCloseIcon
                 ),
-                messageIcon = typedArray?.getDrawable(
+                messageIcon = typedArray.getDrawable(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewMessageIcon
                 ),
-                closeIconTint = typedArray?.getColor(
+                closeIconTint = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewCloseIconTint,
-                    CometChatTheme.getIconTintSecondary(context)
-                ) ?: CometChatTheme.getIconTintSecondary(context),
-                messageIconTint = typedArray?.getColor(
+                    defaults.closeIconTint
+                ),
+                messageIconTint = typedArray.getColor(
                     R.styleable.CometChatMessagePreview_cometChatMessagePreviewMessageIconTint,
-                    CometChatTheme.getIconTintSecondary(context)
-                ) ?: CometChatTheme.getIconTintSecondary(context)
+                    defaults.messageIconTint
+                )
             )
         }
     }

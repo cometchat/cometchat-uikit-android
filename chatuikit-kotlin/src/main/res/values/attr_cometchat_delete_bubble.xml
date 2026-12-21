@@ -7,6 +7,12 @@
         <attr name="cometchatDeleteBubbleIconTint" format="reference" />
         <attr name="cometchatDeleteBubbleBackgroundColor" format="color" />
         <attr name="cometchatDeleteBubbleCornerRadius" format="dimension" />
+        <!-- Radius of each corner for this message type. A corner that is not set uses the incoming/outgoing
+             bubble style's. Start and end swap sides in right-to-left layouts. -->
+        <attr name="cometchatDeleteBubbleTopStartCornerRadius" format="dimension" />
+        <attr name="cometchatDeleteBubbleTopEndCornerRadius" format="dimension" />
+        <attr name="cometchatDeleteBubbleBottomStartCornerRadius" format="dimension" />
+        <attr name="cometchatDeleteBubbleBottomEndCornerRadius" format="dimension" />
         <attr name="cometchatDeleteBubbleStrokeWidth" format="dimension" />
         <attr name="cometchatDeleteBubbleStrokeColor" format="color" />
         <attr name="cometchatDeleteBubbleBackgroundDrawable" format="reference" />

@@ -520,6 +520,37 @@ internal fun MaterialCardView.setCornerRadiusCompat(radius: Float) {
     }
 }
 
+/**
+ * Sets this card's four corners separately. [topStart]/[topEnd]/[bottomStart]/[bottomEnd] map to
+ * left/right by [isRtl] (the caller's resolved layout direction; the card may not have resolved its
+ * own yet). Each corner is clamped to half the card's shorter side at every API level. Content is
+ * clipped to the shape from API 33. Below API 33 the platform cannot clip to a path that is not a
+ * rounded rectangle, so content is not clipped to the per-corner shape there.
+ */
+internal fun MaterialCardView.setCornerRadiiCompat(
+    topStart: Float,
+    topEnd: Float,
+    bottomStart: Float,
+    bottomEnd: Float,
+    isRtl: Boolean
+) {
+    val topLeft = if (isRtl) topEnd else topStart
+    val topRight = if (isRtl) topStart else topEnd
+    val bottomLeft = if (isRtl) bottomEnd else bottomStart
+    val bottomRight = if (isRtl) bottomStart else bottomEnd
+    // Every corner is clamped to half the shorter side at every API level: Material's path provider
+    // does not clamp, so an oversize corner next to a flat one would overlap its arcs.
+    fun size(radius: Float): CornerSize = HalfSideClampedCornerSize(radius)
+    shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+        .setTopLeftCornerSize(size(topLeft))
+        .setTopRightCornerSize(size(topRight))
+        .setBottomLeftCornerSize(size(bottomLeft))
+        .setBottomRightCornerSize(size(bottomRight))
+        .build()
+    // MaterialCardView stops clipping once the corners differ; path outlines clip from API 33.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) clipToOutline = true
+}
+
 /** A corner of [target] px, never larger than half the shortest side of the bounds. */
 private data class HalfSideClampedCornerSize(private val target: Float) : CornerSize {
     override fun getCornerSize(bounds: RectF): Float =

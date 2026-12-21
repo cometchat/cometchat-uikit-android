@@ -8,6 +8,12 @@
         <attr name="cometchatMessageBubbleStrokeWidth" format="dimension" />
         <attr name="cometchatMessageBubbleStrokeColor" format="color" />
         <attr name="cometchatMessageBubbleCornerRadius" format="dimension" />
+        <!-- Radius of each corner. A corner that is not set uses cometchatMessageBubbleCornerRadius.
+             Start and end swap sides in right-to-left layouts. -->
+        <attr name="cometchatMessageBubbleTopStartCornerRadius" format="dimension" />
+        <attr name="cometchatMessageBubbleTopEndCornerRadius" format="dimension" />
+        <attr name="cometchatMessageBubbleBottomStartCornerRadius" format="dimension" />
+        <attr name="cometchatMessageBubbleBottomEndCornerRadius" format="dimension" />
 
         <attr name="cometchatMessageBubbleThreadIndicatorTextAppearance" format="reference" />
         <attr name="cometchatMessageBubbleThreadIndicatorTextColor" format="color" />

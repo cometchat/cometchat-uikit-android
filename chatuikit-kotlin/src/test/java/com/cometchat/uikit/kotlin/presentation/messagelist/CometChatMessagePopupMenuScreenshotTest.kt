@@ -12,6 +12,9 @@ import com.cometchat.chat.models.User
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.testutils.MockFactory
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleStyles
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.textbubble.CometChatTextBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.utils.RoborazziConfig
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -96,6 +99,12 @@ class CometChatMessagePopupMenuScreenshotTest {
     private fun capture(
         rtl: Boolean = false,
         configure: (CometChatMessagePopupMenu) -> Unit,
+    ) = captureIn(rtl) { _, menu -> configure(menu) }
+
+    /** [capture], with the themed Activity for configuration that needs a context. */
+    private fun captureIn(
+        rtl: Boolean = false,
+        configure: (ComponentActivity, CometChatMessagePopupMenu) -> Unit,
     ) {
         val scenario = ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity ->
@@ -118,7 +127,7 @@ class CometChatMessagePopupMenuScreenshotTest {
 
             val menu = CometChatMessagePopupMenu(activity)
             menu.setMenuItems(options())
-            configure(menu)
+            configure(activity, menu)
             menu.show(anchor, root, MockFactory.createTextMessage(sentAt = MockFactory.FIXED_SENT_AT, text = "long-press me"))
             ShadowLooper.idleMainLooper()
 
@@ -197,4 +206,24 @@ class CometChatMessagePopupMenuScreenshotTest {
 
     @Config(qualifiers = "ar-w400dp-h800dp-night-xxhdpi")
     @Test fun standard_rtl_arabic_dark() = capture(rtl = true) { }
+
+    // ── the preview takes the list's bubble styles ──────────────────────────
+
+    /**
+     * The message list hands its incoming and outgoing bubble styles to the preview, so the
+     * preview looks like the message's row: here both sides carry a nested text style (light
+     * background, dark text), a 16dp radius and a square top-end corner.
+     */
+    @Test
+    fun previewWithListBubbleStyles() = captureIn { activity, menu ->
+        val text = CometChatTextBubbleStyle.outgoing(activity)
+            .copy(backgroundColor = 0xFFE8E8E8.toInt(), textColor = 0xFF141414.toInt())
+        fun side(base: CometChatMessageBubbleStyle) =
+            base.copy(cornerRadius = 48f, topEndCornerRadius = 0f, textBubbleStyle = text)
+        menu.setBubbleStyling(
+            incoming = side(CometChatMessageBubbleStyle.incoming(activity)),
+            outgoing = side(CometChatMessageBubbleStyle.outgoing(activity)),
+            bubbleStyles = BubbleStyles(),
+        )
+    }
 }

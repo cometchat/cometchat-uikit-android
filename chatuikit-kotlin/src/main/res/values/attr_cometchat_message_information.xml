@@ -22,5 +22,6 @@
         <attr name="cometchatMessageInformationItemDeliveredDateTextColor" format="color" />
         <attr name="cometchatMessageInformationItemAvatarStyle" format="reference" />
         <attr name="cometchatMessageInformationMessageReceiptStyle" format="reference" />
+        <attr name="cometchatMessageInformationMessageBubbleStyle" format="reference" />
     </declare-styleable>
 </resources>

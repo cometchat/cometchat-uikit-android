@@ -3,6 +3,12 @@
     <declare-styleable name="CometChatImageBubble">
         <attr name="cometchatLayoutDirection" />
         <attr name="cometchatImageBubbleCornerRadius" format="dimension" />
+        <!-- Radius of each corner for this message type. A corner that is not set uses the incoming/outgoing
+             bubble style's. Start and end swap sides in right-to-left layouts. -->
+        <attr name="cometchatImageBubbleTopStartCornerRadius" format="dimension" />
+        <attr name="cometchatImageBubbleTopEndCornerRadius" format="dimension" />
+        <attr name="cometchatImageBubbleBottomStartCornerRadius" format="dimension" />
+        <attr name="cometchatImageBubbleBottomEndCornerRadius" format="dimension" />
         <attr name="cometchatImageBubbleStrokeWidth" format="integer" />
         <attr name="cometchatImageBubbleStrokeColor" format="color" />
         <attr name="cometchatImageBubbleBackgroundColor" format="color" />

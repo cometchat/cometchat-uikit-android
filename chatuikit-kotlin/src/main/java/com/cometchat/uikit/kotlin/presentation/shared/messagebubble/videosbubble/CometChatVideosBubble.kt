@@ -39,11 +39,16 @@ public class CometChatVideosBubble @JvmOverloads constructor(
         setRenderAsVideo(true)
     }
 
+    // Play badge colours from a video bubble style (0 = keep the defaults). Set by the renderer
+    // before setMessage, so a nested or list-level videoBubbleStyle reaches the grid tiles.
+    internal var playIconTint: Int = 0
+    internal var playIconBackgroundColor: Int = 0
+
     override fun decorateTile(card: MaterialCardView, imageView: ImageView, attachment: Attachment) {
         // Centered play badge (dark circle + white glyph).
         val circle = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(0x73000000)
+            setColor(if (playIconBackgroundColor != 0) playIconBackgroundColor else 0x73000000)
         }
         val playBadge = FrameLayout(context).apply {
             layoutParams = FrameLayout.LayoutParams(dp(40), dp(40)).apply { gravity = Gravity.CENTER }
@@ -51,7 +56,7 @@ public class CometChatVideosBubble @JvmOverloads constructor(
         }
         val playIcon = ImageView(context).apply {
             setImageResource(R.drawable.cometchat_play_icon)
-            setColorFilter(0xFFFFFFFF.toInt())
+            setColorFilter(if (playIconTint != 0) playIconTint else 0xFFFFFFFF.toInt())
             layoutParams = FrameLayout.LayoutParams(dp(24), dp(24)).apply { gravity = Gravity.CENTER }
         }
         playBadge.addView(playIcon)

@@ -20,7 +20,7 @@ android {
         targetSdk = 36
         versionCode = 1
         // ENG-38657 (B3): track the library release instead of drifting
-        versionName = System.getenv("LIBRARY_VERSION") ?: "6.4.1"
+        versionName = System.getenv("LIBRARY_VERSION") ?: "6.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -56,8 +56,149 @@ public data class CometChatVideoBubbleStyle(
 
     // Sub-component styles — only dateStyle and messageReceiptStyle have XML attributes
     val dateStyle: CometChatDateStyle? = null,
-    val messageReceiptStyle: CometChatReceiptStyle? = null
+    val messageReceiptStyle: CometChatReceiptStyle? = null,
+
+    /**
+     * Radius of the top-start corner for this message type, in pixels. Like the other three corners, it
+     * overrides the incoming/outgoing style's value, and falls back to it when left at the default
+     * [DIMENSION_NOT_SET]. Start and end swap sides in right-to-left layouts.
+     */
+    @Dimension val topStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the top-end corner for this message type, in pixels. */
+    @Dimension val topEndCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-start corner for this message type, in pixels. */
+    @Dimension val bottomStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-end corner for this message type, in pixels. */
+    @Dimension val bottomEndCornerRadius: Float = DIMENSION_NOT_SET
 ) {
+    /** Constructor without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public constructor(
+        @Dimension videoCornerRadius: Float = 0f,
+        @Dimension videoStrokeWidth: Float = 0f,
+        @ColorInt videoStrokeColor: Int = 0,
+        @ColorInt playIconTint: Int = 0,
+        @ColorInt playIconBackgroundColor: Int = 0,
+        @ColorInt captionTextColor: Int = 0,
+        @StyleRes captionTextAppearance: Int = 0,
+        @ColorInt progressIndeterminateTint: Int = 0,
+        @Dimension gridSpacing: Float = 0f,
+        @Dimension maxGridWidth: Float = 0f,
+        @ColorInt moreOverlayBackgroundColor: Int = 0,
+        @ColorInt moreOverlayTextColor: Int = 0,
+        @StyleRes moreOverlayTextAppearance: Int = 0,
+        @ColorInt backgroundColor: Int = STYLE_NOT_SET,
+        backgroundDrawable: Drawable? = null,
+        @Dimension cornerRadius: Float = DIMENSION_NOT_SET,
+        @Dimension strokeWidth: Float = DIMENSION_NOT_SET,
+        @ColorInt strokeColor: Int = STYLE_NOT_SET,
+        @StyleRes senderNameTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt senderNameTextColor: Int = STYLE_NOT_SET,
+        @StyleRes threadIndicatorTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorTextColor: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorIconTint: Int = STYLE_NOT_SET,
+        @StyleRes timestampTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt timestampTextColor: Int = STYLE_NOT_SET,
+        dateStyle: CometChatDateStyle? = null,
+        messageReceiptStyle: CometChatReceiptStyle? = null
+    ) : this(
+        videoCornerRadius = videoCornerRadius,
+        videoStrokeWidth = videoStrokeWidth,
+        videoStrokeColor = videoStrokeColor,
+        playIconTint = playIconTint,
+        playIconBackgroundColor = playIconBackgroundColor,
+        captionTextColor = captionTextColor,
+        captionTextAppearance = captionTextAppearance,
+        progressIndeterminateTint = progressIndeterminateTint,
+        gridSpacing = gridSpacing,
+        maxGridWidth = maxGridWidth,
+        moreOverlayBackgroundColor = moreOverlayBackgroundColor,
+        moreOverlayTextColor = moreOverlayTextColor,
+        moreOverlayTextAppearance = moreOverlayTextAppearance,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        topStartCornerRadius = DIMENSION_NOT_SET,
+        topEndCornerRadius = DIMENSION_NOT_SET,
+        bottomStartCornerRadius = DIMENSION_NOT_SET,
+        bottomEndCornerRadius = DIMENSION_NOT_SET
+    )
+
+    /** `copy` without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public fun copy(
+        videoCornerRadius: Float = this.videoCornerRadius,
+        videoStrokeWidth: Float = this.videoStrokeWidth,
+        videoStrokeColor: Int = this.videoStrokeColor,
+        playIconTint: Int = this.playIconTint,
+        playIconBackgroundColor: Int = this.playIconBackgroundColor,
+        captionTextColor: Int = this.captionTextColor,
+        captionTextAppearance: Int = this.captionTextAppearance,
+        progressIndeterminateTint: Int = this.progressIndeterminateTint,
+        gridSpacing: Float = this.gridSpacing,
+        maxGridWidth: Float = this.maxGridWidth,
+        moreOverlayBackgroundColor: Int = this.moreOverlayBackgroundColor,
+        moreOverlayTextColor: Int = this.moreOverlayTextColor,
+        moreOverlayTextAppearance: Int = this.moreOverlayTextAppearance,
+        backgroundColor: Int = this.backgroundColor,
+        backgroundDrawable: Drawable? = this.backgroundDrawable,
+        cornerRadius: Float = this.cornerRadius,
+        strokeWidth: Float = this.strokeWidth,
+        strokeColor: Int = this.strokeColor,
+        senderNameTextAppearance: Int = this.senderNameTextAppearance,
+        senderNameTextColor: Int = this.senderNameTextColor,
+        threadIndicatorTextAppearance: Int = this.threadIndicatorTextAppearance,
+        threadIndicatorTextColor: Int = this.threadIndicatorTextColor,
+        threadIndicatorIconTint: Int = this.threadIndicatorIconTint,
+        timestampTextAppearance: Int = this.timestampTextAppearance,
+        timestampTextColor: Int = this.timestampTextColor,
+        dateStyle: CometChatDateStyle? = this.dateStyle,
+        messageReceiptStyle: CometChatReceiptStyle? = this.messageReceiptStyle
+    ): CometChatVideoBubbleStyle = CometChatVideoBubbleStyle(
+        videoCornerRadius = videoCornerRadius,
+        videoStrokeWidth = videoStrokeWidth,
+        videoStrokeColor = videoStrokeColor,
+        playIconTint = playIconTint,
+        playIconBackgroundColor = playIconBackgroundColor,
+        captionTextColor = captionTextColor,
+        captionTextAppearance = captionTextAppearance,
+        progressIndeterminateTint = progressIndeterminateTint,
+        gridSpacing = gridSpacing,
+        maxGridWidth = maxGridWidth,
+        moreOverlayBackgroundColor = moreOverlayBackgroundColor,
+        moreOverlayTextColor = moreOverlayTextColor,
+        moreOverlayTextAppearance = moreOverlayTextAppearance,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius
+    )
+
     /**
      * Resolves this style against a [CometChatMessageBubbleStyle], using the bubble style's
      * values as fallbacks for any properties set to sentinel values.
@@ -249,10 +390,28 @@ public data class CometChatVideoBubbleStyle(
                     R.styleable.CometChatVideoBubble_cometchatVideoBubbleCornerRadius,
                     DIMENSION_NOT_SET
                 ) ?: DIMENSION_NOT_SET,
-                strokeWidth = typedArray?.getInt(
-                    R.styleable.CometChatVideoBubble_cometchatVideoBubbleStrokeWidth,
-                    DIMENSION_NOT_SET.toInt()
-                )?.toFloat() ?: DIMENSION_NOT_SET,
+                topStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatVideoBubble_cometchatVideoBubbleTopStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                topEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatVideoBubble_cometchatVideoBubbleTopEndCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatVideoBubble_cometchatVideoBubbleBottomStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatVideoBubble_cometchatVideoBubbleBottomEndCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                // An integer attribute, so DIMENSION_NOT_SET can't be passed as its default (it truncates
+                // to 0, an explicit "no border").
+                strokeWidth = typedArray
+                    ?.takeIf { it.hasValue(R.styleable.CometChatVideoBubble_cometchatVideoBubbleStrokeWidth) }
+                    ?.getInt(R.styleable.CometChatVideoBubble_cometchatVideoBubbleStrokeWidth, 0)
+                    ?.toFloat() ?: DIMENSION_NOT_SET,
                 strokeColor = typedArray?.getColor(
                     R.styleable.CometChatVideoBubble_cometchatVideoBubbleStrokeColor,
                     STYLE_NOT_SET
