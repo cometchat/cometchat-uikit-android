@@ -28,6 +28,7 @@ import com.cometchat.uikit.kotlin.theme.cometchatThemedContext
 import com.cometchat.uikit.kotlin.databinding.CometchatMessageInformationBinding
 import com.cometchat.uikit.kotlin.presentation.messageinformation.adapter.MessageInformationAdapter
 import com.cometchat.uikit.kotlin.presentation.messageinformation.style.CometChatMessageInformationStyle
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar.CometChatAvatarStyle
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleFactory
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubble
@@ -120,6 +121,9 @@ public class CometChatMessageInformation @JvmOverloads constructor(
 
     // Text formatters for mentions and markdown rendering in the message bubble
     private var textFormatters: List<com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter> = emptyList()
+
+    // Bubble style used when the info style carries none (e.g. the list's outgoing style)
+    private var fallbackMessageBubbleStyle: CometChatMessageBubbleStyle? = null
 
     // Internal message bubble component
     private var messageBubble: CometChatMessageBubble? = null
@@ -521,6 +525,9 @@ public class CometChatMessageInformation @JvmOverloads constructor(
             messageBubble?.setBubbleFactory(factory)
         }
         
+        // The bubble is always outgoing; a code- or XML-set style (null keeps the default look)
+        messageBubble?.setOutgoingMessageBubbleStyleObject(style.messageBubbleStyle ?: fallbackMessageBubbleStyle)
+
         // Set the message to render with RIGHT alignment (outgoing style)
         messageBubble?.setMessage(message, UIKitConstants.MessageBubbleAlignment.RIGHT)
     }
@@ -624,6 +631,17 @@ public class CometChatMessageInformation @JvmOverloads constructor(
     public fun setStyle(style: CometChatMessageInformationStyle) {
         this.style = style
         applyStyle()
+        // A style set after the message must restyle the bubble that is already showing
+        message?.takeIf { messageBubble != null }?.let { renderMessageBubble(it) }
+    }
+
+    /**
+     * Sets the bubble style used when the info style has no `messageBubbleStyle` of its own.
+     * Leaves the rest of the style (including the app theme's) untouched.
+     */
+    internal fun setFallbackMessageBubbleStyle(style: CometChatMessageBubbleStyle?) {
+        fallbackMessageBubbleStyle = style
+        message?.takeIf { messageBubble != null }?.let { renderMessageBubble(it) }
     }
 
     /**

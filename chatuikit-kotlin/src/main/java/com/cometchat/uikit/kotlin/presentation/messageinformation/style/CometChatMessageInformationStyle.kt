@@ -7,6 +7,7 @@ import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
 import com.cometchat.uikit.kotlin.R
 import com.cometchat.uikit.kotlin.presentation.shared.baseelements.avatar.CometChatAvatarStyle
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.shared.receipts.CometChatReceiptStyle
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
 
@@ -46,8 +47,109 @@ public data class CometChatMessageInformationStyle(
 
     // Nested component styles
     val itemAvatarStyle: CometChatAvatarStyle? = null,
-    val messageReceiptStyle: CometChatReceiptStyle? = null
+    val messageReceiptStyle: CometChatReceiptStyle? = null,
+
+    /**
+     * Style for the message bubble shown above the receipts. The bubble is always right-aligned, so
+     * this is applied as an outgoing bubble style. When null, a sheet opened from a message list uses
+     * that list's outgoing bubble style, otherwise the default outgoing style.
+     */
+    val messageBubbleStyle: CometChatMessageBubbleStyle? = null
 ) {
+    /**
+     * Constructor without the `messageBubbleStyle` parameter. For Java callers.
+     */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public constructor(
+        @StyleRes titleTextAppearance: Int = 0,
+        @ColorInt titleTextColor: Int = 0,
+        @ColorInt backgroundColor: Int = 0,
+        @ColorInt backgroundHighlightColor: Int = 0,
+        @Dimension cornerRadius: Int = 0,
+        @Dimension strokeWidth: Int = 0,
+        @ColorInt strokeColor: Int = 0,
+        @StyleRes itemNameTextAppearance: Int = 0,
+        @ColorInt itemNameTextColor: Int = 0,
+        @StyleRes itemReadTextAppearance: Int = 0,
+        @ColorInt itemReadTextColor: Int = 0,
+        @StyleRes itemReadDateTextAppearance: Int = 0,
+        @ColorInt itemReadDateTextColor: Int = 0,
+        @StyleRes itemDeliveredTextAppearance: Int = 0,
+        @ColorInt itemDeliveredTextColor: Int = 0,
+        @StyleRes itemDeliveredDateTextAppearance: Int = 0,
+        @ColorInt itemDeliveredDateTextColor: Int = 0,
+        itemAvatarStyle: CometChatAvatarStyle? = null,
+        messageReceiptStyle: CometChatReceiptStyle? = null
+    ) : this(
+        titleTextAppearance = titleTextAppearance,
+        titleTextColor = titleTextColor,
+        backgroundColor = backgroundColor,
+        backgroundHighlightColor = backgroundHighlightColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        itemNameTextAppearance = itemNameTextAppearance,
+        itemNameTextColor = itemNameTextColor,
+        itemReadTextAppearance = itemReadTextAppearance,
+        itemReadTextColor = itemReadTextColor,
+        itemReadDateTextAppearance = itemReadDateTextAppearance,
+        itemReadDateTextColor = itemReadDateTextColor,
+        itemDeliveredTextAppearance = itemDeliveredTextAppearance,
+        itemDeliveredTextColor = itemDeliveredTextColor,
+        itemDeliveredDateTextAppearance = itemDeliveredDateTextAppearance,
+        itemDeliveredDateTextColor = itemDeliveredDateTextColor,
+        itemAvatarStyle = itemAvatarStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        messageBubbleStyle = null
+    )
+
+    /**
+     * `copy` without the `messageBubbleStyle` parameter. For Java callers.
+     */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public fun copy(
+        titleTextAppearance: Int = this.titleTextAppearance,
+        titleTextColor: Int = this.titleTextColor,
+        backgroundColor: Int = this.backgroundColor,
+        backgroundHighlightColor: Int = this.backgroundHighlightColor,
+        cornerRadius: Int = this.cornerRadius,
+        strokeWidth: Int = this.strokeWidth,
+        strokeColor: Int = this.strokeColor,
+        itemNameTextAppearance: Int = this.itemNameTextAppearance,
+        itemNameTextColor: Int = this.itemNameTextColor,
+        itemReadTextAppearance: Int = this.itemReadTextAppearance,
+        itemReadTextColor: Int = this.itemReadTextColor,
+        itemReadDateTextAppearance: Int = this.itemReadDateTextAppearance,
+        itemReadDateTextColor: Int = this.itemReadDateTextColor,
+        itemDeliveredTextAppearance: Int = this.itemDeliveredTextAppearance,
+        itemDeliveredTextColor: Int = this.itemDeliveredTextColor,
+        itemDeliveredDateTextAppearance: Int = this.itemDeliveredDateTextAppearance,
+        itemDeliveredDateTextColor: Int = this.itemDeliveredDateTextColor,
+        itemAvatarStyle: CometChatAvatarStyle? = this.itemAvatarStyle,
+        messageReceiptStyle: CometChatReceiptStyle? = this.messageReceiptStyle
+    ): CometChatMessageInformationStyle = CometChatMessageInformationStyle(
+        titleTextAppearance = titleTextAppearance,
+        titleTextColor = titleTextColor,
+        backgroundColor = backgroundColor,
+        backgroundHighlightColor = backgroundHighlightColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        itemNameTextAppearance = itemNameTextAppearance,
+        itemNameTextColor = itemNameTextColor,
+        itemReadTextAppearance = itemReadTextAppearance,
+        itemReadTextColor = itemReadTextColor,
+        itemReadDateTextAppearance = itemReadDateTextAppearance,
+        itemReadDateTextColor = itemReadDateTextColor,
+        itemDeliveredTextAppearance = itemDeliveredTextAppearance,
+        itemDeliveredTextColor = itemDeliveredTextColor,
+        itemDeliveredDateTextAppearance = itemDeliveredDateTextAppearance,
+        itemDeliveredDateTextColor = itemDeliveredDateTextColor,
+        itemAvatarStyle = itemAvatarStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        messageBubbleStyle = this.messageBubbleStyle
+    )
+
     public companion object {
         /**
          * Creates a default style with theme-appropriate values.
@@ -94,6 +196,10 @@ public data class CometChatMessageInformationStyle(
             ) ?: 0
             val receiptStyleRes = typedArray?.getResourceId(
                 R.styleable.CometChatMessageInformation_cometchatMessageInformationMessageReceiptStyle, 0
+            ) ?: 0
+
+            val bubbleStyleRes = typedArray?.getResourceId(
+                R.styleable.CometChatMessageInformation_cometchatMessageInformationMessageBubbleStyle, 0
             ) ?: 0
 
             return CometChatMessageInformationStyle(
@@ -174,6 +280,10 @@ public data class CometChatMessageInformationStyle(
                 messageReceiptStyle = if (receiptStyleRes != 0) {
                     val ta = context.obtainStyledAttributes(receiptStyleRes, R.styleable.CometChatMessageReceipt)
                     CometChatReceiptStyle.fromTypedArray(context, ta)
+                } else null,
+                messageBubbleStyle = if (bubbleStyleRes != 0) {
+                    val ta = context.obtainStyledAttributes(bubbleStyleRes, R.styleable.CometChatMessageBubble)
+                    CometChatMessageBubbleStyle.fromTypedArrayOutgoing(context, ta)
                 } else null
             )
         }

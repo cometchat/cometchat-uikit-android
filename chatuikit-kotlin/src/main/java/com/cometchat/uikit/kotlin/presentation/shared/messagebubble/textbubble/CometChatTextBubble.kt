@@ -252,6 +252,7 @@ public class CometChatTextBubble @JvmOverloads constructor(
 
             linkPreviewContainer.visibility = GONE
             editedTextView.visibility = if (message.editedAt == 0L) View.GONE else View.VISIBLE
+            if (message.editedAt != 0L) applyEditedLabelColor(alignment)
             // Pin & Save indicators live in the shared bubble footer (status info view), not here.
 
             val linkPreview = extractLinkPreview(message)
@@ -653,6 +654,28 @@ public class CometChatTextBubble @JvmOverloads constructor(
         super.setBackgroundDrawable(drawable)
     }
 
+    /**
+     * The "Edited" label is coloured with `translatedTextColor`, whose outgoing default is white —
+     * invisible once a developer gives the bubble a light background and a dark `textColor`. When
+     * `translatedTextColor` is still the side's default but `textColor` was changed, the label
+     * follows the text colour (dimmed). An explicitly set `translatedTextColor` always wins.
+     */
+    private fun applyEditedLabelColor(alignment: UIKitConstants.MessageBubbleAlignment) {
+        val current = style ?: return
+        if (current.textColor == 0) return
+        // The kit's own side defaults, not the theme-resolved ones: an app theme that customises
+        // the text bubble (the XML route) would otherwise count as "the default".
+        val defaultsRes = if (alignment == UIKitConstants.MessageBubbleAlignment.RIGHT) {
+            R.style.CometChatOutgoingTextBubbleStyle
+        } else {
+            R.style.CometChatIncomingTextMessageBubbleStyle
+        }
+        val defaults = CometChatTextBubbleStyle.fromTypedArray(
+            context, context.obtainStyledAttributes(defaultsRes, R.styleable.CometChatTextBubble)
+        )
+        editedTextView.setTextColor(resolveEditedLabelColor(current, defaults))
+    }
+
     private fun applyTranslatedTextColor(@ColorInt color: Int) {
         translateTextView.setTextColor(color)
         textTranslatedTextView.setTextColor(color)
@@ -744,3 +767,14 @@ public class CometChatTextBubble @JvmOverloads constructor(
     /** This component's own layout direction setting, or `null` when it inherits. */
     public fun getCometChatLayoutDirection(): CometChatLayoutDirection? = cometChatLayoutDirectionDelegate.own
 }
+
+/** See [CometChatTextBubble]'s "Edited" label: follows a customised text colour unless set explicitly. */
+@ColorInt
+internal fun resolveEditedLabelColor(style: CometChatTextBubbleStyle, defaults: CometChatTextBubbleStyle): Int =
+    if (style.translatedTextColor == defaults.translatedTextColor && style.textColor != defaults.textColor) {
+        androidx.core.graphics.ColorUtils.setAlphaComponent(style.textColor, 178)
+    } else if (style.translatedTextColor != 0) {
+        style.translatedTextColor
+    } else {
+        defaults.translatedTextColor
+    }

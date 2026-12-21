@@ -44,8 +44,105 @@ public data class CometChatDeleteBubbleStyle(
     @ColorInt val timestampTextColor: Int = STYLE_NOT_SET,
 
     // Sub-component styles — only dateStyle has XML attribute for DeleteBubble
-    val dateStyle: CometChatDateStyle? = null
+    val dateStyle: CometChatDateStyle? = null,
+
+    /**
+     * Radius of the top-start corner for this message type, in pixels. Like the other three corners, it
+     * overrides the incoming/outgoing style's value, and falls back to it when left at the default
+     * [DIMENSION_NOT_SET]. Start and end swap sides in right-to-left layouts.
+     */
+    @Dimension val topStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the top-end corner for this message type, in pixels. */
+    @Dimension val topEndCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-start corner for this message type, in pixels. */
+    @Dimension val bottomStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-end corner for this message type, in pixels. */
+    @Dimension val bottomEndCornerRadius: Float = DIMENSION_NOT_SET
 ) {
+    /** Constructor without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public constructor(
+        @ColorInt textColor: Int = 0,
+        @StyleRes textAppearance: Int = 0,
+        @ColorInt iconTint: Int = 0,
+        @ColorInt backgroundColor: Int = STYLE_NOT_SET,
+        backgroundDrawable: Drawable? = null,
+        @Dimension cornerRadius: Float = DIMENSION_NOT_SET,
+        @Dimension strokeWidth: Float = DIMENSION_NOT_SET,
+        @ColorInt strokeColor: Int = STYLE_NOT_SET,
+        @StyleRes senderNameTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt senderNameTextColor: Int = STYLE_NOT_SET,
+        @StyleRes threadIndicatorTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorTextColor: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorIconTint: Int = STYLE_NOT_SET,
+        @StyleRes timestampTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt timestampTextColor: Int = STYLE_NOT_SET,
+        dateStyle: CometChatDateStyle? = null
+    ) : this(
+        textColor = textColor,
+        textAppearance = textAppearance,
+        iconTint = iconTint,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        topStartCornerRadius = DIMENSION_NOT_SET,
+        topEndCornerRadius = DIMENSION_NOT_SET,
+        bottomStartCornerRadius = DIMENSION_NOT_SET,
+        bottomEndCornerRadius = DIMENSION_NOT_SET
+    )
+
+    /** `copy` without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public fun copy(
+        textColor: Int = this.textColor,
+        textAppearance: Int = this.textAppearance,
+        iconTint: Int = this.iconTint,
+        backgroundColor: Int = this.backgroundColor,
+        backgroundDrawable: Drawable? = this.backgroundDrawable,
+        cornerRadius: Float = this.cornerRadius,
+        strokeWidth: Float = this.strokeWidth,
+        strokeColor: Int = this.strokeColor,
+        senderNameTextAppearance: Int = this.senderNameTextAppearance,
+        senderNameTextColor: Int = this.senderNameTextColor,
+        threadIndicatorTextAppearance: Int = this.threadIndicatorTextAppearance,
+        threadIndicatorTextColor: Int = this.threadIndicatorTextColor,
+        threadIndicatorIconTint: Int = this.threadIndicatorIconTint,
+        timestampTextAppearance: Int = this.timestampTextAppearance,
+        timestampTextColor: Int = this.timestampTextColor,
+        dateStyle: CometChatDateStyle? = this.dateStyle
+    ): CometChatDeleteBubbleStyle = CometChatDeleteBubbleStyle(
+        textColor = textColor,
+        textAppearance = textAppearance,
+        iconTint = iconTint,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius
+    )
+
     /**
      * Resolves this style against a [CometChatMessageBubbleStyle], using the bubble style's
      * values as fallbacks for any properties set to sentinel values.
@@ -196,6 +293,22 @@ public data class CometChatDeleteBubbleStyle(
                 ),
                 cornerRadius = typedArray?.getDimension(
                     R.styleable.CometChatDeleteBubble_cometchatDeleteBubbleCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                topStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatDeleteBubble_cometchatDeleteBubbleTopStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                topEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatDeleteBubble_cometchatDeleteBubbleTopEndCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatDeleteBubble_cometchatDeleteBubbleBottomStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatDeleteBubble_cometchatDeleteBubbleBottomEndCornerRadius,
                     DIMENSION_NOT_SET
                 ) ?: DIMENSION_NOT_SET,
                 strokeWidth = typedArray?.getDimension(

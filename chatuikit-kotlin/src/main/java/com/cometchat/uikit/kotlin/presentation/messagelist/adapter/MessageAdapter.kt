@@ -8,6 +8,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.annotation.StyleRes
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.DiffUtil
@@ -1550,9 +1552,26 @@ internal class MessageAdapter @JvmOverloads constructor(
      * @param messageId The ID of the message at this position
      */
     override fun onBindNewMessageViewHolder(holder: NewMessageIndicatorViewHolder, position: Int, messageId: Long) {
-        // The default layout is self-contained and doesn't need additional binding.
-        // Custom views can be styled externally via customUnreadHeaderView.
+        // Custom views are styled by the app; the default layout takes the message list's
+        // cometchatMessageListNewMessageIndicator* attributes (v5 parity).
+        if (customUnreadHeaderView != null) return
+        val view = holder.itemView
+        if (newMessageIndicatorSeparatorColor != 0) {
+            view.findViewById<View>(R.id.cometchat_unread_messages_header_divider_left)
+                ?.setBackgroundColor(newMessageIndicatorSeparatorColor)
+            view.findViewById<View>(R.id.cometchat_unread_messages_header_divider_right)
+                ?.setBackgroundColor(newMessageIndicatorSeparatorColor)
+        }
+        view.findViewById<TextView>(R.id.cometchat_unread_messages_header_text)?.let { text ->
+            if (newMessageIndicatorTextAppearance != 0) text.setTextAppearance(newMessageIndicatorTextAppearance)
+            if (newMessageIndicatorTextColor != 0) text.setTextColor(newMessageIndicatorTextColor)
+        }
     }
+
+    /** "New messages" separator colours from the message list's XML style; 0 keeps the layout's. */
+    @ColorInt internal var newMessageIndicatorSeparatorColor: Int = 0
+    @ColorInt internal var newMessageIndicatorTextColor: Int = 0
+    @StyleRes internal var newMessageIndicatorTextAppearance: Int = 0
 
     // ========================================
     // BubbleFactory Management Methods

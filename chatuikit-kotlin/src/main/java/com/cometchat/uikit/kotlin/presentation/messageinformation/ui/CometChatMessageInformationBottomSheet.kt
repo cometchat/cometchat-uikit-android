@@ -7,7 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.BaseMessage
+import com.cometchat.uikit.kotlin.presentation.messageinformation.style.CometChatMessageInformationStyle
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleFactory
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -61,6 +63,24 @@ public class CometChatMessageInformationBottomSheet : BottomSheetDialogFragment(
     private var onError: ((CometChatException) -> Unit)? = null
     private var bubbleFactories: Map<String, BubbleFactory> = emptyMap()
     private var textFormatters: List<com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter> = emptyList()
+    private var pendingFallbackBubbleStyle: CometChatMessageBubbleStyle? = null
+
+    /** Sets the bubble style used when the info style has none; applied like [setStyle]. */
+    internal fun setFallbackMessageBubbleStyle(style: CometChatMessageBubbleStyle?) {
+        pendingFallbackBubbleStyle = style
+        messageInformationView?.setFallbackMessageBubbleStyle(style)
+    }
+
+    private var pendingStyle: CometChatMessageInformationStyle? = null
+
+    /**
+     * Sets the style for the message information view. Held until the view exists, then
+     * applied in [onViewCreated] before the message is set.
+     */
+    internal fun setStyle(style: CometChatMessageInformationStyle) {
+        this.pendingStyle = style
+        messageInformationView?.setStyle(style)
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
@@ -121,6 +141,8 @@ public class CometChatMessageInformationBottomSheet : BottomSheetDialogFragment(
 
         // Set up the message information view
         messageInformationView?.apply {
+            pendingStyle?.let { setStyle(it) }
+            setFallbackMessageBubbleStyle(pendingFallbackBubbleStyle)
             // Set bubble factories first so they're available when setMessage is called
             setBubbleFactories(bubbleFactories)
             // Set text formatters for mentions/markdown rendering

@@ -19,6 +19,8 @@ import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.models.ReactionCount
 import com.cometchat.chat.models.TextMessage
 import com.cometchat.chat.models.User
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatTextBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.ui.CometChatMessageBubble
 import com.cometchat.uikit.compose.presentation.utils.KitLayoutDirectionRule
 import com.cometchat.uikit.compose.presentation.utils.RoborazziConfig
@@ -226,4 +228,48 @@ class CometChatMessageBubbleScreenshotTest {
     @Test fun incoming_rtl() = capture(rtl = true, content = bubble(INCOMING))
 
     @Test fun outgoing_rtl() = capture(rtl = true, content = bubble(OUTGOING))
+
+    // ── per-corner radius ───────────────────────────────────────────────────
+
+    /**
+     * A sent bubble with a square top-end corner and a 4dp bottom-start corner; the other two
+     * keep the default radius. In right-to-left the bubble moves to the left edge and the
+     * square corner follows the end side, to the top-left.
+     */
+    private fun perCorner(): @Composable () -> Unit = {
+        CometChatMessageBubble(
+            message = MockFactory.createTextMessage(sentAt = MockFactory.FIXED_SENT_AT, text = BODY),
+            alignment = OUTGOING,
+            outgoingMessageBubbleStyle = CometChatMessageBubbleStyle.outgoing(
+                topEndCornerRadius = 0.dp,
+                bottomStartCornerRadius = 4.dp,
+            ),
+        )
+    }
+
+    @Test fun perCorner_outgoing() = capture(content = perCorner())
+
+    @Test fun perCorner_outgoing_rtl() = capture(rtl = true, content = perCorner())
+
+    // ── per-type style nested in the side style ─────────────────────────────
+
+    /**
+     * A text style nested in the outgoing style: its light background and dark text replace
+     * the sent bubble's purple and white text. The status row is not styled here.
+     */
+    @Test
+    fun nestedTextStyle_outgoing() = capture(
+        content = {
+            CometChatMessageBubble(
+                message = MockFactory.createTextMessage(sentAt = MockFactory.FIXED_SENT_AT, text = BODY),
+                alignment = OUTGOING,
+                outgoingMessageBubbleStyle = CometChatMessageBubbleStyle.default(
+                    textBubbleStyle = CometChatTextBubbleStyle.default(
+                        backgroundColor = Color(0xFFE8E8E8),
+                        textColor = Color(0xFF141414),
+                    ),
+                ),
+            )
+        },
+    )
 }

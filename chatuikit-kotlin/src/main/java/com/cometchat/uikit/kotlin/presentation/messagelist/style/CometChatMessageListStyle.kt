@@ -97,7 +97,11 @@ import com.cometchat.uikit.kotlin.theme.CometChatTheme
  * @property dateSeparatorStyle Style object for date separator views, or null to use default.
  * @property deleteDialogStyle Style object for delete confirmation dialog, or null to use default.
  * @property messageInformationStyle Style object for message information view, or null to use default.
- * @property messageOptionSheetStyle Style object for message options bottom sheet, or null to use default.
+ * @property messageOptionSheetStyle Style object for the long-press options card, or null to use the
+ *   default. The card honours `elevation`, `cornerRadius`, `backgroundColor`, `itemTextColor`,
+ *   `itemTextAppearance`, `strokeColor`, `strokeWidth`, `itemStartIconTint` and `itemEndIconTint`; a
+ *   field left at `0` keeps the card's own value. `itemPaddingHorizontal`, `itemPaddingVertical` and
+ *   `minWidth` are ignored because the card lays out its own rows.
  * @property reactionListStyle Style object for reaction list view, or null to use default.
  * @property aiSmartRepliesStyle Style object for AI smart replies, or null to use default.
  * @property aiConversationStarterStyle Style object for AI conversation starter, or null to use default.
@@ -216,6 +220,34 @@ public data class CometChatMessageListStyle(
         public fun fromTypedArray(context: Context, typedArray: TypedArray): CometChatMessageListStyle {
             return try {
                 extractFromTypedArray(context, typedArray)
+            } finally {
+                typedArray.recycle()
+            }
+        }
+
+        /**
+         * Reads only the options-card attributes [typedArray] actually sets; every other field stays
+         * `0`, which the options card treats as unset. Unlike
+         * [CometChatPopupMenuStyle.fromTypedArray] this does not fill unset fields with theme
+         * defaults, so the default theme leaves the long-press card exactly as it was.
+         */
+        private fun popupMenuStyleSetOnly(typedArray: TypedArray): CometChatPopupMenuStyle {
+            try {
+                fun dimension(index: Int) = if (typedArray.hasValue(index)) typedArray.getDimensionPixelSize(index, 0) else 0
+                fun color(index: Int) = if (typedArray.hasValue(index)) typedArray.getColor(index, 0) else 0
+                return CometChatPopupMenuStyle(
+                    elevation = dimension(R.styleable.CometChatPopupMenu_cometchatPopupMenuElevation),
+                    cornerRadius = dimension(R.styleable.CometChatPopupMenu_cometchatPopupMenuCornerRadius),
+                    backgroundColor = color(R.styleable.CometChatPopupMenu_cometchatPopupMenuBackgroundColor),
+                    itemTextColor = color(R.styleable.CometChatPopupMenu_cometchatPopupMenuItemTextColor),
+                    itemTextAppearance = typedArray.getResourceId(
+                        R.styleable.CometChatPopupMenu_cometchatPopupMenuItemTextAppearance, 0
+                    ),
+                    strokeColor = color(R.styleable.CometChatPopupMenu_cometchatPopupMenuStrokeColor),
+                    strokeWidth = dimension(R.styleable.CometChatPopupMenu_cometchatPopupMenuStrokeWidth),
+                    itemStartIconTint = color(R.styleable.CometChatPopupMenu_cometchatPopupMenuItemStartIconTint),
+                    itemEndIconTint = color(R.styleable.CometChatPopupMenu_cometchatPopupMenuItemEndIconTint)
+                )
             } finally {
                 typedArray.recycle()
             }
@@ -395,7 +427,7 @@ public data class CometChatMessageListStyle(
 
                 messageOptionSheetStyle = if (messageOptionSheetStyleResId != 0) {
                     val ta = context.obtainStyledAttributes(messageOptionSheetStyleResId, R.styleable.CometChatPopupMenu)
-                    CometChatPopupMenuStyle.fromTypedArray(context, ta)
+                    popupMenuStyleSetOnly(ta)
                 } else null,
 
                 reactionListStyle = if (reactionListStyleResId != 0) {

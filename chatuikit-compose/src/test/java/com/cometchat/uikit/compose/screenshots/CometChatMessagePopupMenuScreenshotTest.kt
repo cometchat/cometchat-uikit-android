@@ -1,5 +1,12 @@
 package com.cometchat.uikit.compose.screenshots
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.cometchat.uikit.compose.presentation.messagelist.style.CometChatMessageListStyle
+import com.cometchat.uikit.compose.presentation.messagelist.ui.PopupPreviewBubble
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatTextBubbleStyle
 import android.graphics.Bitmap
 import android.graphics.Canvas
 
@@ -104,6 +111,9 @@ class CometChatMessagePopupMenuScreenshotTest {
         showQuickReactions: Boolean = true,
         messageAlignment: UIKitConstants.MessageListAlignment = UIKitConstants.MessageListAlignment.STANDARD,
         rtl: Boolean = false,
+        // Sized explicitly: the slot inherits no typography of its own, and an unstyled
+        // Text renders at Material's display size, which is not what the list hands the menu.
+        messageBubbleContent: @Composable () -> Unit = { Text(BODY, fontSize = 14.sp) },
     ) {
         kitDirection.set(rtl)
         composeRule.setContent {
@@ -118,10 +128,7 @@ class CometChatMessagePopupMenuScreenshotTest {
                     onReactionClick = {},
                     onEmojiPickerClick = {},
                     onDismiss = {},
-                    // Sized explicitly: the slot inherits no typography of its own, and
-                    // an unstyled Text renders at Material's display size, which is not
-                    // what the list hands the menu.
-                    messageBubbleContent = { Text(BODY, fontSize = 14.sp) },
+                    messageBubbleContent = messageBubbleContent,
                 )
             }
         }
@@ -174,4 +181,44 @@ class CometChatMessagePopupMenuScreenshotTest {
 
     /** [standard] mirrored through the kit's global direction setting (ENG-41259). */
     @Test fun standard_rtl() = capture(rtl = true)
+
+    // ── the preview takes the list's bubble styles ──────────────────────────
+
+    /**
+     * The bubble the message list puts in the menu: it renders with the list's styles, so
+     * the preview looks like the message's row. The message is from another user, so the
+     * list draws it on the left; both sides carry a nested text style (light background,
+     * dark text) and a square top-end corner.
+     */
+    @Test
+    fun previewWithListBubbleStyles() = capture(
+        messageBubbleContent = {
+            PopupPreviewBubble(
+                message = MockFactory.createTextMessage(sentAt = MockFactory.FIXED_SENT_AT, text = BODY),
+                alignment = UIKitConstants.MessageBubbleAlignment.LEFT,
+                style = CometChatMessageListStyle.default(
+                    incomingMessageBubbleStyle = listSideStyle(),
+                    outgoingMessageBubbleStyle = listSideStyle(),
+                ),
+                factory = null,
+                timeStampAlignment = UIKitConstants.TimeStampAlignment.BOTTOM,
+                textFormatters = emptyList(),
+                timeFormat = null,
+                dateTimeFormatter = null,
+                enableMultipleAttachments = true,
+                hideReceipts = false,
+                hideReactions = false,
+                hideModerationView = false,
+            )
+        },
+    )
+
+    @Composable
+    private fun listSideStyle() = CometChatMessageBubbleStyle.default(
+        topEndCornerRadius = 0.dp,
+        textBubbleStyle = CometChatTextBubbleStyle.default(
+            backgroundColor = Color(0xFFE8E8E8),
+            textColor = Color(0xFF141414),
+        ),
+    )
 }

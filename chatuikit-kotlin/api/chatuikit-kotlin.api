@@ -4934,6 +4934,8 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/st
 	public fun <init> ()V
 	public fun <init> (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
 	public synthetic fun <init> (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)V
+	public synthetic fun <init> (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
 	public final fun component11 ()I
@@ -4946,6 +4948,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/st
 	public final fun component18 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;
 	public final fun component19 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
 	public final fun component2 ()I
+	public final fun component20 ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
 	public final fun component3 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
@@ -4954,7 +4957,9 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/st
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;
+	public final fun copy (IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;IIIIIIIIIIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/messageinformation/style/CometChatMessageInformationStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundHighlightColor ()I
@@ -4970,6 +4975,7 @@ public final class com/cometchat/uikit/kotlin/presentation/messageinformation/st
 	public final fun getItemReadDateTextColor ()I
 	public final fun getItemReadTextAppearance ()I
 	public final fun getItemReadTextColor ()I
+	public final fun getMessageBubbleStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
 	public final fun getMessageReceiptStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
 	public final fun getStrokeColor ()I
 	public final fun getStrokeWidth ()I
@@ -7981,6 +7987,7 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getTimeStampAlignment ()Lcom/cometchat/uikit/core/constants/UIKitConstants$TimeStampAlignment;
 	public final fun getView ()Landroid/widget/LinearLayout;
 	public final fun onRecycled ()V
+	public fun onRtlPropertiesChanged (I)V
 	public final fun rebindMessage (Lcom/cometchat/chat/models/BaseMessage;Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageBubbleAlignment;Landroidx/recyclerview/widget/RecyclerView$ViewHolder;I)V
 	public final fun setAlignment (Lcom/cometchat/uikit/core/constants/UIKitConstants$MessageListAlignment;)V
 	public final fun setAvatarVisibility (I)V
@@ -8034,6 +8041,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;)V
+	public fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;FFFF)V
+	public synthetic fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;FFFFIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -8059,6 +8068,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component29 ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
 	public final fun component3 ()F
 	public final fun component30 ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;
+	public final fun component31 ()F
+	public final fun component32 ()F
+	public final fun component33 ()F
+	public final fun component34 ()F
 	public final fun component4 ()F
 	public final fun component5 ()I
 	public final fun component6 ()I
@@ -8066,6 +8079,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
+	public final fun copy (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;FFFFIILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/shared/formatters/style/CometChatMentionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/reaction/CometChatReactionStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/moderation/CometChatModerationViewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagepreview/CometChatMessagePreviewStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAiAssistantBubbleStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/aiassistantbubble/CometChatAIAssistantBubbleStyle;
@@ -8073,6 +8088,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getAvatarStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/avatar/CometChatAvatarStyle;
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCollaborativeBubbleStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
@@ -8097,6 +8114,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public final fun getVideoBubbleStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -8351,6 +8370,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()Landroid/graphics/drawable/Drawable;
@@ -8367,6 +8388,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component20 ()I
 	public final fun component21 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component22 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component23 ()F
+	public final fun component24 ()F
+	public final fun component25 ()F
+	public final fun component26 ()F
 	public final fun component3 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
@@ -8375,11 +8400,15 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
+	public final fun copy (IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;IIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAudioWaveColor ()I
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getButtonBackgroundColor ()I
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
@@ -8398,6 +8427,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public final fun getUnplayedWaveColor ()I
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/audiobubble/CometChatAudioBubbleStyle;
@@ -8622,6 +8653,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()F
@@ -8642,7 +8675,11 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component24 ()I
 	public final fun component25 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component26 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component27 ()F
+	public final fun component28 ()F
+	public final fun component29 ()F
 	public final fun component3 ()I
+	public final fun component30 ()F
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()Landroid/graphics/drawable/Drawable;
@@ -8650,10 +8687,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
+	public final fun copy (IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;IIIIILandroid/graphics/drawable/Drawable;IIIFIFILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getButtonTextAppearance ()I
 	public final fun getButtonTextColor ()I
 	public final fun getCornerRadius ()F
@@ -8678,6 +8719,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getTimestampTextColor ()I
 	public final fun getTitleTextAppearance ()I
 	public final fun getTitleTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/collaborativebubble/CometChatCollaborativeBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -8733,6 +8776,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;)V
+	public fun <init> (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;FFFF)V
+	public synthetic fun <init> (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -8742,7 +8787,11 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component14 ()I
 	public final fun component15 ()I
 	public final fun component16 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
+	public final fun component17 ()F
+	public final fun component18 ()F
+	public final fun component19 ()F
 	public final fun component2 ()I
+	public final fun component20 ()F
 	public final fun component3 ()I
 	public final fun component4 ()I
 	public final fun component5 ()Landroid/graphics/drawable/Drawable;
@@ -8751,10 +8800,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
+	public final fun copy (IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;IIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun getIconTint ()I
@@ -8769,6 +8822,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/deletebubble/CometChatDeleteBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -8839,6 +8894,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -8852,6 +8909,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component18 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component19 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
 	public final fun component2 ()I
+	public final fun component20 ()F
+	public final fun component21 ()F
+	public final fun component22 ()F
+	public final fun component23 ()F
 	public final fun component3 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
@@ -8860,10 +8921,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()F
 	public final fun component9 ()F
 	public final fun copy (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
+	public final fun copy (IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;IIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun getFileDownloadIconTint ()I
@@ -8881,6 +8946,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getTimestampTextColor ()I
 	public final fun getTitleColor ()I
 	public final fun getTitleTextAppearance ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/filebubble/CometChatFileBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -9053,6 +9120,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()F
 	public final fun component10 ()F
@@ -9067,6 +9136,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component19 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component2 ()F
 	public final fun component20 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component21 ()F
+	public final fun component22 ()F
+	public final fun component23 ()F
+	public final fun component24 ()F
 	public final fun component3 ()I
 	public final fun component4 ()I
 	public final fun component5 ()I
@@ -9075,10 +9148,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()Landroid/graphics/drawable/Drawable;
 	public final fun component9 ()F
 	public final fun copy (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;
+	public final fun copy (FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;FFIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCaptionTextAppearance ()I
 	public final fun getCaptionTextColor ()I
 	public final fun getCornerRadius ()F
@@ -9097,6 +9174,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/imagebubble/CometChatImageBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -9240,6 +9319,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIII)V
+	public fun <init> (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIFFFF)V
+	public synthetic fun <init> (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Landroid/graphics/drawable/Drawable;
 	public final fun component10 ()I
@@ -9259,6 +9340,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component23 ()I
 	public final fun component24 ()I
 	public final fun component25 ()I
+	public final fun component26 ()F
+	public final fun component27 ()F
+	public final fun component28 ()F
+	public final fun component29 ()F
 	public final fun component3 ()Landroid/graphics/drawable/Drawable;
 	public final fun component4 ()Landroid/graphics/drawable/Drawable;
 	public final fun component5 ()I
@@ -9267,10 +9352,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIII)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
+	public final fun copy (Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIFFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIFFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;Landroid/graphics/drawable/Drawable;IIIIIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIIILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCallIconTint ()I
 	public final fun getCornerRadius ()F
 	public final fun getIconBackgroundColor ()I
@@ -9294,6 +9383,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getTimestampTextColor ()I
 	public final fun getTitleTextAppearance ()I
 	public final fun getTitleTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/meetcallbubble/CometChatMeetCallBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -9410,6 +9501,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -9439,6 +9532,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component32 ()I
 	public final fun component33 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component34 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component35 ()F
+	public final fun component36 ()F
+	public final fun component37 ()F
+	public final fun component38 ()F
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
@@ -9446,10 +9543,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()Landroid/graphics/drawable/Drawable;
 	public final fun copy (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;
+	public final fun copy (IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFIILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;IIIIIIIILandroid/graphics/drawable/Drawable;IIIILandroid/graphics/drawable/Drawable;IIIIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;IILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/pollbubble/CometChatPollBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun getMessageReceiptStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
@@ -9475,6 +9576,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getTimestampTextColor ()I
 	public final fun getTitleTextAppearance ()I
 	public final fun getTitleTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public final fun getUnselectedIconTint ()I
 	public final fun getUnselectedRadioButtonCornerRadius ()I
 	public final fun getUnselectedRadioButtonStrokeColor ()I
@@ -9622,6 +9725,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -9629,6 +9734,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component12 ()I
 	public final fun component13 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component14 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component15 ()F
+	public final fun component16 ()F
+	public final fun component17 ()F
+	public final fun component18 ()F
 	public final fun component2 ()Landroid/graphics/drawable/Drawable;
 	public final fun component3 ()F
 	public final fun component4 ()F
@@ -9638,10 +9747,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
+	public final fun copy (ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;ILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun getMessageReceiptStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
@@ -9654,6 +9767,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public fun hashCode ()I
 	public final fun resolve (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/CometChatMessageBubbleStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/stickerbubble/CometChatStickerBubbleStyle;
 	public fun toString ()Ljava/lang/String;
@@ -9738,6 +9853,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component10 ()I
@@ -9764,6 +9881,10 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component3 ()I
 	public final fun component30 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component31 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component32 ()F
+	public final fun component33 ()F
+	public final fun component34 ()F
+	public final fun component35 ()F
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
@@ -9771,10 +9892,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()I
 	public final fun copy (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;
+	public final fun copy (IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFIILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;IIIIIIIIIILandroid/graphics/drawable/Drawable;IFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/textbubble/CometChatTextBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCornerRadius ()F
 	public final fun getDateStyle ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun getLinkPreviewBackgroundColor ()I
@@ -9802,6 +9927,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public final fun getTranslatedTextAppearance ()I
 	public final fun getTranslatedTextColor ()I
 	public fun hashCode ()I
@@ -9887,6 +10014,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public static final field Companion Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle$Companion;
 	public fun <init> ()V
 	public fun <init> (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)V
+	public fun <init> (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)V
+	public synthetic fun <init> (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()F
 	public final fun component10 ()F
@@ -9908,7 +10037,11 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component25 ()I
 	public final fun component26 ()Lcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;
 	public final fun component27 ()Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;
+	public final fun component28 ()F
+	public final fun component29 ()F
 	public final fun component3 ()I
+	public final fun component30 ()F
+	public final fun component31 ()F
 	public final fun component4 ()I
 	public final fun component5 ()I
 	public final fun component6 ()I
@@ -9916,10 +10049,14 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun component8 ()I
 	public final fun component9 ()F
 	public final fun copy (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
+	public final fun copy (FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFF)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
+	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;FFFFILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
 	public static synthetic fun copy$default (Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;FFIIIIIIFFIIIILandroid/graphics/drawable/Drawable;FFIIIIIIIILcom/cometchat/uikit/kotlin/presentation/shared/baseelements/date/CometChatDateStyle;Lcom/cometchat/uikit/kotlin/presentation/shared/receipts/CometChatReceiptStyle;ILjava/lang/Object;)Lcom/cometchat/uikit/kotlin/presentation/shared/messagebubble/videobubble/CometChatVideoBubbleStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor ()I
 	public final fun getBackgroundDrawable ()Landroid/graphics/drawable/Drawable;
+	public final fun getBottomEndCornerRadius ()F
+	public final fun getBottomStartCornerRadius ()F
 	public final fun getCaptionTextAppearance ()I
 	public final fun getCaptionTextColor ()I
 	public final fun getCornerRadius ()F
@@ -9942,6 +10079,8 @@ public final class com/cometchat/uikit/kotlin/presentation/shared/messagebubble/
 	public final fun getThreadIndicatorTextColor ()I
 	public final fun getTimestampTextAppearance ()I
 	public final fun getTimestampTextColor ()I
+	public final fun getTopEndCornerRadius ()F
+	public final fun getTopStartCornerRadius ()F
 	public final fun getVideoCornerRadius ()F
 	public final fun getVideoStrokeColor ()I
 	public final fun getVideoStrokeWidth ()F

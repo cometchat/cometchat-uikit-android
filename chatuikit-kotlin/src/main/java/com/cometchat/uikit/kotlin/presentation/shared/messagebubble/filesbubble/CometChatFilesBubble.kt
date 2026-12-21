@@ -193,8 +193,17 @@ public class CometChatFilesBubble @JvmOverloads constructor(
 
     // Download icon + "Show N more" toggle use the primary accent on incoming; white on the tinted
     // outgoing bubble so they stay visible.
-    private fun accentColor(): Int =
-        if (isOutgoing) CometChatTheme.getColorWhite(context) else CometChatTheme.getPrimaryColor(context)
+    // A download icon tint set on the file style (cometchatFileBubbleFileDownloadIconTint) wins,
+    // as it does on the single file bubble. A file style without one carries the secondary icon
+    // tint, which is the single bubble's default and not a tint the app chose for these cards.
+    private fun accentColor(): Int {
+        val tint = style.fileDownloadIconTint
+        return when {
+            tint != 0 && tint != CometChatTheme.getIconTintSecondary(context) -> tint
+            isOutgoing -> CometChatTheme.getColorWhite(context)
+            else -> CometChatTheme.getPrimaryColor(context)
+        }
+    }
 
     private fun buildFileCard(attachment: Attachment, index: Int): View {
         val card = MaterialCardView(context)

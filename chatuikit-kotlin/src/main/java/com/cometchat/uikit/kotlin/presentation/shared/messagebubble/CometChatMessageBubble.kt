@@ -4,6 +4,7 @@ import com.cometchat.uikit.core.CometChatLayoutDirection
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatDirectedView
 import com.cometchat.uikit.kotlin.shared.layoutdirection.CometChatLayoutDirectionDelegate
 import android.content.Context
+import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiiCompat
 import com.cometchat.uikit.kotlin.shared.resources.utils.setCornerRadiusCompat
 import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
@@ -591,6 +592,9 @@ public class CometChatMessageBubble @JvmOverloads constructor(
 
         // Resolve effective style using three-tier priority chain
         val effectiveStyle = resolveEffectiveStyle(message, alignment, factory)
+        // The style the rest of the bubble uses: the incoming/outgoing style with the message's
+        // per-type container values (reported by the content renderer) laid over it.
+        var boundStyle = effectiveStyle
 
         if (factory != null) {
             // --- External factory binding ---
@@ -649,7 +653,8 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                 InternalContentRenderer.bindContentView(
                     factoryContentView!!, message, alignment, effectiveStyle,
                     bubbleStyles = bubbleStyles, textFormatters = textFormatters,
-                    holder = holder, position = position
+                    holder = holder, position = position,
+                    onContentStyle = { overrides -> boundStyle = overrides.applyTo(effectiveStyle) }
                 )
             }
 
@@ -671,7 +676,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                 // Hide header view for outgoing messages (sender name not shown, time is in status info)
                 headerViewContainer?.visibility = GONE
             } else if (factoryHeaderView != null && customHeaderView == null) {
-                InternalContentRenderer.bindHeaderView(factoryHeaderView!!, message, alignment, effectiveStyle, timeStampAlignment)
+                InternalContentRenderer.bindHeaderView(factoryHeaderView!!, message, alignment, boundStyle, timeStampAlignment)
                 headerViewContainer?.visibility = VISIBLE
             }
 
@@ -692,8 +697,12 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                     message,
                     alignment,
                     textFormatters,
-                    bubbleStyles.incomingMessagePreviewStyle,
-                    bubbleStyles.outgoingMessagePreviewStyle,
+                    // A quote-preview style set on the incoming/outgoing bubble style applies
+                    // when no explicit preview style was passed.
+                    bubbleStyles.incomingMessagePreviewStyle
+                        ?: explicitStyleFor(UIKitConstants.MessageBubbleAlignment.LEFT)?.messagePreviewStyle,
+                    bubbleStyles.outgoingMessagePreviewStyle
+                        ?: explicitStyleFor(UIKitConstants.MessageBubbleAlignment.RIGHT)?.messagePreviewStyle,
                     onMessagePreviewClick
                 )
                 // Ensure container is visible (may be GONE from a recycled ViewHolder)
@@ -719,7 +728,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                     factoryStatusInfoView!!,
                     message,
                     alignment,
-                    effectiveStyle,
+                    boundStyle,
                     timeFormat,
                     dateTimeFormatter,
                     timeStampAlignment,
@@ -735,7 +744,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
             if (useMinimalSlots) {
                 threadViewContainer?.visibility = GONE
             } else if (factoryThreadView != null && customThreadView == null) {
-                InternalContentRenderer.bindThreadView(factoryThreadView!!, message, alignment, effectiveStyle)
+                InternalContentRenderer.bindThreadView(factoryThreadView!!, message, alignment, boundStyle)
             }
 
             // Footer: hide for minimal slots
@@ -753,8 +762,8 @@ public class CometChatMessageBubble @JvmOverloads constructor(
         }
         if (factory != null) applyReactionMinWidth(0)
 
-        // Apply outer container style
-        applyBubbleStyle(effectiveStyle)
+        // Apply outer container style (per-type background, corners and stroke included)
+        applyBubbleStyle(boundStyle)
     }
 
     // ========================================
@@ -790,7 +799,17 @@ public class CometChatMessageBubble @JvmOverloads constructor(
         // for the outer wrapper, matching the Java implementation behavior
         if (message.category == CometChatConstants.CATEGORY_CUSTOM && 
             message.type == InternalContentRenderer.EXTENSION_STICKER) {
-            return CometChatMessageBubbleStyle(backgroundColor = android.graphics.Color.TRANSPARENT)
+            // Keep a sticker style nested in an explicitly set incoming/outgoing style, and that
+            // side's corners, which the sticker style falls back to.
+            val side = explicitStyleFor(alignment)
+            return CometChatMessageBubbleStyle(
+                backgroundColor = android.graphics.Color.TRANSPARENT,
+                stickerBubbleStyle = side?.stickerBubbleStyle,
+                topStartCornerRadius = side?.topStartCornerRadius ?: -1f,
+                topEndCornerRadius = side?.topEndCornerRadius ?: -1f,
+                bottomStartCornerRadius = side?.bottomStartCornerRadius ?: -1f,
+                bottomEndCornerRadius = side?.bottomEndCornerRadius ?: -1f
+            )
         }
 
         // AI assistant and stream messages: transparent outer bubble so the
@@ -801,7 +820,11 @@ public class CometChatMessageBubble @JvmOverloads constructor(
             message.category == UIKitConstants.MessageCategory.STREAM) {
             val isGroupMessage = message.receiverType == com.cometchat.chat.constants.CometChatConstants.RECEIVER_TYPE_GROUP
             if (!isGroupMessage) {
-                return CometChatMessageBubbleStyle(backgroundColor = android.graphics.Color.TRANSPARENT)
+                // Keep an AI assistant style nested in an explicitly set incoming/outgoing style.
+                return CometChatMessageBubbleStyle(
+                    backgroundColor = android.graphics.Color.TRANSPARENT,
+                    aiAssistantBubbleStyle = explicitStyleFor(alignment)?.aiAssistantBubbleStyle
+                )
             }
         }
 
@@ -809,18 +832,18 @@ public class CometChatMessageBubble @JvmOverloads constructor(
         when (alignment) {
             UIKitConstants.MessageBubbleAlignment.LEFT -> {
                 // Check for directly set style object first
-                loadedIncomingStyle?.let { return it }
+                loadedIncomingStyle?.let { return layeredOnSideDefault(it, alignment) }
                 // Then check for resource ID
                 if (incomingMessageBubbleStyleResId != 0) {
-                    return getOrLoadIncomingStyle()
+                    return layeredOnSideDefault(getOrLoadIncomingStyle(), alignment)
                 }
             }
             UIKitConstants.MessageBubbleAlignment.RIGHT -> {
                 // Check for directly set style object first
-                loadedOutgoingStyle?.let { return it }
+                loadedOutgoingStyle?.let { return layeredOnSideDefault(it, alignment) }
                 // Then check for resource ID
                 if (outgoingMessageBubbleStyleResId != 0) {
-                    return getOrLoadOutgoingStyle()
+                    return layeredOnSideDefault(getOrLoadOutgoingStyle(), alignment)
                 }
             }
             UIKitConstants.MessageBubbleAlignment.CENTER -> {
@@ -841,6 +864,65 @@ public class CometChatMessageBubble @JvmOverloads constructor(
         }
     }
 
+    // layeredOnSideDefault cache: the last source style per side and its layered result.
+    private var layeredIncomingSource: CometChatMessageBubbleStyle? = null
+    private var layeredIncomingResult: CometChatMessageBubbleStyle? = null
+    private var layeredOutgoingSource: CometChatMessageBubbleStyle? = null
+    private var layeredOutgoingResult: CometChatMessageBubbleStyle? = null
+
+    /**
+     * A side style built from scratch (`CometChatMessageBubbleStyle(textBubbleStyle = …)`) has no
+     * bubble background, corner radius or timestamp colour, so the bubble drew transparent and
+     * square under that side's content. When [style] sets no background (colour or drawable),
+     * its unset container values come from that side's default; anything it does set is kept,
+     * a transparent background included.
+     */
+    private fun layeredOnSideDefault(
+        style: CometChatMessageBubbleStyle,
+        alignment: UIKitConstants.MessageBubbleAlignment
+    ): CometChatMessageBubbleStyle {
+        if (style.backgroundColor != STYLE_NOT_SET || style.backgroundDrawable != null) return style
+        val incoming = alignment == UIKitConstants.MessageBubbleAlignment.LEFT
+        if (incoming && layeredIncomingSource === style) layeredIncomingResult?.let { return it }
+        if (!incoming && layeredOutgoingSource === style) layeredOutgoingResult?.let { return it }
+        val side = if (incoming) CometChatMessageBubbleStyle.incoming(context) else CometChatMessageBubbleStyle.outgoing(context)
+        val layered = style.copy(
+            backgroundColor = side.backgroundColor,
+            backgroundDrawable = side.backgroundDrawable,
+            cornerRadius = if (style.cornerRadius == DIMENSION_NOT_SET) side.cornerRadius else style.cornerRadius,
+            senderNameTextAppearance = if (style.senderNameTextAppearance == 0) side.senderNameTextAppearance else style.senderNameTextAppearance,
+            senderNameTextColor = if (style.senderNameTextColor == 0) side.senderNameTextColor else style.senderNameTextColor,
+            threadIndicatorTextAppearance = if (style.threadIndicatorTextAppearance == 0) side.threadIndicatorTextAppearance else style.threadIndicatorTextAppearance,
+            threadIndicatorTextColor = if (style.threadIndicatorTextColor == 0) side.threadIndicatorTextColor else style.threadIndicatorTextColor,
+            threadIndicatorIconTint = if (style.threadIndicatorIconTint == 0) side.threadIndicatorIconTint else style.threadIndicatorIconTint,
+            timestampTextAppearance = if (style.timestampTextAppearance == 0) side.timestampTextAppearance else style.timestampTextAppearance,
+            timestampTextColor = if (style.timestampTextColor == 0) side.timestampTextColor else style.timestampTextColor,
+            mentionStyle = style.mentionStyle ?: side.mentionStyle,
+            reactionStyle = style.reactionStyle ?: side.reactionStyle,
+            moderationViewStyle = style.moderationViewStyle ?: side.moderationViewStyle,
+            dateStyle = style.dateStyle ?: side.dateStyle,
+            messageReceiptStyle = style.messageReceiptStyle ?: side.messageReceiptStyle,
+            avatarStyle = style.avatarStyle ?: side.avatarStyle
+        )
+        if (incoming) { layeredIncomingSource = style; layeredIncomingResult = layered }
+        else { layeredOutgoingSource = style; layeredOutgoingResult = layered }
+        return layered
+    }
+
+    /**
+     * The incoming/outgoing style set on this bubble (object or resource id) for [alignment],
+     * or null when none was set and the theme default applies.
+     */
+    private fun explicitStyleFor(
+        alignment: UIKitConstants.MessageBubbleAlignment
+    ): CometChatMessageBubbleStyle? = when (alignment) {
+        UIKitConstants.MessageBubbleAlignment.LEFT ->
+            loadedIncomingStyle ?: if (incomingMessageBubbleStyleResId != 0) getOrLoadIncomingStyle() else null
+        UIKitConstants.MessageBubbleAlignment.RIGHT ->
+            loadedOutgoingStyle ?: if (outgoingMessageBubbleStyleResId != 0) getOrLoadOutgoingStyle() else null
+        UIKitConstants.MessageBubbleAlignment.CENTER -> null
+    }
+
     /**
      * Lazily loads and caches the incoming message bubble style from the resource ID.
      */
@@ -850,7 +932,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                 incomingMessageBubbleStyleResId,
                 R.styleable.CometChatMessageBubble
             )
-            loadedIncomingStyle = CometChatMessageBubbleStyle.fromTypedArray(context, typedArray)
+            loadedIncomingStyle = CometChatMessageBubbleStyle.fromTypedArray(context, typedArray, nestedOutgoing = false)
         }
         return loadedIncomingStyle ?: CometChatMessageBubbleStyle.incoming(context)
     }
@@ -864,7 +946,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
                 outgoingMessageBubbleStyleResId,
                 R.styleable.CometChatMessageBubble
             )
-            loadedOutgoingStyle = CometChatMessageBubbleStyle.fromTypedArray(context, typedArray)
+            loadedOutgoingStyle = CometChatMessageBubbleStyle.fromTypedArray(context, typedArray, nestedOutgoing = true)
         }
         return loadedOutgoingStyle ?: CometChatMessageBubbleStyle.outgoing(context)
     }
@@ -912,13 +994,74 @@ public class CometChatMessageBubble @JvmOverloads constructor(
         return wrapper.measuredWidth
     }
 
+    // The last style applied to the container, so its corners can be re-applied when the layout
+    // direction resolves after bind.
+    private var appliedBubbleStyle: CometChatMessageBubbleStyle? = null
+
+    // The card's background from before a style's drawable replaced it; null while none has.
+    private var replacedCardBackground: Drawable? = null
+
     private fun applyBubbleStyle(style: CometChatMessageBubbleStyle) {
-        messageBubble?.setCardBackgroundColor(style.backgroundColor)
-        style.backgroundDrawable?.let { messageBubble?.background = it }
+        appliedBubbleStyle = style
+        messageBubble?.setCardBackgroundColor(resolveStyleColor(style.backgroundColor, android.graphics.Color.TRANSPARENT))
+        applyBackgroundDrawable(style.backgroundDrawable)
         messageBubble?.strokeWidth = style.strokeWidth.toInt()
         messageBubble?.strokeColor = style.strokeColor
-        messageBubble?.setCornerRadiusCompat(style.cornerRadius)
+        applyBubbleCorners(style)
     }
+
+    /** Draws a style's [drawable] on the card, or puts the card's own background back when it has none. */
+    private fun applyBackgroundDrawable(drawable: Drawable?) {
+        val card = messageBubble ?: return
+        if (drawable != null) {
+            if (replacedCardBackground == null) replacedCardBackground = card.background
+            card.background = drawable
+        } else {
+            val own = replacedCardBackground ?: return
+            replacedCardBackground = null
+            card.background = own
+            // The drawable may have set its own padding on the card; this sets the card's again.
+            card.setContentPadding(
+                card.contentPaddingLeft, card.contentPaddingTop, card.contentPaddingRight, card.contentPaddingBottom
+            )
+        }
+    }
+
+    /**
+     * Uniform [CometChatMessageBubbleStyle.cornerRadius] when no per-corner value is set (which also
+     * resets a recycled bubble's corners); otherwise each corner is its own value, or the uniform
+     * radius when unset.
+     */
+    private fun applyBubbleCorners(style: CometChatMessageBubbleStyle) {
+        val card = messageBubble ?: return
+        // A radius that is still not set here draws square corners.
+        val uniform = if (style.cornerRadius == DIMENSION_NOT_SET) 0f else style.cornerRadius
+        if (!style.hasPerCornerRadius()) {
+            card.setCornerRadiusCompat(uniform)
+            // A recycled card that had per-corner radii stopped clipping its content; the card's
+            // default (and the uniform shape's) is to clip.
+            card.clipToOutline = true
+            return
+        }
+        fun corner(value: Float) = resolveCornerRadius(value, uniform)
+        card.setCornerRadiiCompat(
+            corner(style.topStartCornerRadius),
+            corner(style.topEndCornerRadius),
+            corner(style.bottomStartCornerRadius),
+            corner(style.bottomEndCornerRadius),
+            layoutDirection == View.LAYOUT_DIRECTION_RTL
+        )
+    }
+
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+        // Only per-corner values depend on direction; the uniform radius is left as it is.
+        appliedBubbleStyle?.takeIf { it.hasPerCornerRadius() }?.let { applyBubbleCorners(it) }
+    }
+
+    private fun CometChatMessageBubbleStyle.hasPerCornerRadius(): Boolean =
+        topStartCornerRadius.isCornerRadiusSet() || topEndCornerRadius.isCornerRadiusSet() ||
+            bottomStartCornerRadius.isCornerRadiusSet() || bottomEndCornerRadius.isCornerRadiusSet()
 
     /**
      * Applies a [CometChatMessageBubbleStyle] to the outer MaterialCardView container.
@@ -1492,6 +1635,7 @@ public class CometChatMessageBubble @JvmOverloads constructor(
     override fun setBackgroundDrawable(drawable: Drawable?) {
         if (drawable != null) {
             backgroundDrawable = drawable
+            replacedCardBackground = null
             messageBubble?.background = drawable
         }
     }
@@ -1514,6 +1658,14 @@ public class CometChatMessageBubble @JvmOverloads constructor(
 
     override fun getStrokeColor(): Int = bubbleStrokeColor
 
+    /**
+     * Sets the same radius on all four corners of the bubble. Negative values are ignored.
+     *
+     * If the bubble's incoming or outgoing style sets per-corner radii, they are applied again on the
+     * next bind or layout direction change and replace this value.
+     *
+     * @param cornerRadius The radius, in pixels.
+     */
     public fun setCornerRadius(@Dimension cornerRadius: Int) {
         if (cornerRadius >= 0) {
             bubbleCornerRadius = cornerRadius

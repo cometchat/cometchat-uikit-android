@@ -50,3 +50,13 @@ public fun resolveStyleDimension(childValue: Float, baseValue: Float): Float {
 public fun resolveStyleRes(childValue: Int, baseValue: Int): Int {
     return if (childValue == STYLE_NOT_SET) baseValue else childValue
 }
+
+/**
+ * Whether this per-corner radius was set: 0 is a square corner, while a negative value or
+ * [DIMENSION_NOT_SET] means the corner is left to the next style in line.
+ */
+internal fun Float.isCornerRadiusSet(): Boolean = this >= 0f && this != DIMENSION_NOT_SET
+
+/** [childValue] when it is a set per-corner radius, else [baseValue]. */
+internal fun resolveCornerRadius(childValue: Float, baseValue: Float): Float =
+    if (childValue.isCornerRadiusSet()) childValue else baseValue

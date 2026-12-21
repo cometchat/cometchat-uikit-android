@@ -34,12 +34,24 @@ import com.cometchat.uikit.kotlin.theme.CometChatTheme
  * matching the XML attributes defined in attr_cometchat_message_bubble.xml.
  * Properties include bubble container styling, thread indicator, sender name,
  * timestamp styling, and sub-component styles.
+ *
+ * A corner set on a per-type style such as [CometChatTextBubbleStyle] overrides the matching corner here for
+ * that message type; a corner the per-type style leaves unset falls back to the one set here.
  */
 public data class CometChatMessageBubbleStyle(
     // Bubble container styling
-    @ColorInt val backgroundColor: Int = 0,
+    /**
+     * Background colour of the bubble. The default, [STYLE_NOT_SET], uses the default background of the side the
+     * bubble is on; any other value, transparent included, is drawn as given.
+     */
+    @ColorInt val backgroundColor: Int = STYLE_NOT_SET,
     val backgroundDrawable: Drawable? = null,
-    @Dimension val cornerRadius: Float = 0f,
+    /**
+     * Corner radius of the bubble, in pixels. `0f` is a square bubble. The default, [DIMENSION_NOT_SET], means not
+     * set: an incoming or outgoing style that also sets no background takes the radius of the side the bubble is
+     * on, and any other style draws square corners.
+     */
+    @Dimension val cornerRadius: Float = DIMENSION_NOT_SET,
     @Dimension val strokeWidth: Float = 0f,
     @ColorInt val strokeColor: Int = 0,
 
@@ -75,9 +87,169 @@ public data class CometChatMessageBubbleStyle(
     val pollBubbleStyle: CometChatPollBubbleStyle? = null,
     val collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
     val meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
-    val aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = null
+    val aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = null,
 
+    /**
+     * Radius of the top-start corner, in pixels. The default, `-1f`, uses [cornerRadius].
+     * In right-to-left layouts the start corner is on the right.
+     */
+    @Dimension val topStartCornerRadius: Float = -1f,
+    /**
+     * Radius of the top-end corner, in pixels. The default, `-1f`, uses [cornerRadius].
+     * In right-to-left layouts the end corner is on the left.
+     */
+    @Dimension val topEndCornerRadius: Float = -1f,
+    /**
+     * Radius of the bottom-start corner, in pixels. The default, `-1f`, uses [cornerRadius].
+     * In right-to-left layouts the start corner is on the right.
+     */
+    @Dimension val bottomStartCornerRadius: Float = -1f,
+    /**
+     * Radius of the bottom-end corner, in pixels. The default, `-1f`, uses [cornerRadius].
+     * In right-to-left layouts the end corner is on the left.
+     */
+    @Dimension val bottomEndCornerRadius: Float = -1f
 ) {
+    /**
+     * Constructor without the per-corner radius parameters. For Java callers.
+     */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public constructor(
+        @ColorInt backgroundColor: Int = STYLE_NOT_SET,
+        backgroundDrawable: Drawable? = null,
+        @Dimension cornerRadius: Float = DIMENSION_NOT_SET,
+        @Dimension strokeWidth: Float = 0f,
+        @ColorInt strokeColor: Int = 0,
+        @StyleRes senderNameTextAppearance: Int = 0,
+        @ColorInt senderNameTextColor: Int = 0,
+        @StyleRes threadIndicatorTextAppearance: Int = 0,
+        @ColorInt threadIndicatorTextColor: Int = 0,
+        @ColorInt threadIndicatorIconTint: Int = 0,
+        @StyleRes timestampTextAppearance: Int = 0,
+        @ColorInt timestampTextColor: Int = 0,
+        mentionStyle: CometChatMentionStyle? = null,
+        reactionStyle: CometChatReactionStyle? = null,
+        moderationViewStyle: CometChatModerationViewStyle? = null,
+        messagePreviewStyle: CometChatMessagePreviewStyle? = null,
+        dateStyle: CometChatDateStyle? = null,
+        messageReceiptStyle: CometChatReceiptStyle? = null,
+        avatarStyle: CometChatAvatarStyle? = null,
+        textBubbleStyle: CometChatTextBubbleStyle? = null,
+        imageBubbleStyle: CometChatImageBubbleStyle? = null,
+        videoBubbleStyle: CometChatVideoBubbleStyle? = null,
+        fileBubbleStyle: CometChatFileBubbleStyle? = null,
+        audioBubbleStyle: CometChatAudioBubbleStyle? = null,
+        deleteBubbleStyle: CometChatDeleteBubbleStyle? = null,
+        stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
+        pollBubbleStyle: CometChatPollBubbleStyle? = null,
+        collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
+        meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
+        aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = null
+    ) : this(
+            backgroundColor = backgroundColor,
+            backgroundDrawable = backgroundDrawable,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            senderNameTextAppearance = senderNameTextAppearance,
+            senderNameTextColor = senderNameTextColor,
+            threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextAppearance = timestampTextAppearance,
+            timestampTextColor = timestampTextColor,
+            mentionStyle = mentionStyle,
+            reactionStyle = reactionStyle,
+            moderationViewStyle = moderationViewStyle,
+            messagePreviewStyle = messagePreviewStyle,
+            dateStyle = dateStyle,
+            messageReceiptStyle = messageReceiptStyle,
+            avatarStyle = avatarStyle,
+            textBubbleStyle = textBubbleStyle,
+            imageBubbleStyle = imageBubbleStyle,
+            videoBubbleStyle = videoBubbleStyle,
+            fileBubbleStyle = fileBubbleStyle,
+            audioBubbleStyle = audioBubbleStyle,
+            deleteBubbleStyle = deleteBubbleStyle,
+            stickerBubbleStyle = stickerBubbleStyle,
+            pollBubbleStyle = pollBubbleStyle,
+            collaborativeBubbleStyle = collaborativeBubbleStyle,
+            meetCallBubbleStyle = meetCallBubbleStyle,
+            aiAssistantBubbleStyle = aiAssistantBubbleStyle
+    )
+
+    /**
+     * `copy` without the per-corner radius parameters. For Java callers.
+     */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public fun copy(
+        backgroundColor: Int = this.backgroundColor,
+        backgroundDrawable: Drawable? = this.backgroundDrawable,
+        cornerRadius: Float = this.cornerRadius,
+        strokeWidth: Float = this.strokeWidth,
+        strokeColor: Int = this.strokeColor,
+        senderNameTextAppearance: Int = this.senderNameTextAppearance,
+        senderNameTextColor: Int = this.senderNameTextColor,
+        threadIndicatorTextAppearance: Int = this.threadIndicatorTextAppearance,
+        threadIndicatorTextColor: Int = this.threadIndicatorTextColor,
+        threadIndicatorIconTint: Int = this.threadIndicatorIconTint,
+        timestampTextAppearance: Int = this.timestampTextAppearance,
+        timestampTextColor: Int = this.timestampTextColor,
+        mentionStyle: CometChatMentionStyle? = this.mentionStyle,
+        reactionStyle: CometChatReactionStyle? = this.reactionStyle,
+        moderationViewStyle: CometChatModerationViewStyle? = this.moderationViewStyle,
+        messagePreviewStyle: CometChatMessagePreviewStyle? = this.messagePreviewStyle,
+        dateStyle: CometChatDateStyle? = this.dateStyle,
+        messageReceiptStyle: CometChatReceiptStyle? = this.messageReceiptStyle,
+        avatarStyle: CometChatAvatarStyle? = this.avatarStyle,
+        textBubbleStyle: CometChatTextBubbleStyle? = this.textBubbleStyle,
+        imageBubbleStyle: CometChatImageBubbleStyle? = this.imageBubbleStyle,
+        videoBubbleStyle: CometChatVideoBubbleStyle? = this.videoBubbleStyle,
+        fileBubbleStyle: CometChatFileBubbleStyle? = this.fileBubbleStyle,
+        audioBubbleStyle: CometChatAudioBubbleStyle? = this.audioBubbleStyle,
+        deleteBubbleStyle: CometChatDeleteBubbleStyle? = this.deleteBubbleStyle,
+        stickerBubbleStyle: CometChatStickerBubbleStyle? = this.stickerBubbleStyle,
+        pollBubbleStyle: CometChatPollBubbleStyle? = this.pollBubbleStyle,
+        collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = this.collaborativeBubbleStyle,
+        meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = this.meetCallBubbleStyle,
+        aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = this.aiAssistantBubbleStyle
+    ): CometChatMessageBubbleStyle = CometChatMessageBubbleStyle(
+            backgroundColor = backgroundColor,
+            backgroundDrawable = backgroundDrawable,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            senderNameTextAppearance = senderNameTextAppearance,
+            senderNameTextColor = senderNameTextColor,
+            threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextAppearance = timestampTextAppearance,
+            timestampTextColor = timestampTextColor,
+            mentionStyle = mentionStyle,
+            reactionStyle = reactionStyle,
+            moderationViewStyle = moderationViewStyle,
+            messagePreviewStyle = messagePreviewStyle,
+            dateStyle = dateStyle,
+            messageReceiptStyle = messageReceiptStyle,
+            avatarStyle = avatarStyle,
+            textBubbleStyle = textBubbleStyle,
+            imageBubbleStyle = imageBubbleStyle,
+            videoBubbleStyle = videoBubbleStyle,
+            fileBubbleStyle = fileBubbleStyle,
+            audioBubbleStyle = audioBubbleStyle,
+            deleteBubbleStyle = deleteBubbleStyle,
+            stickerBubbleStyle = stickerBubbleStyle,
+            pollBubbleStyle = pollBubbleStyle,
+            collaborativeBubbleStyle = collaborativeBubbleStyle,
+            meetCallBubbleStyle = meetCallBubbleStyle,
+            aiAssistantBubbleStyle = aiAssistantBubbleStyle,
+            topStartCornerRadius = this.topStartCornerRadius,
+            topEndCornerRadius = this.topEndCornerRadius,
+            bottomStartCornerRadius = this.bottomStartCornerRadius,
+            bottomEndCornerRadius = this.bottomEndCornerRadius
+    )
+
     public companion object {
         /**
          * Creates a default style by extracting values from the theme's cometchatOutgoingMessageBubbleStyle.
@@ -100,7 +272,8 @@ public data class CometChatMessageBubbleStyle(
             return extractFromThemeStyle(
                 context,
                 R.attr.cometchatOutgoingMessageBubbleStyle,
-                CometChatTheme.getPrimaryColor(context)
+                CometChatTheme.getPrimaryColor(context),
+                nestedOutgoing = true
             )
         }
 
@@ -115,7 +288,8 @@ public data class CometChatMessageBubbleStyle(
             return extractFromThemeStyle(
                 context,
                 R.attr.cometchatIncomingMessageBubbleStyle,
-                CometChatTheme.getNeutralColor300(context)
+                CometChatTheme.getNeutralColor300(context),
+                nestedOutgoing = false
             )
         }
 
@@ -130,13 +304,14 @@ public data class CometChatMessageBubbleStyle(
         private fun extractFromThemeStyle(
             context: Context,
             themeStyleAttr: Int,
-            defaultBackgroundColor: Int
+            defaultBackgroundColor: Int,
+            nestedOutgoing: Boolean
         ): CometChatMessageBubbleStyle {
             val themeTypedArray = context.obtainStyledAttributes(intArrayOf(themeStyleAttr))
             val styleResId = themeTypedArray.getResourceId(0, 0)
             themeTypedArray.recycle()
 
-            return extractFromStyleResource(context, styleResId, defaultBackgroundColor)
+            return extractFromStyleResource(context, styleResId, defaultBackgroundColor, nestedOutgoing)
         }
 
         /**
@@ -151,14 +326,15 @@ public data class CometChatMessageBubbleStyle(
         private fun extractFromStyleResource(
             context: Context,
             styleResId: Int,
-            defaultBackgroundColor: Int
+            defaultBackgroundColor: Int,
+            nestedOutgoing: Boolean
         ): CometChatMessageBubbleStyle {
             if (styleResId == 0) {
-                return extractFromTypedArray(context, null, defaultBackgroundColor)
+                return extractFromTypedArray(context, null, defaultBackgroundColor, nestedOutgoing)
             }
             val typedArray = context.obtainStyledAttributes(styleResId, R.styleable.CometChatMessageBubble)
             return try {
-                extractFromTypedArray(context, typedArray, defaultBackgroundColor)
+                extractFromTypedArray(context, typedArray, defaultBackgroundColor, nestedOutgoing)
             } finally {
                 typedArray.recycle()
             }
@@ -176,7 +352,23 @@ public data class CometChatMessageBubbleStyle(
          */
         public fun fromTypedArray(context: Context, typedArray: TypedArray): CometChatMessageBubbleStyle {
             return try {
-                extractFromTypedArray(context, typedArray, CometChatTheme.getBackgroundColor3(context))
+                extractFromTypedArray(context, typedArray, CometChatTheme.getBackgroundColor3(context), nestedOutgoing = false)
+            } finally {
+                typedArray.recycle()
+            }
+        }
+
+        /**
+         * Like [fromTypedArray] (same background default), but nested text, collaborative and
+         * message preview styles fill unset values with the given side's defaults. Recycles [typedArray].
+         */
+        internal fun fromTypedArray(
+            context: Context,
+            typedArray: TypedArray,
+            nestedOutgoing: Boolean
+        ): CometChatMessageBubbleStyle {
+            return try {
+                extractFromTypedArray(context, typedArray, CometChatTheme.getBackgroundColor3(context), nestedOutgoing)
             } finally {
                 typedArray.recycle()
             }
@@ -194,7 +386,7 @@ public data class CometChatMessageBubbleStyle(
          */
         public fun fromTypedArrayIncoming(context: Context, typedArray: TypedArray): CometChatMessageBubbleStyle {
             return try {
-                extractFromTypedArray(context, typedArray, CometChatTheme.getNeutralColor300(context))
+                extractFromTypedArray(context, typedArray, CometChatTheme.getNeutralColor300(context), nestedOutgoing = false)
             } finally {
                 typedArray.recycle()
             }
@@ -212,7 +404,7 @@ public data class CometChatMessageBubbleStyle(
          */
         public fun fromTypedArrayOutgoing(context: Context, typedArray: TypedArray): CometChatMessageBubbleStyle {
             return try {
-                extractFromTypedArray(context, typedArray, CometChatTheme.getPrimaryColor(context))
+                extractFromTypedArray(context, typedArray, CometChatTheme.getPrimaryColor(context), nestedOutgoing = true)
             } finally {
                 typedArray.recycle()
             }
@@ -231,7 +423,8 @@ public data class CometChatMessageBubbleStyle(
         private fun extractFromTypedArray(
             context: Context,
             typedArray: TypedArray?,
-            defaultBackgroundColor: Int
+            defaultBackgroundColor: Int,
+            nestedOutgoing: Boolean
         ): CometChatMessageBubbleStyle {
             // Extract sub-component style resource IDs
             val dateStyleRes = typedArray?.getResourceId(
@@ -287,6 +480,18 @@ public data class CometChatMessageBubbleStyle(
                     R.styleable.CometChatMessageBubble_cometchatMessageBubbleCornerRadius,
                     0f
                 ) ?: 0f,
+                topStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatMessageBubble_cometchatMessageBubbleTopStartCornerRadius, -1f
+                ) ?: -1f,
+                topEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatMessageBubble_cometchatMessageBubbleTopEndCornerRadius, -1f
+                ) ?: -1f,
+                bottomStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatMessageBubble_cometchatMessageBubbleBottomStartCornerRadius, -1f
+                ) ?: -1f,
+                bottomEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatMessageBubble_cometchatMessageBubbleBottomEndCornerRadius, -1f
+                ) ?: -1f,
                 strokeWidth = typedArray?.getDimension(
                     R.styleable.CometChatMessageBubble_cometchatMessageBubbleStrokeWidth,
                     0f
@@ -339,7 +544,7 @@ public data class CometChatMessageBubbleStyle(
                 } else null,
                 textBubbleStyle = if (textBubbleStyleRes != 0) {
                     val ta = context.obtainStyledAttributes(textBubbleStyleRes, R.styleable.CometChatTextBubble)
-                    CometChatTextBubbleStyle.fromTypedArray(context, ta)
+                    CometChatTextBubbleStyle.fromTypedArray(context, ta, nestedOutgoing)
                 } else null,
                 imageBubbleStyle = if (imageBubbleStyleRes != 0) {
                     val ta = context.obtainStyledAttributes(imageBubbleStyleRes, R.styleable.CometChatImageBubble)
@@ -371,7 +576,7 @@ public data class CometChatMessageBubbleStyle(
                 } else null,
                 collaborativeBubbleStyle = if (collaborativeBubbleStyleRes != 0) {
                     val ta = context.obtainStyledAttributes(collaborativeBubbleStyleRes, R.styleable.CometChatCollaborativeBubble)
-                    CometChatCollaborativeBubbleStyle.fromTypedArray(context, ta)
+                    CometChatCollaborativeBubbleStyle.fromTypedArray(context, ta, nestedOutgoing)
                 } else null,
                 meetCallBubbleStyle = if (meetCallBubbleStyleRes != 0) {
                     val ta = context.obtainStyledAttributes(meetCallBubbleStyleRes, R.styleable.CometChatMeetCallBubble)
@@ -411,7 +616,7 @@ public data class CometChatMessageBubbleStyle(
                     val res = typedArray?.getResourceId(R.styleable.CometChatMessageBubble_cometChatMessagePreviewStyle, 0) ?: 0
                     if (res != 0) {
                         val ta = context.obtainStyledAttributes(res, R.styleable.CometChatMessagePreview)
-                        CometChatMessagePreviewStyle.fromTypedArray(context, ta)
+                        CometChatMessagePreviewStyle.fromTypedArray(context, ta, nestedOutgoing)
                     } else null
                 }
             )

@@ -334,6 +334,9 @@ public class CometChatMessageList @JvmOverloads constructor(
     private var avatarVisibility: Int = View.VISIBLE
     private var receiptsVisibility: Int = View.VISIBLE
     private var reactionVisibility: Int = View.VISIBLE
+
+    // Mirrors the flag handed to the adapter (default on) so the long-press preview can share it
+    private var enableMultipleAttachments: Boolean = true
     private var groupActionMessageVisibility: Int = View.VISIBLE
     private var errorStateVisibility: Int = View.VISIBLE
     private var stickyDateVisibility: Int = View.VISIBLE
@@ -519,6 +522,12 @@ public class CometChatMessageList @JvmOverloads constructor(
 
         // Initialize popup menu
         cometchatPopUpMenuMessage = CometChatMessagePopupMenu(context, 0)
+        syncPopupPreviewRowSettings()
+    }
+
+    /** Gives the long-press preview bubble the same multi-attachment and reaction settings as the rows. */
+    private fun syncPopupPreviewRowSettings() {
+        cometchatPopUpMenuMessage?.setPreviewRowSettings(enableMultipleAttachments, reactionVisibility)
     }
 
     /**
@@ -547,6 +556,16 @@ public class CometChatMessageList @JvmOverloads constructor(
         )
         val styledArray = context.theme.obtainStyledAttributes(
             attrs, R.styleable.CometChatMessageList, defStyleRes, styleResId
+        )
+        // "New messages" separator colours (v5 parity). Read before fromTypedArray recycles it.
+        messageAdapter.newMessageIndicatorSeparatorColor = styledArray.getColor(
+            R.styleable.CometChatMessageList_cometchatMessageListNewMessageIndicatorSeparatorColor, 0
+        )
+        messageAdapter.newMessageIndicatorTextColor = styledArray.getColor(
+            R.styleable.CometChatMessageList_cometchatMessageListNewMessageIndicatorTextColor, 0
+        )
+        messageAdapter.newMessageIndicatorTextAppearance = styledArray.getResourceId(
+            R.styleable.CometChatMessageList_cometchatMessageListNewMessageIndicatorTextAppearance, 0
         )
         style = CometChatMessageListStyle.fromTypedArray(context, styledArray)
         applyStyle()
@@ -932,6 +951,9 @@ public class CometChatMessageList @JvmOverloads constructor(
     private fun applyStyle() {
         // Container
         parentLayout?.setBackgroundColor(style.backgroundColor)
+
+        // Long-press options card
+        cometchatPopUpMenuMessage?.setStyle(style.messageOptionSheetStyle)
         
         // Error state
         errorTitle?.apply {
@@ -2010,6 +2032,10 @@ public class CometChatMessageList @JvmOverloads constructor(
      * @return The current style
      */
     public fun getStyle(): CometChatMessageListStyle = style
+
+    /** The long-press popup this list opens; exposed so tests can inspect what the list applied to it. */
+    @androidx.annotation.VisibleForTesting
+    internal fun messagePopupMenuForTesting(): CometChatMessagePopupMenu? = cometchatPopUpMenuMessage
 
     /**
      * Sets the messages request builder for custom message fetching.
@@ -3103,6 +3129,7 @@ public class CometChatMessageList @JvmOverloads constructor(
     public fun setReactionVisibility(visibility: Int) {
         this.reactionVisibility = visibility
         messageAdapter.disableReactions = (visibility != View.VISIBLE)
+        syncPopupPreviewRowSettings()
     }
 
     /**
@@ -3663,7 +3690,9 @@ public class CometChatMessageList @JvmOverloads constructor(
      * first bubble, time + receipt only under the last. When false, each bubble renders standalone.
      */
     public fun setEnableMultipleAttachments(enable: Boolean) {
+        enableMultipleAttachments = enable
         messageAdapter.setEnableMultipleAttachments(enable)
+        syncPopupPreviewRowSettings()
     }
 
     public fun setHideReceipts(hide: Boolean) {
@@ -4528,7 +4557,10 @@ public class CometChatMessageList @JvmOverloads constructor(
         
         val bottomSheet = CometChatMessageInformationBottomSheet.newInstance(message)
         bottomSheet.setHostLayoutDirection(layoutDirection)
+        style.messageInformationStyle?.let { bottomSheet.setStyle(it) }
+        bottomSheet.setFallbackMessageBubbleStyle(style.outgoingMessageBubbleStyle)
         bottomSheet.setBubbleFactories(bubbleFactories)
+        bottomSheet.setTextFormatters(_textFormatters)
         bottomSheet.setOnErrorListener { exception ->
             onError?.invoke(exception)
         }
@@ -4645,6 +4677,18 @@ public class CometChatMessageList @JvmOverloads constructor(
         popup.setAddReactionIcon(addReactionIcon)
         popup.setReceiptsVisibility(receiptsVisibility)
         popup.setMessageAlignment(messageAlignment)
+
+        // The preview bubble renders with the same styles as its row (defaults as in MessageAdapter)
+        popup.setBubbleStyling(
+            incoming = style.incomingMessageBubbleStyle,
+            outgoing = style.outgoingMessageBubbleStyle,
+            bubbleStyles = com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleStyles(
+                actionBubbleStyle = style.actionBubbleStyle
+                    ?: com.cometchat.uikit.kotlin.presentation.shared.messagebubble.actionbubble.CometChatActionBubbleStyle.default(context),
+                callActionBubbleStyle = style.callActionBubbleStyle
+                    ?: com.cometchat.uikit.kotlin.presentation.shared.messagebubble.callactionbubble.CometChatCallActionBubbleStyle.default(context)
+            )
+        )
 
         // Quick reactions visibility conditions
         val visible = quickReactionsVisible(

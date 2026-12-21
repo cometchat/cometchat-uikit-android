@@ -13,6 +13,8 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.ColorInt
+import androidx.annotation.Dimension
 import androidx.annotation.StyleRes
 import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.chat.constants.CometChatConstants
@@ -250,7 +252,12 @@ internal object InternalContentRenderer {
         bubbleStyles: BubbleStyles = BubbleStyles(),
         textFormatters: List<CometChatTextFormatter> = emptyList(),
         holder: RecyclerView.ViewHolder? = null,
-        position: Int = -1
+        position: Int = -1,
+        // Reports the resolved per-type style's container values (background, corners, stroke,
+        // sender name, thread row, time and receipt styles). Content bubbles are transparent and
+        // own none of that chrome, so the wrapper applies them over the incoming/outgoing style,
+        // as v5's adapter did per message type.
+        onContentStyle: ((ContentStyleOverrides) -> Unit)? = null
     ): Boolean {
         // Deleted messages take precedence regardless of category
         if (message.deletedAt > 0) {
@@ -259,32 +266,36 @@ internal object InternalContentRenderer {
                     CometChatLogger.w(TAG, "bindContentView: expected CometChatDeleteBubble but got ${view.javaClass.simpleName}")
                     return false
                 }
+            // A style nested in the incoming/outgoing bubble style applies when no explicit
+            // per-type style was passed.
             val deleteStyle = bubbleStyles.deleteBubbleStyle
+                ?: style.deleteBubbleStyle
                 ?: when (alignment) {
                     UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatDeleteBubbleStyle.incoming(view.context)
                     UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatDeleteBubbleStyle.outgoing(view.context)
                     else -> CometChatDeleteBubbleStyle.default(view.context)
                 }
-            deleteBubble.setStyle(deleteStyle)
+            onContentStyle?.invoke(ContentStyleOverrides.of(deleteStyle))
+            deleteBubble.setStyle(if (onContentStyle != null) deleteStyle.withoutChrome() else deleteStyle)
             deleteBubble.setMessage(message)
             return true
         }
 
         CometChatLogger.d(TAG, "bindContentView: category='${message.category}' type='${message.type}'")
         return when (message.category) {
-            CometChatConstants.CATEGORY_MESSAGE -> bindStandardMessage(view, message, alignment, style, bubbleStyles, textFormatters)
+            CometChatConstants.CATEGORY_MESSAGE -> bindStandardMessage(view, message, alignment, style, bubbleStyles, textFormatters, onContentStyle)
             CometChatConstants.CATEGORY_ACTION -> bindActionMessage(view, message, bubbleStyles)
             CometChatConstants.CATEGORY_CALL -> bindCallMessage(view, message, style, bubbleStyles)
             CometChatConstants.CATEGORY_CUSTOM -> {
                 // Meeting messages are custom messages with type "meeting"
                 if (message.type == UIKitConstants.MessageType.MEETING) {
-                    bindMeetingMessage(view, message, alignment, style, bubbleStyles)
+                    bindMeetingMessage(view, message, alignment, style, bubbleStyles, onContentStyle)
                 } else {
-                    bindCustomMessage(view, message, alignment, style, bubbleStyles)
+                    bindCustomMessage(view, message, alignment, style, bubbleStyles, onContentStyle)
                 }
             }
-            UIKitConstants.MessageCategory.AGENTIC -> bindAIAssistantMessage(view, message, bubbleStyles)
-            UIKitConstants.MessageCategory.STREAM -> bindAIAssistantMessage(view, message, bubbleStyles)
+            UIKitConstants.MessageCategory.AGENTIC -> bindAIAssistantMessage(view, message, style, bubbleStyles)
+            UIKitConstants.MessageCategory.STREAM -> bindAIAssistantMessage(view, message, style, bubbleStyles)
             UIKitConstants.MessageCategory.CARD -> bindCardMessage(view, message, alignment)
             else -> {
                 CometChatLogger.w(TAG, "bindContentView: unrecognized category '${message.category}' type='${message.type}'")
@@ -292,6 +303,9 @@ internal object InternalContentRenderer {
             }
         }
     }
+
+    /** [value] when it differs from [default], else 0 (unset: the view keeps its own default). */
+    private fun customisedOrUnset(value: Int, default: Int): Int = if (value != default) value else 0
 
     /**
      * Binds standard message types (text, image, video, audio, file).
@@ -302,7 +316,8 @@ internal object InternalContentRenderer {
         alignment: UIKitConstants.MessageBubbleAlignment,
         baseStyle: CometChatMessageBubbleStyle,
         bubbleStyles: BubbleStyles,
-        textFormatters: List<CometChatTextFormatter> = emptyList()
+        textFormatters: List<CometChatTextFormatter> = emptyList(),
+        onContentStyle: ((ContentStyleOverrides) -> Unit)? = null
     ): Boolean {
         when (message.type) {
             CometChatConstants.MESSAGE_TYPE_TEXT -> {
@@ -312,25 +327,29 @@ internal object InternalContentRenderer {
                         return false
                     }
                 val textStyle = bubbleStyles.textBubbleStyle
+                    ?: baseStyle.textBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatTextBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatTextBubbleStyle.outgoing(view.context)
                         else -> CometChatTextBubbleStyle.default(view.context)
                     }
-                textBubble.setStyle(textStyle)
+                onContentStyle?.invoke(ContentStyleOverrides.of(textStyle))
+                textBubble.setStyle(if (onContentStyle != null) textStyle.withoutChrome() else textStyle)
                 textBubble.setMessage(message as? TextMessage, textFormatters, alignment)
             }
             CometChatConstants.MESSAGE_TYPE_IMAGE -> {
                 val mediaMessage = message as? MediaMessage ?: return false
                 val imageStyle = bubbleStyles.imageBubbleStyle
+                    ?: baseStyle.imageBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatImageBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatImageBubbleStyle.outgoing(view.context)
                         else -> CometChatImageBubbleStyle.default(view.context)
                     }
+                onContentStyle?.invoke(ContentStyleOverrides.of(imageStyle))
                 when (view) {
                     is CometChatImagesBubble -> {
-                        view.setStyle(imageStyle)
+                        view.setStyle(if (onContentStyle != null) imageStyle.withoutChrome() else imageStyle)
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                         // Grid preview: a tapped tile opens the viewer at that image, the "+N"
@@ -347,7 +366,7 @@ internal object InternalContentRenderer {
                         }
                     }
                     is CometChatImageBubble -> {
-                        view.setStyle(imageStyle)
+                        view.setStyle(if (onContentStyle != null) imageStyle.withoutChrome() else imageStyle)
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                     }
@@ -359,12 +378,35 @@ internal object InternalContentRenderer {
                 when (view) {
                     is CometChatVideosBubble -> {
                         // VideosBubble reuses the image grid style tokens.
-                        val imageStyle = bubbleStyles.imageBubbleStyle ?: when (alignment) {
+                        val imageStyle = bubbleStyles.imageBubbleStyle ?: baseStyle.imageBubbleStyle ?: when (alignment) {
                             UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatImageBubbleStyle.incoming(view.context)
                             UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatImageBubbleStyle.outgoing(view.context)
                             else -> CometChatImageBubbleStyle.default(view.context)
                         }
-                        view.setStyle(imageStyle)
+                        view.setStyle(if (onContentStyle != null) imageStyle.withoutChrome() else imageStyle)
+                        // An explicit video style colours the play badge. A nested one (which the
+                        // theme always supplies) only where it changes the single-video default:
+                        // the grid's translucent badge is its own default, as in Compose.
+                        val explicitVideoStyle = bubbleStyles.videoBubbleStyle
+                        val videoStyle = explicitVideoStyle ?: baseStyle.videoBubbleStyle
+                        if (videoStyle != null) {
+                            onContentStyle?.invoke(ContentStyleOverrides.of(videoStyle))
+                        } else {
+                            onContentStyle?.invoke(ContentStyleOverrides.of(imageStyle))
+                        }
+                        if (explicitVideoStyle != null || videoStyle == null) {
+                            view.playIconTint = videoStyle?.playIconTint ?: 0
+                            view.playIconBackgroundColor = videoStyle?.playIconBackgroundColor ?: 0
+                        } else {
+                            val videoDefaults = when (alignment) {
+                                UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatVideoBubbleStyle.incoming(view.context)
+                                else -> CometChatVideoBubbleStyle.outgoing(view.context)
+                            }
+                            view.playIconTint = customisedOrUnset(videoStyle.playIconTint, videoDefaults.playIconTint)
+                            view.playIconBackgroundColor = customisedOrUnset(
+                                videoStyle.playIconBackgroundColor, videoDefaults.playIconBackgroundColor
+                            )
+                        }
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                         // A tapped video tile plays that video externally; the "+N" overflow tile
@@ -385,12 +427,13 @@ internal object InternalContentRenderer {
                         }
                     }
                     is CometChatVideoBubble -> {
-                        val videoStyle = bubbleStyles.videoBubbleStyle ?: when (alignment) {
+                        val videoStyle = bubbleStyles.videoBubbleStyle ?: baseStyle.videoBubbleStyle ?: when (alignment) {
                             UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatVideoBubbleStyle.incoming(view.context)
                             UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatVideoBubbleStyle.outgoing(view.context)
                             else -> CometChatVideoBubbleStyle.default(view.context)
                         }
-                        view.setStyle(videoStyle)
+                        onContentStyle?.invoke(ContentStyleOverrides.of(videoStyle))
+                        view.setStyle(if (onContentStyle != null) videoStyle.withoutChrome() else videoStyle)
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                     }
@@ -408,15 +451,16 @@ internal object InternalContentRenderer {
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatAudioBubbleStyle.outgoing(view.context)
                         else -> CometChatAudioBubbleStyle.default(view.context)
                     }
+                onContentStyle?.invoke(ContentStyleOverrides.of(audioStyle))
                 when (view) {
                     is CometChatAudiosBubble -> {
-                        view.setStyle(audioStyle)
+                        view.setStyle(if (onContentStyle != null) audioStyle.withoutChrome() else audioStyle)
                         view.setOutgoing(alignment == UIKitConstants.MessageBubbleAlignment.RIGHT)
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                     }
                     is CometChatAudioBubble -> {
-                        view.setStyle(audioStyle)
+                        view.setStyle(if (onContentStyle != null) audioStyle.withoutChrome() else audioStyle)
                         view.setTextFormatters(textFormatters, alignment)
                         view.setMessage(mediaMessage)
                     }
@@ -428,20 +472,22 @@ internal object InternalContentRenderer {
             }
             CometChatConstants.MESSAGE_TYPE_FILE -> {
                 val fileStyle = bubbleStyles.fileBubbleStyle
+                    ?: baseStyle.fileBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatFileBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatFileBubbleStyle.outgoing(view.context)
                         else -> CometChatFileBubbleStyle.default(view.context)
                     }
+                onContentStyle?.invoke(ContentStyleOverrides.of(fileStyle))
                 when (view) {
                     is CometChatFilesBubble -> {
-                        view.setStyle(fileStyle)
+                        view.setStyle(if (onContentStyle != null) fileStyle.withoutChrome() else fileStyle)
                         view.setOutgoing(alignment == UIKitConstants.MessageBubbleAlignment.RIGHT)
                         view.setTextFormatters(textFormatters, alignment)
                         (message as? MediaMessage)?.let { view.setMessage(it) }
                     }
                     is CometChatFileBubble -> {
-                        view.setStyle(fileStyle)
+                        view.setStyle(if (onContentStyle != null) fileStyle.withoutChrome() else fileStyle)
                         view.setMessage(message as? MediaMessage)
                     }
                     else -> return false
@@ -480,12 +526,14 @@ internal object InternalContentRenderer {
     private fun bindAIAssistantMessage(
         view: View,
         message: BaseMessage,
+        baseStyle: CometChatMessageBubbleStyle,
         bubbleStyles: BubbleStyles
     ): Boolean {
         val bubble = view as? CometChatAIAssistantBubble ?: return false
 
         // Apply style — aiAssistantBubbleStyle controls both modes
         val style = bubbleStyles.aiAssistantBubbleStyle
+            ?: baseStyle.aiAssistantBubbleStyle
             ?: CometChatAIAssistantBubbleStyle.incoming(view.context)
         bubble.setStyle(style)
 
@@ -555,7 +603,8 @@ internal object InternalContentRenderer {
         message: BaseMessage,
         alignment: UIKitConstants.MessageBubbleAlignment,
         baseStyle: CometChatMessageBubbleStyle,
-        bubbleStyles: BubbleStyles
+        bubbleStyles: BubbleStyles,
+        onContentStyle: ((ContentStyleOverrides) -> Unit)? = null
     ): Boolean {
         when (message.type) {
             EXTENSION_POLLS -> {
@@ -565,23 +614,27 @@ internal object InternalContentRenderer {
                         return false
                     }
                 val pollStyle = bubbleStyles.pollBubbleStyle
+                    ?: baseStyle.pollBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatPollBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatPollBubbleStyle.outgoing(view.context)
                         else -> CometChatPollBubbleStyle.default(view.context)
                     }
-                pollBubble.setStyle(pollStyle)
+                onContentStyle?.invoke(ContentStyleOverrides.of(pollStyle))
+                pollBubble.setStyle(if (onContentStyle != null) pollStyle.withoutChrome() else pollStyle)
                 pollBubble.setMessage(message as? CustomMessage)
             }
             EXTENSION_STICKER -> {
                 val stickerBubble = view as? CometChatStickerBubble ?: return false
                 val stickerStyle = bubbleStyles.stickerBubbleStyle
+                    ?: baseStyle.stickerBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatStickerBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatStickerBubbleStyle.outgoing(view.context)
                         else -> CometChatStickerBubbleStyle.default(view.context)
                     }
-                stickerBubble.setStyle(stickerStyle)
+                onContentStyle?.invoke(ContentStyleOverrides.of(stickerStyle))
+                stickerBubble.setStyle(if (onContentStyle != null) stickerStyle.withoutChrome() else stickerStyle)
                 stickerBubble.setMessage(message as? CustomMessage)
             }
             EXTENSION_DOCUMENT, EXTENSION_WHITEBOARD -> {
@@ -591,12 +644,14 @@ internal object InternalContentRenderer {
                         return false
                     }
                 val collaborativeStyle = bubbleStyles.collaborativeBubbleStyle
+                    ?: baseStyle.collaborativeBubbleStyle
                     ?: when (alignment) {
                         UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatCollaborativeBubbleStyle.incoming(view.context)
                         UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatCollaborativeBubbleStyle.outgoing(view.context)
                         else -> CometChatCollaborativeBubbleStyle.default(view.context)
                     }
-                collaborativeBubble.setStyle(collaborativeStyle)
+                onContentStyle?.invoke(ContentStyleOverrides.of(collaborativeStyle))
+                collaborativeBubble.setStyle(if (onContentStyle != null) collaborativeStyle.withoutChrome() else collaborativeStyle)
                 collaborativeBubble.setMessage(message as? CustomMessage ?: return false)
             }
             else -> {
@@ -615,20 +670,25 @@ internal object InternalContentRenderer {
         message: BaseMessage,
         alignment: UIKitConstants.MessageBubbleAlignment,
         baseStyle: CometChatMessageBubbleStyle,
-        bubbleStyles: BubbleStyles
+        bubbleStyles: BubbleStyles,
+        onContentStyle: ((ContentStyleOverrides) -> Unit)? = null
     ): Boolean {
         val meetBubble = view as? CometChatMeetCallBubble
             ?: run {
                 CometChatLogger.w(TAG, "bindMeetingMessage: expected CometChatMeetCallBubble but got ${view.javaClass.simpleName}")
                 return false
             }
-        val meetStyle = (bubbleStyles.meetCallBubbleStyle
+        val ownStyle = bubbleStyles.meetCallBubbleStyle
+            ?: baseStyle.meetCallBubbleStyle
             ?: when (alignment) {
                 UIKitConstants.MessageBubbleAlignment.LEFT -> CometChatMeetCallBubbleStyle.incoming(view.context)
                 UIKitConstants.MessageBubbleAlignment.RIGHT -> CometChatMeetCallBubbleStyle.outgoing(view.context)
                 else -> CometChatMeetCallBubbleStyle.default(view.context)
-            }).resolve(baseStyle)
-        meetBubble.setStyle(meetStyle)
+            }
+        // The wrapper gets only what this style sets: values resolved from the side would count as its own.
+        onContentStyle?.invoke(ContentStyleOverrides.of(ownStyle))
+        val meetStyle = ownStyle.resolve(baseStyle)
+        meetBubble.setStyle(if (onContentStyle != null) meetStyle.withoutChrome() else meetStyle)
         meetBubble.setMessage(message as? CustomMessage)
         meetBubble.setOnJoinClick {
             CometChatCallActivity.launchConferenceCallScreen(
@@ -893,6 +953,7 @@ internal object InternalContentRenderer {
 
         // Show time in header only when timeStampAlignment is TOP
         if (timeStampAlignment == UIKitConstants.TimeStampAlignment.TOP && message.sentAt > 0) {
+            style?.dateStyle?.let { cometchatDate.setStyle(it) }
             cometchatDate.setDate(message.sentAt, DatePattern.TIME)
             cometchatDate.visibility = View.VISIBLE
         } else {
@@ -1405,3 +1466,155 @@ internal object InternalContentRenderer {
         MediaUtils.openMediaInPlayer(context, MediaViewerSource.openableUrl(attachment), attachment.fileMimeType)
     }
 }
+
+/**
+ * Container values a per-type bubble style (text, image, file…) can set for the whole bubble:
+ * background, corners, stroke, sender name, thread row, time and receipt styles. Unset values are
+ * [STYLE_NOT_SET] / [DIMENSION_NOT_SET] / null and leave the incoming/outgoing style in place.
+ */
+internal data class ContentStyleOverrides(
+    @ColorInt val backgroundColor: Int = STYLE_NOT_SET,
+    val backgroundDrawable: android.graphics.drawable.Drawable? = null,
+    @Dimension val cornerRadius: Float = DIMENSION_NOT_SET,
+    @Dimension val strokeWidth: Float = DIMENSION_NOT_SET,
+    @ColorInt val strokeColor: Int = STYLE_NOT_SET,
+    @StyleRes val senderNameTextAppearance: Int = STYLE_NOT_SET,
+    @ColorInt val senderNameTextColor: Int = STYLE_NOT_SET,
+    @StyleRes val threadIndicatorTextAppearance: Int = STYLE_NOT_SET,
+    @ColorInt val threadIndicatorTextColor: Int = STYLE_NOT_SET,
+    @ColorInt val threadIndicatorIconTint: Int = STYLE_NOT_SET,
+    @StyleRes val timestampTextAppearance: Int = STYLE_NOT_SET,
+    @ColorInt val timestampTextColor: Int = STYLE_NOT_SET,
+    val dateStyle: CometChatDateStyle? = null,
+    val messageReceiptStyle: CometChatReceiptStyle? = null,
+    @Dimension val topStartCornerRadius: Float = DIMENSION_NOT_SET,
+    @Dimension val topEndCornerRadius: Float = DIMENSION_NOT_SET,
+    @Dimension val bottomStartCornerRadius: Float = DIMENSION_NOT_SET,
+    @Dimension val bottomEndCornerRadius: Float = DIMENSION_NOT_SET
+) {
+    /**
+     * [base] with every value set here laid over it. A background set here, colour or drawable,
+     * replaces the base's whole background.
+     */
+    fun applyTo(base: CometChatMessageBubbleStyle): CometChatMessageBubbleStyle {
+        fun c(v: Int, b: Int) = if (v == STYLE_NOT_SET || v == 0) b else v
+        fun d(v: Float, b: Float) = if (v == DIMENSION_NOT_SET) b else v
+        return base.copy(
+            backgroundColor = resolveStyleColor(backgroundColor, base.backgroundColor),
+            backgroundDrawable = backgroundDrawable ?: base.backgroundDrawable.takeIf { backgroundColor == STYLE_NOT_SET },
+            cornerRadius = d(cornerRadius, base.cornerRadius),
+            strokeWidth = d(strokeWidth, base.strokeWidth),
+            strokeColor = resolveStyleColor(strokeColor, base.strokeColor),
+            senderNameTextAppearance = c(senderNameTextAppearance, base.senderNameTextAppearance),
+            senderNameTextColor = c(senderNameTextColor, base.senderNameTextColor),
+            threadIndicatorTextAppearance = c(threadIndicatorTextAppearance, base.threadIndicatorTextAppearance),
+            threadIndicatorTextColor = c(threadIndicatorTextColor, base.threadIndicatorTextColor),
+            threadIndicatorIconTint = c(threadIndicatorIconTint, base.threadIndicatorIconTint),
+            timestampTextAppearance = c(timestampTextAppearance, base.timestampTextAppearance),
+            timestampTextColor = c(timestampTextColor, base.timestampTextColor),
+            dateStyle = dateStyle ?: base.dateStyle,
+            messageReceiptStyle = messageReceiptStyle ?: base.messageReceiptStyle,
+            topStartCornerRadius = resolveCornerRadius(topStartCornerRadius, base.topStartCornerRadius),
+            topEndCornerRadius = resolveCornerRadius(topEndCornerRadius, base.topEndCornerRadius),
+            bottomStartCornerRadius = resolveCornerRadius(bottomStartCornerRadius, base.bottomStartCornerRadius),
+            bottomEndCornerRadius = resolveCornerRadius(bottomEndCornerRadius, base.bottomEndCornerRadius)
+        )
+    }
+
+    companion object {
+        fun of(s: CometChatTextBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatImageBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatVideoBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatAudioBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatFileBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatDeleteBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, null,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatPollBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatStickerBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatCollaborativeBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            s.dateStyle, s.messageReceiptStyle,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+        fun of(s: CometChatMeetCallBubbleStyle) = ContentStyleOverrides(
+            s.backgroundColor, s.backgroundDrawable, s.cornerRadius, s.strokeWidth, s.strokeColor,
+            s.senderNameTextAppearance, s.senderNameTextColor,
+            s.threadIndicatorTextAppearance, s.threadIndicatorTextColor, s.threadIndicatorIconTint,
+            s.timestampTextAppearance, s.timestampTextColor,
+            null, null,
+            s.topStartCornerRadius, s.topEndCornerRadius, s.bottomStartCornerRadius, s.bottomEndCornerRadius
+        )
+    }
+}
+
+// Inside CometChatMessageBubble the wrapper card draws the per-type border and background
+// drawable for the whole bubble (ContentStyleOverrides), so the transparent content view must
+// not draw them again around its own area — that left a second border across the bubble.
+internal fun CometChatAudioBubbleStyle.withoutChrome(): CometChatAudioBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatCollaborativeBubbleStyle.withoutChrome(): CometChatCollaborativeBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatDeleteBubbleStyle.withoutChrome(): CometChatDeleteBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatFileBubbleStyle.withoutChrome(): CometChatFileBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatImageBubbleStyle.withoutChrome(): CometChatImageBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatMeetCallBubbleStyle.withoutChrome(): CometChatMeetCallBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatPollBubbleStyle.withoutChrome(): CometChatPollBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatStickerBubbleStyle.withoutChrome(): CometChatStickerBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatTextBubbleStyle.withoutChrome(): CometChatTextBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)
+internal fun CometChatVideoBubbleStyle.withoutChrome(): CometChatVideoBubbleStyle = copy(strokeWidth = 0f, strokeColor = 0, backgroundDrawable = null)

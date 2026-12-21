@@ -63,6 +63,8 @@ private fun computeMerged(
  *   use the base value.
  * - If the bubble-specific value is explicitly set, keep it.
  * - For backgroundDrawable: use bubble-specific if non-null, else base.
+ * - For the four per-corner radii, on the types that take them: use bubble-specific if set
+ *   (0 or more), else base.
  *
  * Content-specific properties are always preserved from the original style.
  */
@@ -86,7 +88,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -104,7 +110,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -122,7 +132,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -140,7 +154,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -158,7 +176,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -176,7 +198,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -229,7 +255,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -247,7 +277,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -265,7 +299,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 
@@ -283,7 +321,11 @@ public fun <T : Any> mergeWithBase(
                 senderNameTextAppearance = m.senderNameTextAppearance, senderNameTextColor = m.senderNameTextColor,
                 threadIndicatorTextAppearance = m.threadIndicatorTextAppearance, threadIndicatorTextColor = m.threadIndicatorTextColor,
                 threadIndicatorIconTint = m.threadIndicatorIconTint,
-                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor
+                timestampTextAppearance = m.timestampTextAppearance, timestampTextColor = m.timestampTextColor,
+                topStartCornerRadius = resolveCornerRadius(bubbleStyle.topStartCornerRadius, base.topStartCornerRadius),
+                topEndCornerRadius = resolveCornerRadius(bubbleStyle.topEndCornerRadius, base.topEndCornerRadius),
+                bottomStartCornerRadius = resolveCornerRadius(bubbleStyle.bottomStartCornerRadius, base.bottomStartCornerRadius),
+                bottomEndCornerRadius = resolveCornerRadius(bubbleStyle.bottomEndCornerRadius, base.bottomEndCornerRadius)
             ) as T
         }
 

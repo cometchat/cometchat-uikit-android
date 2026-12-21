@@ -48,8 +48,117 @@ public data class CometChatFileBubbleStyle(
 
     // Sub-component styles — only dateStyle and messageReceiptStyle have XML attributes
     val dateStyle: CometChatDateStyle? = null,
-    val messageReceiptStyle: CometChatReceiptStyle? = null
+    val messageReceiptStyle: CometChatReceiptStyle? = null,
+
+    /**
+     * Radius of the top-start corner for this message type, in pixels. Like the other three corners, it
+     * overrides the incoming/outgoing style's value, and falls back to it when left at the default
+     * [DIMENSION_NOT_SET]. Start and end swap sides in right-to-left layouts.
+     */
+    @Dimension val topStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the top-end corner for this message type, in pixels. */
+    @Dimension val topEndCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-start corner for this message type, in pixels. */
+    @Dimension val bottomStartCornerRadius: Float = DIMENSION_NOT_SET,
+    /** Radius of the bottom-end corner for this message type, in pixels. */
+    @Dimension val bottomEndCornerRadius: Float = DIMENSION_NOT_SET
 ) {
+    /** Constructor without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public constructor(
+        @StyleRes titleTextAppearance: Int = 0,
+        @ColorInt titleColor: Int = 0,
+        @StyleRes subtitleTextAppearance: Int = 0,
+        @ColorInt subtitleColor: Int = 0,
+        @ColorInt fileDownloadIconTint: Int = 0,
+        @ColorInt backgroundColor: Int = STYLE_NOT_SET,
+        backgroundDrawable: Drawable? = null,
+        @Dimension cornerRadius: Float = DIMENSION_NOT_SET,
+        @Dimension strokeWidth: Float = DIMENSION_NOT_SET,
+        @ColorInt strokeColor: Int = STYLE_NOT_SET,
+        @StyleRes senderNameTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt senderNameTextColor: Int = STYLE_NOT_SET,
+        @StyleRes threadIndicatorTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorTextColor: Int = STYLE_NOT_SET,
+        @ColorInt threadIndicatorIconTint: Int = STYLE_NOT_SET,
+        @StyleRes timestampTextAppearance: Int = STYLE_NOT_SET,
+        @ColorInt timestampTextColor: Int = STYLE_NOT_SET,
+        dateStyle: CometChatDateStyle? = null,
+        messageReceiptStyle: CometChatReceiptStyle? = null
+    ) : this(
+        titleTextAppearance = titleTextAppearance,
+        titleColor = titleColor,
+        subtitleTextAppearance = subtitleTextAppearance,
+        subtitleColor = subtitleColor,
+        fileDownloadIconTint = fileDownloadIconTint,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        topStartCornerRadius = DIMENSION_NOT_SET,
+        topEndCornerRadius = DIMENSION_NOT_SET,
+        bottomStartCornerRadius = DIMENSION_NOT_SET,
+        bottomEndCornerRadius = DIMENSION_NOT_SET
+    )
+
+    /** `copy` without the per-corner radius parameters. For Java callers. */
+    @SinceKotlin("999.9") // Hidden from Kotlin, where it would be ambiguous
+    public fun copy(
+        titleTextAppearance: Int = this.titleTextAppearance,
+        titleColor: Int = this.titleColor,
+        subtitleTextAppearance: Int = this.subtitleTextAppearance,
+        subtitleColor: Int = this.subtitleColor,
+        fileDownloadIconTint: Int = this.fileDownloadIconTint,
+        backgroundColor: Int = this.backgroundColor,
+        backgroundDrawable: Drawable? = this.backgroundDrawable,
+        cornerRadius: Float = this.cornerRadius,
+        strokeWidth: Float = this.strokeWidth,
+        strokeColor: Int = this.strokeColor,
+        senderNameTextAppearance: Int = this.senderNameTextAppearance,
+        senderNameTextColor: Int = this.senderNameTextColor,
+        threadIndicatorTextAppearance: Int = this.threadIndicatorTextAppearance,
+        threadIndicatorTextColor: Int = this.threadIndicatorTextColor,
+        threadIndicatorIconTint: Int = this.threadIndicatorIconTint,
+        timestampTextAppearance: Int = this.timestampTextAppearance,
+        timestampTextColor: Int = this.timestampTextColor,
+        dateStyle: CometChatDateStyle? = this.dateStyle,
+        messageReceiptStyle: CometChatReceiptStyle? = this.messageReceiptStyle
+    ): CometChatFileBubbleStyle = CometChatFileBubbleStyle(
+        titleTextAppearance = titleTextAppearance,
+        titleColor = titleColor,
+        subtitleTextAppearance = subtitleTextAppearance,
+        subtitleColor = subtitleColor,
+        fileDownloadIconTint = fileDownloadIconTint,
+        backgroundColor = backgroundColor,
+        backgroundDrawable = backgroundDrawable,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        senderNameTextAppearance = senderNameTextAppearance,
+        senderNameTextColor = senderNameTextColor,
+        threadIndicatorTextAppearance = threadIndicatorTextAppearance,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextAppearance = timestampTextAppearance,
+        timestampTextColor = timestampTextColor,
+        dateStyle = dateStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius
+    )
+
     /**
      * Resolves this style against a [CometChatMessageBubbleStyle], using the bubble style's
      * values as fallbacks for any properties set to sentinel values.
@@ -207,6 +316,22 @@ public data class CometChatFileBubbleStyle(
                 ),
                 cornerRadius = typedArray?.getDimension(
                     R.styleable.CometChatFileBubble_cometchatFileBubbleCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                topStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatFileBubble_cometchatFileBubbleTopStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                topEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatFileBubble_cometchatFileBubbleTopEndCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomStartCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatFileBubble_cometchatFileBubbleBottomStartCornerRadius,
+                    DIMENSION_NOT_SET
+                ) ?: DIMENSION_NOT_SET,
+                bottomEndCornerRadius = typedArray?.getDimension(
+                    R.styleable.CometChatFileBubble_cometchatFileBubbleBottomEndCornerRadius,
                     DIMENSION_NOT_SET
                 ) ?: DIMENSION_NOT_SET,
                 strokeWidth = typedArray?.getDimension(

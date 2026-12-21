@@ -24,6 +24,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.Dimension
 import androidx.annotation.DrawableRes
 import androidx.annotation.StyleRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -32,8 +33,11 @@ import com.cometchat.uikit.core.CometChatUIKit
 import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.utils.MessageOptionsPaginator
 import com.cometchat.uikit.kotlin.R
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.BubbleStyles
 import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubble
+import com.cometchat.uikit.kotlin.presentation.shared.messagebubble.CometChatMessageBubbleStyle
 import com.cometchat.uikit.kotlin.presentation.shared.popupmenu.CometChatPopupMenu
+import com.cometchat.uikit.kotlin.presentation.shared.popupmenu.CometChatPopupMenuStyle
 import com.cometchat.uikit.kotlin.shared.formatters.CometChatTextFormatter
 import com.cometchat.uikit.kotlin.shared.resources.utils.Utils
 import com.cometchat.uikit.kotlin.theme.CometChatTheme
@@ -76,7 +80,7 @@ public fun interface EmojiPickerClickListener {
  */
 public class CometChatMessagePopupMenu(
     private val context: android.content.Context,
-    @StyleRes style: Int = 0
+    @StyleRes private val style: Int = 0
 ) {
     public companion object {
         private val TAG = CometChatMessagePopupMenu::class.java.simpleName
@@ -111,7 +115,21 @@ public class CometChatMessagePopupMenu(
     private var quickReactionsVisibility: Int = View.VISIBLE
     private var receiptsVisibility: Int = View.VISIBLE
 
+    // Bubble styling of the message list, re-applied to every preview bubble
+    private var incomingBubbleStyle: CometChatMessageBubbleStyle? = null
+    private var outgoingBubbleStyle: CometChatMessageBubbleStyle? = null
+    private var bubbleStyles: BubbleStyles = BubbleStyles()
+
+    // Row settings the preview bubble must share; null leaves the bubble's own default untouched
+    private var previewEnableMultipleAttachments: Boolean? = null
+    private var previewReactionVisibility: Int? = null
+
     init {
+        applyBaseStyle()
+    }
+
+    /** Resets the options card to the style the menu was created with, or to the theme's when there is none. */
+    private fun applyBaseStyle() {
         applyDefaultStyle()
         if (style != 0) {
             setStyle(style)
@@ -127,6 +145,9 @@ public class CometChatMessagePopupMenu(
     }
 
     private fun applyDefaultStyle() {
+        elevation = 0
+        strokeWidth = 0
+        textAppearance = 0
         backgroundColor = CometChatTheme.getBackgroundColor1(context)
         textColor = CometChatTheme.getTextColorPrimary(context)
         startIconTint = CometChatTheme.getIconTintSecondary(context)
@@ -173,6 +194,62 @@ public class CometChatMessagePopupMenu(
         } finally {
             typedArray.recycle()
         }
+    }
+
+    /**
+     * Replaces the options card's style with [style]. Fields left at zero use the base style's values, and
+     * null uses the base style for all of them; nothing is kept from a style set earlier.
+     */
+    internal fun setStyle(style: CometChatPopupMenuStyle?) {
+        applyBaseStyle()
+        if (style == null) return
+        if (style.elevation != 0) elevation = style.elevation
+        if (style.cornerRadius != 0) cornerRadius = style.cornerRadius
+        if (style.backgroundColor != 0) backgroundColor = style.backgroundColor
+        if (style.itemTextColor != 0) textColor = style.itemTextColor
+        if (style.itemTextAppearance != 0) textAppearance = style.itemTextAppearance
+        if (style.strokeColor != 0) strokeColor = style.strokeColor
+        if (style.strokeWidth != 0) strokeWidth = style.strokeWidth
+        if (style.itemStartIconTint != 0) startIconTint = style.itemStartIconTint
+        if (style.itemEndIconTint != 0) endIconTint = style.itemEndIconTint
+    }
+
+    /** The options card style currently in effect. */
+    @VisibleForTesting
+    internal fun menuStyleSnapshot(): CometChatPopupMenuStyle = CometChatPopupMenuStyle(
+        elevation = elevation,
+        cornerRadius = cornerRadius,
+        backgroundColor = backgroundColor,
+        itemTextColor = textColor,
+        itemTextAppearance = textAppearance,
+        strokeColor = strokeColor,
+        strokeWidth = strokeWidth,
+        itemStartIconTint = startIconTint,
+        itemEndIconTint = endIconTint
+    )
+
+    /**
+     * Stores the message list's bubble styling. [configureMessagePreview] applies it to every
+     * preview bubble before the message is bound, so the preview renders like its list row.
+     */
+    internal fun setBubbleStyling(
+        incoming: CometChatMessageBubbleStyle?,
+        outgoing: CometChatMessageBubbleStyle?,
+        bubbleStyles: BubbleStyles
+    ) {
+        this.incomingBubbleStyle = incoming
+        this.outgoingBubbleStyle = outgoing
+        this.bubbleStyles = bubbleStyles
+    }
+
+    /**
+     * Stores the message list's row settings, which [configureMessagePreview] applies to every
+     * preview bubble before the message is bound: the multi-attachment flag (grid vs single media
+     * bubble) and the reaction visibility.
+     */
+    internal fun setPreviewRowSettings(enableMultipleAttachments: Boolean, reactionVisibility: Int) {
+        this.previewEnableMultipleAttachments = enableMultipleAttachments
+        this.previewReactionVisibility = reactionVisibility
     }
 
     public fun setAddReactionIcon(@DrawableRes icon: Int) {
@@ -517,12 +594,20 @@ public class CometChatMessagePopupMenu(
         }
     }
 
-    private fun configureMessagePreview(
+    @VisibleForTesting
+    internal fun configureMessagePreview(
         messagePreview: CometChatMessageBubble,
         baseMessage: BaseMessage
     ) {
         messagePreview.setTextFormatters(textFormatters)
         messagePreview.setAvatarVisibility(View.GONE)
+
+        // Same styles the list row gets; must be set before setMessage binds the content
+        messagePreview.setBubbleStyles(bubbleStyles)
+        messagePreview.setIncomingMessageBubbleStyleObject(incomingBubbleStyle)
+        messagePreview.setOutgoingMessageBubbleStyleObject(outgoingBubbleStyle)
+        previewEnableMultipleAttachments?.let { messagePreview.setEnableMultipleAttachments(it) }
+        previewReactionVisibility?.let { messagePreview.setReactionVisibility(it) }
 
         // Determine alignment for the bubble
         val loggedInUser = CometChatUIKit.getLoggedInUser()
