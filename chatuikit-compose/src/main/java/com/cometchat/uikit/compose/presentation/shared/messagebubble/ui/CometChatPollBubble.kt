@@ -580,11 +580,11 @@ private fun PollRadioButton(
             Box(
                 modifier = Modifier
                     .size(20.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(style.unselectedRadioButtonCornerRadius))
                     .border(
                         width = style.unselectedRadioButtonStrokeWidth,
                         color = style.unselectedRadioButtonStrokeColor,
-                        shape = CircleShape
+                        shape = RoundedCornerShape(style.unselectedRadioButtonCornerRadius)
                     )
             )
         }

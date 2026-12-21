@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -997,3 +998,13 @@ private fun AnnotatedString.Builder.appendCaptionSegment(
         }
     }
 }
+
+/** Border for a media item: drawn only when [width] is set (> 0), following the item's corners. */
+internal fun androidx.compose.ui.Modifier.mediaStroke(
+    width: androidx.compose.ui.unit.Dp,
+    color: androidx.compose.ui.graphics.Color,
+    cornerRadius: androidx.compose.ui.unit.Dp
+): androidx.compose.ui.Modifier =
+    if (width > 0.dp) border(
+        width, color, androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius)
+    ) else this

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -72,6 +73,17 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property pollBubbleStyle Optional style override for poll bubble content
  * @property collaborativeBubbleStyle Optional style override for collaborative bubble content
  * @property meetCallBubbleStyle Optional style override for meet/call bubble content
+ * @property topStartCornerRadius Radius of the top-start corner. The default, [Dp.Unspecified], uses the bubble's
+ *   resolved corner radius. In right-to-left layouts the start corner is on the right.
+ * @property topEndCornerRadius Radius of the top-end corner. The default, [Dp.Unspecified], uses the bubble's
+ *   resolved corner radius. In right-to-left layouts the end corner is on the left.
+ * @property bottomStartCornerRadius Radius of the bottom-start corner. The default, [Dp.Unspecified], uses the
+ *   bubble's resolved corner radius. In right-to-left layouts the start corner is on the right.
+ * @property bottomEndCornerRadius Radius of the bottom-end corner. The default, [Dp.Unspecified], uses the bubble's
+ *   resolved corner radius. In right-to-left layouts the end corner is on the left.
+ *
+ * A corner set on a per-type style such as [CometChatTextBubbleStyle] overrides the matching corner of the incoming
+ * or outgoing style for that message type; a corner the per-type style leaves unset falls back to it.
  */
 @Immutable
 open public class CometChatMessageBubbleStyle(
@@ -106,13 +118,121 @@ open public class CometChatMessageBubbleStyle(
     open public val stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
     open public val pollBubbleStyle: CometChatPollBubbleStyle? = null,
     open public val collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
-    open public val meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null
+    open public val meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
+    /**
+     * Radius of the top-start corner. [Dp.Unspecified] falls back to the bubble's resolved corner radius. Start mirrors
+     * to the right edge in right-to-left layouts.
+     */
+    open public val topStartCornerRadius: Dp = Dp.Unspecified,
+    /**
+     * Radius of the top-end corner. [Dp.Unspecified] falls back to the bubble's resolved corner radius. End mirrors
+     * to the left edge in right-to-left layouts.
+     */
+    open public val topEndCornerRadius: Dp = Dp.Unspecified,
+    /**
+     * Radius of the bottom-start corner. [Dp.Unspecified] falls back to the bubble's resolved corner radius. Start
+     * mirrors to the right edge in right-to-left layouts.
+     */
+    open public val bottomStartCornerRadius: Dp = Dp.Unspecified,
+    /**
+     * Radius of the bottom-end corner. [Dp.Unspecified] falls back to the bubble's resolved corner radius. End mirrors
+     * to the left edge in right-to-left layouts.
+     */
+    open public val bottomEndCornerRadius: Dp = Dp.Unspecified
 ) {
+
+    /** Whether [backgroundColor] is the one [default] filled in, not one the app passed. */
+    internal var hasDefaultBackground: Boolean = false
+
+    /** Whether [timestampTextColor] is the one [default] filled in, not one the app passed. */
+    internal var hasDefaultTimestampColor: Boolean = false
+
+    /** The incoming/outgoing style this one was built from, when it also holds the list's own type styles. */
+    internal var sideStyle: CometChatMessageBubbleStyle? = null
+
+    /** The colours the UI Kit chose for a message type's style. This class has the two flags above instead. */
+    internal open val defaultColors: DefaultColors get() = DefaultColors.None
+
+    /** Overload without the per-corner radius parameters, which stay unset. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+    backgroundColor: Color,
+    cornerRadius: Dp,
+    strokeWidth: Dp,
+    strokeColor: Color,
+    padding: PaddingValues,
+    senderNameTextColor: Color,
+    senderNameTextStyle: TextStyle,
+    threadIndicatorTextColor: Color,
+    threadIndicatorTextStyle: TextStyle,
+    threadIndicatorIconTint: Color,
+    timestampTextColor: Color,
+    timestampTextStyle: TextStyle,
+    // Sub-component style references
+    dateStyle: DateStyle? = null,
+    messageReceiptStyle: CometChatReceiptsStyle? = null,
+    avatarStyle: CometChatAvatarStyle? = null,
+    reactionStyle: CometChatReactionStyle? = null,
+    mentionStyle: CometChatMentionStyle? = null,
+    moderationViewStyle: CometChatModerationViewStyle? = null,
+    aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = null,
+    messagePreviewStyle: CometChatMessagePreviewStyle? = null,
+    // Per-bubble-type style references
+    textBubbleStyle: CometChatTextBubbleStyle? = null,
+    imageBubbleStyle: CometChatImageBubbleStyle? = null,
+    videoBubbleStyle: CometChatVideoBubbleStyle? = null,
+    fileBubbleStyle: CometChatFileBubbleStyle? = null,
+    audioBubbleStyle: CometChatAudioBubbleStyle? = null,
+    deleteBubbleStyle: CometChatDeleteBubbleStyle? = null,
+    stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
+    pollBubbleStyle: CometChatPollBubbleStyle? = null,
+    collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
+    meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null
+    ) : this(
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        dateStyle = dateStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        avatarStyle = avatarStyle,
+        reactionStyle = reactionStyle,
+        mentionStyle = mentionStyle,
+        moderationViewStyle = moderationViewStyle,
+        aiAssistantBubbleStyle = aiAssistantBubbleStyle,
+        messagePreviewStyle = messagePreviewStyle,
+        textBubbleStyle = textBubbleStyle,
+        imageBubbleStyle = imageBubbleStyle,
+        videoBubbleStyle = videoBubbleStyle,
+        fileBubbleStyle = fileBubbleStyle,
+        audioBubbleStyle = audioBubbleStyle,
+        deleteBubbleStyle = deleteBubbleStyle,
+        stickerBubbleStyle = stickerBubbleStyle,
+        pollBubbleStyle = pollBubbleStyle,
+        collaborativeBubbleStyle = collaborativeBubbleStyle,
+        meetCallBubbleStyle = meetCallBubbleStyle,
+        topStartCornerRadius = Dp.Unspecified,
+        topEndCornerRadius = Dp.Unspecified,
+        bottomStartCornerRadius = Dp.Unspecified,
+        bottomEndCornerRadius = Dp.Unspecified
+    )
+
     public companion object {
         /**
          * Creates a default message bubble style using CometChat theme tokens.
          *
-         * @param backgroundColor The background color, defaults to backgroundColor2
+         * Colors left at [Color.Unspecified] use the theme's default.
+         *
+         * @param backgroundColor The background color. [Color.Unspecified], the default, uses backgroundColor2; an
+         *   incoming or outgoing style that leaves it unset is drawn on that side's default background
          * @param cornerRadius The corner radius, defaults to 12.dp
          * @param strokeWidth The border width, defaults to 0.dp (no border)
          * @param strokeColor The border color, defaults to transparent
@@ -142,11 +262,19 @@ open public class CometChatMessageBubbleStyle(
          * @param pollBubbleStyle Optional style for poll bubble content
          * @param collaborativeBubbleStyle Optional style for collaborative bubble content
          * @param meetCallBubbleStyle Optional style for meet/call bubble content
+         * @param topStartCornerRadius Radius of the top-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param topEndCornerRadius Radius of the top-end corner, or [Dp.Unspecified] to use the bubble's resolved
+         *   corner radius. In right-to-left layouts the end corner is on the left
+         * @param bottomStartCornerRadius Radius of the bottom-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param bottomEndCornerRadius Radius of the bottom-end corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the end corner is on the left
          * @return A new [CometChatMessageBubbleStyle] instance
          */
         @Composable
         public fun default(
-            backgroundColor: Color = CometChatTheme.colorScheme.backgroundColor2,
+            backgroundColor: Color = Color.Unspecified,
             cornerRadius: Dp = 12.dp,
             strokeWidth: Dp = 0.dp,
             strokeColor: Color = Color.Transparent,
@@ -156,7 +284,85 @@ open public class CometChatMessageBubbleStyle(
             threadIndicatorTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
             threadIndicatorTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
             threadIndicatorIconTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
-            timestampTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            timestampTextColor: Color = Color.Unspecified,
+            timestampTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            dateStyle: DateStyle? = null,
+            messageReceiptStyle: CometChatReceiptsStyle? = null,
+            avatarStyle: CometChatAvatarStyle? = null,
+            reactionStyle: CometChatReactionStyle? = null,
+            mentionStyle: CometChatMentionStyle? = null,
+            moderationViewStyle: CometChatModerationViewStyle? = null,
+            aiAssistantBubbleStyle: CometChatAIAssistantBubbleStyle? = null,
+            messagePreviewStyle: CometChatMessagePreviewStyle? = null,
+            textBubbleStyle: CometChatTextBubbleStyle? = null,
+            imageBubbleStyle: CometChatImageBubbleStyle? = null,
+            videoBubbleStyle: CometChatVideoBubbleStyle? = null,
+            fileBubbleStyle: CometChatFileBubbleStyle? = null,
+            audioBubbleStyle: CometChatAudioBubbleStyle? = null,
+            deleteBubbleStyle: CometChatDeleteBubbleStyle? = null,
+            stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
+            pollBubbleStyle: CometChatPollBubbleStyle? = null,
+            collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
+            meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
+            topStartCornerRadius: Dp = Dp.Unspecified,
+            topEndCornerRadius: Dp = Dp.Unspecified,
+            bottomStartCornerRadius: Dp = Dp.Unspecified,
+            bottomEndCornerRadius: Dp = Dp.Unspecified
+        ): CometChatMessageBubbleStyle = CometChatMessageBubbleStyle(
+            backgroundColor = backgroundColor.takeOrElse { CometChatTheme.colorScheme.backgroundColor2 },
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor.takeOrElse { CometChatTheme.colorScheme.textColorSecondary },
+            timestampTextStyle = timestampTextStyle,
+            dateStyle = dateStyle,
+            messageReceiptStyle = messageReceiptStyle,
+            avatarStyle = avatarStyle,
+            reactionStyle = reactionStyle,
+            mentionStyle = mentionStyle,
+            moderationViewStyle = moderationViewStyle,
+            aiAssistantBubbleStyle = aiAssistantBubbleStyle,
+            messagePreviewStyle = messagePreviewStyle,
+            textBubbleStyle = textBubbleStyle,
+            imageBubbleStyle = imageBubbleStyle,
+            videoBubbleStyle = videoBubbleStyle,
+            fileBubbleStyle = fileBubbleStyle,
+            audioBubbleStyle = audioBubbleStyle,
+            deleteBubbleStyle = deleteBubbleStyle,
+            stickerBubbleStyle = stickerBubbleStyle,
+            pollBubbleStyle = pollBubbleStyle,
+            collaborativeBubbleStyle = collaborativeBubbleStyle,
+            meetCallBubbleStyle = meetCallBubbleStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).also {
+            it.hasDefaultBackground = backgroundColor == Color.Unspecified
+            it.hasDefaultTimestampColor = timestampTextColor == Color.Unspecified
+        }
+
+        /** Overload without the per-corner radius parameters, which stay unset. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            backgroundColor: Color = Color.Unspecified,
+            cornerRadius: Dp = 12.dp,
+            strokeWidth: Dp = 0.dp,
+            strokeColor: Color = Color.Transparent,
+            padding: PaddingValues = PaddingValues(0.dp),
+            senderNameTextColor: Color = CometChatTheme.colorScheme.textColorHighlight,
+            senderNameTextStyle: TextStyle = CometChatTheme.typography.caption1Medium,
+            threadIndicatorTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            threadIndicatorTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            threadIndicatorIconTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            timestampTextColor: Color = Color.Unspecified,
             timestampTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
             dateStyle: DateStyle? = null,
             messageReceiptStyle: CometChatReceiptsStyle? = null,
@@ -176,7 +382,7 @@ open public class CometChatMessageBubbleStyle(
             pollBubbleStyle: CometChatPollBubbleStyle? = null,
             collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
             meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null
-        ): CometChatMessageBubbleStyle = CometChatMessageBubbleStyle(
+        ): CometChatMessageBubbleStyle = default(
             backgroundColor = backgroundColor,
             cornerRadius = cornerRadius,
             strokeWidth = strokeWidth,
@@ -206,7 +412,11 @@ open public class CometChatMessageBubbleStyle(
             stickerBubbleStyle = stickerBubbleStyle,
             pollBubbleStyle = pollBubbleStyle,
             collaborativeBubbleStyle = collaborativeBubbleStyle,
-            meetCallBubbleStyle = meetCallBubbleStyle
+            meetCallBubbleStyle = meetCallBubbleStyle,
+            topStartCornerRadius = Dp.Unspecified,
+            topEndCornerRadius = Dp.Unspecified,
+            bottomStartCornerRadius = Dp.Unspecified,
+            bottomEndCornerRadius = Dp.Unspecified
         )
 
         /**
@@ -214,14 +424,44 @@ open public class CometChatMessageBubbleStyle(
          *
          * Uses backgroundColor4 (neutralColor300) for visible contrast against the message list background (backgroundColor3).
          *
+         * @param messagePreviewStyle Optional style for the quoted message preview
+         * @param topStartCornerRadius Radius of the top-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param topEndCornerRadius Radius of the top-end corner, or [Dp.Unspecified] to use the bubble's resolved
+         *   corner radius. In right-to-left layouts the end corner is on the left
+         * @param bottomStartCornerRadius Radius of the bottom-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param bottomEndCornerRadius Radius of the bottom-end corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the end corner is on the left
          * @return A new [CometChatMessageBubbleStyle] configured for incoming messages
          */
         @Composable
         public fun incoming(
-            messagePreviewStyle: CometChatMessagePreviewStyle? = null
+            messagePreviewStyle: CometChatMessagePreviewStyle? = null,
+            topStartCornerRadius: Dp = Dp.Unspecified,
+            topEndCornerRadius: Dp = Dp.Unspecified,
+            bottomStartCornerRadius: Dp = Dp.Unspecified,
+            bottomEndCornerRadius: Dp = Dp.Unspecified
         ): CometChatMessageBubbleStyle = default(
             backgroundColor = CometChatTheme.colorScheme.backgroundColor4,
-            messagePreviewStyle = messagePreviewStyle
+            messagePreviewStyle = messagePreviewStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        )
+
+        /** `incoming` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun incoming(
+            messagePreviewStyle: CometChatMessagePreviewStyle? = null
+        ): CometChatMessageBubbleStyle = incoming(
+            messagePreviewStyle = messagePreviewStyle,
+            topStartCornerRadius = Dp.Unspecified,
+            topEndCornerRadius = Dp.Unspecified,
+            bottomStartCornerRadius = Dp.Unspecified,
+            bottomEndCornerRadius = Dp.Unspecified
         )
 
         /**
@@ -230,11 +470,24 @@ open public class CometChatMessageBubbleStyle(
          * Uses a tinted primary color for visual distinction with white timestamp
          * for proper contrast.
          *
+         * @param messagePreviewStyle Optional style for the quoted message preview
+         * @param topStartCornerRadius Radius of the top-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param topEndCornerRadius Radius of the top-end corner, or [Dp.Unspecified] to use the bubble's resolved
+         *   corner radius. In right-to-left layouts the end corner is on the left
+         * @param bottomStartCornerRadius Radius of the bottom-start corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the start corner is on the right
+         * @param bottomEndCornerRadius Radius of the bottom-end corner, or [Dp.Unspecified] to use the bubble's
+         *   resolved corner radius. In right-to-left layouts the end corner is on the left
          * @return A new [CometChatMessageBubbleStyle] configured for outgoing messages
          */
         @Composable
         public fun outgoing(
-            messagePreviewStyle: CometChatMessagePreviewStyle? = null
+            messagePreviewStyle: CometChatMessagePreviewStyle? = null,
+            topStartCornerRadius: Dp = Dp.Unspecified,
+            topEndCornerRadius: Dp = Dp.Unspecified,
+            bottomStartCornerRadius: Dp = Dp.Unspecified,
+            bottomEndCornerRadius: Dp = Dp.Unspecified
         ): CometChatMessageBubbleStyle {
             val timestampColor = Color.White.copy(alpha = 0.8f)
             return default(
@@ -248,8 +501,25 @@ open public class CometChatMessageBubbleStyle(
                     sentIconTint = timestampColor,
                     deliveredIconTint = timestampColor
                 ),
-                messagePreviewStyle = messagePreviewStyle
+                messagePreviewStyle = messagePreviewStyle,
+                topStartCornerRadius = topStartCornerRadius,
+                topEndCornerRadius = topEndCornerRadius,
+                bottomStartCornerRadius = bottomStartCornerRadius,
+                bottomEndCornerRadius = bottomEndCornerRadius
             )
         }
+
+        /** `outgoing` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun outgoing(
+            messagePreviewStyle: CometChatMessagePreviewStyle? = null
+        ): CometChatMessageBubbleStyle = outgoing(
+            messagePreviewStyle = messagePreviewStyle,
+            topStartCornerRadius = Dp.Unspecified,
+            topEndCornerRadius = Dp.Unspecified,
+            bottomStartCornerRadius = Dp.Unspecified,
+            bottomEndCornerRadius = Dp.Unspecified
+        )
     }
 }

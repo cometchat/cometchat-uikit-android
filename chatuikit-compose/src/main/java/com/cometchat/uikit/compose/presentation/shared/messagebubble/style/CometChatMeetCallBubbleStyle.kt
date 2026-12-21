@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,13 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
+ * @param defaultColors Recorded by the UI Kit. Leave it out
  */
 @Immutable
 public data class CometChatMeetCallBubbleStyle(
@@ -77,7 +85,13 @@ public data class CometChatMeetCallBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP,
+    internal override val defaultColors: DefaultColors = DefaultColors.None
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -90,11 +104,122 @@ public data class CometChatMeetCallBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        callIconTint: Color,
+        iconBackgroundColor: Color,
+        titleTextColor: Color,
+        titleTextStyle: TextStyle,
+        subtitleTextColor: Color,
+        subtitleTextStyle: TextStyle,
+        separatorColor: Color,
+        joinButtonTextColor: Color,
+        joinButtonTextStyle: TextStyle,
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        callIconTint = callIconTint,
+        iconBackgroundColor = iconBackgroundColor,
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        subtitleTextColor = subtitleTextColor,
+        subtitleTextStyle = subtitleTextStyle,
+        separatorColor = separatorColor,
+        joinButtonTextColor = joinButtonTextColor,
+        joinButtonTextStyle = joinButtonTextStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        callIconTint: Color = this.callIconTint,
+        iconBackgroundColor: Color = this.iconBackgroundColor,
+        titleTextColor: Color = this.titleTextColor,
+        titleTextStyle: TextStyle = this.titleTextStyle,
+        subtitleTextColor: Color = this.subtitleTextColor,
+        subtitleTextStyle: TextStyle = this.subtitleTextStyle,
+        separatorColor: Color = this.separatorColor,
+        joinButtonTextColor: Color = this.joinButtonTextColor,
+        joinButtonTextStyle: TextStyle = this.joinButtonTextStyle,
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatMeetCallBubbleStyle = CometChatMeetCallBubbleStyle(
+        callIconTint = callIconTint,
+        iconBackgroundColor = iconBackgroundColor,
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        subtitleTextColor = subtitleTextColor,
+        subtitleTextStyle = subtitleTextStyle,
+        separatorColor = separatorColor,
+        joinButtonTextColor = joinButtonTextColor,
+        joinButtonTextStyle = joinButtonTextStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius,
+        defaultColors = this.defaultColors
+    )
+
     public companion object {
         /**
          * Creates a default meet call bubble style using CometChat theme tokens.
+         *
+         * Colors left at [Color.Unspecified] use the theme's default.
          *
          * @param callIconTint The tint color of the call type icon
          * @param iconBackgroundColor The background color of the call icon container
@@ -115,6 +240,11 @@ public data class CometChatMeetCallBubbleStyle(
          * @param threadIndicatorTextColor The color of thread indicator text
          * @param threadIndicatorTextStyle The text style for thread indicator
          * @param threadIndicatorIconTint The tint color of thread indicator icon
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatMeetCallBubbleStyle] instance with default values
          */
         @Composable
@@ -122,12 +252,12 @@ public data class CometChatMeetCallBubbleStyle(
             // Content-specific defaults (keep theme-based values)
             callIconTint: Color = CometChatTheme.colorScheme.primary,
             iconBackgroundColor: Color = CometChatTheme.colorScheme.colorWhite,
-            titleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            titleTextColor: Color = Color.Unspecified,
             titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
-            subtitleTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            subtitleTextColor: Color = Color.Unspecified,
             subtitleTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
             separatorColor: Color = CometChatTheme.colorScheme.extendedPrimaryColor800,
-            joinButtonTextColor: Color = CometChatTheme.colorScheme.primary,
+            joinButtonTextColor: Color = Color.Unspecified,
             joinButtonTextStyle: TextStyle = CometChatTheme.typography.buttonMedium,
             // CommonProperties default to sentinels (filled from messageBubbleStyle during merge)
             backgroundColor: Color = UNSET_COLOR,
@@ -141,8 +271,71 @@ public data class CometChatMeetCallBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatMeetCallBubbleStyle = CometChatMeetCallBubbleStyle(
+            callIconTint = callIconTint,
+            iconBackgroundColor = iconBackgroundColor,
+            titleTextColor = titleTextColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            titleTextStyle = titleTextStyle,
+            subtitleTextColor = subtitleTextColor.takeOrElse { CometChatTheme.colorScheme.textColorSecondary },
+            subtitleTextStyle = subtitleTextStyle,
+            separatorColor = separatorColor,
+            joinButtonTextColor = joinButtonTextColor.takeOrElse { CometChatTheme.colorScheme.primary },
+            joinButtonTextStyle = joinButtonTextStyle,
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsLeftBy(
+                CometChatMeetCallBubbleStyle::titleTextColor to titleTextColor,
+                CometChatMeetCallBubbleStyle::subtitleTextColor to subtitleTextColor,
+                CometChatMeetCallBubbleStyle::joinButtonTextColor to joinButtonTextColor
+            ))
+        }
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            callIconTint: Color = CometChatTheme.colorScheme.primary,
+            iconBackgroundColor: Color = CometChatTheme.colorScheme.colorWhite,
+            titleTextColor: Color = Color.Unspecified,
+            titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
+            subtitleTextColor: Color = Color.Unspecified,
+            subtitleTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            separatorColor: Color = CometChatTheme.colorScheme.extendedPrimaryColor800,
+            joinButtonTextColor: Color = Color.Unspecified,
+            joinButtonTextStyle: TextStyle = CometChatTheme.typography.buttonMedium,
+            backgroundColor: Color = UNSET_COLOR,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatMeetCallBubbleStyle = default(
             callIconTint = callIconTint,
             iconBackgroundColor = iconBackgroundColor,
             titleTextColor = titleTextColor,
@@ -163,7 +356,11 @@ public data class CometChatMeetCallBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**
@@ -193,6 +390,12 @@ public data class CometChatMeetCallBubbleStyle(
             titleTextColor = CometChatTheme.colorScheme.colorWhite,
             subtitleTextColor = CometChatTheme.colorScheme.colorWhite,
             joinButtonTextColor = CometChatTheme.colorScheme.colorWhite
-        )
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsWith(
+                CometChatMeetCallBubbleStyle::titleTextColor,
+                CometChatMeetCallBubbleStyle::subtitleTextColor,
+                CometChatMeetCallBubbleStyle::joinButtonTextColor
+            ))
+        }
     }
 }

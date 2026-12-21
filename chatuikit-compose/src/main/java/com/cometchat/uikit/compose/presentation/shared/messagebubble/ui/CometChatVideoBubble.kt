@@ -469,6 +469,7 @@ private fun SingleVideoView(
         modifier = Modifier
             .fillMaxWidth()
             .height(140.dp)
+            .mediaStroke(style.videoStrokeWidth, style.videoStrokeColor, style.videoCornerRadius)
             .clip(RoundedCornerShape(style.videoCornerRadius))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -547,6 +548,7 @@ private fun VideoGrid(
     val moreCount = attachments.size - MAX_VISIBLE_ITEMS
 
     Column(
+        modifier = Modifier.widthIn(max = style.maxGridWidth),
         verticalArrangement = Arrangement.spacedBy(style.gridSpacing)
     ) {
         when (visibleCount) {
@@ -703,6 +705,7 @@ private fun GridVideoItem(
     Box(
         modifier = modifier
             .aspectRatio(1f)
+            .mediaStroke(style.videoStrokeWidth, style.videoStrokeColor, style.videoCornerRadius)
             .clip(RoundedCornerShape(style.videoCornerRadius))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },

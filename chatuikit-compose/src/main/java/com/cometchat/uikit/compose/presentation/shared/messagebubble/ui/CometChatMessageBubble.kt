@@ -5,6 +5,7 @@ import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.shared.layoutdirection.CometChatDirectionRoot
 import com.cometchat.uikit.core.CometChatLayoutDirection
 import androidx.compose.foundation.background
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.bubbleCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -57,12 +57,14 @@ import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.Comet
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatImagesBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMeetCallBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.UNSET_COLOR
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatPollBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatStickerBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatTextBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatVideoBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatVideosBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.mergeWithBase
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.withOutgoingColors
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.core.utils.CometChatLogger
 
@@ -350,15 +352,7 @@ public fun CometChatMessageBubble(
             }
         }
 
-        // Step 1: Determine which per-bubble-type style applies to this message
-        val contentStyle: CometChatMessageBubbleStyle? = resolveContentStyleForMessage(
-            message, alignment, factory,
-            textBubbleStyle, imageBubbleStyle, videoBubbleStyle, audioBubbleStyle,
-            fileBubbleStyle, deleteBubbleStyle, actionBubbleStyle, callActionBubbleStyle,
-            meetCallBubbleStyle, pollBubbleStyle, stickerBubbleStyle, collaborativeBubbleStyle
-        )
-
-        // Step 2: Three-tier priority chain for the outer container
+        // Step 1: Three-tier priority chain for the outer container
         // Priority 1 (highest): Factory style from ComposeBubbleFactory.getBubbleStyle()
         // Priority 2: Explicit incoming/outgoing style for LEFT/RIGHT alignment
         // Priority 3 (lowest): Alignment-based default
@@ -381,20 +375,79 @@ public fun CometChatMessageBubble(
         // Tier 1 (highest): Factory style
         // Tier 2: Explicit incoming/outgoing style based on alignment
         // Tier 3 (lowest): Alignment-based default
-        val baseStyle = factory?.getBubbleStyle(message, alignment)
-            ?: when (alignment) {
-                UIKitConstants.MessageBubbleAlignment.LEFT ->
-                    incomingMessageBubbleStyle ?: alignmentDefault
-                UIKitConstants.MessageBubbleAlignment.RIGHT ->
-                    outgoingMessageBubbleStyle ?: alignmentDefault
-                else -> alignmentDefault
-            }
+        val factoryStyle = factory?.getBubbleStyle(message, alignment)
+        val sideStyle = if (factoryStyle != null) null else when (alignment) {
+            UIKitConstants.MessageBubbleAlignment.LEFT -> incomingMessageBubbleStyle
+            UIKitConstants.MessageBubbleAlignment.RIGHT -> outgoingMessageBubbleStyle
+            else -> null
+        }
+        val baseStyle = factoryStyle ?: sideStyle ?: alignmentDefault
+
+        // A developer can only build an incoming/outgoing style with default(...), which carries
+        // the neutral bubble colours, not that side's. When such a style leaves the background at
+        // that neutral default, bubbles that bring no background of their own keep the side's
+        // default look (background, timestamp, receipt tints) instead of turning neutral under
+        // side-coloured content (white outgoing text on a near-white bubble). A background the app
+        // set itself, the neutral one included, is always used.
+        val isOutgoing = alignment == UIKitConstants.MessageBubbleAlignment.RIGHT
+        val layeredBase = if (sideStyle != null && sideStyle.hasDefaultBackground) {
+            layerOnSideDefault(sideStyle, alignmentDefault)
+        } else {
+            baseStyle
+        }
+
+        // Step 2: Per-bubble-type styles. A style nested in the incoming/outgoing bubble style
+        // (the documented way to style one side) beats the list-level one.
+        val nestedStyles = if (factory == null) baseStyle else null
+        val resolvedTextBubbleStyle = nestedStyles?.textBubbleStyle ?: textBubbleStyle
+        val resolvedImageBubbleStyle = nestedStyles?.imageBubbleStyle ?: imageBubbleStyle
+        val resolvedVideoBubbleStyle = nestedStyles?.videoBubbleStyle ?: videoBubbleStyle
+        val resolvedAudioBubbleStyle = nestedStyles?.audioBubbleStyle ?: audioBubbleStyle
+        val resolvedFileBubbleStyle = nestedStyles?.fileBubbleStyle ?: fileBubbleStyle
+        val resolvedDeleteBubbleStyle = nestedStyles?.deleteBubbleStyle ?: deleteBubbleStyle
+        val resolvedMeetCallBubbleStyle = nestedStyles?.meetCallBubbleStyle ?: meetCallBubbleStyle
+        val resolvedPollBubbleStyle = nestedStyles?.pollBubbleStyle ?: pollBubbleStyle
+        val resolvedStickerBubbleStyle = nestedStyles?.stickerBubbleStyle ?: stickerBubbleStyle
+        val resolvedCollaborativeBubbleStyle =
+            nestedStyles?.collaborativeBubbleStyle ?: collaborativeBubbleStyle
+
+        // Step 3: Determine which per-bubble-type style applies to this message
+        val contentStyle: CometChatMessageBubbleStyle? = resolveContentStyleForMessage(
+            message, alignment, factory,
+            resolvedTextBubbleStyle, resolvedImageBubbleStyle, resolvedVideoBubbleStyle,
+            resolvedAudioBubbleStyle, resolvedFileBubbleStyle, resolvedDeleteBubbleStyle,
+            actionBubbleStyle, callActionBubbleStyle, resolvedMeetCallBubbleStyle,
+            resolvedPollBubbleStyle, resolvedStickerBubbleStyle, resolvedCollaborativeBubbleStyle
+        )
 
         // Merge per-bubble-type contentStyle on top of the resolved base style
         // Special handling for stickers and agentic/stream messages: transparent background
         val isGroupMessage = message.receiverType == CometChatConstants.RECEIVER_TYPE_GROUP
+        // What contentStyle looks like on the outgoing side's default background: the colours it left
+        // at their defaults are that side's.
+        val sideContentStyle = if (isOutgoing) {
+            contentStyle?.withOutgoingColors()
+        } else {
+            contentStyle
+        }
+        val bubbleBase = when {
+            contentStyle == null || sideContentStyle == null -> layeredBase
+            // A per-type style that sets its own background keeps the style as the developer wrote it
+            // (its neutral timestamp suits a custom background).
+            contentStyle.backgroundColor != UNSET_COLOR -> baseStyle
+            else -> layeredBase
+        }
+        val drawnContentStyle = contentStyle?.let {
+            val ownsBackground = it.backgroundColor != UNSET_COLOR
+            val background = if (ownsBackground) it.backgroundColor else bubbleBase.backgroundColor
+            // Nested in the side's style, it takes that side's colours on any bubble of that side. Audio
+            // keeps its own there: its play and seek colours are made for a custom bubble.
+            val followsSide = !ownsBackground && it !is CometChatAudioBubbleStyle &&
+                nestedStyles?.hasPerTypeStyle(it) == true
+            if (followsSide || background == alignmentDefault.backgroundColor) sideContentStyle else it
+        }
         val effectiveStyle = when {
-            contentStyle != null -> mergeWithBase(contentStyle, baseStyle)
+            drawnContentStyle != null -> mergeWithBase(drawnContentStyle, bubbleBase)
             // Agentic and stream messages: transparent outer bubble so the
             // CometChatAIAssistantBubble content view controls its own appearance.
             // In groups, keep the normal bubble background for agent messages.
@@ -469,7 +522,7 @@ public fun CometChatMessageBubble(
                     collaborativeBubbleStyle = baseStyle.collaborativeBubbleStyle,
                     meetCallBubbleStyle = baseStyle.meetCallBubbleStyle
                 )
-            else -> baseStyle
+            else -> bubbleBase
         }
 
         // Determine if minimal slots should be used (action, call, deleted messages)
@@ -488,7 +541,7 @@ public fun CometChatMessageBubble(
             factory != null -> factory.getLeadingView(message, alignment, effectiveStyle)
             else -> {
                 // Internal rendering mode: use default leading view when shouldShowDefaultAvatar is true
-                { InternalContentRenderer.DefaultLeadingView(message, alignment, effectiveStyle) }
+                { InternalContentRenderer.DefaultLeadingView(message, alignment, effectiveStyle, avatarStyle = baseStyle.avatarStyle) }
             }
         }
     
@@ -510,7 +563,7 @@ public fun CometChatMessageBubble(
             useMinimalSlots -> null  // No header for action/call messages (center bubbles)
             isAgentChat && alignment == UIKitConstants.MessageBubbleAlignment.LEFT -> null  // Hide sender name for incoming agent messages
             else -> factory?.getHeaderView(message, alignment, effectiveStyle, showTimeInHeader)
-                ?: { InternalContentRenderer.DefaultHeaderView(message, alignment, effectiveStyle, showTime = showTimeInHeader) }
+                ?: { InternalContentRenderer.DefaultHeaderView(message, alignment, effectiveStyle, showTime = showTimeInHeader, dateStyle = baseStyle.dateStyle) }
         }
 
         // Resolve other slots: explicit parameter > factory slot > null
@@ -529,9 +582,15 @@ public fun CometChatMessageBubble(
                         alignment = alignment,
                         style = effectiveStyle,
                         textFormatters = textFormatters,
+                        // Per-bubble-type styles cannot carry messagePreviewStyle, so mergeWithBase
+                        // drops it from effectiveStyle. Fall back to the base style (as the
+                        // receipt style does) so a quote-preview style set on the incoming/
+                        // outgoing style survives when a per-type style is set too.
                         incomingMessagePreviewStyle = effectiveStyle.messagePreviewStyle
+                            ?: baseStyle.messagePreviewStyle
                             ?: bubbleStyles.incomingMessagePreviewStyle,
                         outgoingMessagePreviewStyle = effectiveStyle.messagePreviewStyle
+                            ?: baseStyle.messagePreviewStyle
                             ?: bubbleStyles.outgoingMessagePreviewStyle,
                         onMessagePreviewClick = onMessagePreviewClick
                     )
@@ -552,7 +611,7 @@ public fun CometChatMessageBubble(
                     else -> false
                 }
                 if (needsModeration) {
-                    { InternalContentRenderer.DefaultBottomView(message, alignment, effectiveStyle, hideModerationView) }
+                    { InternalContentRenderer.DefaultBottomView(message, alignment, effectiveStyle, hideModerationView, moderationViewStyle = baseStyle.moderationViewStyle) }
                 } else null
             }
 
@@ -585,7 +644,8 @@ public fun CometChatMessageBubble(
                     dateTimeFormatter = dateTimeFormatter,
                     // Per-bubble-type styles cannot carry messageReceiptStyle, so mergeWithBase
                     // drops it from effectiveStyle. Source it from the base style directly.
-                    receiptStyle = baseStyle.messageReceiptStyle
+                    receiptStyle = bubbleBase.messageReceiptStyle,
+                    dateStyle = baseStyle.dateStyle
                 ) }
         }
 
@@ -634,7 +694,8 @@ public fun CometChatMessageBubble(
                         style = effectiveStyle,
                         onReactionClick = onReactionClick,
                         onReactionLongClick = onReactionLongClick,
-                        onAddMoreReactionsClick = onAddMoreReactionsClick
+                        onAddMoreReactionsClick = onAddMoreReactionsClick,
+                        reactionStyle = baseStyle.reactionStyle
                     )
                 }
             } else null
@@ -712,7 +773,16 @@ public fun CometChatMessageBubble(
                 // CometChatMessageBubbleStyle and inherit wrapper properties, so the style
                 // parameter already contains the correct values for backgroundColor,
                 // cornerRadius, strokeWidth, strokeColor, and padding.
-                val shape = RoundedCornerShape(effectiveStyle.cornerRadius)
+                // Per-corner radii come from the message's per-type style, then from the style that wins
+                // this bubble: a style returned by the factory, else the developer's own side style (the
+                // incoming/outgoing parameter for this alignment, else the list-level style); the derived
+                // styles built above do not carry them. Unset corners fall back to the resolved cornerRadius.
+                val cornerSource = factoryStyle ?: when (alignment) {
+                    UIKitConstants.MessageBubbleAlignment.LEFT -> incomingMessageBubbleStyle
+                    UIKitConstants.MessageBubbleAlignment.RIGHT -> outgoingMessageBubbleStyle
+                    else -> null
+                } ?: style
+                val shape = bubbleCornerShape(effectiveStyle.cornerRadius, cornerSource, contentStyle)
                 // When reactionMinWidth > 0 the content column is stretched to the minimum too
                 // (propagateMinConstraints), so the timestamp stays pinned to the bubble's end.
                 Box(
@@ -750,24 +820,25 @@ public fun CometChatMessageBubble(
                                 // Create BubbleStyles from individual style parameters
                                 val bubbleStyles = BubbleStyles(
                                     messageBubbleStyle = style,
-                                    textBubbleStyle = textBubbleStyle,
-                                    imageBubbleStyle = imageBubbleStyle,
-                                    videoBubbleStyle = videoBubbleStyle,
-                                    // An audio style nested in the incoming/outgoing bubble style
-                                    // beats the list-level one (ENG-58568).
-                                    audioBubbleStyle = baseStyle.audioBubbleStyle ?: audioBubbleStyle,
-                                    fileBubbleStyle = fileBubbleStyle,
+                                    // Nested incoming/outgoing styles beat the list-level
+                                    // ones (resolved above).
+                                    textBubbleStyle = drawnContentStyle as? CometChatTextBubbleStyle ?: resolvedTextBubbleStyle,
+                                    imageBubbleStyle = drawnContentStyle as? CometChatImageBubbleStyle ?: resolvedImageBubbleStyle,
+                                    videoBubbleStyle = drawnContentStyle as? CometChatVideoBubbleStyle ?: resolvedVideoBubbleStyle,
+                                    audioBubbleStyle = drawnContentStyle as? CometChatAudioBubbleStyle ?: resolvedAudioBubbleStyle,
+                                    fileBubbleStyle = drawnContentStyle as? CometChatFileBubbleStyle ?: resolvedFileBubbleStyle,
                                     imagesBubbleStyle = imagesBubbleStyle,
                                     videosBubbleStyle = videosBubbleStyle,
                                     audiosBubbleStyle = audiosBubbleStyle,
                                     filesBubbleStyle = filesBubbleStyle,
-                                    deleteBubbleStyle = deleteBubbleStyle,
+                                    deleteBubbleStyle = drawnContentStyle as? CometChatDeleteBubbleStyle ?: resolvedDeleteBubbleStyle,
                                     actionBubbleStyle = actionBubbleStyle,
                                     callActionBubbleStyle = callActionBubbleStyle,
-                                    meetCallBubbleStyle = meetCallBubbleStyle,
-                                    pollBubbleStyle = pollBubbleStyle,
-                                    stickerBubbleStyle = stickerBubbleStyle,
-                                    collaborativeBubbleStyle = collaborativeBubbleStyle
+                                    meetCallBubbleStyle = drawnContentStyle as? CometChatMeetCallBubbleStyle ?: resolvedMeetCallBubbleStyle,
+                                    pollBubbleStyle = drawnContentStyle as? CometChatPollBubbleStyle ?: resolvedPollBubbleStyle,
+                                    stickerBubbleStyle = resolvedStickerBubbleStyle,
+                                    collaborativeBubbleStyle = drawnContentStyle as? CometChatCollaborativeBubbleStyle ?: resolvedCollaborativeBubbleStyle,
+                                    aiAssistantBubbleStyle = baseStyle.aiAssistantBubbleStyle
                                 )
                                 // Try internal rendering, fall back to FallbackBubble if type is unknown
                                 val rendered = InternalContentRenderer.renderContent(
@@ -778,7 +849,16 @@ public fun CometChatMessageBubble(
                                     onLongClick = onLongClick,
                                     onMentionClick = onMentionClick,
                                     onMentionAllClick = onMentionAllClick,
-                                    mentionTextStyle = mentionTextStyle
+                                    // A mentionStyle on the incoming/outgoing bubble style applies when
+                                    // no explicit mention style was passed.
+                                    mentionTextStyle = mentionTextStyle ?: baseStyle.mentionStyle?.let { m ->
+                                        com.cometchat.uikit.compose.presentation.shared.mentions.MentionTextStyle(
+                                            mentionTextColor = m.textColor,
+                                            mentionBackgroundColor = m.backgroundColor,
+                                            selfMentionTextColor = m.selfTextColor,
+                                            selfMentionBackgroundColor = m.selfBackgroundColor
+                                        )
+                                    }
                                 )
                                 if (!rendered) {
                                     FallbackBubble(message)
@@ -842,6 +922,55 @@ private fun FallbackBubble(message: BaseMessage) {
         modifier = Modifier.padding(12.dp)
     )
 }
+
+/** Whether [style] is one of the per-type styles nested in this incoming/outgoing style, not one of the list's. */
+private fun CometChatMessageBubbleStyle.hasPerTypeStyle(style: CometChatMessageBubbleStyle): Boolean = with(sideStyle ?: this) {
+    listOf(
+        textBubbleStyle, imageBubbleStyle, videoBubbleStyle, audioBubbleStyle, fileBubbleStyle, deleteBubbleStyle,
+        meetCallBubbleStyle, pollBubbleStyle, stickerBubbleStyle, collaborativeBubbleStyle
+    ).any { it === style }
+}
+
+/**
+ * [style] with the bubble background of [sideDefault] (the incoming/outgoing default), plus that
+ * side's timestamp colour and receipt style where the app did not set them on [style].
+ * Everything else comes from [style].
+ */
+internal fun layerOnSideDefault(
+    style: CometChatMessageBubbleStyle,
+    sideDefault: CometChatMessageBubbleStyle
+): CometChatMessageBubbleStyle = CometChatMessageBubbleStyle(
+    backgroundColor = sideDefault.backgroundColor,
+    cornerRadius = style.cornerRadius,
+    strokeWidth = style.strokeWidth,
+    strokeColor = style.strokeColor,
+    padding = style.padding,
+    senderNameTextColor = style.senderNameTextColor,
+    senderNameTextStyle = style.senderNameTextStyle,
+    threadIndicatorTextColor = style.threadIndicatorTextColor,
+    threadIndicatorTextStyle = style.threadIndicatorTextStyle,
+    threadIndicatorIconTint = style.threadIndicatorIconTint,
+    timestampTextColor = if (style.hasDefaultTimestampColor) sideDefault.timestampTextColor else style.timestampTextColor,
+    timestampTextStyle = style.timestampTextStyle,
+    dateStyle = style.dateStyle,
+    messageReceiptStyle = style.messageReceiptStyle ?: sideDefault.messageReceiptStyle,
+    avatarStyle = style.avatarStyle,
+    reactionStyle = style.reactionStyle,
+    mentionStyle = style.mentionStyle,
+    moderationViewStyle = style.moderationViewStyle,
+    aiAssistantBubbleStyle = style.aiAssistantBubbleStyle,
+    messagePreviewStyle = style.messagePreviewStyle,
+    textBubbleStyle = style.textBubbleStyle,
+    imageBubbleStyle = style.imageBubbleStyle,
+    videoBubbleStyle = style.videoBubbleStyle,
+    fileBubbleStyle = style.fileBubbleStyle,
+    audioBubbleStyle = style.audioBubbleStyle,
+    deleteBubbleStyle = style.deleteBubbleStyle,
+    stickerBubbleStyle = style.stickerBubbleStyle,
+    pollBubbleStyle = style.pollBubbleStyle,
+    collaborativeBubbleStyle = style.collaborativeBubbleStyle,
+    meetCallBubbleStyle = style.meetCallBubbleStyle
+)
 
 /**
  * Maps a message's category and type to the corresponding per-bubble-type style parameter.
@@ -917,6 +1046,9 @@ internal fun resolveContentStyleForMessage(
             InternalContentRenderer.EXTENSION_STICKER -> stickerBubbleStyle
             InternalContentRenderer.EXTENSION_DOCUMENT,
             InternalContentRenderer.EXTENSION_WHITEBOARD -> collaborativeBubbleStyle
+            // Meeting messages are custom messages of type "meeting" (the category branch
+            // below never matched them, so the outer bubble ignored the meet-call style).
+            UIKitConstants.MessageType.MEETING -> meetCallBubbleStyle
             else -> null
         }
         UIKitConstants.MessageType.MEETING -> meetCallBubbleStyle

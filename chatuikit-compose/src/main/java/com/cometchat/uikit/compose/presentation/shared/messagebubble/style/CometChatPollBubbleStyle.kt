@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,13 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
+ * @param defaultColors Recorded by the UI Kit. Leave it out
  */
 @Immutable
 public data class CometChatPollBubbleStyle(
@@ -96,7 +104,13 @@ public data class CometChatPollBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP,
+    internal override val defaultColors: DefaultColors = DefaultColors.None
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -109,11 +123,158 @@ public data class CometChatPollBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        titleTextColor: Color,
+        titleTextStyle: TextStyle,
+        optionTextColor: Color,
+        optionTextStyle: TextStyle,
+        selectedRadioButtonStrokeColor: Color,
+        selectedRadioButtonStrokeWidth: Dp,
+        selectedRadioButtonCornerRadius: Dp,
+        selectedIconTint: Color,
+        unselectedRadioButtonStrokeColor: Color,
+        unselectedRadioButtonStrokeWidth: Dp,
+        unselectedRadioButtonCornerRadius: Dp,
+        unselectedIconTint: Color,
+        progressColor: Color,
+        progressBackgroundColor: Color,
+        progressIndeterminateTint: Color,
+        voteCountTextColor: Color,
+        voteCountTextStyle: TextStyle,
+        optionAvatarStyle: CometChatAvatarStyle,
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        optionTextColor = optionTextColor,
+        optionTextStyle = optionTextStyle,
+        selectedRadioButtonStrokeColor = selectedRadioButtonStrokeColor,
+        selectedRadioButtonStrokeWidth = selectedRadioButtonStrokeWidth,
+        selectedRadioButtonCornerRadius = selectedRadioButtonCornerRadius,
+        selectedIconTint = selectedIconTint,
+        unselectedRadioButtonStrokeColor = unselectedRadioButtonStrokeColor,
+        unselectedRadioButtonStrokeWidth = unselectedRadioButtonStrokeWidth,
+        unselectedRadioButtonCornerRadius = unselectedRadioButtonCornerRadius,
+        unselectedIconTint = unselectedIconTint,
+        progressColor = progressColor,
+        progressBackgroundColor = progressBackgroundColor,
+        progressIndeterminateTint = progressIndeterminateTint,
+        voteCountTextColor = voteCountTextColor,
+        voteCountTextStyle = voteCountTextStyle,
+        optionAvatarStyle = optionAvatarStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        titleTextColor: Color = this.titleTextColor,
+        titleTextStyle: TextStyle = this.titleTextStyle,
+        optionTextColor: Color = this.optionTextColor,
+        optionTextStyle: TextStyle = this.optionTextStyle,
+        selectedRadioButtonStrokeColor: Color = this.selectedRadioButtonStrokeColor,
+        selectedRadioButtonStrokeWidth: Dp = this.selectedRadioButtonStrokeWidth,
+        selectedRadioButtonCornerRadius: Dp = this.selectedRadioButtonCornerRadius,
+        selectedIconTint: Color = this.selectedIconTint,
+        unselectedRadioButtonStrokeColor: Color = this.unselectedRadioButtonStrokeColor,
+        unselectedRadioButtonStrokeWidth: Dp = this.unselectedRadioButtonStrokeWidth,
+        unselectedRadioButtonCornerRadius: Dp = this.unselectedRadioButtonCornerRadius,
+        unselectedIconTint: Color = this.unselectedIconTint,
+        progressColor: Color = this.progressColor,
+        progressBackgroundColor: Color = this.progressBackgroundColor,
+        progressIndeterminateTint: Color = this.progressIndeterminateTint,
+        voteCountTextColor: Color = this.voteCountTextColor,
+        voteCountTextStyle: TextStyle = this.voteCountTextStyle,
+        optionAvatarStyle: CometChatAvatarStyle = this.optionAvatarStyle,
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatPollBubbleStyle = CometChatPollBubbleStyle(
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        optionTextColor = optionTextColor,
+        optionTextStyle = optionTextStyle,
+        selectedRadioButtonStrokeColor = selectedRadioButtonStrokeColor,
+        selectedRadioButtonStrokeWidth = selectedRadioButtonStrokeWidth,
+        selectedRadioButtonCornerRadius = selectedRadioButtonCornerRadius,
+        selectedIconTint = selectedIconTint,
+        unselectedRadioButtonStrokeColor = unselectedRadioButtonStrokeColor,
+        unselectedRadioButtonStrokeWidth = unselectedRadioButtonStrokeWidth,
+        unselectedRadioButtonCornerRadius = unselectedRadioButtonCornerRadius,
+        unselectedIconTint = unselectedIconTint,
+        progressColor = progressColor,
+        progressBackgroundColor = progressBackgroundColor,
+        progressIndeterminateTint = progressIndeterminateTint,
+        voteCountTextColor = voteCountTextColor,
+        voteCountTextStyle = voteCountTextStyle,
+        optionAvatarStyle = optionAvatarStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius,
+        defaultColors = this.defaultColors
+    )
+
     public companion object {
         /**
          * Creates a default poll bubble style using CometChat theme tokens.
+         *
+         * Colors left at [Color.Unspecified] use the theme's default.
          *
          * @param titleTextColor The color of the poll question text
          * @param titleTextStyle The text style for the poll question
@@ -143,27 +304,32 @@ public data class CometChatPollBubbleStyle(
          * @param threadIndicatorTextColor The color of thread indicator text
          * @param threadIndicatorTextStyle The text style for thread indicator
          * @param threadIndicatorIconTint The tint color of thread indicator icon
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatPollBubbleStyle] instance with default values
          */
         @Composable
         public fun default(
             // Content-specific defaults (keep theme-based values)
-            titleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            titleTextColor: Color = Color.Unspecified,
             titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
-            optionTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            optionTextColor: Color = Color.Unspecified,
             optionTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
-            selectedRadioButtonStrokeColor: Color = CometChatTheme.colorScheme.primary,
+            selectedRadioButtonStrokeColor: Color = Color.Unspecified,
             selectedRadioButtonStrokeWidth: Dp = 2.dp,
             selectedRadioButtonCornerRadius: Dp = 12.dp,
-            selectedIconTint: Color = CometChatTheme.colorScheme.primary,
-            unselectedRadioButtonStrokeColor: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            selectedIconTint: Color = Color.Unspecified,
+            unselectedRadioButtonStrokeColor: Color = Color.Unspecified,
             unselectedRadioButtonStrokeWidth: Dp = 1.dp,
             unselectedRadioButtonCornerRadius: Dp = 12.dp,
-            unselectedIconTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
-            progressColor: Color = CometChatTheme.colorScheme.primary,
-            progressBackgroundColor: Color = CometChatTheme.colorScheme.extendedPrimaryColor700,
+            unselectedIconTint: Color = Color.Unspecified,
+            progressColor: Color = Color.Unspecified,
+            progressBackgroundColor: Color = Color.Unspecified,
             progressIndeterminateTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
-            voteCountTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            voteCountTextColor: Color = Color.Unspecified,
             voteCountTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
             optionAvatarStyle: CometChatAvatarStyle = CometChatAvatarStyle.default(
                 cornerRadius = 10.dp // Small avatars for poll options
@@ -180,8 +346,97 @@ public data class CometChatPollBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatPollBubbleStyle = CometChatPollBubbleStyle(
+            titleTextColor = titleTextColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            titleTextStyle = titleTextStyle,
+            optionTextColor = optionTextColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            optionTextStyle = optionTextStyle,
+            selectedRadioButtonStrokeColor = selectedRadioButtonStrokeColor.takeOrElse { CometChatTheme.colorScheme.primary },
+            selectedRadioButtonStrokeWidth = selectedRadioButtonStrokeWidth,
+            selectedRadioButtonCornerRadius = selectedRadioButtonCornerRadius,
+            selectedIconTint = selectedIconTint.takeOrElse { CometChatTheme.colorScheme.primary },
+            unselectedRadioButtonStrokeColor = unselectedRadioButtonStrokeColor.takeOrElse { CometChatTheme.colorScheme.iconTintSecondary },
+            unselectedRadioButtonStrokeWidth = unselectedRadioButtonStrokeWidth,
+            unselectedRadioButtonCornerRadius = unselectedRadioButtonCornerRadius,
+            unselectedIconTint = unselectedIconTint.takeOrElse { CometChatTheme.colorScheme.iconTintSecondary },
+            progressColor = progressColor.takeOrElse { CometChatTheme.colorScheme.primary },
+            progressBackgroundColor = progressBackgroundColor.takeOrElse { CometChatTheme.colorScheme.extendedPrimaryColor700 },
+            progressIndeterminateTint = progressIndeterminateTint,
+            voteCountTextColor = voteCountTextColor.takeOrElse { CometChatTheme.colorScheme.textColorSecondary },
+            voteCountTextStyle = voteCountTextStyle,
+            optionAvatarStyle = optionAvatarStyle,
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsLeftBy(
+                CometChatPollBubbleStyle::titleTextColor to titleTextColor,
+                CometChatPollBubbleStyle::optionTextColor to optionTextColor,
+                CometChatPollBubbleStyle::selectedRadioButtonStrokeColor to selectedRadioButtonStrokeColor,
+                CometChatPollBubbleStyle::selectedIconTint to selectedIconTint,
+                CometChatPollBubbleStyle::unselectedRadioButtonStrokeColor to unselectedRadioButtonStrokeColor,
+                CometChatPollBubbleStyle::unselectedIconTint to unselectedIconTint,
+                CometChatPollBubbleStyle::progressColor to progressColor,
+                CometChatPollBubbleStyle::progressBackgroundColor to progressBackgroundColor,
+                CometChatPollBubbleStyle::voteCountTextColor to voteCountTextColor
+            ))
+        }
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            titleTextColor: Color = Color.Unspecified,
+            titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
+            optionTextColor: Color = Color.Unspecified,
+            optionTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
+            selectedRadioButtonStrokeColor: Color = Color.Unspecified,
+            selectedRadioButtonStrokeWidth: Dp = 2.dp,
+            selectedRadioButtonCornerRadius: Dp = 12.dp,
+            selectedIconTint: Color = Color.Unspecified,
+            unselectedRadioButtonStrokeColor: Color = Color.Unspecified,
+            unselectedRadioButtonStrokeWidth: Dp = 1.dp,
+            unselectedRadioButtonCornerRadius: Dp = 12.dp,
+            unselectedIconTint: Color = Color.Unspecified,
+            progressColor: Color = Color.Unspecified,
+            progressBackgroundColor: Color = Color.Unspecified,
+            progressIndeterminateTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            voteCountTextColor: Color = Color.Unspecified,
+            voteCountTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            optionAvatarStyle: CometChatAvatarStyle = CometChatAvatarStyle.default(
+                cornerRadius = 10.dp
+            ),
+            backgroundColor: Color = UNSET_COLOR,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatPollBubbleStyle = default(
             titleTextColor = titleTextColor,
             titleTextStyle = titleTextStyle,
             optionTextColor = optionTextColor,
@@ -211,7 +466,11 @@ public data class CometChatPollBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**
@@ -245,6 +504,18 @@ public data class CometChatPollBubbleStyle(
             progressColor = CometChatTheme.colorScheme.colorWhite,
             progressBackgroundColor = CometChatTheme.colorScheme.extendedPrimaryColor700,
             voteCountTextColor = CometChatTheme.colorScheme.colorWhite
-        )
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsWith(
+                CometChatPollBubbleStyle::titleTextColor,
+                CometChatPollBubbleStyle::optionTextColor,
+                CometChatPollBubbleStyle::selectedRadioButtonStrokeColor,
+                CometChatPollBubbleStyle::selectedIconTint,
+                CometChatPollBubbleStyle::unselectedRadioButtonStrokeColor,
+                CometChatPollBubbleStyle::unselectedIconTint,
+                CometChatPollBubbleStyle::progressColor,
+                CometChatPollBubbleStyle::progressBackgroundColor,
+                CometChatPollBubbleStyle::voteCountTextColor
+            ))
+        }
     }
 }

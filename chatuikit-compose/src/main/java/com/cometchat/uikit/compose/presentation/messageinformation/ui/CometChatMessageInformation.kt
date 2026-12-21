@@ -71,6 +71,7 @@ import com.cometchat.uikit.compose.presentation.shared.utils.currentDigitsLocale
  *
  * Features:
  * - Presented as a modal bottom sheet dialog with rounded top corners
+ * - Opens at half the screen height; dragging it up shows it at full height
  * - For USER conversations: Shows static read/delivered timestamps from the message
  * - For GROUP conversations: Fetches and displays a list of receipts from all group members
  * - Supports real-time receipt updates via CometChatMessageEvents
@@ -141,9 +142,9 @@ public fun CometChatMessageInformation(
             listOf(CometChatMentionsFormatter(context))
         }
 
-        // Bottom sheet state
+        // Opens at half height; dragging up shows the full sheet
         val sheetState = rememberModalBottomSheetState(
-            skipPartiallyExpanded = true
+            skipPartiallyExpanded = false
         )
 
         // Handle error callback
@@ -337,7 +338,8 @@ private fun MessageBubbleSection(
                     factory = factory,
                     shouldShowDefaultAvatar = false,
                     timeStampAlignment = UIKitConstants.TimeStampAlignment.BOTTOM,
-                    textFormatters = textFormatters
+                    textFormatters = textFormatters,
+                    outgoingMessageBubbleStyle = style.messageBubbleStyle
                 )
             }
         }

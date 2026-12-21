@@ -13,9 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -181,6 +184,7 @@ class CometChatMessageInformationScreenshotTest {
     fun scrollToBottom() {
         setContentWithReceipts(viewModel = createViewModel(createReceiptUsers(20)))
         composeTestRule.waitForIdle()
+        expandSheet()
 
         composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(19)
         composeTestRule.waitForIdle()
@@ -192,6 +196,7 @@ class CometChatMessageInformationScreenshotTest {
     fun scrollToMiddle() {
         setContentWithReceipts(viewModel = createViewModel(createReceiptUsers(20)))
         composeTestRule.waitForIdle()
+        expandSheet()
 
         composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(10)
         composeTestRule.waitForIdle()
@@ -415,6 +420,13 @@ class CometChatMessageInformationScreenshotTest {
         setContentWithReceipts(viewModel = createViewModel(createReceiptUsers(5)), rtl = true)
         composeTestRule.waitForIdle()
         composeTestRule.activity.captureWithPopups(roborazziOptions = RoborazziConfig.options())
+    }
+
+    /** Expands the half-open sheet to full height, so the end of a long list is inside the capture. */
+    private fun expandSheet() {
+        composeTestRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+            .performSemanticsAction(SemanticsActions.Expand)
+        composeTestRule.waitForIdle()
     }
 
     // ==================== Helper: Interaction Content ====================

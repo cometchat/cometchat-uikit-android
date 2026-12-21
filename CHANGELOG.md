@@ -3,6 +3,54 @@
 All notable changes to the CometChat UI Kit for Android are documented here.
 Each entry is generated from that release's pull-request description.
 
+## v6.4.2 (2026-12-21)
+
+# v6.4.2
+
+## New
+- Added a separate radius for each corner of a message bubble in both UI Kits. Set `topStartCornerRadius`, `topEndCornerRadius`, `bottomStartCornerRadius` and `bottomEndCornerRadius` on the incoming or outgoing `CometChatMessageBubbleStyle`, or on the text, image, video, file, audio, deleted, sticker, poll, collaborative and meet-call bubble styles. A message type's value wins over the incoming or outgoing one, and start and end swap sides in RTL layouts.
+- Added theme attributes for these corners in the Views UI Kit, such as `cometchatMessageBubbleTopStartCornerRadius` on a message bubble style and `cometchatTextBubbleTopStartCornerRadius` on a text bubble style. On Android 12 and lower, content isn't clipped to a bubble whose corners differ, so images and videos can show past a large radius.
+- Added `onReactionOverflowClick` to `CometChatMessageList` in the Compose UI Kit, so an app can handle taps on the "+N" reactions chip itself. When it isn't set, the chip opens the reaction list, as in v6.4.1.
+- Added `messageOptionSheetStyle` to `CometChatMessageListStyle` in the Compose UI Kit. It styles the options card shown on long-press.
+- Added `messageBubbleStyle` to `CometChatMessageInformationStyle` in both UI Kits, and the `cometchatMessageInformationMessageBubbleStyle` attribute in the Views UI Kit. It styles the bubble in the message information sheet. When it isn't set, a sheet opened from the message list uses the list's outgoing bubble style.
+
+## Enhancements
+- Updated the long-press preview in both UI Kits to look like the message in the list, with the list's bubble styles and multi-attachment layout. It also hides reactions when the list does, and the Compose preview follows `hideReceipts` and `hideModerationView` too.
+- Updated the message information sheet in both UI Kits to use the message list's text formatters, so mentions and custom formatting look the same in both places.
+- Updated the message information sheet in the Compose UI Kit to open at half the screen height, like the Views UI Kit. Drag it up for full height.
+
+## Fixes
+- Fixed message type styles, such as `textBubbleStyle` and `imageBubbleStyle`, being ignored when set inside the incoming or outgoing bubble style in both UI Kits. This was introduced in v6.0.0. **An app that already sets these styles will look different after the update.**
+- Fixed `dateStyle`, `avatarStyle`, `reactionStyle` and `moderationViewStyle` being ignored on the incoming and outgoing bubble styles in the Compose UI Kit.
+- Fixed `messagePreviewStyle` on the incoming and outgoing bubble styles not reaching the quoted message in a reply. The Views UI Kit always ignored it, and the Compose UI Kit ignored it when the message also had a message type style.
+- Fixed a message type's background, border, corner radius, time, receipt, sender name and thread row styles not reaching the whole bubble in the Views UI Kit. A transparent background or border is drawn too.
+- Fixed sent bubbles styled with `CometChatMessageBubbleStyle.default(...)` in the Compose UI Kit drawing a pale bubble with white text that was hard to read. Colours left out now come from that side's default bubble, and message type styles built with `default(...)` no longer draw dark text on the default outgoing bubble. To keep a pale bubble, set `backgroundColor` and the text colours.
+- Fixed the "Edited" label keeping its default colour when the message text colour was changed. It now follows the text colour, unless `translatedTextColor` is set.
+- Fixed `linkPreviewStrokeWidth`, `linkPreviewStrokeColor`, `linkPreviewLinkColor`, `linkPreviewLinkStyle` and `separatorColor` on text bubbles, and `unselectedRadioButtonCornerRadius` on polls, having no effect in the Compose UI Kit.
+- Fixed `imageStrokeWidth` and `imageStrokeColor` on image bubbles, and `videoStrokeWidth`, `videoStrokeColor` and `maxGridWidth` on video bubbles, having no effect in the Compose UI Kit. They apply only when `enableMultipleAttachments` is `false` on `CometChatMessageList`; it is `true` by default.
+- Fixed the existing `messageOptionSheetStyle` and `messageInformationStyle` on `CometChatMessageListStyle` being ignored in the Views UI Kit. They now reach the long-press options card and the message information sheet.
+- Fixed the "New messages" separator ignoring `cometchatMessageListNewMessageIndicatorSeparatorColor`, `cometchatMessageListNewMessageIndicatorTextColor` and `cometchatMessageListNewMessageIndicatorTextAppearance` in the Views UI Kit.
+- Fixed file cards ignoring `cometchatFileBubbleFileDownloadIconTint` in the Views UI Kit.
+
+## Breaking Changes
+- Changed `CometChatMessageBubbleStyle.default(backgroundColor = Color.Unspecified)` in the Compose UI Kit. It now means "not set" and draws the default background instead of no background. Use `Color.Transparent` for a bubble with no background.
+
+```kotlin
+// Before
+CometChatMessageBubbleStyle.default(backgroundColor = Color.Unspecified)
+// After
+CometChatMessageBubbleStyle.default(backgroundColor = Color.Transparent)
+```
+
+- Changed the defaults of `backgroundColor` and `cornerRadius` on `CometChatMessageBubbleStyle` in the Views UI Kit from `0` and `0f` to `STYLE_NOT_SET` and `DIMENSION_NOT_SET`, which mean "not set". An incoming or outgoing style created in code without a background used to draw no bubble with square corners. It now draws that side's default background and corner radius. Set `backgroundColor` to `Color.TRANSPARENT` for a bubble with no background; its corners stay square unless you set `cornerRadius`. Code that reads `backgroundColor` or `cornerRadius` from such a style now gets the not-set value instead of `0` or `0f`.
+
+```kotlin
+// Before
+CometChatMessageBubbleStyle(strokeWidth = 2f, strokeColor = Color.GRAY)
+// After
+CometChatMessageBubbleStyle(backgroundColor = Color.TRANSPARENT, strokeWidth = 2f, strokeColor = Color.GRAY)
+```
+
 ## v6.4.1 (2026-12-03)
 
 # v6.4.1

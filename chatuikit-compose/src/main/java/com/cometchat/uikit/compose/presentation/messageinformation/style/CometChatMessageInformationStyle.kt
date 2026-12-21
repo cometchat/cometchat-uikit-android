@@ -7,6 +7,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cometchat.uikit.compose.presentation.shared.baseelements.avatar.CometChatAvatarStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
 import com.cometchat.uikit.compose.presentation.shared.receipts.CometChatReceiptsStyle
 import com.cometchat.uikit.compose.theme.CometChatTheme
 
@@ -39,6 +40,9 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @param messageReceiptStyle Style for receipt icons (USER view)
  * @param separatorColor Color for separator lines
  * @param separatorHeight Height of separator lines
+ * @param messageBubbleStyle Style for the message bubble shown above the receipts. The bubble is always
+ *   right-aligned, so this is applied as an outgoing bubble style. When null, a sheet opened from a message
+ *   list uses that list's outgoing bubble style, otherwise the default outgoing style.
  */
 @Immutable
 public data class CometChatMessageInformationStyle(
@@ -75,8 +79,113 @@ public data class CometChatMessageInformationStyle(
     
     // Separator styling
     val separatorColor: Color,
-    val separatorHeight: Dp
+    val separatorHeight: Dp,
+
+    // Bubble style for the message shown above the receipts (null falls back to the list's outgoing style)
+    val messageBubbleStyle: CometChatMessageBubbleStyle? = null
 ) {
+    /**
+     * Constructor without the `messageBubbleStyle` parameter. Kept for binary compatibility.
+     */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        backgroundColor: Color,
+        backgroundHighlightColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        titleTextStyle: TextStyle,
+        titleTextColor: Color,
+        itemNameTextStyle: TextStyle,
+        itemNameTextColor: Color,
+        itemReadTextStyle: TextStyle,
+        itemReadTextColor: Color,
+        itemReadDateTextStyle: TextStyle,
+        itemReadDateTextColor: Color,
+        itemDeliveredTextStyle: TextStyle,
+        itemDeliveredTextColor: Color,
+        itemDeliveredDateTextStyle: TextStyle,
+        itemDeliveredDateTextColor: Color,
+        itemAvatarStyle: CometChatAvatarStyle,
+        messageReceiptStyle: CometChatReceiptsStyle,
+        separatorColor: Color,
+        separatorHeight: Dp
+    ) : this(
+        backgroundColor = backgroundColor,
+        backgroundHighlightColor = backgroundHighlightColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        titleTextStyle = titleTextStyle,
+        titleTextColor = titleTextColor,
+        itemNameTextStyle = itemNameTextStyle,
+        itemNameTextColor = itemNameTextColor,
+        itemReadTextStyle = itemReadTextStyle,
+        itemReadTextColor = itemReadTextColor,
+        itemReadDateTextStyle = itemReadDateTextStyle,
+        itemReadDateTextColor = itemReadDateTextColor,
+        itemDeliveredTextStyle = itemDeliveredTextStyle,
+        itemDeliveredTextColor = itemDeliveredTextColor,
+        itemDeliveredDateTextStyle = itemDeliveredDateTextStyle,
+        itemDeliveredDateTextColor = itemDeliveredDateTextColor,
+        itemAvatarStyle = itemAvatarStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        separatorColor = separatorColor,
+        separatorHeight = separatorHeight,
+        messageBubbleStyle = null
+    )
+
+    /**
+     * `copy` without the `messageBubbleStyle` parameter. Kept for binary compatibility.
+     */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        backgroundColor: Color = this.backgroundColor,
+        backgroundHighlightColor: Color = this.backgroundHighlightColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        titleTextStyle: TextStyle = this.titleTextStyle,
+        titleTextColor: Color = this.titleTextColor,
+        itemNameTextStyle: TextStyle = this.itemNameTextStyle,
+        itemNameTextColor: Color = this.itemNameTextColor,
+        itemReadTextStyle: TextStyle = this.itemReadTextStyle,
+        itemReadTextColor: Color = this.itemReadTextColor,
+        itemReadDateTextStyle: TextStyle = this.itemReadDateTextStyle,
+        itemReadDateTextColor: Color = this.itemReadDateTextColor,
+        itemDeliveredTextStyle: TextStyle = this.itemDeliveredTextStyle,
+        itemDeliveredTextColor: Color = this.itemDeliveredTextColor,
+        itemDeliveredDateTextStyle: TextStyle = this.itemDeliveredDateTextStyle,
+        itemDeliveredDateTextColor: Color = this.itemDeliveredDateTextColor,
+        itemAvatarStyle: CometChatAvatarStyle = this.itemAvatarStyle,
+        messageReceiptStyle: CometChatReceiptsStyle = this.messageReceiptStyle,
+        separatorColor: Color = this.separatorColor,
+        separatorHeight: Dp = this.separatorHeight
+    ): CometChatMessageInformationStyle = CometChatMessageInformationStyle(
+        backgroundColor = backgroundColor,
+        backgroundHighlightColor = backgroundHighlightColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        titleTextStyle = titleTextStyle,
+        titleTextColor = titleTextColor,
+        itemNameTextStyle = itemNameTextStyle,
+        itemNameTextColor = itemNameTextColor,
+        itemReadTextStyle = itemReadTextStyle,
+        itemReadTextColor = itemReadTextColor,
+        itemReadDateTextStyle = itemReadDateTextStyle,
+        itemReadDateTextColor = itemReadDateTextColor,
+        itemDeliveredTextStyle = itemDeliveredTextStyle,
+        itemDeliveredTextColor = itemDeliveredTextColor,
+        itemDeliveredDateTextStyle = itemDeliveredDateTextStyle,
+        itemDeliveredDateTextColor = itemDeliveredDateTextColor,
+        itemAvatarStyle = itemAvatarStyle,
+        messageReceiptStyle = messageReceiptStyle,
+        separatorColor = separatorColor,
+        separatorHeight = separatorHeight,
+        messageBubbleStyle = this.messageBubbleStyle
+    )
+
     public companion object {
         /**
          * Creates a default CometChatMessageInformationStyle with values sourced from CometChatTheme.
@@ -122,7 +231,10 @@ public data class CometChatMessageInformationStyle(
             
             // Separator styling
             separatorColor: Color = CometChatTheme.colorScheme.strokeColorLight,
-            separatorHeight: Dp = 1.dp
+            separatorHeight: Dp = 1.dp,
+
+            // Bubble style for the message shown above the receipts
+            messageBubbleStyle: CometChatMessageBubbleStyle? = null
         ): CometChatMessageInformationStyle = CometChatMessageInformationStyle(
             backgroundColor = backgroundColor,
             backgroundHighlightColor = backgroundHighlightColor,
@@ -144,7 +256,60 @@ public data class CometChatMessageInformationStyle(
             itemAvatarStyle = itemAvatarStyle,
             messageReceiptStyle = messageReceiptStyle,
             separatorColor = separatorColor,
-            separatorHeight = separatorHeight
+            separatorHeight = separatorHeight,
+            messageBubbleStyle = messageBubbleStyle
+        )
+
+        /**
+         * `default` without the `messageBubbleStyle` parameter. Kept for binary compatibility.
+         */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            backgroundColor: Color = CometChatTheme.colorScheme.backgroundColor1,
+            backgroundHighlightColor: Color = CometChatTheme.colorScheme.backgroundColor2,
+            cornerRadius: Dp = 16.dp,
+            strokeWidth: Dp = 0.dp,
+            strokeColor: Color = CometChatTheme.colorScheme.strokeColorLight,
+            titleTextStyle: TextStyle = CometChatTheme.typography.heading2Bold,
+            titleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            itemNameTextStyle: TextStyle = CometChatTheme.typography.heading4Medium,
+            itemNameTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            itemReadTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            itemReadTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            itemReadDateTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            itemReadDateTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            itemDeliveredTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            itemDeliveredTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            itemDeliveredDateTextStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            itemDeliveredDateTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            itemAvatarStyle: CometChatAvatarStyle = CometChatAvatarStyle.default(),
+            messageReceiptStyle: CometChatReceiptsStyle = CometChatReceiptsStyle.default(),
+            separatorColor: Color = CometChatTheme.colorScheme.strokeColorLight,
+            separatorHeight: Dp = 1.dp
+        ): CometChatMessageInformationStyle = default(
+            backgroundColor = backgroundColor,
+            backgroundHighlightColor = backgroundHighlightColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            titleTextStyle = titleTextStyle,
+            titleTextColor = titleTextColor,
+            itemNameTextStyle = itemNameTextStyle,
+            itemNameTextColor = itemNameTextColor,
+            itemReadTextStyle = itemReadTextStyle,
+            itemReadTextColor = itemReadTextColor,
+            itemReadDateTextStyle = itemReadDateTextStyle,
+            itemReadDateTextColor = itemReadDateTextColor,
+            itemDeliveredTextStyle = itemDeliveredTextStyle,
+            itemDeliveredTextColor = itemDeliveredTextColor,
+            itemDeliveredDateTextStyle = itemDeliveredDateTextStyle,
+            itemDeliveredDateTextColor = itemDeliveredDateTextColor,
+            itemAvatarStyle = itemAvatarStyle,
+            messageReceiptStyle = messageReceiptStyle,
+            separatorColor = separatorColor,
+            separatorHeight = separatorHeight,
+            messageBubbleStyle = null
         )
     }
 }

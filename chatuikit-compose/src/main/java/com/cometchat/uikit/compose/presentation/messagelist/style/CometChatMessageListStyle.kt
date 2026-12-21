@@ -156,6 +156,8 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property meetCallBubbleStyle The style for meet call message bubbles, or null to use factory defaults.
  * @property actionBubbleStyle The style for action message bubbles, or null to use factory defaults.
  * @property callActionBubbleStyle The style for call action message bubbles, or null to use factory defaults.
+ * @property messageOptionSheetStyle The style for the options card shown when a message is long-pressed, or null to use
+ *   [CometChatMessagePopupMenuStyle.default].
  *
  * @see CometChatMessageList
  * @see CometChatMessageBubbleStyle
@@ -233,9 +235,381 @@ public data class CometChatMessageListStyle(
     val messageInformationStyle: CometChatMessageInformationStyle? = null,
     
     // Delete dialog style
-    val deleteDialogStyle: CometChatConfirmDialogStyle? = null
+    val deleteDialogStyle: CometChatConfirmDialogStyle? = null,
+
+    // Long-press options card style (null means CometChatMessagePopupMenuStyle.default())
+    val messageOptionSheetStyle: CometChatMessagePopupMenuStyle? = null
 ) {
+    /**
+     * Constructor without the `messageOptionSheetStyle` parameter. Kept for binary compatibility.
+     */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+    // Container
+    backgroundColor: Color,
+    cornerRadius: Dp,
+    strokeWidth: Dp,
+    strokeColor: Color,
+    
+    // Error state
+    errorStateTitleTextColor: Color,
+    errorStateTitleTextStyle: TextStyle,
+    errorStateSubtitleTextColor: Color,
+    errorStateSubtitleTextStyle: TextStyle,
+    
+    // Empty chat greeting
+    emptyChatGreetingTitleTextColor: Color,
+    emptyChatGreetingTitleTextStyle: TextStyle,
+    emptyChatGreetingSubtitleTextColor: Color,
+    emptyChatGreetingSubtitleTextStyle: TextStyle,
+    
+    // Date separator
+    dateSeparatorTextColor: Color,
+    dateSeparatorTextStyle: TextStyle,
+    dateSeparatorBackgroundColor: Color,
+    dateSeparatorCornerRadius: Dp,
+    dateSeparatorStrokeWidth: Dp,
+    dateSeparatorStrokeColor: Color,
+    
+    // New message indicator
+    newMessageIndicatorBackgroundColor: Color,
+    newMessageIndicatorTextColor: Color,
+    newMessageIndicatorTextStyle: TextStyle,
+    newMessageIndicatorCornerRadius: Dp,
+    newMessageIndicatorElevation: Dp,
+    newMessageIndicatorStrokeColor: Color,
+    newMessageIndicatorStrokeWidth: Dp,
+    newMessageIndicatorIconTint: Color,
+    newMessageIndicatorIconSize: Dp,
+    newMessageIndicatorPadding: Dp,
+    
+    // New messages separator (unread anchor indicator)
+    newMessagesSeparatorTextColor: Color,
+    newMessagesSeparatorTextStyle: TextStyle,
+    newMessagesSeparatorLineColor: Color,
+    newMessagesSeparatorLineHeight: Dp,
+    newMessagesSeparatorVerticalPadding: Dp,
+    
+    // Message bubble style (base style for all bubbles)
+    messageBubbleStyle: CometChatMessageBubbleStyle,
+    
+    // Incoming/outgoing bubble style objects
+    incomingMessageBubbleStyle: CometChatMessageBubbleStyle? = null,
+    outgoingMessageBubbleStyle: CometChatMessageBubbleStyle? = null,
+    
+    // Per-bubble-type styles (nullable — null means use factory defaults)
+    textBubbleStyle: CometChatTextBubbleStyle? = null,
+    imageBubbleStyle: CometChatImageBubbleStyle? = null,
+    videoBubbleStyle: CometChatVideoBubbleStyle? = null,
+    audioBubbleStyle: CometChatAudioBubbleStyle? = null,
+    fileBubbleStyle: CometChatFileBubbleStyle? = null,
+    deleteBubbleStyle: CometChatDeleteBubbleStyle? = null,
+    pollBubbleStyle: CometChatPollBubbleStyle? = null,
+    stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
+    collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
+    meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
+    actionBubbleStyle: CometChatActionBubbleStyle? = null,
+    callActionBubbleStyle: CometChatCallActionBubbleStyle? = null,
+    
+    // Message information style
+    messageInformationStyle: CometChatMessageInformationStyle? = null,
+    
+    // Delete dialog style
+    deleteDialogStyle: CometChatConfirmDialogStyle? = null
+    ) : this(
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        errorStateTitleTextColor = errorStateTitleTextColor,
+        errorStateTitleTextStyle = errorStateTitleTextStyle,
+        errorStateSubtitleTextColor = errorStateSubtitleTextColor,
+        errorStateSubtitleTextStyle = errorStateSubtitleTextStyle,
+        emptyChatGreetingTitleTextColor = emptyChatGreetingTitleTextColor,
+        emptyChatGreetingTitleTextStyle = emptyChatGreetingTitleTextStyle,
+        emptyChatGreetingSubtitleTextColor = emptyChatGreetingSubtitleTextColor,
+        emptyChatGreetingSubtitleTextStyle = emptyChatGreetingSubtitleTextStyle,
+        dateSeparatorTextColor = dateSeparatorTextColor,
+        dateSeparatorTextStyle = dateSeparatorTextStyle,
+        dateSeparatorBackgroundColor = dateSeparatorBackgroundColor,
+        dateSeparatorCornerRadius = dateSeparatorCornerRadius,
+        dateSeparatorStrokeWidth = dateSeparatorStrokeWidth,
+        dateSeparatorStrokeColor = dateSeparatorStrokeColor,
+        newMessageIndicatorBackgroundColor = newMessageIndicatorBackgroundColor,
+        newMessageIndicatorTextColor = newMessageIndicatorTextColor,
+        newMessageIndicatorTextStyle = newMessageIndicatorTextStyle,
+        newMessageIndicatorCornerRadius = newMessageIndicatorCornerRadius,
+        newMessageIndicatorElevation = newMessageIndicatorElevation,
+        newMessageIndicatorStrokeColor = newMessageIndicatorStrokeColor,
+        newMessageIndicatorStrokeWidth = newMessageIndicatorStrokeWidth,
+        newMessageIndicatorIconTint = newMessageIndicatorIconTint,
+        newMessageIndicatorIconSize = newMessageIndicatorIconSize,
+        newMessageIndicatorPadding = newMessageIndicatorPadding,
+        newMessagesSeparatorTextColor = newMessagesSeparatorTextColor,
+        newMessagesSeparatorTextStyle = newMessagesSeparatorTextStyle,
+        newMessagesSeparatorLineColor = newMessagesSeparatorLineColor,
+        newMessagesSeparatorLineHeight = newMessagesSeparatorLineHeight,
+        newMessagesSeparatorVerticalPadding = newMessagesSeparatorVerticalPadding,
+        messageBubbleStyle = messageBubbleStyle,
+        incomingMessageBubbleStyle = incomingMessageBubbleStyle,
+        outgoingMessageBubbleStyle = outgoingMessageBubbleStyle,
+        textBubbleStyle = textBubbleStyle,
+        imageBubbleStyle = imageBubbleStyle,
+        videoBubbleStyle = videoBubbleStyle,
+        audioBubbleStyle = audioBubbleStyle,
+        fileBubbleStyle = fileBubbleStyle,
+        deleteBubbleStyle = deleteBubbleStyle,
+        pollBubbleStyle = pollBubbleStyle,
+        stickerBubbleStyle = stickerBubbleStyle,
+        collaborativeBubbleStyle = collaborativeBubbleStyle,
+        meetCallBubbleStyle = meetCallBubbleStyle,
+        actionBubbleStyle = actionBubbleStyle,
+        callActionBubbleStyle = callActionBubbleStyle,
+        messageInformationStyle = messageInformationStyle,
+        deleteDialogStyle = deleteDialogStyle,
+        messageOptionSheetStyle = null
+    )
+
+    /**
+     * `copy` without the `messageOptionSheetStyle` parameter. Kept for binary compatibility.
+     */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        errorStateTitleTextColor: Color = this.errorStateTitleTextColor,
+        errorStateTitleTextStyle: TextStyle = this.errorStateTitleTextStyle,
+        errorStateSubtitleTextColor: Color = this.errorStateSubtitleTextColor,
+        errorStateSubtitleTextStyle: TextStyle = this.errorStateSubtitleTextStyle,
+        emptyChatGreetingTitleTextColor: Color = this.emptyChatGreetingTitleTextColor,
+        emptyChatGreetingTitleTextStyle: TextStyle = this.emptyChatGreetingTitleTextStyle,
+        emptyChatGreetingSubtitleTextColor: Color = this.emptyChatGreetingSubtitleTextColor,
+        emptyChatGreetingSubtitleTextStyle: TextStyle = this.emptyChatGreetingSubtitleTextStyle,
+        dateSeparatorTextColor: Color = this.dateSeparatorTextColor,
+        dateSeparatorTextStyle: TextStyle = this.dateSeparatorTextStyle,
+        dateSeparatorBackgroundColor: Color = this.dateSeparatorBackgroundColor,
+        dateSeparatorCornerRadius: Dp = this.dateSeparatorCornerRadius,
+        dateSeparatorStrokeWidth: Dp = this.dateSeparatorStrokeWidth,
+        dateSeparatorStrokeColor: Color = this.dateSeparatorStrokeColor,
+        newMessageIndicatorBackgroundColor: Color = this.newMessageIndicatorBackgroundColor,
+        newMessageIndicatorTextColor: Color = this.newMessageIndicatorTextColor,
+        newMessageIndicatorTextStyle: TextStyle = this.newMessageIndicatorTextStyle,
+        newMessageIndicatorCornerRadius: Dp = this.newMessageIndicatorCornerRadius,
+        newMessageIndicatorElevation: Dp = this.newMessageIndicatorElevation,
+        newMessageIndicatorStrokeColor: Color = this.newMessageIndicatorStrokeColor,
+        newMessageIndicatorStrokeWidth: Dp = this.newMessageIndicatorStrokeWidth,
+        newMessageIndicatorIconTint: Color = this.newMessageIndicatorIconTint,
+        newMessageIndicatorIconSize: Dp = this.newMessageIndicatorIconSize,
+        newMessageIndicatorPadding: Dp = this.newMessageIndicatorPadding,
+        newMessagesSeparatorTextColor: Color = this.newMessagesSeparatorTextColor,
+        newMessagesSeparatorTextStyle: TextStyle = this.newMessagesSeparatorTextStyle,
+        newMessagesSeparatorLineColor: Color = this.newMessagesSeparatorLineColor,
+        newMessagesSeparatorLineHeight: Dp = this.newMessagesSeparatorLineHeight,
+        newMessagesSeparatorVerticalPadding: Dp = this.newMessagesSeparatorVerticalPadding,
+        messageBubbleStyle: CometChatMessageBubbleStyle = this.messageBubbleStyle,
+        incomingMessageBubbleStyle: CometChatMessageBubbleStyle? = this.incomingMessageBubbleStyle,
+        outgoingMessageBubbleStyle: CometChatMessageBubbleStyle? = this.outgoingMessageBubbleStyle,
+        textBubbleStyle: CometChatTextBubbleStyle? = this.textBubbleStyle,
+        imageBubbleStyle: CometChatImageBubbleStyle? = this.imageBubbleStyle,
+        videoBubbleStyle: CometChatVideoBubbleStyle? = this.videoBubbleStyle,
+        audioBubbleStyle: CometChatAudioBubbleStyle? = this.audioBubbleStyle,
+        fileBubbleStyle: CometChatFileBubbleStyle? = this.fileBubbleStyle,
+        deleteBubbleStyle: CometChatDeleteBubbleStyle? = this.deleteBubbleStyle,
+        pollBubbleStyle: CometChatPollBubbleStyle? = this.pollBubbleStyle,
+        stickerBubbleStyle: CometChatStickerBubbleStyle? = this.stickerBubbleStyle,
+        collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = this.collaborativeBubbleStyle,
+        meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = this.meetCallBubbleStyle,
+        actionBubbleStyle: CometChatActionBubbleStyle? = this.actionBubbleStyle,
+        callActionBubbleStyle: CometChatCallActionBubbleStyle? = this.callActionBubbleStyle,
+        messageInformationStyle: CometChatMessageInformationStyle? = this.messageInformationStyle,
+        deleteDialogStyle: CometChatConfirmDialogStyle? = this.deleteDialogStyle
+    ): CometChatMessageListStyle = copy(
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        errorStateTitleTextColor = errorStateTitleTextColor,
+        errorStateTitleTextStyle = errorStateTitleTextStyle,
+        errorStateSubtitleTextColor = errorStateSubtitleTextColor,
+        errorStateSubtitleTextStyle = errorStateSubtitleTextStyle,
+        emptyChatGreetingTitleTextColor = emptyChatGreetingTitleTextColor,
+        emptyChatGreetingTitleTextStyle = emptyChatGreetingTitleTextStyle,
+        emptyChatGreetingSubtitleTextColor = emptyChatGreetingSubtitleTextColor,
+        emptyChatGreetingSubtitleTextStyle = emptyChatGreetingSubtitleTextStyle,
+        dateSeparatorTextColor = dateSeparatorTextColor,
+        dateSeparatorTextStyle = dateSeparatorTextStyle,
+        dateSeparatorBackgroundColor = dateSeparatorBackgroundColor,
+        dateSeparatorCornerRadius = dateSeparatorCornerRadius,
+        dateSeparatorStrokeWidth = dateSeparatorStrokeWidth,
+        dateSeparatorStrokeColor = dateSeparatorStrokeColor,
+        newMessageIndicatorBackgroundColor = newMessageIndicatorBackgroundColor,
+        newMessageIndicatorTextColor = newMessageIndicatorTextColor,
+        newMessageIndicatorTextStyle = newMessageIndicatorTextStyle,
+        newMessageIndicatorCornerRadius = newMessageIndicatorCornerRadius,
+        newMessageIndicatorElevation = newMessageIndicatorElevation,
+        newMessageIndicatorStrokeColor = newMessageIndicatorStrokeColor,
+        newMessageIndicatorStrokeWidth = newMessageIndicatorStrokeWidth,
+        newMessageIndicatorIconTint = newMessageIndicatorIconTint,
+        newMessageIndicatorIconSize = newMessageIndicatorIconSize,
+        newMessageIndicatorPadding = newMessageIndicatorPadding,
+        newMessagesSeparatorTextColor = newMessagesSeparatorTextColor,
+        newMessagesSeparatorTextStyle = newMessagesSeparatorTextStyle,
+        newMessagesSeparatorLineColor = newMessagesSeparatorLineColor,
+        newMessagesSeparatorLineHeight = newMessagesSeparatorLineHeight,
+        newMessagesSeparatorVerticalPadding = newMessagesSeparatorVerticalPadding,
+        messageBubbleStyle = messageBubbleStyle,
+        incomingMessageBubbleStyle = incomingMessageBubbleStyle,
+        outgoingMessageBubbleStyle = outgoingMessageBubbleStyle,
+        textBubbleStyle = textBubbleStyle,
+        imageBubbleStyle = imageBubbleStyle,
+        videoBubbleStyle = videoBubbleStyle,
+        audioBubbleStyle = audioBubbleStyle,
+        fileBubbleStyle = fileBubbleStyle,
+        deleteBubbleStyle = deleteBubbleStyle,
+        pollBubbleStyle = pollBubbleStyle,
+        stickerBubbleStyle = stickerBubbleStyle,
+        collaborativeBubbleStyle = collaborativeBubbleStyle,
+        meetCallBubbleStyle = meetCallBubbleStyle,
+        actionBubbleStyle = actionBubbleStyle,
+        callActionBubbleStyle = callActionBubbleStyle,
+        messageInformationStyle = messageInformationStyle,
+        deleteDialogStyle = deleteDialogStyle,
+        messageOptionSheetStyle = this.messageOptionSheetStyle
+    )
+
     public companion object {
+        /**
+         * `default` without the `messageOptionSheetStyle` parameter. Kept for binary compatibility.
+         */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            // Container
+            backgroundColor: Color = CometChatTheme.colorScheme.backgroundColor3,
+            cornerRadius: Dp = 0.dp,
+            strokeWidth: Dp = 0.dp,
+            strokeColor: Color = Color.Transparent,
+            
+            // Error state
+            errorStateTitleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            errorStateTitleTextStyle: TextStyle = CometChatTheme.typography.heading3Bold,
+            errorStateSubtitleTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            errorStateSubtitleTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
+            
+            // Empty chat greeting
+            emptyChatGreetingTitleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            emptyChatGreetingTitleTextStyle: TextStyle = CometChatTheme.typography.heading2Bold,
+            emptyChatGreetingSubtitleTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            emptyChatGreetingSubtitleTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
+            
+            // Date separator
+            dateSeparatorTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            dateSeparatorTextStyle: TextStyle = CometChatTheme.typography.caption1Medium,
+            dateSeparatorBackgroundColor: Color = CometChatTheme.colorScheme.backgroundColor2,
+            dateSeparatorCornerRadius: Dp = 4.dp,
+            dateSeparatorStrokeWidth: Dp = 1.dp,
+            dateSeparatorStrokeColor: Color = CometChatTheme.colorScheme.strokeColorDark,
+            
+            // New message indicator
+            newMessageIndicatorBackgroundColor: Color = CometChatTheme.colorScheme.backgroundColor1,
+            newMessageIndicatorTextColor: Color = CometChatTheme.colorScheme.textColorWhite,
+            newMessageIndicatorTextStyle: TextStyle = CometChatTheme.typography.caption1Medium,
+            newMessageIndicatorCornerRadius: Dp = 28.dp,
+            newMessageIndicatorElevation: Dp = 8.dp,
+            newMessageIndicatorStrokeColor: Color = CometChatTheme.colorScheme.strokeColorLight,
+            newMessageIndicatorStrokeWidth: Dp = 1.dp,
+            newMessageIndicatorIconTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            newMessageIndicatorIconSize: Dp = 24.dp,
+            newMessageIndicatorPadding: Dp = 12.dp,
+            
+            // New messages separator (unread anchor indicator)
+            newMessagesSeparatorTextColor: Color = CometChatTheme.colorScheme.errorColor,
+            newMessagesSeparatorTextStyle: TextStyle = CometChatTheme.typography.caption1Medium,
+            newMessagesSeparatorLineColor: Color = CometChatTheme.colorScheme.errorColor,
+            newMessagesSeparatorLineHeight: Dp = 1.dp,
+            newMessagesSeparatorVerticalPadding: Dp = 8.dp,
+            
+            // Message bubble style (base style for all bubbles)
+            messageBubbleStyle: CometChatMessageBubbleStyle = CometChatMessageBubbleStyle.default(),
+            
+            // Incoming/outgoing bubble style objects
+            incomingMessageBubbleStyle: CometChatMessageBubbleStyle? = null,
+            outgoingMessageBubbleStyle: CometChatMessageBubbleStyle? = null,
+            
+            // Per-bubble-type styles (nullable — null means use factory defaults)
+            textBubbleStyle: CometChatTextBubbleStyle? = null,
+            imageBubbleStyle: CometChatImageBubbleStyle? = null,
+            videoBubbleStyle: CometChatVideoBubbleStyle? = null,
+            audioBubbleStyle: CometChatAudioBubbleStyle? = null,
+            fileBubbleStyle: CometChatFileBubbleStyle? = null,
+            deleteBubbleStyle: CometChatDeleteBubbleStyle? = null,
+            pollBubbleStyle: CometChatPollBubbleStyle? = null,
+            stickerBubbleStyle: CometChatStickerBubbleStyle? = null,
+            collaborativeBubbleStyle: CometChatCollaborativeBubbleStyle? = null,
+            meetCallBubbleStyle: CometChatMeetCallBubbleStyle? = null,
+            actionBubbleStyle: CometChatActionBubbleStyle? = null,
+            callActionBubbleStyle: CometChatCallActionBubbleStyle? = null,
+            
+            // Message information style
+            messageInformationStyle: CometChatMessageInformationStyle? = null,
+            
+            // Delete dialog style
+            deleteDialogStyle: CometChatConfirmDialogStyle? = null
+        ): CometChatMessageListStyle = default(
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            errorStateTitleTextColor = errorStateTitleTextColor,
+            errorStateTitleTextStyle = errorStateTitleTextStyle,
+            errorStateSubtitleTextColor = errorStateSubtitleTextColor,
+            errorStateSubtitleTextStyle = errorStateSubtitleTextStyle,
+            emptyChatGreetingTitleTextColor = emptyChatGreetingTitleTextColor,
+            emptyChatGreetingTitleTextStyle = emptyChatGreetingTitleTextStyle,
+            emptyChatGreetingSubtitleTextColor = emptyChatGreetingSubtitleTextColor,
+            emptyChatGreetingSubtitleTextStyle = emptyChatGreetingSubtitleTextStyle,
+            dateSeparatorTextColor = dateSeparatorTextColor,
+            dateSeparatorTextStyle = dateSeparatorTextStyle,
+            dateSeparatorBackgroundColor = dateSeparatorBackgroundColor,
+            dateSeparatorCornerRadius = dateSeparatorCornerRadius,
+            dateSeparatorStrokeWidth = dateSeparatorStrokeWidth,
+            dateSeparatorStrokeColor = dateSeparatorStrokeColor,
+            newMessageIndicatorBackgroundColor = newMessageIndicatorBackgroundColor,
+            newMessageIndicatorTextColor = newMessageIndicatorTextColor,
+            newMessageIndicatorTextStyle = newMessageIndicatorTextStyle,
+            newMessageIndicatorCornerRadius = newMessageIndicatorCornerRadius,
+            newMessageIndicatorElevation = newMessageIndicatorElevation,
+            newMessageIndicatorStrokeColor = newMessageIndicatorStrokeColor,
+            newMessageIndicatorStrokeWidth = newMessageIndicatorStrokeWidth,
+            newMessageIndicatorIconTint = newMessageIndicatorIconTint,
+            newMessageIndicatorIconSize = newMessageIndicatorIconSize,
+            newMessageIndicatorPadding = newMessageIndicatorPadding,
+            newMessagesSeparatorTextColor = newMessagesSeparatorTextColor,
+            newMessagesSeparatorTextStyle = newMessagesSeparatorTextStyle,
+            newMessagesSeparatorLineColor = newMessagesSeparatorLineColor,
+            newMessagesSeparatorLineHeight = newMessagesSeparatorLineHeight,
+            newMessagesSeparatorVerticalPadding = newMessagesSeparatorVerticalPadding,
+            messageBubbleStyle = messageBubbleStyle,
+            incomingMessageBubbleStyle = incomingMessageBubbleStyle,
+            outgoingMessageBubbleStyle = outgoingMessageBubbleStyle,
+            textBubbleStyle = textBubbleStyle,
+            imageBubbleStyle = imageBubbleStyle,
+            videoBubbleStyle = videoBubbleStyle,
+            audioBubbleStyle = audioBubbleStyle,
+            fileBubbleStyle = fileBubbleStyle,
+            deleteBubbleStyle = deleteBubbleStyle,
+            pollBubbleStyle = pollBubbleStyle,
+            stickerBubbleStyle = stickerBubbleStyle,
+            collaborativeBubbleStyle = collaborativeBubbleStyle,
+            meetCallBubbleStyle = meetCallBubbleStyle,
+            actionBubbleStyle = actionBubbleStyle,
+            callActionBubbleStyle = callActionBubbleStyle,
+            messageInformationStyle = messageInformationStyle,
+            deleteDialogStyle = deleteDialogStyle
+        )
+
         /**
          * Creates a default message list style using CometChat theme tokens.
          *
@@ -290,6 +664,8 @@ public data class CometChatMessageListStyle(
          * @param meetCallBubbleStyle The meet call bubble style, defaults to null (use factory defaults)
          * @param actionBubbleStyle The action bubble style, defaults to null (use factory defaults)
          * @param callActionBubbleStyle The call action bubble style, defaults to null (use factory defaults)
+         * @param messageOptionSheetStyle The long-press options card style, defaults to null (use
+         *   [CometChatMessagePopupMenuStyle.default])
          * @return A new [CometChatMessageListStyle] instance
          */
         @Composable
@@ -364,7 +740,10 @@ public data class CometChatMessageListStyle(
             messageInformationStyle: CometChatMessageInformationStyle? = null,
             
             // Delete dialog style
-            deleteDialogStyle: CometChatConfirmDialogStyle? = null
+            deleteDialogStyle: CometChatConfirmDialogStyle? = null,
+
+            // Long-press options card style
+            messageOptionSheetStyle: CometChatMessagePopupMenuStyle? = null
         ): CometChatMessageListStyle = CometChatMessageListStyle(
             backgroundColor = backgroundColor,
             cornerRadius = cornerRadius,
@@ -415,7 +794,8 @@ public data class CometChatMessageListStyle(
             actionBubbleStyle = actionBubbleStyle,
             callActionBubbleStyle = callActionBubbleStyle,
             messageInformationStyle = messageInformationStyle,
-            deleteDialogStyle = deleteDialogStyle
+            deleteDialogStyle = deleteDialogStyle,
+            messageOptionSheetStyle = messageOptionSheetStyle
         )
     }
 }

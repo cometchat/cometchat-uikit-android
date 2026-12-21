@@ -79,6 +79,7 @@ import com.cometchat.uikit.compose.presentation.shared.mentions.MentionText
 import com.cometchat.uikit.compose.presentation.shared.mentions.MentionTextStyle
 import com.cometchat.uikit.compose.presentation.shared.mentions.hasMentions
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatTextBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.isDefault
 import com.cometchat.uikit.compose.theme.CometChatTheme
 import com.cometchat.uikit.compose.theme.cometchatFontBold
 import org.json.JSONObject
@@ -264,13 +265,36 @@ public fun CometChatTextBubble(
                 Text(
                     text = stringResource(R.string.cometchat_edited),
                     style = style.translatedTextStyle,
-                    color = style.translatedTextColor,
+                    color = resolveEditedLabelColor(
+                        style,
+                        if (alignment == UIKitConstants.MessageBubbleAlignment.RIGHT) CometChatTextBubbleStyle.outgoing()
+                        else CometChatTextBubbleStyle.incoming()
+                    ),
                     modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
                 )
             }
         }
     }
 }
+
+/**
+ * Colour of the "Edited" label. It is drawn with `translatedTextColor`, whose outgoing default is
+ * white — invisible once a developer gives the bubble a light background and a dark `textColor`.
+ * So when the app left `translatedTextColor` out but changed `textColor`, the label follows the text
+ * colour (dimmed). A `translatedTextColor` the app set always wins.
+ */
+internal fun resolveEditedLabelColor(
+    style: CometChatTextBubbleStyle,
+    defaults: CometChatTextBubbleStyle
+): Color =
+    if (
+        style.isDefault(CometChatTextBubbleStyle::translatedTextColor) &&
+        style.textColor != defaults.textColor
+    ) {
+        style.textColor.copy(alpha = 0.7f)
+    } else {
+        style.translatedTextColor
+    }
 
 /**
  * Displays a link preview card with image, title, description, and URL.
@@ -288,6 +312,12 @@ private fun LinkPreviewSection(
             .background(
                 color = style.linkPreviewBackgroundColor,
                 shape = RoundedCornerShape(style.linkPreviewCornerRadius)
+            )
+            .then(
+                if (style.linkPreviewStrokeWidth > 0.dp) Modifier.border(
+                    style.linkPreviewStrokeWidth, style.linkPreviewStrokeColor,
+                    RoundedCornerShape(style.linkPreviewCornerRadius)
+                ) else Modifier
             )
             .clip(RoundedCornerShape(style.linkPreviewCornerRadius))
     ) {
@@ -346,13 +376,16 @@ private fun LinkPreviewSection(
             )
         }
 
-        // URL
+        // URL: linkPreviewLinkColor / linkPreviewLinkStyle when the developer changed them,
+        // otherwise the bubble's link colour and the description style as before.
+        val previewDefaults = CometChatTextBubbleStyle.default()
         Text(
             text = linkPreview.url,
-            style = style.linkPreviewDescriptionStyle.copy(
+            style = (if (style.linkPreviewLinkStyle != previewDefaults.linkPreviewLinkStyle) style.linkPreviewLinkStyle
+                else style.linkPreviewDescriptionStyle).copy(
                 textDecoration = TextDecoration.Underline
             ),
-            color = style.linkColor,
+            color = if (style.isDefault(CometChatTextBubbleStyle::linkPreviewLinkColor)) style.linkColor else style.linkPreviewLinkColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -371,8 +404,10 @@ private fun TranslationSection(
     Column(
         modifier = Modifier.padding(horizontal = 12.dp)
     ) {
+        // separatorColor when the developer changed it, otherwise the translated-text tint.
         HorizontalDivider(
-            color = style.translatedTextColor.copy(alpha = 0.3f),
+            color = if (style.separatorColor != CometChatTextBubbleStyle.default().separatorColor) style.separatorColor
+                else style.translatedTextColor.copy(alpha = 0.3f),
             thickness = 1.dp
         )
 

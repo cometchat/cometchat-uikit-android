@@ -107,7 +107,10 @@ class ReactionOverflowChipTest {
             Result.failure(UnsupportedOperationException())
     }
 
-    private fun setList(onAddMoreReactionsClick: ((BaseMessage) -> Unit)? = null) {
+    private fun setList(
+        onAddMoreReactionsClick: ((BaseMessage) -> Unit)? = null,
+        onReactionOverflowClick: ((BaseMessage) -> Unit)? = null,
+    ) {
         val vm = viewModel()
         ViewModelProvider(
             composeRule.activity,
@@ -121,6 +124,7 @@ class ReactionOverflowChipTest {
                     autoFetch = false,
                     disableReceipt = true,
                     onAddMoreReactionsClick = onAddMoreReactionsClick,
+                    onReactionOverflowClick = onReactionOverflowClick,
                 )
             }
         }
@@ -147,6 +151,26 @@ class ReactionOverflowChipTest {
         composeRule.waitForIdle()
 
         assertTrue("\"All\" tab is selected after tapping \"+2\"", tabSelected("All", emojis.size))
+    }
+
+    // A custom onReactionOverflowClick replaces what "+N" does: it is called with the message,
+    // the reaction list stays closed, and onAddMoreReactionsClick is not involved.
+    @Test
+    fun overflowChip_customHandlerReplacesDefault() {
+        val overflowCalls = mutableListOf<BaseMessage>()
+        val addMoreCalls = mutableListOf<BaseMessage>()
+        setList(
+            onAddMoreReactionsClick = { addMoreCalls += it },
+            onReactionOverflowClick = { overflowCalls += it },
+        )
+
+        composeRule.onNodeWithText("+2", substring = true).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("onReactionOverflowClick calls", 1, overflowCalls.size)
+        assertEquals(1L, overflowCalls.single().id)
+        assertTrue("onAddMoreReactionsClick must not fire for \"+N\"", addMoreCalls.isEmpty())
+        assertTrue("reaction list must not open when a custom handler is set", !reactionListShown())
     }
 
     // AC4: the add-reaction button still calls onAddMoreReactionsClick and opens no reaction list.

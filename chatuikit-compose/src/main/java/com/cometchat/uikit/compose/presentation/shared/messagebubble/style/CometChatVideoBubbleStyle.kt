@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -56,6 +57,13 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
+ * @param defaultColors Recorded by the UI Kit. Leave it out
  */
 @Immutable
 public data class CometChatVideoBubbleStyle(
@@ -85,7 +93,13 @@ public data class CometChatVideoBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP,
+    internal override val defaultColors: DefaultColors = DefaultColors.None
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -98,11 +112,138 @@ public data class CometChatVideoBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        videoCornerRadius: Dp,
+        videoStrokeWidth: Dp,
+        videoStrokeColor: Color,
+        playIconTint: Color,
+        playIconBackgroundColor: Color,
+        progressIndicatorColor: Color,
+        captionTextColor: Color,
+        captionTextStyle: TextStyle,
+        gridSpacing: Dp,
+        maxGridWidth: Dp,
+        moreOverlayBackgroundColor: Color,
+        moreOverlayTextColor: Color,
+        moreOverlayTextStyle: TextStyle,
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        videoCornerRadius = videoCornerRadius,
+        videoStrokeWidth = videoStrokeWidth,
+        videoStrokeColor = videoStrokeColor,
+        playIconTint = playIconTint,
+        playIconBackgroundColor = playIconBackgroundColor,
+        progressIndicatorColor = progressIndicatorColor,
+        captionTextColor = captionTextColor,
+        captionTextStyle = captionTextStyle,
+        gridSpacing = gridSpacing,
+        maxGridWidth = maxGridWidth,
+        moreOverlayBackgroundColor = moreOverlayBackgroundColor,
+        moreOverlayTextColor = moreOverlayTextColor,
+        moreOverlayTextStyle = moreOverlayTextStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        videoCornerRadius: Dp = this.videoCornerRadius,
+        videoStrokeWidth: Dp = this.videoStrokeWidth,
+        videoStrokeColor: Color = this.videoStrokeColor,
+        playIconTint: Color = this.playIconTint,
+        playIconBackgroundColor: Color = this.playIconBackgroundColor,
+        progressIndicatorColor: Color = this.progressIndicatorColor,
+        captionTextColor: Color = this.captionTextColor,
+        captionTextStyle: TextStyle = this.captionTextStyle,
+        gridSpacing: Dp = this.gridSpacing,
+        maxGridWidth: Dp = this.maxGridWidth,
+        moreOverlayBackgroundColor: Color = this.moreOverlayBackgroundColor,
+        moreOverlayTextColor: Color = this.moreOverlayTextColor,
+        moreOverlayTextStyle: TextStyle = this.moreOverlayTextStyle,
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatVideoBubbleStyle = CometChatVideoBubbleStyle(
+        videoCornerRadius = videoCornerRadius,
+        videoStrokeWidth = videoStrokeWidth,
+        videoStrokeColor = videoStrokeColor,
+        playIconTint = playIconTint,
+        playIconBackgroundColor = playIconBackgroundColor,
+        progressIndicatorColor = progressIndicatorColor,
+        captionTextColor = captionTextColor,
+        captionTextStyle = captionTextStyle,
+        gridSpacing = gridSpacing,
+        maxGridWidth = maxGridWidth,
+        moreOverlayBackgroundColor = moreOverlayBackgroundColor,
+        moreOverlayTextColor = moreOverlayTextColor,
+        moreOverlayTextStyle = moreOverlayTextStyle,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius,
+        defaultColors = this.defaultColors
+    )
+
     public companion object {
         /**
          * Creates a default video bubble style using CometChat theme tokens.
+         *
+         * Colors left at [Color.Unspecified] use the theme's default.
          *
          * @param videoCornerRadius The corner radius of video thumbnails
          * @param videoStrokeWidth The stroke width of video thumbnail borders
@@ -127,6 +268,11 @@ public data class CometChatVideoBubbleStyle(
          * @param threadIndicatorTextColor The color of thread indicator text
          * @param threadIndicatorTextStyle The text style for thread indicator
          * @param threadIndicatorIconTint The tint color of thread indicator icon
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatVideoBubbleStyle] instance with default values
          */
         @Composable
@@ -136,9 +282,9 @@ public data class CometChatVideoBubbleStyle(
             videoStrokeWidth: Dp = 0.dp,
             videoStrokeColor: Color = Color.Transparent,
             playIconTint: Color = Color.White,
-            playIconBackgroundColor: Color = CometChatTheme.colorScheme.primary,
+            playIconBackgroundColor: Color = Color.Unspecified,
             progressIndicatorColor: Color = CometChatTheme.colorScheme.iconTintSecondary,
-            captionTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            captionTextColor: Color = Color.Unspecified,
             captionTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
             gridSpacing: Dp = 2.dp,
             maxGridWidth: Dp = 240.dp,
@@ -157,8 +303,78 @@ public data class CometChatVideoBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatVideoBubbleStyle = CometChatVideoBubbleStyle(
+            videoCornerRadius = videoCornerRadius,
+            videoStrokeWidth = videoStrokeWidth,
+            videoStrokeColor = videoStrokeColor,
+            playIconTint = playIconTint,
+            playIconBackgroundColor = playIconBackgroundColor.takeOrElse { CometChatTheme.colorScheme.primary },
+            progressIndicatorColor = progressIndicatorColor,
+            captionTextColor = captionTextColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            captionTextStyle = captionTextStyle,
+            gridSpacing = gridSpacing,
+            maxGridWidth = maxGridWidth,
+            moreOverlayBackgroundColor = moreOverlayBackgroundColor,
+            moreOverlayTextColor = moreOverlayTextColor,
+            moreOverlayTextStyle = moreOverlayTextStyle,
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsLeftBy(
+                CometChatVideoBubbleStyle::playIconBackgroundColor to playIconBackgroundColor,
+                CometChatVideoBubbleStyle::captionTextColor to captionTextColor
+            ))
+        }
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            videoCornerRadius: Dp = 8.dp,
+            videoStrokeWidth: Dp = 0.dp,
+            videoStrokeColor: Color = Color.Transparent,
+            playIconTint: Color = Color.White,
+            playIconBackgroundColor: Color = Color.Unspecified,
+            progressIndicatorColor: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            captionTextColor: Color = Color.Unspecified,
+            captionTextStyle: TextStyle = CometChatTheme.typography.bodyRegular,
+            gridSpacing: Dp = 2.dp,
+            maxGridWidth: Dp = 240.dp,
+            moreOverlayBackgroundColor: Color = Color.Black.copy(alpha = 0.6f),
+            moreOverlayTextColor: Color = Color.White,
+            moreOverlayTextStyle: TextStyle = CometChatTheme.typography.heading2Bold,
+            backgroundColor: Color = UNSET_COLOR,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatVideoBubbleStyle = default(
             videoCornerRadius = videoCornerRadius,
             videoStrokeWidth = videoStrokeWidth,
             videoStrokeColor = videoStrokeColor,
@@ -183,7 +399,11 @@ public data class CometChatVideoBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**
@@ -209,6 +429,11 @@ public data class CometChatVideoBubbleStyle(
         @Composable
         public fun outgoing(): CometChatVideoBubbleStyle = default(
             captionTextColor = Color.White
-        )
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsWith(
+                CometChatVideoBubbleStyle::playIconBackgroundColor,
+                CometChatVideoBubbleStyle::captionTextColor
+            ))
+        }
     }
 }

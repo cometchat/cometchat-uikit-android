@@ -45,6 +45,12 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
  */
 @Immutable
 public data class CometChatStickerBubbleStyle(
@@ -61,7 +67,12 @@ public data class CometChatStickerBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -74,8 +85,80 @@ public data class CometChatStickerBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatStickerBubbleStyle = CometChatStickerBubbleStyle(
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius
+    )
+
     public companion object {
         /**
          * Creates a default sticker bubble style using CometChat theme tokens.
@@ -92,6 +175,11 @@ public data class CometChatStickerBubbleStyle(
          * @param threadIndicatorTextColor The color of thread indicator text
          * @param threadIndicatorTextStyle The text style for thread indicator
          * @param threadIndicatorIconTint The tint color of thread indicator icon
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatStickerBubbleStyle] instance with default values
          */
         @Composable
@@ -109,7 +197,11 @@ public data class CometChatStickerBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatStickerBubbleStyle = CometChatStickerBubbleStyle(
             backgroundColor = backgroundColor,
             cornerRadius = cornerRadius,
@@ -122,7 +214,46 @@ public data class CometChatStickerBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        )
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            backgroundColor: Color = Color.Transparent,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatStickerBubbleStyle = default(
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**

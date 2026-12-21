@@ -33,7 +33,8 @@ internal val UNSET_PADDING: PaddingValues = object : PaddingValues {
  *
  * For each CommonProperty (backgroundColor, cornerRadius, strokeWidth, strokeColor,
  * padding, senderNameTextColor, senderNameTextStyle, threadIndicatorTextColor,
- * threadIndicatorTextStyle, threadIndicatorIconTint, timestampTextColor, timestampTextStyle):
+ * threadIndicatorTextStyle, threadIndicatorIconTint, timestampTextColor, timestampTextStyle, and the four
+ * per-corner radii on the types that take them):
  * - If the bubble-specific value is a sentinel (unset), use the base value.
  * - If the bubble-specific value is explicitly set, use that value.
  *
@@ -65,6 +66,10 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
     val mergedThreadIcon = if (bubbleStyle.threadIndicatorIconTint == UNSET_COLOR) base.threadIndicatorIconTint else bubbleStyle.threadIndicatorIconTint
     val mergedTimestampColor = if (bubbleStyle.timestampTextColor == UNSET_COLOR) base.timestampTextColor else bubbleStyle.timestampTextColor
     val mergedTimestampStyle = if (bubbleStyle.timestampTextStyle == UNSET_TEXT_STYLE) base.timestampTextStyle else bubbleStyle.timestampTextStyle
+    val mergedTopStart = bubbleStyle.topStartCornerRadius.orElse(base.topStartCornerRadius)
+    val mergedTopEnd = bubbleStyle.topEndCornerRadius.orElse(base.topEndCornerRadius)
+    val mergedBottomStart = bubbleStyle.bottomStartCornerRadius.orElse(base.bottomStartCornerRadius)
+    val mergedBottomEnd = bubbleStyle.bottomEndCornerRadius.orElse(base.bottomEndCornerRadius)
 
     return when (bubbleStyle) {
         is CometChatTextBubbleStyle -> bubbleStyle.copy(
@@ -79,7 +84,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatImageBubbleStyle -> bubbleStyle.copy(
@@ -94,7 +103,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatImagesBubbleStyle -> bubbleStyle.copy(
@@ -169,7 +182,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatAudioBubbleStyle -> bubbleStyle.copy(
@@ -184,7 +201,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatFileBubbleStyle -> bubbleStyle.copy(
@@ -199,7 +220,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatDeleteBubbleStyle -> bubbleStyle.copy(
@@ -214,7 +239,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatActionBubbleStyle -> bubbleStyle.copy(
@@ -259,7 +288,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatPollBubbleStyle -> bubbleStyle.copy(
@@ -274,7 +307,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatStickerBubbleStyle -> bubbleStyle.copy(
@@ -289,7 +326,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         is CometChatCollaborativeBubbleStyle -> bubbleStyle.copy(
@@ -304,7 +345,11 @@ public fun <T : CometChatMessageBubbleStyle> mergeWithBase(
             threadIndicatorTextStyle = mergedThreadStyle,
             threadIndicatorIconTint = mergedThreadIcon,
             timestampTextColor = mergedTimestampColor,
-            timestampTextStyle = mergedTimestampStyle
+            timestampTextStyle = mergedTimestampStyle,
+            topStartCornerRadius = mergedTopStart,
+            topEndCornerRadius = mergedTopEnd,
+            bottomStartCornerRadius = mergedBottomStart,
+            bottomEndCornerRadius = mergedBottomEnd
         ) as T
 
         else -> bubbleStyle // Unknown type, return as-is

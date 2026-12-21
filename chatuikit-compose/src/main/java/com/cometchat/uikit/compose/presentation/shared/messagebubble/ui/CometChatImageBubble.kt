@@ -362,6 +362,7 @@ private fun SingleImageView(
         modifier = Modifier
             .fillMaxWidth()
             .height(224.dp)
+            .mediaStroke(style.imageStrokeWidth, style.imageStrokeColor, style.imageCornerRadius)
             .clip(RoundedCornerShape(style.imageCornerRadius))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -578,6 +579,7 @@ private fun GridImageItem(
     Box(
         modifier = modifier
             .aspectRatio(1f)
+            .mediaStroke(style.imageStrokeWidth, style.imageStrokeColor, style.imageCornerRadius)
             .clip(RoundedCornerShape(style.imageCornerRadius))
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },

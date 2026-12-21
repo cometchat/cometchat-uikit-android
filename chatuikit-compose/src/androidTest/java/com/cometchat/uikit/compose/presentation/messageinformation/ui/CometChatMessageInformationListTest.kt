@@ -3,9 +3,13 @@ package com.cometchat.uikit.compose.presentation.messageinformation.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.exceptions.CometChatException
 import com.cometchat.chat.models.BaseMessage
@@ -18,6 +22,7 @@ import com.cometchat.uikit.compose.theme.lightColorScheme
 import com.cometchat.uikit.core.data.datasource.MessageReceiptEventListener
 import com.cometchat.uikit.core.domain.repository.MessageInformationRepository
 import com.cometchat.uikit.core.viewmodel.CometChatMessageInformationViewModel
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -231,4 +236,60 @@ class CometChatMessageInformationListTest {
         composeTestRule.onNodeWithText("Receipt Details").assertIsDisplayed()
         println("RESULT: Custom toolbar title 'Receipt Details' displayed ✅")
     }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // TEST 6: The sheet opens at half height and can be dragged to full height
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    @Test
+    fun sheet_opensAtHalfHeight_andDragsToFullHeight() {
+        showGroupSheet(receiptCount = 3)
+        val screenHeight = screenHeight()
+
+        val opened = titleTop()
+        assertTrue("title opened at $opened of $screenHeight", opened > screenHeight * 0.45f)
+
+        composeTestRule.onNodeWithText("Message Info").performTouchInput {
+            swipe(start = center, end = center.copy(y = center.y - visibleSize.height * 20), durationMillis = 300)
+        }
+        composeTestRule.waitForIdle()
+
+        val dragged = titleTop()
+        assertTrue("title ended at $dragged of $screenHeight", dragged < screenHeight * 0.2f)
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // TEST 7: Swiping a long list reaches the last receipt
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    @Test
+    fun longReceiptList_swipingReachesTheLastReceipt() {
+        showGroupSheet(receiptCount = 20)
+
+        repeat(10) {
+            composeTestRule.onNodeWithText("Message Info").assertIsDisplayed()
+            composeTestRule.onNode(hasScrollToIndexAction()).performTouchInput {
+                swipe(start = topCenter.copy(y = 150f), end = topCenter.copy(y = -300f), durationMillis = 150)
+            }
+            composeTestRule.waitForIdle()
+        }
+
+        composeTestRule.onNodeWithText("User 20").assertIsDisplayed()
+    }
+
+    private fun showGroupSheet(receiptCount: Int) {
+        val viewModel = createViewModel(receipts = createMockReceipts(receiptCount, messageId = 100L))
+        composeTestRule.setContent {
+            CometChatTheme(colorScheme = lightColorScheme()) {
+                CometChatMessageInformation(message = createGroupMessage(100L), viewModel = viewModel)
+            }
+        }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun titleTop(): Float =
+        composeTestRule.onNodeWithText("Message Info").fetchSemanticsNode().positionOnScreen.y
+
+    private fun screenHeight(): Int =
+        InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.heightPixels
 }

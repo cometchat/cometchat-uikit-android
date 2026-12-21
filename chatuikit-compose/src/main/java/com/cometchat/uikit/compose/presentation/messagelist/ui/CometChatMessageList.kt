@@ -69,6 +69,7 @@ import com.cometchat.uikit.compose.R
 import com.cometchat.uikit.compose.presentation.messageinformation.style.CometChatMessageInformationStyle
 import com.cometchat.uikit.compose.presentation.messageinformation.ui.CometChatMessageInformation
 import com.cometchat.uikit.compose.presentation.messagelist.style.CometChatMessageListStyle
+import com.cometchat.uikit.compose.presentation.messagelist.style.CometChatMessagePopupMenuStyle
 import com.cometchat.uikit.compose.presentation.messagelist.style.CometChatOfflineRowStyle
 import com.cometchat.uikit.compose.presentation.reactionlist.style.CometChatReactionListStyle
 import com.cometchat.uikit.compose.presentation.reactionlist.ui.CometChatReactionList
@@ -763,7 +764,15 @@ public fun CometChatMessageList(
      * are not shown. Default `false`.
      */
     hideOfflineNotices: Boolean = false,
-    layoutDirection: CometChatLayoutDirection? = null
+    layoutDirection: CometChatLayoutDirection? = null,
+
+    /**
+     * Callback invoked when the "+N" reactions chip (the overflow chip shown when a message has
+     * more reactions than fit) is tapped. When `null` (default), the reaction list opens on the
+     * "All" tab. Set it to replace that behaviour. The add-reaction button is separate: it calls
+     * [onAddMoreReactionsClick].
+     */
+    onReactionOverflowClick: ((BaseMessage) -> Unit)? = null
 ) {
     CometChatDirectionRoot(layoutDirection) {
         val cdHoist1 = stringResource(R.string.cometchat_a11y_message_list)
@@ -933,12 +942,19 @@ public fun CometChatMessageList(
         var showReactionListSheet by remember { mutableStateOf(false) }
         var reactionListMessage by remember { mutableStateOf<BaseMessage?>(null) }
         var reactionListSelectedEmoji by remember { mutableStateOf<String?>(null) }
-        // "+N" reactions chip: open the reaction list on the "All" tab (null selection).
-        val onReactionOverflowClick: (BaseMessage) -> Unit = remember {
+        // "+N" reactions chip: the app's handler when set, else open the reaction list on the
+        // "All" tab (null selection).
+        val currentOnReactionOverflowClick = rememberUpdatedState(onReactionOverflowClick)
+        val handleReactionOverflowClick: (BaseMessage) -> Unit = remember {
             { msg ->
-                reactionListMessage = msg
-                reactionListSelectedEmoji = null
-                showReactionListSheet = true
+                val custom = currentOnReactionOverflowClick.value
+                if (custom != null) {
+                    custom(msg)
+                } else {
+                    reactionListMessage = msg
+                    reactionListSelectedEmoji = null
+                    showReactionListSheet = true
+                }
             }
         }
 
@@ -2105,7 +2121,7 @@ public fun CometChatMessageList(
                                           CompositionLocalProvider(
                                             LocalEnableMultipleAttachments provides enableMultipleAttachments,
                                             // ENG-58567: "+N" opens the reaction list on "All".
-                                            LocalOnReactionOverflowClick provides onReactionOverflowClick
+                                            LocalOnReactionOverflowClick provides handleReactionOverflowClick
                                           ) {
                                        // Offline send caption (W4): ON path only; NONE with offline off.
                                        val offlineCaption = com.cometchat.uikit.core.offline.OfflineRowState
@@ -2548,6 +2564,7 @@ public fun CometChatMessageList(
                 quickReactions = quickReactions,
                 showQuickReactions = showReactions,
                 messageAlignment = messageAlignment,
+                style = style.messageOptionSheetStyle ?: CometChatMessagePopupMenuStyle.default(),
                 onOptionClick = { option ->
                     val clickHandler = option.onClick
                     if (clickHandler != null) {
@@ -2584,24 +2601,19 @@ public fun CometChatMessageList(
                         factoryMap[buildFactoryKey(popupMessage)]
                     }
                 
-                    CometChatMessageBubble(
+                    PopupPreviewBubble(
                         message = popupMessage,
                         alignment = bubbleAlignment,
-                        style = style.messageBubbleStyle,
+                        style = style,
                         factory = popupFactory,
-                        shouldShowDefaultAvatar = false,
                         timeStampAlignment = timeStampAlignment,
                         textFormatters = effectiveTextFormatters,
                         timeFormat = effectiveTimePattern,
                         dateTimeFormatter = bubbleDateTimeFormatter,
-                        textBubbleStyle = style.textBubbleStyle,
-                        imageBubbleStyle = style.imageBubbleStyle,
-                        videoBubbleStyle = style.videoBubbleStyle,
-                        audioBubbleStyle = style.audioBubbleStyle,
-                        fileBubbleStyle = style.fileBubbleStyle,
-                        deleteBubbleStyle = style.deleteBubbleStyle,
-                        incomingMessageBubbleStyle = style.incomingMessageBubbleStyle,
-                        outgoingMessageBubbleStyle = style.outgoingMessageBubbleStyle
+                        enableMultipleAttachments = enableMultipleAttachments,
+                        hideReceipts = hideReceipts,
+                        hideReactions = hideReactions,
+                        hideModerationView = hideModerationView
                     )
                 }
             )
@@ -2622,10 +2634,16 @@ public fun CometChatMessageList(
 
         // Message Information bottom sheet
         if (showMessageInformation && messageInformationMessage != null) {
+            val messageInformationBaseStyle =
+                style.messageInformationStyle ?: CometChatMessageInformationStyle.default()
             CometChatMessageInformation(
                 message = messageInformationMessage!!,
-                style = style.messageInformationStyle ?: CometChatMessageInformationStyle.default(),
+                style = messageInformationBaseStyle.copy(
+                    messageBubbleStyle = messageInformationBaseStyle.messageBubbleStyle
+                        ?: style.messageInformationBubbleStyle()
+                ),
                 bubbleFactories = bubbleFactories,
+                textFormatters = effectiveTextFormatters,
                 onDismiss = {
                     showMessageInformation = false
                     messageInformationMessage = null
@@ -3614,5 +3632,242 @@ public fun CometChatMessageList(
         loadLastAgentConversation = loadLastAgentConversation,
         offlineRowStyle = offlineRowStyle,
         hideOfflineNotices = hideOfflineNotices
+    )
+}
+
+/**
+ * The 6.4.x signature, kept for binary compatibility (`onReactionOverflowClick` was added after).
+ */
+@Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun CometChatMessageList(
+    modifier: Modifier = Modifier,
+    viewModel: CometChatMessageListViewModel? = null,
+    style: CometChatMessageListStyle = CometChatMessageListStyle.default(),
+    user: User? = null,
+    group: Group? = null,
+    parentMessageId: Long = -1,
+    parentMessage: BaseMessage? = null,
+    threaded: Boolean = false,
+    messagesRequestBuilder: MessagesRequest.MessagesRequestBuilder? = null,
+    scrollToBottomOnNewMessage: Boolean = true,
+    swipeToReplyEnabled: Boolean = true,
+    autoFetch: Boolean = true,
+    startFromUnreadMessages: Boolean = false,
+    unreadMessageThreshold: Int = 30,
+    disableSoundForMessages: Boolean = false,
+    customSoundForMessages: Int? = null,
+    disableReceipt: Boolean = false,
+    enableMultipleAttachments: Boolean = true,
+    hideLoadingState: Boolean = false,
+    hideEmptyState: Boolean = false,
+    hideErrorState: Boolean = false,
+    hideAvatar: Boolean = false,
+    hideReceipts: Boolean = false,
+    hideReactions: Boolean = false,
+    hideGroupActionMessages: Boolean = false,
+    hideDateSeparator: Boolean = false,
+    hideReplyInThreadOption: Boolean = false,
+    hideThreadSubscriptionOption: Boolean = false,
+    hideReplyOption: Boolean = false,
+    hideCopyMessageOption: Boolean = false,
+    hideEditMessageOption: Boolean = false,
+    hideDeleteMessageOption: Boolean = false,
+    hideShareMessageOption: Boolean = false,
+    hideMessagePrivatelyOption: Boolean = false,
+    hideMessageInfoOption: Boolean = false,
+    hideMarkAsUnreadOption: Boolean = false,
+    hideTranslateMessageOption: Boolean = false,
+    hideMessageReactionOption: Boolean = false,
+    hideFlagOption: Boolean = false,
+    hideFlagRemarkInputField: Boolean = false,
+    hideAiAssistantSuggestedMessages: Boolean = false,
+    hideModerationView: Boolean = false,
+    hideStickyDate: Boolean = false,
+    hideNewMessagesSeparator: Boolean = false,
+    timeStampAlignment: UIKitConstants.TimeStampAlignment = UIKitConstants.TimeStampAlignment.BOTTOM,
+    messageAlignment: UIKitConstants.MessageListAlignment = UIKitConstants.MessageListAlignment.STANDARD,
+    enableConversationStarter: Boolean = false,
+    enableSmartReplies: Boolean = false,
+    enableConversationSummary: Boolean = false,
+    smartRepliesKeywords: List<String> = emptyList(),
+    smartRepliesDelayDuration: Int? = null,
+    conversationStarterStyle: CometChatAIConversationStarterStyle = CometChatAIConversationStarterStyle.default(),
+    conversationStarterView: (@Composable (
+        uiState: ConversationStarterUIState,
+        onClick: (starter: String, position: Int) -> Unit
+    ) -> Unit)? = null,
+    conversationSummaryStyle: CometChatAIConversationSummaryStyle = CometChatAIConversationSummaryStyle.default(),
+    conversationSummaryView: (@Composable (
+        uiState: ConversationSummaryUIState,
+        onCloseClick: () -> Unit
+    ) -> Unit)? = null,
+    smartRepliesStyle: CometChatAISmartRepliesStyle = CometChatAISmartRepliesStyle.default(),
+    smartRepliesView: (@Composable (
+        uiState: SmartRepliesUIState,
+        onClick: (reply: String, position: Int) -> Unit,
+        onCloseClick: () -> Unit
+    ) -> Unit)? = null,
+    reactionListStyle: CometChatReactionListStyle = CometChatReactionListStyle.default(),
+    reactionsRequestBuilder: ReactionsRequest.ReactionsRequestBuilder? = null,
+    textFormatters: List<CometChatTextFormatter>? = null,
+    disableMentionAll: Boolean = false,
+    mentionAllLabelId: String? = null,
+    mentionAllLabel: String? = null,
+    timeFormat: SimpleDateFormat? = null,
+    dateFormat: SimpleDateFormat? = null,
+    dateTimeFormatter: DateTimeFormatterCallback? = null,
+    bubbleFactories: List<BubbleFactory> = emptyList(),
+    leadingView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    headerView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    replyView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    contentView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    bottomView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    statusInfoView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    threadView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    footerView: (@Composable (BaseMessage, MessageAlignment) -> Unit)? = null,
+    loadingView: (@Composable () -> Unit)? = null,
+    emptyView: (@Composable () -> Unit)? = null,
+    errorView: (@Composable (onRetry: () -> Unit) -> Unit)? = null,
+    newMessageIndicatorView: (@Composable (count: Int, onClick: () -> Unit) -> Unit)? = null,
+    newMessagesSeparatorView: (@Composable () -> Unit)? = null,
+    listHeaderView: (@Composable () -> Unit)? = null,
+    listFooterView: (@Composable () -> Unit)? = null,
+    quickReactions: List<String> = listOf("👍", "❤️", "😂", "😮", "😢", "🙏"),
+    options: ((BaseMessage) -> List<CometChatMessageOption>?)? = null,
+    addOptions: ((BaseMessage) -> List<CometChatMessageOption>)? = null,
+    onError: ((CometChatException) -> Unit)? = null,
+    onLoad: ((List<BaseMessage>) -> Unit)? = null,
+    onEmpty: (() -> Unit)? = null,
+    onMessageClick: ((BaseMessage) -> Unit)? = null,
+    onMessageLongClick: ((BaseMessage) -> Unit)? = null,
+    onThreadRepliesClick: ((BaseMessage) -> Unit)? = null,
+    onReactionClick: ((BaseMessage, String) -> Unit)? = null,
+    onReactionLongClick: ((BaseMessage, String) -> Unit)? = null,
+    onAddMoreReactionsClick: ((BaseMessage) -> Unit)? = null,
+    onMessageOptionClick: ((BaseMessage, String, String) -> Unit)? = null,
+    onEmojiPickerClick: ((BaseMessage) -> Unit)? = null,
+    onQuickReactionClick: ((BaseMessage, String) -> Unit)? = null,
+    onMessageEdit: ((BaseMessage) -> Unit)? = null,
+    onMessageReply: ((BaseMessage) -> Unit)? = null,
+    onConversationStarterClick: ((starter: String, position: Int) -> Unit)? = null,
+    onSmartReplyClick: ((reply: String, position: Int) -> Unit)? = null,
+    onMessagePrivately: ((User) -> Unit)? = null,
+    goToMessageId: Long? = null,
+    loadLastAgentConversation: Boolean = false,
+    offlineRowStyle: CometChatOfflineRowStyle = CometChatOfflineRowStyle.default(),
+    hideOfflineNotices: Boolean = false,
+    layoutDirection: CometChatLayoutDirection? = null
+) {
+    CometChatMessageList(
+        modifier = modifier,
+        viewModel = viewModel,
+        style = style,
+        user = user,
+        group = group,
+        parentMessageId = parentMessageId,
+        parentMessage = parentMessage,
+        threaded = threaded,
+        messagesRequestBuilder = messagesRequestBuilder,
+        scrollToBottomOnNewMessage = scrollToBottomOnNewMessage,
+        swipeToReplyEnabled = swipeToReplyEnabled,
+        autoFetch = autoFetch,
+        startFromUnreadMessages = startFromUnreadMessages,
+        unreadMessageThreshold = unreadMessageThreshold,
+        disableSoundForMessages = disableSoundForMessages,
+        customSoundForMessages = customSoundForMessages,
+        disableReceipt = disableReceipt,
+        enableMultipleAttachments = enableMultipleAttachments,
+        hideLoadingState = hideLoadingState,
+        hideEmptyState = hideEmptyState,
+        hideErrorState = hideErrorState,
+        hideAvatar = hideAvatar,
+        hideReceipts = hideReceipts,
+        hideReactions = hideReactions,
+        hideGroupActionMessages = hideGroupActionMessages,
+        hideDateSeparator = hideDateSeparator,
+        hideReplyInThreadOption = hideReplyInThreadOption,
+        hideThreadSubscriptionOption = hideThreadSubscriptionOption,
+        hideReplyOption = hideReplyOption,
+        hideCopyMessageOption = hideCopyMessageOption,
+        hideEditMessageOption = hideEditMessageOption,
+        hideDeleteMessageOption = hideDeleteMessageOption,
+        hideShareMessageOption = hideShareMessageOption,
+        hideMessagePrivatelyOption = hideMessagePrivatelyOption,
+        hideMessageInfoOption = hideMessageInfoOption,
+        hideMarkAsUnreadOption = hideMarkAsUnreadOption,
+        hideTranslateMessageOption = hideTranslateMessageOption,
+        hideMessageReactionOption = hideMessageReactionOption,
+        hideFlagOption = hideFlagOption,
+        hideFlagRemarkInputField = hideFlagRemarkInputField,
+        hideAiAssistantSuggestedMessages = hideAiAssistantSuggestedMessages,
+        hideModerationView = hideModerationView,
+        hideStickyDate = hideStickyDate,
+        hideNewMessagesSeparator = hideNewMessagesSeparator,
+        timeStampAlignment = timeStampAlignment,
+        messageAlignment = messageAlignment,
+        enableConversationStarter = enableConversationStarter,
+        enableSmartReplies = enableSmartReplies,
+        enableConversationSummary = enableConversationSummary,
+        smartRepliesKeywords = smartRepliesKeywords,
+        smartRepliesDelayDuration = smartRepliesDelayDuration,
+        conversationStarterStyle = conversationStarterStyle,
+        conversationStarterView = conversationStarterView,
+        conversationSummaryStyle = conversationSummaryStyle,
+        conversationSummaryView = conversationSummaryView,
+        smartRepliesStyle = smartRepliesStyle,
+        smartRepliesView = smartRepliesView,
+        reactionListStyle = reactionListStyle,
+        reactionsRequestBuilder = reactionsRequestBuilder,
+        textFormatters = textFormatters,
+        disableMentionAll = disableMentionAll,
+        mentionAllLabelId = mentionAllLabelId,
+        mentionAllLabel = mentionAllLabel,
+        timeFormat = timeFormat,
+        dateFormat = dateFormat,
+        dateTimeFormatter = dateTimeFormatter,
+        bubbleFactories = bubbleFactories,
+        leadingView = leadingView,
+        headerView = headerView,
+        replyView = replyView,
+        contentView = contentView,
+        bottomView = bottomView,
+        statusInfoView = statusInfoView,
+        threadView = threadView,
+        footerView = footerView,
+        loadingView = loadingView,
+        emptyView = emptyView,
+        errorView = errorView,
+        newMessageIndicatorView = newMessageIndicatorView,
+        newMessagesSeparatorView = newMessagesSeparatorView,
+        listHeaderView = listHeaderView,
+        listFooterView = listFooterView,
+        quickReactions = quickReactions,
+        options = options,
+        addOptions = addOptions,
+        onError = onError,
+        onLoad = onLoad,
+        onEmpty = onEmpty,
+        onMessageClick = onMessageClick,
+        onMessageLongClick = onMessageLongClick,
+        onThreadRepliesClick = onThreadRepliesClick,
+        onReactionClick = onReactionClick,
+        onReactionLongClick = onReactionLongClick,
+        onAddMoreReactionsClick = onAddMoreReactionsClick,
+        onMessageOptionClick = onMessageOptionClick,
+        onEmojiPickerClick = onEmojiPickerClick,
+        onQuickReactionClick = onQuickReactionClick,
+        onMessageEdit = onMessageEdit,
+        onMessageReply = onMessageReply,
+        onConversationStarterClick = onConversationStarterClick,
+        onSmartReplyClick = onSmartReplyClick,
+        onMessagePrivately = onMessagePrivately,
+        goToMessageId = goToMessageId,
+        loadLastAgentConversation = loadLastAgentConversation,
+        offlineRowStyle = offlineRowStyle,
+        hideOfflineNotices = hideOfflineNotices,
+        layoutDirection = layoutDirection,
+        onReactionOverflowClick = null
     )
 }

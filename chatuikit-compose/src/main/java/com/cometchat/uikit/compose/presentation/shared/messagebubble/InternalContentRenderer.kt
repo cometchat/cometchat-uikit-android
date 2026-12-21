@@ -105,6 +105,7 @@ import com.cometchat.uikit.compose.presentation.shared.baseelements.date.default
 import com.cometchat.uikit.compose.presentation.shared.baseelements.date.DateStyle
 import com.cometchat.uikit.compose.presentation.shared.baseelements.date.Pattern
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.CometChatMessageBubbleStyle
+import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.isDefault
 import com.cometchat.uikit.compose.presentation.shared.messagebubble.style.mergeWithBase
 import com.cometchat.uikit.compose.presentation.shared.messagepreview.CometChatMessagePreview
 import com.cometchat.uikit.compose.presentation.shared.messagepreview.CometChatMessagePreviewStyle
@@ -117,6 +118,7 @@ import com.cometchat.uikit.core.constants.UIKitConstants
 import com.cometchat.uikit.core.domain.model.StreamMessage
 import com.cometchat.uikit.core.utils.CometChatLogger
 import kotlin.math.roundToInt
+import kotlin.reflect.KProperty1
 
 // ============================================================================
 // Leading View Resolution API
@@ -914,7 +916,14 @@ internal object InternalContentRenderer {
                     // in the carousel and render as "No preview available" pages, so tile
                     // indices map 1:1 onto viewer pages.
                     val allAttachments = resolveAttachments(mediaMessage)
-                    val effectiveStyle = styles.imagesBubbleStyle ?: getDefaultImagesBubbleStyle(alignment, messageBubbleStyle)
+                    // With no explicit images style, a single image style (nested or list-level)
+                    // carries its customised values into the grid.
+                    val defaultStyle = getDefaultImagesBubbleStyle(alignment, messageBubbleStyle)
+                    val effectiveStyle = styles.imagesBubbleStyle
+                        ?: styles.imageBubbleStyle?.let {
+                            deriveImagesBubbleStyle(it, defaultStyle, imageBubbleAlignmentDefault(alignment))
+                        }
+                        ?: defaultStyle
                     CometChatImagesBubble(
                         message = mediaMessage,
                         alignment = alignment,
@@ -950,7 +959,14 @@ internal object InternalContentRenderer {
                     // attachment. Kind-mismatched attachments stay in the carousel and render as
                     // "No preview available" pages, so tile indices map 1:1 onto viewer pages.
                     val allAttachments = resolveAttachments(mediaMessage)
-                    val effectiveStyle = styles.videosBubbleStyle ?: getDefaultVideosBubbleStyle(alignment, messageBubbleStyle)
+                    // With no explicit videos style, a single video style (nested or list-level)
+                    // carries its customised values (play icon, badge, captions…) into the grid.
+                    val defaultStyle = getDefaultVideosBubbleStyle(alignment, messageBubbleStyle)
+                    val effectiveStyle = styles.videosBubbleStyle
+                        ?: styles.videoBubbleStyle?.let {
+                            deriveVideosBubbleStyle(it, defaultStyle, videoBubbleAlignmentDefault(alignment))
+                        }
+                        ?: defaultStyle
                     CometChatVideosBubble(
                         message = mediaMessage,
                         alignment = alignment,
@@ -1046,7 +1062,14 @@ internal object InternalContentRenderer {
                 // Always pass the merged style: the bare per-type style leaves wrapper props
                 // (e.g. cornerRadius) UNSET_DP until merged with the base message-bubble style.
                 if (LocalEnableMultipleAttachments.current) {
-                    val effectiveStyle = styles.filesBubbleStyle ?: getDefaultFilesBubbleStyle(alignment, messageBubbleStyle)
+                    // With no explicit files style, a single file style (nested or list-level)
+                    // carries its customised values into the file cards.
+                    val defaultStyle = getDefaultFilesBubbleStyle(alignment, messageBubbleStyle)
+                    val effectiveStyle = styles.filesBubbleStyle
+                        ?: styles.fileBubbleStyle?.let {
+                            deriveFilesBubbleStyle(it, defaultStyle, fileBubbleAlignmentDefault(alignment))
+                        }
+                        ?: defaultStyle
                     CometChatFilesBubble(
                         message = mediaMessage,
                         alignment = alignment,
@@ -1255,9 +1278,86 @@ internal object InternalContentRenderer {
             playButtonBackgroundColor = audioStyle.buttonBackgroundColor,
             playIconTint = audioStyle.playIconTint,
             seekFillColor = played,
-            seekTrackColor = unplayed
+            seekTrackColor = unplayed,
+            durationTextColor = audioStyle.customisedColor(CometChatAudioBubbleStyle::durationTextColor, base.durationTextColor),
+            durationTextStyle = customised(audioStyle.durationTextStyle, audioDefaults.durationTextStyle, base.durationTextStyle)
         )
     }
+
+    /**
+     * [value] when the developer changed it from the single-bubble [default], else the grid's
+     * own [fallback] — so an untouched single style never repaints the grid with its defaults.
+     */
+    private fun <T> customised(value: T, default: T, fallback: T): T =
+        if (value != default) value else fallback
+
+    /** [customised] for a colour: [color] when the app set it, else the grid's own [fallback]. */
+    private fun <S : CometChatMessageBubbleStyle> S.customisedColor(color: KProperty1<S, Color>, fallback: Color): Color =
+        if (isDefault(color)) fallback else color.get(this)
+
+    @Composable
+    internal fun imageBubbleAlignmentDefault(alignment: UIKitConstants.MessageBubbleAlignment): CometChatImageBubbleStyle =
+        if (alignment == UIKitConstants.MessageBubbleAlignment.RIGHT) CometChatImageBubbleStyle.outgoing()
+        else CometChatImageBubbleStyle.incoming()
+
+    @Composable
+    internal fun videoBubbleAlignmentDefault(alignment: UIKitConstants.MessageBubbleAlignment): CometChatVideoBubbleStyle =
+        if (alignment == UIKitConstants.MessageBubbleAlignment.RIGHT) CometChatVideoBubbleStyle.outgoing()
+        else CometChatVideoBubbleStyle.incoming()
+
+    @Composable
+    internal fun fileBubbleAlignmentDefault(alignment: UIKitConstants.MessageBubbleAlignment): CometChatFileBubbleStyle =
+        if (alignment == UIKitConstants.MessageBubbleAlignment.RIGHT) CometChatFileBubbleStyle.outgoing()
+        else CometChatFileBubbleStyle.incoming()
+
+    /** Image grid style carrying the values customised on a single [imageStyle]. */
+    internal fun deriveImagesBubbleStyle(
+        imageStyle: CometChatImageBubbleStyle,
+        base: CometChatImagesBubbleStyle,
+        imageDefaults: CometChatImageBubbleStyle
+    ): CometChatImagesBubbleStyle = base.copy(
+        tileCornerRadius = customised(imageStyle.imageCornerRadius, imageDefaults.imageCornerRadius, base.tileCornerRadius),
+        gridSpacing = customised(imageStyle.gridSpacing, imageDefaults.gridSpacing, base.gridSpacing),
+        moreOverlayBackgroundColor = customised(imageStyle.moreOverlayBackgroundColor, imageDefaults.moreOverlayBackgroundColor, base.moreOverlayBackgroundColor),
+        moreOverlayTextColor = customised(imageStyle.moreOverlayTextColor, imageDefaults.moreOverlayTextColor, base.moreOverlayTextColor),
+        moreOverlayTextStyle = customised(imageStyle.moreOverlayTextStyle, imageDefaults.moreOverlayTextStyle, base.moreOverlayTextStyle),
+        captionTextColor = imageStyle.customisedColor(CometChatImageBubbleStyle::captionTextColor, base.captionTextColor),
+        captionTextStyle = customised(imageStyle.captionTextStyle, imageDefaults.captionTextStyle, base.captionTextStyle)
+    )
+
+    /** Video grid style carrying the values customised on a single [videoStyle]. */
+    internal fun deriveVideosBubbleStyle(
+        videoStyle: CometChatVideoBubbleStyle,
+        base: CometChatVideosBubbleStyle,
+        videoDefaults: CometChatVideoBubbleStyle
+    ): CometChatVideosBubbleStyle = base.copy(
+        tileCornerRadius = customised(videoStyle.videoCornerRadius, videoDefaults.videoCornerRadius, base.tileCornerRadius),
+        gridSpacing = customised(videoStyle.gridSpacing, videoDefaults.gridSpacing, base.gridSpacing),
+        moreOverlayBackgroundColor = customised(videoStyle.moreOverlayBackgroundColor, videoDefaults.moreOverlayBackgroundColor, base.moreOverlayBackgroundColor),
+        moreOverlayTextColor = customised(videoStyle.moreOverlayTextColor, videoDefaults.moreOverlayTextColor, base.moreOverlayTextColor),
+        moreOverlayTextStyle = customised(videoStyle.moreOverlayTextStyle, videoDefaults.moreOverlayTextStyle, base.moreOverlayTextStyle),
+        playIconTint = customised(videoStyle.playIconTint, videoDefaults.playIconTint, base.playIconTint),
+        playBadgeBackgroundColor = videoStyle.customisedColor(CometChatVideoBubbleStyle::playIconBackgroundColor, base.playBadgeBackgroundColor),
+        captionTextColor = videoStyle.customisedColor(CometChatVideoBubbleStyle::captionTextColor, base.captionTextColor),
+        captionTextStyle = customised(videoStyle.captionTextStyle, videoDefaults.captionTextStyle, base.captionTextStyle)
+    )
+
+    /** File-card style carrying the values customised on a single [fileStyle]. */
+    internal fun deriveFilesBubbleStyle(
+        fileStyle: CometChatFileBubbleStyle,
+        base: CometChatFilesBubbleStyle,
+        fileDefaults: CometChatFileBubbleStyle
+    ): CometChatFilesBubbleStyle = base.copy(
+        itemSpacing = customised(fileStyle.itemSpacing, fileDefaults.itemSpacing, base.itemSpacing),
+        fileIconBackgroundColor = customised(fileStyle.fileIconBackgroundColor, fileDefaults.fileIconBackgroundColor, base.fileIconBackgroundColor),
+        fileIconCornerRadius = customised(fileStyle.fileIconCornerRadius, fileDefaults.fileIconCornerRadius, base.fileIconCornerRadius),
+        fileIconSize = customised(fileStyle.fileIconSize, fileDefaults.fileIconSize, base.fileIconSize),
+        titleTextColor = fileStyle.customisedColor(CometChatFileBubbleStyle::titleTextColor, base.titleTextColor),
+        titleTextStyle = customised(fileStyle.titleTextStyle, fileDefaults.titleTextStyle, base.titleTextStyle),
+        subtitleTextColor = fileStyle.customisedColor(CometChatFileBubbleStyle::subtitleTextColor, base.subtitleTextColor),
+        subtitleTextStyle = customised(fileStyle.subtitleTextStyle, fileDefaults.subtitleTextStyle, base.subtitleTextStyle),
+        downloadIconTint = fileStyle.customisedColor(CometChatFileBubbleStyle::downloadIconTint, base.downloadIconTint)
+    )
 
     /**
      * Gets the default multi-attachment audios bubble style based on alignment.
@@ -1808,7 +1908,9 @@ internal object InternalContentRenderer {
     fun DefaultLeadingView(
         message: BaseMessage,
         alignment: UIKitConstants.MessageBubbleAlignment,
-        style: CometChatMessageBubbleStyle
+        style: CometChatMessageBubbleStyle,
+        // avatarStyle set on the incoming/outgoing bubble style (per-type styles cannot carry it)
+        avatarStyle: CometChatAvatarStyle? = null
     ) {
         val sender = message.sender
         // Apply padding first (as margin), then size - this ensures the avatar is not cut off
@@ -1831,7 +1933,7 @@ internal object InternalContentRenderer {
             modifier = avatarModifier,
             name = displayName,
             avatarUrl = sender?.avatar,
-            style = CometChatAvatarStyle.default(cornerRadius = 16.dp)
+            style = avatarStyle ?: style.avatarStyle ?: CometChatAvatarStyle.default(cornerRadius = 16.dp)
         )
     }
 
@@ -1860,7 +1962,9 @@ internal object InternalContentRenderer {
         showName: Boolean = true,
         showTime: Boolean = true,
         timeFormat: String? = null,
-        dateTimeFormatter: ((Long) -> String)? = null
+        dateTimeFormatter: ((Long) -> String)? = null,
+        // dateStyle set on the incoming/outgoing bubble style; null keeps the default time look
+        dateStyle: DateStyle? = null
     ) {
         // Sender name is only shown for group conversations with non-RIGHT alignment
         val shouldShowName = showName
@@ -1894,13 +1998,25 @@ internal object InternalContentRenderer {
                     null
                 }
 
-                CometChatDate(
-                    timestamp = message.sentAt,
-                    pattern = Pattern.TIME,
-                    timePattern = timeFormat ?: defaultTimePattern(),
-                    customDateString = customDateString,
-                    modifier = if (shouldShowName) Modifier.padding(start = 5.dp) else Modifier
-                )
+                val headerDateStyle = dateStyle ?: style.dateStyle
+                if (headerDateStyle != null) {
+                    CometChatDate(
+                        timestamp = message.sentAt,
+                        pattern = Pattern.TIME,
+                        timePattern = timeFormat ?: defaultTimePattern(),
+                        customDateString = customDateString,
+                        style = headerDateStyle,
+                        modifier = if (shouldShowName) Modifier.padding(start = 5.dp) else Modifier
+                    )
+                } else {
+                    CometChatDate(
+                        timestamp = message.sentAt,
+                        pattern = Pattern.TIME,
+                        timePattern = timeFormat ?: defaultTimePattern(),
+                        customDateString = customDateString,
+                        modifier = if (shouldShowName) Modifier.padding(start = 5.dp) else Modifier
+                    )
+                }
             }
         }
     }
@@ -1939,7 +2055,10 @@ internal object InternalContentRenderer {
         hideReceipts: Boolean = false,
         timeFormat: String? = null,
         dateTimeFormatter: ((Long) -> String)? = null,
-        receiptStyle: CometChatReceiptsStyle? = null
+        receiptStyle: CometChatReceiptsStyle? = null,
+        // dateStyle set on the incoming/outgoing bubble style; the timestamp colour still applies
+        // when it leaves textColor / textStyle unset.
+        dateStyle: DateStyle? = null
     ) {
         val shouldHideReceipt = hideReceipts || MessageReceiptUtils.shouldHideReceipt(message)
         val receipt = MessageReceiptUtils.getMessageReceipt(message)
@@ -2027,10 +2146,7 @@ internal object InternalContentRenderer {
                     pattern = Pattern.TIME,
                     timePattern = timeFormat ?: defaultTimePattern(),
                     customDateString = customDateString,
-                    style = DateStyle.default(
-                        textColor = style.timestampTextColor,
-                        textStyle = style.timestampTextStyle
-                    )
+                    style = timestampDateStyle(dateStyle ?: style.dateStyle, style)
                 )
             }
             if (showReceipt && !shouldHideReceipt) {
@@ -2211,7 +2327,9 @@ internal object InternalContentRenderer {
         message: BaseMessage,
         alignment: UIKitConstants.MessageBubbleAlignment,
         style: CometChatMessageBubbleStyle,
-        hideModerationView: Boolean = false
+        hideModerationView: Boolean = false,
+        // moderationViewStyle set on the incoming/outgoing bubble style; null keeps the defaults
+        moderationViewStyle: com.cometchat.uikit.compose.presentation.shared.moderation.CometChatModerationViewStyle? = null
     ) {
         // Skip moderation rendering if hideModerationView is true
         if (hideModerationView) return
@@ -2243,26 +2361,57 @@ internal object InternalContentRenderer {
                 .then(bannerWidthModifier)
                 .fillMaxWidth()
                 .background(
-                    color = androidx.compose.ui.res.colorResource(id = R.color.cometchat_color_error_100)
+                    color = (moderationViewStyle ?: style.moderationViewStyle)?.backgroundColor
+                        ?: androidx.compose.ui.res.colorResource(id = R.color.cometchat_color_error_100)
                 )
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            val banner = moderationViewStyle ?: style.moderationViewStyle
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.cometchat_ic_warning),
                     contentDescription = stringResource(R.string.cometchat_a11y_moderation_warning),
-                    tint = CometChatTheme.colorScheme.errorColor,
+                    tint = banner?.iconTint ?: CometChatTheme.colorScheme.errorColor,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(id = R.string.cometchat_moderation_block_message),
-                    color = CometChatTheme.colorScheme.errorColor,
-                    style = CometChatTheme.typography.caption1Regular
+                    color = banner?.textColor ?: CometChatTheme.colorScheme.errorColor,
+                    style = banner?.textStyle ?: CometChatTheme.typography.caption1Regular
                 )
             }
         }
     }
+
+    /** Border for a reaction chip: the active stroke when it is mine, else the plain one (if any). */
+    private fun Modifier.reactionChipBorder(
+        active: Boolean,
+        activeWidth: androidx.compose.ui.unit.Dp,
+        activeColor: Color,
+        width: androidx.compose.ui.unit.Dp,
+        color: Color,
+        shape: androidx.compose.ui.graphics.Shape
+    ): Modifier = when {
+        active -> border(width = activeWidth, color = activeColor, shape = shape)
+        width > 0.dp && color != Color.Transparent -> border(width = width, color = color, shape = shape)
+        else -> this
+    }
+
+    /**
+     * Style for the bubble's timestamp: a [dateStyle] set on the incoming/outgoing style, with the
+     * bubble's timestamp colour and text style filling whatever it leaves unset.
+     */
+    @Composable
+    internal fun timestampDateStyle(dateStyle: DateStyle?, style: CometChatMessageBubbleStyle): DateStyle =
+        if (dateStyle == null) {
+            DateStyle.default(textColor = style.timestampTextColor, textStyle = style.timestampTextStyle)
+        } else {
+            dateStyle.copy(
+                textColor = dateStyle.textColor ?: style.timestampTextColor,
+                textStyle = dateStyle.textStyle ?: style.timestampTextStyle
+            )
+        }
 
     /**
      * Caps how much the moderation banner may contribute to the bubble's enclosing
@@ -2427,10 +2576,22 @@ internal object InternalContentRenderer {
         style: CometChatMessageBubbleStyle,
         onReactionClick: ((BaseMessage, String) -> Unit)? = null,
         onReactionLongClick: ((BaseMessage, String) -> Unit)? = null,
-        onAddMoreReactionsClick: ((BaseMessage) -> Unit)? = null
+        onAddMoreReactionsClick: ((BaseMessage) -> Unit)? = null,
+        // reactionStyle set on the incoming/outgoing bubble style; null keeps the theme chips
+        reactionStyle: com.cometchat.uikit.compose.presentation.shared.reaction.CometChatReactionStyle? = null
     ) {
         val reactions = message.reactions
         if (reactions.isNullOrEmpty()) return
+        val chipStyle = reactionStyle ?: style.reactionStyle
+        val chipShape = RoundedCornerShape(chipStyle?.cornerRadius ?: 12.dp)
+        val chipBackground = chipStyle?.backgroundColor ?: CometChatTheme.colorScheme.backgroundColor3
+        val chipActiveBackground = chipStyle?.activeBackgroundColor ?: CometChatTheme.colorScheme.extendedPrimaryColor100
+        val chipActiveStroke = chipStyle?.activeStrokeColor ?: CometChatTheme.colorScheme.primary
+        val chipActiveStrokeWidth = chipStyle?.activeStrokeWidth ?: 1.dp
+        val chipStrokeWidth = chipStyle?.strokeWidth ?: 0.dp
+        val chipStroke = chipStyle?.strokeColor ?: Color.Transparent
+        val chipTextStyle = chipStyle?.countTextStyle ?: CometChatTheme.typography.caption1Medium
+        val chipTextColor = chipStyle?.countTextColor ?: CometChatTheme.colorScheme.textColorPrimary
 
         val horizontalArrangement = when (alignment) {
             UIKitConstants.MessageBubbleAlignment.RIGHT -> Arrangement.End
@@ -2453,21 +2614,10 @@ internal object InternalContentRenderer {
                     modifier = Modifier
                         .padding(horizontal = 2.dp)
                         .background(
-                            color = if (reactionCount.reactedByMe)
-                                CometChatTheme.colorScheme.extendedPrimaryColor100
-                            else
-                                CometChatTheme.colorScheme.backgroundColor3,
-                            shape = RoundedCornerShape(12.dp)
+                            color = if (reactionCount.reactedByMe) chipActiveBackground else chipBackground,
+                            shape = chipShape
                         )
-                        .then(
-                            if (reactionCount.reactedByMe)
-                                Modifier.border(
-                                    width = 1.dp,
-                                    color = CometChatTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            else Modifier
-                        )
+                        .reactionChipBorder(reactionCount.reactedByMe, chipActiveStrokeWidth, chipActiveStroke, chipStrokeWidth, chipStroke, chipShape)
                         .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -2479,8 +2629,8 @@ internal object InternalContentRenderer {
                 ) {
                     Text(
                         text = "$emoji ${count.toLocalizedString()}",
-                        style = CometChatTheme.typography.caption1Medium,
-                        color = CometChatTheme.colorScheme.textColorPrimary
+                        style = chipTextStyle,
+                        color = chipTextColor
                     )
                 }
             }
@@ -2495,29 +2645,18 @@ internal object InternalContentRenderer {
                     modifier = Modifier
                         .padding(horizontal = 2.dp)
                         .background(
-                            color = if (overflowReactedByMe)
-                                CometChatTheme.colorScheme.extendedPrimaryColor100
-                            else
-                                CometChatTheme.colorScheme.backgroundColor3,
-                            shape = RoundedCornerShape(12.dp)
+                            color = if (overflowReactedByMe) chipActiveBackground else chipBackground,
+                            shape = chipShape
                         )
-                        .then(
-                            if (overflowReactedByMe)
-                                Modifier.border(
-                                    width = 1.dp,
-                                    color = CometChatTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            else Modifier
-                        )
+                        .reactionChipBorder(overflowReactedByMe, chipActiveStrokeWidth, chipActiveStroke, chipStrokeWidth, chipStroke, chipShape)
                         .clickable { onOverflowClick?.invoke(message) }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = overflowCount.toPlusCount(),
-                        style = CometChatTheme.typography.caption1Medium,
-                        color = CometChatTheme.colorScheme.textColorPrimary
+                        style = chipTextStyle,
+                        color = chipTextColor
                     )
                 }
             }
@@ -2529,10 +2668,8 @@ internal object InternalContentRenderer {
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 2.dp)
-                        .background(
-                            color = CometChatTheme.colorScheme.backgroundColor3,
-                            shape = RoundedCornerShape(12.dp)
-                        )
+                        .background(color = chipBackground, shape = chipShape)
+                        .reactionChipBorder(false, chipActiveStrokeWidth, chipActiveStroke, chipStrokeWidth, chipStroke, chipShape)
                         .clickable { onAddMoreReactionsClick.invoke(message) }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center

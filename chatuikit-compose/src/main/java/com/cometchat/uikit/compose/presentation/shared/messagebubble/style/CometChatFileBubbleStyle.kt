@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,13 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
+ * @param defaultColors Recorded by the UI Kit. Leave it out
  */
 @Immutable
 public data class CometChatFileBubbleStyle(
@@ -89,7 +97,13 @@ public data class CometChatFileBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP,
+    internal override val defaultColors: DefaultColors = DefaultColors.None
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -102,11 +116,146 @@ public data class CometChatFileBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        innerCornerRadius: Dp,
+        itemSpacing: Dp,
+        titleTextColor: Color,
+        titleTextStyle: TextStyle,
+        subtitleTextColor: Color,
+        subtitleTextStyle: TextStyle,
+        fileIconBackgroundColor: Color,
+        fileIconCornerRadius: Dp,
+        fileIconSize: Dp,
+        downloadIconTint: Color,
+        downloadAllButtonBackgroundColor: Color,
+        downloadAllButtonTextColor: Color,
+        downloadAllButtonTextStyle: TextStyle,
+        downloadAllButtonCornerRadius: Dp,
+        downloadAllButtonHeight: Dp,
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        innerCornerRadius = innerCornerRadius,
+        itemSpacing = itemSpacing,
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        subtitleTextColor = subtitleTextColor,
+        subtitleTextStyle = subtitleTextStyle,
+        fileIconBackgroundColor = fileIconBackgroundColor,
+        fileIconCornerRadius = fileIconCornerRadius,
+        fileIconSize = fileIconSize,
+        downloadIconTint = downloadIconTint,
+        downloadAllButtonBackgroundColor = downloadAllButtonBackgroundColor,
+        downloadAllButtonTextColor = downloadAllButtonTextColor,
+        downloadAllButtonTextStyle = downloadAllButtonTextStyle,
+        downloadAllButtonCornerRadius = downloadAllButtonCornerRadius,
+        downloadAllButtonHeight = downloadAllButtonHeight,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        innerCornerRadius: Dp = this.innerCornerRadius,
+        itemSpacing: Dp = this.itemSpacing,
+        titleTextColor: Color = this.titleTextColor,
+        titleTextStyle: TextStyle = this.titleTextStyle,
+        subtitleTextColor: Color = this.subtitleTextColor,
+        subtitleTextStyle: TextStyle = this.subtitleTextStyle,
+        fileIconBackgroundColor: Color = this.fileIconBackgroundColor,
+        fileIconCornerRadius: Dp = this.fileIconCornerRadius,
+        fileIconSize: Dp = this.fileIconSize,
+        downloadIconTint: Color = this.downloadIconTint,
+        downloadAllButtonBackgroundColor: Color = this.downloadAllButtonBackgroundColor,
+        downloadAllButtonTextColor: Color = this.downloadAllButtonTextColor,
+        downloadAllButtonTextStyle: TextStyle = this.downloadAllButtonTextStyle,
+        downloadAllButtonCornerRadius: Dp = this.downloadAllButtonCornerRadius,
+        downloadAllButtonHeight: Dp = this.downloadAllButtonHeight,
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatFileBubbleStyle = CometChatFileBubbleStyle(
+        innerCornerRadius = innerCornerRadius,
+        itemSpacing = itemSpacing,
+        titleTextColor = titleTextColor,
+        titleTextStyle = titleTextStyle,
+        subtitleTextColor = subtitleTextColor,
+        subtitleTextStyle = subtitleTextStyle,
+        fileIconBackgroundColor = fileIconBackgroundColor,
+        fileIconCornerRadius = fileIconCornerRadius,
+        fileIconSize = fileIconSize,
+        downloadIconTint = downloadIconTint,
+        downloadAllButtonBackgroundColor = downloadAllButtonBackgroundColor,
+        downloadAllButtonTextColor = downloadAllButtonTextColor,
+        downloadAllButtonTextStyle = downloadAllButtonTextStyle,
+        downloadAllButtonCornerRadius = downloadAllButtonCornerRadius,
+        downloadAllButtonHeight = downloadAllButtonHeight,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius,
+        defaultColors = this.defaultColors
+    )
+
     public companion object {
         /**
          * Creates a default file bubble style using CometChat theme tokens.
+         *
+         * Colors left at [Color.Unspecified] use the theme's default.
          *
          * @param innerCornerRadius The corner radius for inner items in multi-file layout
          * @param itemSpacing The spacing between file items in multi-file layout
@@ -133,6 +282,11 @@ public data class CometChatFileBubbleStyle(
          * @param threadIndicatorTextColor The color of thread indicator text
          * @param threadIndicatorTextStyle The text style for thread indicator
          * @param threadIndicatorIconTint The tint color of thread indicator icon
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatFileBubbleStyle] instance with default values
          */
         @Composable
@@ -140,15 +294,15 @@ public data class CometChatFileBubbleStyle(
             // Content-specific defaults (keep theme-based values)
             innerCornerRadius: Dp = 2.dp,
             itemSpacing: Dp = 1.dp,
-            titleTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            titleTextColor: Color = Color.Unspecified,
             titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
-            subtitleTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            subtitleTextColor: Color = Color.Unspecified,
             subtitleTextStyle: TextStyle = CometChatTheme.typography.caption2Regular,
             fileIconBackgroundColor: Color = Color.White,
             // DS spec: 40dp white rounded (r12) plate with a ~26dp file-type glyph.
             fileIconCornerRadius: Dp = 12.dp,
             fileIconSize: Dp = 40.dp,
-            downloadIconTint: Color = CometChatTheme.colorScheme.iconTintSecondary,
+            downloadIconTint: Color = Color.Unspecified,
             downloadAllButtonBackgroundColor: Color = CometChatTheme.colorScheme.primary,
             downloadAllButtonTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
             downloadAllButtonTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
@@ -166,8 +320,83 @@ public data class CometChatFileBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatFileBubbleStyle = CometChatFileBubbleStyle(
+            innerCornerRadius = innerCornerRadius,
+            itemSpacing = itemSpacing,
+            titleTextColor = titleTextColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            titleTextStyle = titleTextStyle,
+            subtitleTextColor = subtitleTextColor.takeOrElse { CometChatTheme.colorScheme.textColorSecondary },
+            subtitleTextStyle = subtitleTextStyle,
+            fileIconBackgroundColor = fileIconBackgroundColor,
+            fileIconCornerRadius = fileIconCornerRadius,
+            fileIconSize = fileIconSize,
+            downloadIconTint = downloadIconTint.takeOrElse { CometChatTheme.colorScheme.iconTintSecondary },
+            downloadAllButtonBackgroundColor = downloadAllButtonBackgroundColor,
+            downloadAllButtonTextColor = downloadAllButtonTextColor,
+            downloadAllButtonTextStyle = downloadAllButtonTextStyle,
+            downloadAllButtonCornerRadius = downloadAllButtonCornerRadius,
+            downloadAllButtonHeight = downloadAllButtonHeight,
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsLeftBy(
+                CometChatFileBubbleStyle::titleTextColor to titleTextColor,
+                CometChatFileBubbleStyle::subtitleTextColor to subtitleTextColor,
+                CometChatFileBubbleStyle::downloadIconTint to downloadIconTint
+            ))
+        }
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            innerCornerRadius: Dp = 2.dp,
+            itemSpacing: Dp = 1.dp,
+            titleTextColor: Color = Color.Unspecified,
+            titleTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
+            subtitleTextColor: Color = Color.Unspecified,
+            subtitleTextStyle: TextStyle = CometChatTheme.typography.caption2Regular,
+            fileIconBackgroundColor: Color = Color.White,
+            fileIconCornerRadius: Dp = 12.dp,
+            fileIconSize: Dp = 40.dp,
+            downloadIconTint: Color = Color.Unspecified,
+            downloadAllButtonBackgroundColor: Color = CometChatTheme.colorScheme.primary,
+            downloadAllButtonTextColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            downloadAllButtonTextStyle: TextStyle = CometChatTheme.typography.bodyMedium,
+            downloadAllButtonCornerRadius: Dp = 8.dp,
+            downloadAllButtonHeight: Dp = 40.dp,
+            backgroundColor: Color = UNSET_COLOR,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatFileBubbleStyle = default(
             innerCornerRadius = innerCornerRadius,
             itemSpacing = itemSpacing,
             titleTextColor = titleTextColor,
@@ -194,7 +423,11 @@ public data class CometChatFileBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**
@@ -222,6 +455,12 @@ public data class CometChatFileBubbleStyle(
             titleTextColor = Color.White,
             subtitleTextColor = Color.White.copy(alpha = 0.8f),
             downloadIconTint = Color.White
-        )
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsWith(
+                CometChatFileBubbleStyle::titleTextColor,
+                CometChatFileBubbleStyle::subtitleTextColor,
+                CometChatFileBubbleStyle::downloadIconTint
+            ))
+        }
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,6 +60,13 @@ import com.cometchat.uikit.compose.theme.CometChatTheme
  * @property threadIndicatorTextColor The color of thread indicator text (inherited from parent)
  * @property threadIndicatorTextStyle The text style for thread indicator (inherited from parent)
  * @property threadIndicatorIconTint The tint color of thread indicator icon (inherited from parent)
+ * @property topStartCornerRadius The radius of the top-start corner. Like the other three corners, it
+ *   overrides the incoming/outgoing style's value for this message type, and falls back to it when left at
+ *   the default [Dp.Unspecified]. Start and end swap sides in right-to-left layouts
+ * @property topEndCornerRadius The radius of the top-end corner
+ * @property bottomStartCornerRadius The radius of the bottom-start corner
+ * @property bottomEndCornerRadius The radius of the bottom-end corner
+ * @param defaultColors Recorded by the UI Kit. Leave it out
  */
 @Immutable
 public data class CometChatTextBubbleStyle(
@@ -91,7 +99,13 @@ public data class CometChatTextBubbleStyle(
     override val threadIndicatorTextStyle: TextStyle,
     override val threadIndicatorIconTint: Color,
     override val timestampTextColor: Color,
-    override val timestampTextStyle: TextStyle
+    override val timestampTextStyle: TextStyle,
+    // Corners set here win over the incoming/outgoing style's; unset ones fall back to it
+    override val topStartCornerRadius: Dp = UNSET_DP,
+    override val topEndCornerRadius: Dp = UNSET_DP,
+    override val bottomStartCornerRadius: Dp = UNSET_DP,
+    override val bottomEndCornerRadius: Dp = UNSET_DP,
+    internal override val defaultColors: DefaultColors = DefaultColors.None
 ) : CometChatMessageBubbleStyle(
     backgroundColor = backgroundColor,
     cornerRadius = cornerRadius,
@@ -104,11 +118,150 @@ public data class CometChatTextBubbleStyle(
     threadIndicatorTextStyle = threadIndicatorTextStyle,
     threadIndicatorIconTint = threadIndicatorIconTint,
     timestampTextColor = timestampTextColor,
-    timestampTextStyle = timestampTextStyle
+    timestampTextStyle = timestampTextStyle,
+    topStartCornerRadius = topStartCornerRadius,
+    topEndCornerRadius = topEndCornerRadius,
+    bottomStartCornerRadius = bottomStartCornerRadius,
+    bottomEndCornerRadius = bottomEndCornerRadius
 ) {
+    /** Constructor without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public constructor(
+        textColor: Color,
+        textStyle: TextStyle,
+        linkColor: Color,
+        translatedTextColor: Color,
+        translatedTextStyle: TextStyle,
+        separatorColor: Color,
+        linkPreviewBackgroundColor: Color,
+        linkPreviewTitleColor: Color,
+        linkPreviewTitleStyle: TextStyle,
+        linkPreviewDescriptionColor: Color,
+        linkPreviewDescriptionStyle: TextStyle,
+        linkPreviewLinkColor: Color,
+        linkPreviewLinkStyle: TextStyle,
+        linkPreviewCornerRadius: Dp,
+        linkPreviewStrokeWidth: Dp,
+        linkPreviewStrokeColor: Color,
+        backgroundColor: Color,
+        cornerRadius: Dp,
+        strokeWidth: Dp,
+        strokeColor: Color,
+        padding: PaddingValues,
+        senderNameTextColor: Color,
+        senderNameTextStyle: TextStyle,
+        threadIndicatorTextColor: Color,
+        threadIndicatorTextStyle: TextStyle,
+        threadIndicatorIconTint: Color,
+        timestampTextColor: Color,
+        timestampTextStyle: TextStyle
+    ) : this(
+        textColor = textColor,
+        textStyle = textStyle,
+        linkColor = linkColor,
+        translatedTextColor = translatedTextColor,
+        translatedTextStyle = translatedTextStyle,
+        separatorColor = separatorColor,
+        linkPreviewBackgroundColor = linkPreviewBackgroundColor,
+        linkPreviewTitleColor = linkPreviewTitleColor,
+        linkPreviewTitleStyle = linkPreviewTitleStyle,
+        linkPreviewDescriptionColor = linkPreviewDescriptionColor,
+        linkPreviewDescriptionStyle = linkPreviewDescriptionStyle,
+        linkPreviewLinkColor = linkPreviewLinkColor,
+        linkPreviewLinkStyle = linkPreviewLinkStyle,
+        linkPreviewCornerRadius = linkPreviewCornerRadius,
+        linkPreviewStrokeWidth = linkPreviewStrokeWidth,
+        linkPreviewStrokeColor = linkPreviewStrokeColor,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = UNSET_DP,
+        topEndCornerRadius = UNSET_DP,
+        bottomStartCornerRadius = UNSET_DP,
+        bottomEndCornerRadius = UNSET_DP
+    )
+
+    /** `copy` without the per-corner radius parameters. Kept for binary compatibility. */
+    @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+    public fun copy(
+        textColor: Color = this.textColor,
+        textStyle: TextStyle = this.textStyle,
+        linkColor: Color = this.linkColor,
+        translatedTextColor: Color = this.translatedTextColor,
+        translatedTextStyle: TextStyle = this.translatedTextStyle,
+        separatorColor: Color = this.separatorColor,
+        linkPreviewBackgroundColor: Color = this.linkPreviewBackgroundColor,
+        linkPreviewTitleColor: Color = this.linkPreviewTitleColor,
+        linkPreviewTitleStyle: TextStyle = this.linkPreviewTitleStyle,
+        linkPreviewDescriptionColor: Color = this.linkPreviewDescriptionColor,
+        linkPreviewDescriptionStyle: TextStyle = this.linkPreviewDescriptionStyle,
+        linkPreviewLinkColor: Color = this.linkPreviewLinkColor,
+        linkPreviewLinkStyle: TextStyle = this.linkPreviewLinkStyle,
+        linkPreviewCornerRadius: Dp = this.linkPreviewCornerRadius,
+        linkPreviewStrokeWidth: Dp = this.linkPreviewStrokeWidth,
+        linkPreviewStrokeColor: Color = this.linkPreviewStrokeColor,
+        backgroundColor: Color = this.backgroundColor,
+        cornerRadius: Dp = this.cornerRadius,
+        strokeWidth: Dp = this.strokeWidth,
+        strokeColor: Color = this.strokeColor,
+        padding: PaddingValues = this.padding,
+        senderNameTextColor: Color = this.senderNameTextColor,
+        senderNameTextStyle: TextStyle = this.senderNameTextStyle,
+        threadIndicatorTextColor: Color = this.threadIndicatorTextColor,
+        threadIndicatorTextStyle: TextStyle = this.threadIndicatorTextStyle,
+        threadIndicatorIconTint: Color = this.threadIndicatorIconTint,
+        timestampTextColor: Color = this.timestampTextColor,
+        timestampTextStyle: TextStyle = this.timestampTextStyle
+    ): CometChatTextBubbleStyle = CometChatTextBubbleStyle(
+        textColor = textColor,
+        textStyle = textStyle,
+        linkColor = linkColor,
+        translatedTextColor = translatedTextColor,
+        translatedTextStyle = translatedTextStyle,
+        separatorColor = separatorColor,
+        linkPreviewBackgroundColor = linkPreviewBackgroundColor,
+        linkPreviewTitleColor = linkPreviewTitleColor,
+        linkPreviewTitleStyle = linkPreviewTitleStyle,
+        linkPreviewDescriptionColor = linkPreviewDescriptionColor,
+        linkPreviewDescriptionStyle = linkPreviewDescriptionStyle,
+        linkPreviewLinkColor = linkPreviewLinkColor,
+        linkPreviewLinkStyle = linkPreviewLinkStyle,
+        linkPreviewCornerRadius = linkPreviewCornerRadius,
+        linkPreviewStrokeWidth = linkPreviewStrokeWidth,
+        linkPreviewStrokeColor = linkPreviewStrokeColor,
+        backgroundColor = backgroundColor,
+        cornerRadius = cornerRadius,
+        strokeWidth = strokeWidth,
+        strokeColor = strokeColor,
+        padding = padding,
+        senderNameTextColor = senderNameTextColor,
+        senderNameTextStyle = senderNameTextStyle,
+        threadIndicatorTextColor = threadIndicatorTextColor,
+        threadIndicatorTextStyle = threadIndicatorTextStyle,
+        threadIndicatorIconTint = threadIndicatorIconTint,
+        timestampTextColor = timestampTextColor,
+        timestampTextStyle = timestampTextStyle,
+        topStartCornerRadius = this.topStartCornerRadius,
+        topEndCornerRadius = this.topEndCornerRadius,
+        bottomStartCornerRadius = this.bottomStartCornerRadius,
+        bottomEndCornerRadius = this.bottomEndCornerRadius,
+        defaultColors = this.defaultColors
+    )
+
     public companion object {
         /**
          * Creates a default text bubble style using CometChat theme tokens.
+         *
+         * Colors left at [Color.Unspecified] use the theme's default.
          *
          * @param textColor The color of the message text
          * @param textStyle The text style for the message
@@ -138,23 +291,28 @@ public data class CometChatTextBubbleStyle(
          * @param threadIndicatorIconTint The tint color of thread indicator icon
          * @param timestampTextColor The color of timestamp text in status info view
          * @param timestampTextStyle The text style for timestamp
+         * @param topStartCornerRadius The radius of the top-start corner, or [Dp.Unspecified] to use the
+         *   incoming/outgoing style's
+         * @param topEndCornerRadius The radius of the top-end corner, or [Dp.Unspecified] likewise
+         * @param bottomStartCornerRadius The radius of the bottom-start corner, or [Dp.Unspecified] likewise
+         * @param bottomEndCornerRadius The radius of the bottom-end corner, or [Dp.Unspecified] likewise
          * @return A new [CometChatTextBubbleStyle] instance with default values
          */
         @Composable
         public fun default(
             // Content-specific defaults (keep theme-based values)
-            textColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            textColor: Color = Color.Unspecified,
             textStyle: TextStyle = CometChatTheme.typography.bodyRegular,
-            linkColor: Color = CometChatTheme.colorScheme.primary,
-            translatedTextColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            linkColor: Color = Color.Unspecified,
+            translatedTextColor: Color = Color.Unspecified,
             translatedTextStyle: TextStyle = CometChatTheme.typography.caption2Regular,
             separatorColor: Color = CometChatTheme.colorScheme.strokeColorLight,
-            linkPreviewBackgroundColor: Color = CometChatTheme.colorScheme.backgroundColor4,
+            linkPreviewBackgroundColor: Color = Color.Unspecified,
             linkPreviewTitleColor: Color = CometChatTheme.colorScheme.textColorPrimary,
             linkPreviewTitleStyle: TextStyle = CometChatTheme.typography.bodyBold,
             linkPreviewDescriptionColor: Color = CometChatTheme.colorScheme.textColorSecondary,
             linkPreviewDescriptionStyle: TextStyle = CometChatTheme.typography.caption1Regular,
-            linkPreviewLinkColor: Color = CometChatTheme.colorScheme.infoColor,
+            linkPreviewLinkColor: Color = Color.Unspecified,
             linkPreviewLinkStyle: TextStyle = CometChatTheme.typography.caption1Regular,
             linkPreviewCornerRadius: Dp = 8.dp,
             linkPreviewStrokeWidth: Dp = 0.dp,
@@ -171,8 +329,87 @@ public data class CometChatTextBubbleStyle(
             threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
             threadIndicatorIconTint: Color = UNSET_COLOR,
             timestampTextColor: Color = UNSET_COLOR,
-            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            topStartCornerRadius: Dp = UNSET_DP,
+            topEndCornerRadius: Dp = UNSET_DP,
+            bottomStartCornerRadius: Dp = UNSET_DP,
+            bottomEndCornerRadius: Dp = UNSET_DP
         ): CometChatTextBubbleStyle = CometChatTextBubbleStyle(
+            textColor = textColor.takeOrElse { CometChatTheme.colorScheme.textColorPrimary },
+            textStyle = textStyle,
+            linkColor = linkColor.takeOrElse { CometChatTheme.colorScheme.primary },
+            translatedTextColor = translatedTextColor.takeOrElse { CometChatTheme.colorScheme.textColorSecondary },
+            translatedTextStyle = translatedTextStyle,
+            separatorColor = separatorColor,
+            linkPreviewBackgroundColor = linkPreviewBackgroundColor.takeOrElse { CometChatTheme.colorScheme.backgroundColor4 },
+            linkPreviewTitleColor = linkPreviewTitleColor,
+            linkPreviewTitleStyle = linkPreviewTitleStyle,
+            linkPreviewDescriptionColor = linkPreviewDescriptionColor,
+            linkPreviewDescriptionStyle = linkPreviewDescriptionStyle,
+            linkPreviewLinkColor = linkPreviewLinkColor.takeOrElse { CometChatTheme.colorScheme.infoColor },
+            linkPreviewLinkStyle = linkPreviewLinkStyle,
+            linkPreviewCornerRadius = linkPreviewCornerRadius,
+            linkPreviewStrokeWidth = linkPreviewStrokeWidth,
+            linkPreviewStrokeColor = linkPreviewStrokeColor,
+            backgroundColor = backgroundColor,
+            cornerRadius = cornerRadius,
+            strokeWidth = strokeWidth,
+            strokeColor = strokeColor,
+            padding = padding,
+            senderNameTextColor = senderNameTextColor,
+            senderNameTextStyle = senderNameTextStyle,
+            threadIndicatorTextColor = threadIndicatorTextColor,
+            threadIndicatorTextStyle = threadIndicatorTextStyle,
+            threadIndicatorIconTint = threadIndicatorIconTint,
+            timestampTextColor = timestampTextColor,
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = topStartCornerRadius,
+            topEndCornerRadius = topEndCornerRadius,
+            bottomStartCornerRadius = bottomStartCornerRadius,
+            bottomEndCornerRadius = bottomEndCornerRadius
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsLeftBy(
+                CometChatTextBubbleStyle::textColor to textColor,
+                CometChatTextBubbleStyle::linkColor to linkColor,
+                CometChatTextBubbleStyle::translatedTextColor to translatedTextColor,
+                CometChatTextBubbleStyle::linkPreviewBackgroundColor to linkPreviewBackgroundColor,
+                CometChatTextBubbleStyle::linkPreviewLinkColor to linkPreviewLinkColor
+            ))
+        }
+
+        /** `default` without the per-corner radius parameters. Kept for binary compatibility. */
+        @Deprecated("Kept for binary compatibility.", level = DeprecationLevel.HIDDEN)
+        @Composable
+        public fun default(
+            textColor: Color = Color.Unspecified,
+            textStyle: TextStyle = CometChatTheme.typography.bodyRegular,
+            linkColor: Color = Color.Unspecified,
+            translatedTextColor: Color = Color.Unspecified,
+            translatedTextStyle: TextStyle = CometChatTheme.typography.caption2Regular,
+            separatorColor: Color = CometChatTheme.colorScheme.strokeColorLight,
+            linkPreviewBackgroundColor: Color = Color.Unspecified,
+            linkPreviewTitleColor: Color = CometChatTheme.colorScheme.textColorPrimary,
+            linkPreviewTitleStyle: TextStyle = CometChatTheme.typography.bodyBold,
+            linkPreviewDescriptionColor: Color = CometChatTheme.colorScheme.textColorSecondary,
+            linkPreviewDescriptionStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            linkPreviewLinkColor: Color = Color.Unspecified,
+            linkPreviewLinkStyle: TextStyle = CometChatTheme.typography.caption1Regular,
+            linkPreviewCornerRadius: Dp = 8.dp,
+            linkPreviewStrokeWidth: Dp = 0.dp,
+            linkPreviewStrokeColor: Color = Color.Transparent,
+            backgroundColor: Color = UNSET_COLOR,
+            cornerRadius: Dp = UNSET_DP,
+            strokeWidth: Dp = UNSET_DP,
+            strokeColor: Color = UNSET_COLOR,
+            padding: PaddingValues = UNSET_PADDING,
+            senderNameTextColor: Color = UNSET_COLOR,
+            senderNameTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorTextColor: Color = UNSET_COLOR,
+            threadIndicatorTextStyle: TextStyle = UNSET_TEXT_STYLE,
+            threadIndicatorIconTint: Color = UNSET_COLOR,
+            timestampTextColor: Color = UNSET_COLOR,
+            timestampTextStyle: TextStyle = UNSET_TEXT_STYLE
+        ): CometChatTextBubbleStyle = default(
             textColor = textColor,
             textStyle = textStyle,
             linkColor = linkColor,
@@ -200,7 +437,11 @@ public data class CometChatTextBubbleStyle(
             threadIndicatorTextStyle = threadIndicatorTextStyle,
             threadIndicatorIconTint = threadIndicatorIconTint,
             timestampTextColor = timestampTextColor,
-            timestampTextStyle = timestampTextStyle
+            timestampTextStyle = timestampTextStyle,
+            topStartCornerRadius = UNSET_DP,
+            topEndCornerRadius = UNSET_DP,
+            bottomStartCornerRadius = UNSET_DP,
+            bottomEndCornerRadius = UNSET_DP
         )
 
         /**
@@ -229,6 +470,14 @@ public data class CometChatTextBubbleStyle(
             linkColor = Color.White,
             translatedTextColor = Color.White.copy(alpha = 0.7f),
             linkPreviewBackgroundColor = CometChatTheme.colorScheme.extendedPrimaryColor900
-        )
+        ).let { style ->
+            style.copy(defaultColors = style.defaultsWith(
+                CometChatTextBubbleStyle::textColor,
+                CometChatTextBubbleStyle::linkColor,
+                CometChatTextBubbleStyle::translatedTextColor,
+                CometChatTextBubbleStyle::linkPreviewBackgroundColor,
+                CometChatTextBubbleStyle::linkPreviewLinkColor
+            ))
+        }
     }
 }
